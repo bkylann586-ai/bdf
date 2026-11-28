@@ -55,9 +55,9 @@ const HOME_FAQS: FaqSchemaItem[] = [
       'No. All PDFQuick tools run 100% locally inside your web browser using JavaScript, pdf-lib, PDF.js, and HTML5 Canvas. Your documents, financial statements, and images never leave your device or get transmitted to remote servers.',
   },
   {
-    question: 'Are all 13 PDFQuick tools free to use without registration?',
+    question: 'Are all 15 PDFQuick tools free to use without registration?',
     answer:
-      'Yes. All 13 core PDF utilities and Banking & Finance tools are free to use with no account registration, no email sign-up, and no forced PDFQuick watermarks added to your downloaded files.',
+      'Yes. All 15 specialized browser tools—13 Core PDF Tools and 2 Financial PDF Workflows (Form Filler and Privacy Redaction)—are free to use with no account registration, no email sign-up, and no forced PDFQuick watermarks added to your downloaded files.',
   },
   {
     question: 'Which PDF operations can I perform with PDFQuick?',
@@ -244,7 +244,7 @@ export const HomePage: React.FC = () => {
         : [];
 
   const categoryTabs: { id: ToolCategory | 'all' | 'banking'; label: string; count: number }[] = [
-    { id: 'all', label: t('tools.cat.all'), count: TOOLS.length },
+    { id: 'all', label: t('tools.cat.core'), count: TOOLS.length },
     {
       id: 'organize',
       label: t('tools.cat.organize'),
@@ -309,8 +309,8 @@ export const HomePage: React.FC = () => {
   return (
     <div className="flex-1 bg-white">
       <SeoMeta
-        title="PDFQuick – 13 Free, Private Online PDF Tools (Merge, Compress, OCR & Unlock)"
-        description="Free in-browser PDF tools with zero server uploads: Merge PDF, Split PDF, Compress PDF, OCR PDF to searchable text, Edit PDF Metadata, Unlock PDF, JPG to PDF, Rotate, Watermark, and Number Pages."
+        title="PDFQuick – 15 Free PDF Tools (13 Core + 2 Financial Workflows)"
+        description="15 free in-browser PDF tools with zero server uploads: 13 Core PDF Tools (Merge, Split, Compress, OCR, Metadata, Unlock, Rotate, Watermark, Convert) plus 2 Financial PDF Workflows (Form Filler & Privacy Redaction)."
         path="/"
         schema={schema}
         faqs={HOME_FAQS}
@@ -365,7 +365,7 @@ export const HomePage: React.FC = () => {
 
               {/* Clean unboxed typographic specification bar */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono tabular-nums text-[#64748B] mb-8 lg:mb-0">
-                <span className="font-semibold text-[#0F172A]">15 Browser Tools</span>
+                <span className="font-semibold text-[#0F172A]">15 Tools (13 Core + 2 Financial)</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
                 <span>100% Local RAM</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
@@ -916,7 +916,7 @@ export const HomePage: React.FC = () => {
             <div className="bg-white/5 border border-white/10 rounded-xl p-5">
               <div className="flex items-center gap-2 text-[#34D399] font-bold mb-2">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>10 Live Financial PDF Workflows</span>
+                <span>2 Dedicated Financial Workflows + 8 Core Guides</span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
                 Merge 60-day mortgage statements, split annual PDFs, compress check scans, remove blank disclosures, number binders, rotate 1099s, and watermark lender copies locally.
@@ -925,7 +925,7 @@ export const HomePage: React.FC = () => {
                 to="/banking-finance"
                 className="text-[#38BDF8] hover:text-white font-semibold inline-flex items-center gap-1"
               >
-                <span>Browse all 10 active workflows</span>
+                <span>Explore all 10 banking guides</span>
                 <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
               </Link>
             </div>

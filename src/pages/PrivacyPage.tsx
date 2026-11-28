@@ -82,19 +82,29 @@ export const PrivacyPage: React.FC = () => {
   const handleResetDefault = () => {
     const next = resetConsentPreference();
     setConsentState(next);
-    setSavedNotice('Reset to default privacy-first Denied state.');
-    setTimeout(() => setSavedNotice(null), 3000);
+    setSavedNotice(
+      monetag.isConfigured && !monetag.requireConsent
+        ? 'Cleared saved preference (restored default state where Monetag loads automatically unless you click Deny).'
+        : 'Reset to default privacy-first Denied state.'
+    );
+    setTimeout(() => setSavedNotice(null), 4000);
   };
 
   const handleOpenExternalCmp = () => {
     const opened = openCmpPreferences();
     if (!opened) {
       setSavedNotice(
-        'No external CMP script is currently loaded (AdSense is disabled). Local Consent Mode v2 controls remain active below.'
+        'No external CMP script is currently loaded. Use the local Consent controls below.'
       );
       setTimeout(() => setSavedNotice(null), 4000);
     }
   };
+
+  const hasExternalCmp = Boolean(
+    cmp.isConfigured ||
+      cmpStatus.hasGoogleFundingChoices ||
+      (cmpStatus.isExternalCmpActive && cmpStatus.tcfCmpId)
+  );
 
   const schema = {
     '@context': 'https://schema.org',
@@ -228,14 +238,16 @@ export const PrivacyPage: React.FC = () => {
               4. Cookies, Local Storage &amp; Privacy Tracking
             </h2>
             <p className="text-[#64748B]">
-              PDFQuick does not use third-party behavioral advertising cookies, fingerprinting scripts, or cross-site tracking pixels.
+              {adsense.isConfigured || monetag.isConfigured
+                ? 'PDFQuick’s own application code and document tools do not run analytics pixels, fingerprinting scripts, or cross-site trackers, and never store or inspect document contents. However, third-party advertising scripts active on this site (as disclosed in Section 5) may set cookies, browser storage, or collect standard ad-delivery signals under their own privacy policies.'
+                : 'PDFQuick does not use third-party behavioral advertising cookies, fingerprinting scripts, or cross-site tracking pixels.'}
             </p>
             <p className="mt-2 text-[#64748B]">
               Strictly local preferences—your selected UI language (
               <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
                 pdfquick_lang
               </code>
-              ), optional opt-in operation counters (disabled by default in the Banking &amp; Finance Hub), and your Consent Mode preference (
+              ), optional opt-in operation counters (disabled by default in the Banking &amp; Finance Hub), and your local ad-consent preference (
               <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
                 pdfquick_consent_v1
               </code>
@@ -254,7 +266,7 @@ export const PrivacyPage: React.FC = () => {
                   {monetag.isConfigured &&
                     (monetag.requireConsent
                       ? 'To keep PDFQuick free, Monetag advertising scripts are configured with pre-consent gating enabled and load only after explicit ad storage consent is granted in your browser.'
-                      : 'To keep PDFQuick free, Monetag advertising scripts load automatically by default without waiting for prior explicit consent (pre-consent gating is currently disabled). You can opt out locally in your browser at any time using the Deny All Ad & Analytics Storage button in Section 6 below, which removes active Monetag tags and prevents Monetag from loading in this browser while that stored preference remains.')}
+                      : 'To keep PDFQuick free, Monetag advertising scripts and its isolated /monetag/ service worker load automatically by default on page visit without waiting for prior explicit consent (pre-consent gating is disabled). You can opt out locally in this browser at any time using the "Deny All Ad & Analytics Storage" button in Section 6 below, which immediately removes active Monetag script tags, unregisters the /monetag/ worker, and keeps Monetag blocked while that saved opt-out remains in localStorage.')}
                   {monetag.isConfigured && adsense.isConfigured ? ' ' : ''}
                   {adsense.isConfigured &&
                     'Google AdSense is active and subject to the regional Consent Mode v2 and CMP settings below.'}
@@ -271,30 +283,71 @@ export const PrivacyPage: React.FC = () => {
 
           <section id="consent-settings" className="scroll-mt-20">
             <h2 className="text-lg font-bold text-[#102A56] mb-3">
-              6. European Economic Area (EEA) &amp; UK User Consent (CMP &amp; Consent Mode v2)
+              6. Ad Consent Controls &amp; Google Consent Mode v2 Status
             </h2>
             <p className="text-[#64748B]">
-              In accordance with Google&apos;s EU User Consent Policy, GDPR, and the ePrivacy Directive, PDFQuick implements Google Consent Mode v2 privacy-first defaults:{' '}
-              <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
-                ad_storage
-              </code>
-              ,{' '}
-              <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
-                ad_user_data
-              </code>
-              ,{' '}
-              <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
-                ad_personalization
-              </code>
-              , and{' '}
-              <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
-                analytics_storage
-              </code>{' '}
-              default to{' '}
-              <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
-                denied
-              </code>{' '}
-              for EEA, UK, and Swiss visitors until explicit consent is granted through a Google-certified Consent Management Platform (CMP) compliant with IAB TCF v2.2.
+              {hasExternalCmp && adsense.isConfigured ? (
+                <>
+                  PDFQuick initializes Google Consent Mode v2 defaults (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    ad_storage
+                  </code>
+                  ,{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    ad_user_data
+                  </code>
+                  ,{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    ad_personalization
+                  </code>
+                  , and{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    analytics_storage
+                  </code>
+                  {' '}set to{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    denied
+                  </code>
+                  ) for EEA, UK, and Swiss visitors and connects to the active external CMP listed below.
+                </>
+              ) : (
+                <>
+                  PDFQuick initializes Google Consent Mode v2 signals (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    ad_storage
+                  </code>
+                  ,{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    ad_user_data
+                  </code>
+                  ,{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    ad_personalization
+                  </code>
+                  , and{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    analytics_storage
+                  </code>{' '}
+                  defaulting to{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    denied
+                  </code>
+                  ) in the document{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
+                    &lt;head&gt;
+                  </code>{' '}
+                  for Google tag compatibility.{' '}
+                  {monetag.isConfigured && !monetag.requireConsent ? (
+                    <>
+                      <strong className="text-[#0F172A]">Important runtime behavior:</strong> Google AdSense is currently disabled,{' '}
+                      <strong className="text-[#0F172A]">no external Consent Management Platform (CMP) is active</strong>, and Monetag pre-consent gating is disabled. Consequently, Monetag advertising loads automatically by default without waiting for prior consent. To disable Monetag in this browser, click{' '}
+                      <strong className="text-[#0F172A]">Deny All Ad &amp; Analytics Storage</strong> below.
+                    </>
+                  ) : (
+                    'Google AdSense is currently disabled and no external IAB TCF v2.2 or Google Funding Choices CMP is loaded on this site.'
+                  )}
+                </>
+              )}
             </p>
 
             {/* Interactive Privacy & Consent Preferences Panel */}
@@ -303,7 +356,7 @@ export const PrivacyPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-4 h-4 text-[#2563EB]" />
                   <h3 className="text-sm font-bold text-[#102A56]">
-                    Privacy &amp; Consent Settings (Google Consent Mode v2)
+                    Local Privacy &amp; Ad Opt-Out Controls
                   </h3>
                 </div>
                 <span
@@ -321,13 +374,13 @@ export const PrivacyPage: React.FC = () => {
                     : cmpStatus.isExternalCmpActive && cmpStatus.tcfCmpId
                       ? `External TCF CMP Loaded (ID #${cmpStatus.tcfCmpId})`
                       : adsense.isConfigured && monetag.isConfigured
-                        ? 'AdSense & Monetag Active (Verify External CMP)'
+                        ? 'AdSense & Monetag Active (No External CMP Detected)'
                         : adsense.isConfigured
                           ? 'AdSense Active (Verify External CMP)'
                           : monetag.isConfigured
                             ? monetag.requireConsent
                               ? 'Monetag Active (Pre-Consent Gating Enabled; No External CMP)'
-                              : 'Monetag Advertising Active (No External TCF CMP)'
+                              : 'Monetag Active (Loads Automatically · No External CMP)'
                             : 'No Advertising Networks Configured'}
                 </span>
               </div>
@@ -381,13 +434,15 @@ export const PrivacyPage: React.FC = () => {
                 >
                   Reset Default
                 </button>
-                <button
-                  type="button"
-                  onClick={handleOpenExternalCmp}
-                  className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] hover:bg-[#DBEAFE] transition-colors cursor-pointer"
-                >
-                  Open External CMP Preferences
-                </button>
+                {hasExternalCmp && (
+                  <button
+                    type="button"
+                    onClick={handleOpenExternalCmp}
+                    className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] hover:bg-[#DBEAFE] transition-colors cursor-pointer"
+                  >
+                    Open External CMP Preferences
+                  </button>
+                )}
               </div>
 
               {savedNotice && (
@@ -398,24 +453,14 @@ export const PrivacyPage: React.FC = () => {
               )}
 
               <p className="text-[11px] text-[#64748B] leading-relaxed">
-                Consent Mode v2 integration: sets{' '}
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">denied</code>{' '}
-                defaults in{' '}
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">&lt;head&gt;</code>{' '}
-                for EEA/UK/CH visitors and listens to Google Funding Choices (
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">window.googlefc</code>
-                ) or external IAB TCF v2.2 (
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">window.__tcfapi</code>
-                ) providers configured via{' '}
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">
-                  VITE_CMP_PROVIDER
-                </code>{' '}
-                /{' '}
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">
-                  VITE_CMP_SCRIPT_URL
-                </code>
-                . This local panel does not itself serve a TCF{' '}
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">TCString</code>; before enabling AdSense in EEA/UK/CH, the operator must activate and verify a provider listed on Google&apos;s certified CMP registry.
+                Technical note: This local browser panel stores preferences in{' '}
+                <code className="bg-white px-1 rounded border border-[#E2E8F0]">pdfquick_consent_v1</code>{' '}
+                and updates Google Consent Mode v2 in-memory defaults; it is{' '}
+                <strong className="text-[#0F172A]">not</strong> an external IAB TCF v2.2 CMP and does not emit a{' '}
+                <code className="bg-white px-1 rounded border border-[#E2E8F0]">TCString</code>.
+                {monetag.isConfigured && !monetag.requireConsent
+                  ? ' Because Monetag is currently configured to load automatically without prior consent, only clicking "Deny All Ad & Analytics Storage" keeps Monetag disabled in this browser; clicking "Reset Default" removes that opt-out and allows automatic Monetag loading again.'
+                  : ''}
               </p>
             </div>
           </section>

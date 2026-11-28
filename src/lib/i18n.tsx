@@ -79,7 +79,7 @@ export const translations = {
     // Homepage Sections
     'home.toolkitEyebrow': 'Complete PDF & Banking Suite',
     'home.toolkitTitle': '15 Specialized Browser Tools',
-    'home.toolkitSubtitle': 'Organized into Documents, Editing, Protection & Optimization, and Conversion — every operation runs 100% locally.',
+    'home.toolkitSubtitle': '13 Core PDF Tools plus 2 Financial PDF Workflows (Form Filler & Privacy Redaction) — every operation runs 100% locally.',
     'home.launchTool': 'Open tool',
     'home.capabilitiesEyebrow': 'Visual Workflow Overview',
     'home.capabilitiesTitle': 'Designed for Speed, Precision & Document Safety',
@@ -110,7 +110,7 @@ export const translations = {
     'home.faq3Q': 'What languages and page sizes are supported?',
     'home.faq3A': 'The full interface supports English, Arabic (RTL), Spanish, and French, and PDF generators support US Letter, ISO A4, Legal, and custom Fit-to-Image dimensions.',
     'home.faq4Q': 'Is PDFQuick free without sign-ups or watermarks?',
-    'home.faq4A': 'Yes. All 15 PDF and financial helper tools execute without login walls, file limits beyond your device RAM, or forced promotional watermarks.',
+    'home.faq4A': 'Yes. All 15 specialized browser tools—13 Core PDF Tools and 2 Financial PDF Workflows—execute without login walls, file limits beyond your device RAM, or forced promotional watermarks.',
 
     // Tool Layout Sections
     'toolLayout.howTo': 'How to Use {tool}',
@@ -125,10 +125,12 @@ export const translations = {
     'tools.searchClear': 'Clear search',
     'tools.noResults': 'No tools matched your search. Try keywords like "merge", "rotate", "watermark", or "compress".',
     'tools.cat.all': 'All Tools',
+    'tools.cat.core': 'Core PDF Tools',
     'tools.cat.organize': 'Organize',
     'tools.cat.optimize': 'Optimize',
     'tools.cat.convert': 'Convert',
     'tools.cat.edit': 'Edit & Stamp',
+    'tools.cat.financial': 'Financial PDF Workflows',
     'tools.cat.banking': 'Banking & Finance',
 
     // Catalog Metadata Translations
@@ -395,7 +397,7 @@ export const translations = {
 
     'home.toolkitEyebrow': 'Suite completa PDF y Finanzas',
     'home.toolkitTitle': '15 herramientas especializadas en el navegador',
-    'home.toolkitSubtitle': 'Organizadas en Documentos, Edición, Protección y Optimización, y Conversión — ejecución 100% local.',
+    'home.toolkitSubtitle': '13 herramientas PDF principales más 2 flujos financieros PDF (Rellenador de Formularios y Censura de Privacidad) — ejecución 100% local.',
     'home.launchTool': 'Abrir herramienta',
     'home.capabilitiesEyebrow': 'Flujo de trabajo visual',
     'home.capabilitiesTitle': 'Diseñado para velocidad, precisión y seguridad documental',
@@ -426,7 +428,7 @@ export const translations = {
     'home.faq3Q': '¿Qué idiomas y tamaños de papel admite?',
     'home.faq3A': 'Admite inglés, árabe (RTL), español y francés, además de formatos US Letter, ISO A4 y Legal.',
     'home.faq4Q': '¿Es gratuito y sin marcas de agua?',
-    'home.faq4A': 'Sí. Las 15 herramientas funcionan gratis sin registro ni marcas de agua forzadas.',
+    'home.faq4A': 'Sí. Las 15 herramientas especializadas (13 herramientas PDF principales y 2 flujos financieros) funcionan gratis sin registro ni marcas de agua forzadas.',
 
     'toolLayout.howTo': 'Cómo usar {tool}',
     'toolLayout.techTitle': 'Especificaciones técnicas y ejecución local',
@@ -439,10 +441,12 @@ export const translations = {
     'tools.searchClear': 'Limpiar búsqueda',
     'tools.noResults': 'Ninguna herramienta coincide con tu búsqueda. Prueba con "rotar", "eliminar", "numerar" o "marca de agua".',
     'tools.cat.all': 'Todas',
+    'tools.cat.core': 'Herramientas PDF principales',
     'tools.cat.organize': 'Organizar',
     'tools.cat.optimize': 'Optimizar',
     'tools.cat.convert': 'Convertir',
     'tools.cat.edit': 'Editar y Sellar',
+    'tools.cat.financial': 'Flujos financieros PDF',
     'tools.cat.banking': 'Banca y Finanzas',
 
     'tool.meta.merge-pdf.name': 'Unir PDF',
@@ -700,7 +704,7 @@ export const translations = {
 
     'home.toolkitEyebrow': 'Suite complète PDF et Finance',
     'home.toolkitTitle': '15 outils spécialisés dans le navigateur',
-    'home.toolkitSubtitle': 'Organisés en Documents, Édition, Protection et Conversion — tout s’exécute localement.',
+    'home.toolkitSubtitle': '13 outils PDF principaux plus 2 workflows financiers PDF (Formulaires & Biffure privée) — exécution 100% locale.',
     'home.launchTool': 'Ouvrir l’outil',
     'home.capabilitiesEyebrow': 'Vue d’ensemble visuelle',
     'home.capabilitiesTitle': 'Conçu pour la vitesse, la précision et la sécurité',
@@ -731,7 +735,7 @@ export const translations = {
     'home.faq3Q': 'Quelles langues et formats de papier sont pris en charge ?',
     'home.faq3A': 'L’interface prend en charge l’anglais, l’arabe (RTL), l’espagnol et le français, avec formats US Letter, A4 et Legal.',
     'home.faq4Q': 'Est-ce gratuit et sans filigrane imposé ?',
-    'home.faq4A': 'Oui. Les 15 outils sont gratuits sans compte et sans filigrane publicitaire.',
+    'home.faq4A': 'Oui. Les 15 outils spécialisés (13 outils PDF principaux et 2 workflows financiers) sont gratuits sans compte et sans filigrane publicitaire.',
 
     'toolLayout.howTo': 'Comment utiliser {tool}',
     'toolLayout.techTitle': 'Spécifications techniques et exécution locale',
@@ -744,10 +748,12 @@ export const translations = {
     'tools.searchClear': 'Effacer la recherche',
     'tools.noResults': 'Aucun outil ne correspond à votre recherche. Essayez « pivoter », « supprimer », « filigrane » ou « fusionner ».',
     'tools.cat.all': 'Tous les outils',
+    'tools.cat.core': 'Outils PDF principaux',
     'tools.cat.organize': 'Organiser',
     'tools.cat.optimize': 'Optimiser',
     'tools.cat.convert': 'Convertir',
     'tools.cat.edit': 'Éditer & Tamponner',
+    'tools.cat.financial': 'Workflows financiers PDF',
     'tools.cat.banking': 'Banque & Finance',
 
     'tool.meta.merge-pdf.name': 'Fusionner PDF',
@@ -1004,8 +1010,8 @@ export const translations = {
     'home.quickDropPdfHint': 'ملف PDF جاهز — انقر على أي أداة بالأسفل لبدء العمل فوراً.',
 
     'home.toolkitEyebrow': 'مجموعة أدوات PDF والمالية المتكاملة',
-    'home.toolkitTitle': '15 أداة متخصصة داخل المتصفح',
-    'home.toolkitSubtitle': 'مرتبة في التنظيم، التحرير، الحماية والضغط، والتحويل — كل عملية تتم محلياً 100%.',
+    'home.toolkitTitle': '15 وظيفة متخصصة داخل المتصفح',
+    'home.toolkitSubtitle': '13 أداة PDF أساسية بالإضافة إلى مسارَي عمل ماليين (تعبئة النماذج وحذف البيانات الحساسة) — كل عملية تتم محلياً 100%.',
     'home.launchTool': 'فتح الأداة',
     'home.capabilitiesEyebrow': 'منظومة عمل متكاملة',
     'home.capabilitiesTitle': 'مصممة للسرعة والدقة وحماية المستندات الحساسة',
@@ -1036,7 +1042,7 @@ export const translations = {
     'home.faq3Q': 'ما اللغات ومقاسات الصفحات المدعومة؟',
     'home.faq3A': 'تدعم الواجهة العربية (RTL) والإنجليزية والإسبانية والفرنسية، وتدعم الأدوات مقاسات US Letter وA4 وLegal.',
     'home.faq4Q': 'هل الخدمة مجانية وبدون علامات مائية إجبارية؟',
-    'home.faq4A': 'نعم. جميع الأدوات الـ 15 مجانية بالكامل دون تسجيل حساب أو وضع شعارات إجبارية على ملفاتك.',
+    'home.faq4A': 'نعم. جميع الوظائف الـ 15 المتخصصة (13 أداة PDF أساسية + مسارَي العمل الماليين) مجانية بالكامل دون تسجيل حساب أو وضع شعارات إجبارية على ملفاتك.',
 
     'toolLayout.howTo': 'طريقة استخدام {tool}',
     'toolLayout.techTitle': 'المواصفات التقنية والمعالجة المحلية',
@@ -1049,10 +1055,12 @@ export const translations = {
     'tools.searchClear': 'مسح البحث',
     'tools.noResults': 'لم يتم العثور على أداة مطابقة لبحثك. جرّب كلمات مثل "تدوير" أو "حذف" أو "ترقيم" أو "علامة مائية".',
     'tools.cat.all': 'جميع الأدوات',
+    'tools.cat.core': 'أدوات PDF الأساسية',
     'tools.cat.organize': 'تنظيم',
     'tools.cat.optimize': 'تحسين',
     'tools.cat.convert': 'تحويل',
     'tools.cat.edit': 'تحرير وختم',
+    'tools.cat.financial': 'مسارات العمل المالية PDF',
     'tools.cat.banking': 'البنوك والمالية',
 
     'tool.meta.merge-pdf.name': 'دمج ملفات PDF',

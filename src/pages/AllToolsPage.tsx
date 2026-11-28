@@ -34,28 +34,102 @@ const TONE_ACCENTS: Record<ToolAccentTone, { borderHover: string; linkText: stri
   amber: { borderHover: 'hover:border-[#F59E0B]', linkText: 'text-[#D97706]', stripe: 'bg-[#F59E0B]' },
 };
 
+type ToolCardItem = Omit<ToolMeta, 'id'> & { id: string };
+
 export const AllToolsPage: React.FC = () => {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all' | 'banking'>('all');
+  const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all' | 'financial' | 'banking'>('all');
+
+  const financialWorkflowTools: ToolCardItem[] = [
+    {
+      id: 'financial-pdf-form-filler',
+      name: t('banking.formFillerTitle'),
+      shortDescription: t('banking.formFillerDesc'),
+      tagline: t('banking.formFillerDesc'),
+      iconName: 'FormFiller',
+      path: '/banking/financial-pdf-form-filler',
+      category: 'edit',
+      acceptTypes: 'US Letter / ISO A4 PDF Output',
+      supportsMultiple: false,
+      metaTitle: 'Financial PDF Form Filler – PDFQuick',
+      metaDescription: t('banking.formFillerDesc'),
+      schemaType: 'WebApplication',
+      keywords: [
+        'form filler',
+        'financial pdf form filler',
+        'personal financial',
+        'income and expense',
+        'monthly budget',
+        'business financial',
+        'beneficiary',
+        'worksheet',
+        'us letter',
+        'a4',
+      ],
+    },
+    {
+      id: 'financial-document-privacy',
+      name: t('banking.privacyTitle'),
+      shortDescription: t('banking.privacyDesc'),
+      tagline: t('banking.privacyDesc'),
+      iconName: 'PrivacyRedact',
+      path: '/banking/financial-document-privacy',
+      category: 'edit',
+      acceptTypes: 'application/pdf,.pdf',
+      supportsMultiple: false,
+      metaTitle: 'Financial Document Privacy & Redaction – PDFQuick',
+      metaDescription: t('banking.privacyDesc'),
+      schemaType: 'WebApplication',
+      keywords: [
+        'privacy redaction',
+        'financial document privacy',
+        'redact pdf',
+        'true redaction',
+        'scrub metadata',
+        'xmp',
+        'account number',
+        'ssn',
+      ],
+    },
+  ];
+
+  const totalUnifiedToolsCount = TOOLS.length + financialWorkflowTools.length;
 
   const filteredTools =
-    activeCategory === 'banking' ? [] : searchTools(searchQuery, activeCategory);
+    activeCategory === 'banking' || activeCategory === 'financial'
+      ? []
+      : searchTools(searchQuery, activeCategory);
   const organizeTools = filteredTools.filter((item) => item.category === 'organize');
   const optimizeTools = filteredTools.filter((item) => item.category === 'optimize');
   const convertTools = filteredTools.filter((item) => item.category === 'convert');
   const editTools = filteredTools.filter((item) => item.category === 'edit');
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredFinancialWorkflows =
+    activeCategory === 'all' || activeCategory === 'financial'
+      ? financialWorkflowTools.filter((item) => {
+          if (!normalizedQuery) return true;
+          const haystack = [item.name, item.shortDescription, ...item.keywords]
+            .join(' ')
+            .toLowerCase();
+          return normalizedQuery.split(/\s+/).every((term) => haystack.includes(term));
+        })
+      : [];
+
   const matchedBankingServices: BankingServiceMeta[] =
     activeCategory === 'banking'
       ? searchBankingServices(searchQuery)
-      : activeCategory === 'all' && searchQuery.trim().length > 0
-        ? searchBankingServices(searchQuery)
+      : activeCategory === 'all' && normalizedQuery.length > 0
+        ? searchBankingServices(searchQuery).filter(
+            (svc) =>
+              svc.id !== 'financial-pdf-form-filler' &&
+              svc.id !== 'financial-document-privacy'
+          )
         : [];
 
-  const categories: { id: ToolCategory | 'all' | 'banking'; label: string; count: number }[] = [
-    { id: 'all', label: t('tools.cat.all'), count: TOOLS.length },
-    { id: 'banking', label: t('tools.cat.banking'), count: BANKING_SERVICES.length },
+  const categories: { id: ToolCategory | 'all' | 'financial' | 'banking'; label: string; count: number }[] = [
+    { id: 'all', label: t('tools.cat.all'), count: totalUnifiedToolsCount },
     {
       id: 'organize',
       label: t('tools.cat.organize'),
@@ -76,9 +150,15 @@ export const AllToolsPage: React.FC = () => {
       label: t('tools.cat.convert'),
       count: TOOLS.filter((i) => i.category === 'convert').length,
     },
+    {
+      id: 'financial',
+      label: t('tools.cat.financial'),
+      count: financialWorkflowTools.length,
+    },
+    { id: 'banking', label: t('tools.cat.banking'), count: BANKING_SERVICES.length },
   ];
 
-  const renderCategorySection = (title: string, items: ToolMeta[], accentColor: string) => {
+  const renderCategorySection = (title: string, items: ToolCardItem[], accentColor: string) => {
     if (items.length === 0) return null;
     return (
       <div className="mb-12">
@@ -90,7 +170,7 @@ export const AllToolsPage: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {items.map((tool) => {
-            const localized = getLocalizedToolMeta(tool, t);
+            const localized = getLocalizedToolMeta(tool as ToolMeta, t);
             const tone = getToolAccentTone(tool.iconName);
             const accent = TONE_ACCENTS[tone];
             return (
@@ -138,10 +218,10 @@ export const AllToolsPage: React.FC = () => {
       {
         '@type': 'CollectionPage',
         '@id': `${baseUrl}/tools#webpage`,
-        name: 'All 13 PDF Tools – Merge, Compress, OCR, Unlock & Edit PDFs Free | PDFQuick',
+        name: 'All 15 PDF Tools – 13 Core PDF Tools & 2 Financial Workflows | PDFQuick',
         url: `${baseUrl}/tools`,
         description:
-          'Explore all 13 free in-browser PDF tools: Merge, Split, Compress, OCR PDF, Edit PDF Metadata, Unlock PDF, Rotate, Delete Pages, Reorder, Images to PDF, PDF to Images, Page Numbers, and Watermark PDF.',
+          'Explore all 15 free in-browser tools: 13 Core PDF Tools (Merge, Split, Compress, OCR, Edit Metadata, Unlock, Rotate, Delete, Reorder, Convert, Page Numbers, Watermark) plus 2 Financial PDF Workflows (Form Filler & Privacy Redaction).',
       },
       buildBreadcrumbSchema(
         [
@@ -156,8 +236,8 @@ export const AllToolsPage: React.FC = () => {
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title="All 13 PDF Tools – Merge, Compress, OCR, Unlock & Edit PDFs Free | PDFQuick"
-        description="Explore all 13 free in-browser PDF tools: Merge, Split, Compress, OCR PDF, Edit PDF Metadata, Unlock PDF, Rotate, Delete Pages, Reorder, Images to PDF, PDF to Images, Page Numbers, and Watermark PDF."
+        title="All 15 PDF Tools – 13 Core PDF Tools & 2 Financial Workflows | PDFQuick"
+        description="Explore all 15 free in-browser tools: 13 Core PDF Tools (Merge, Split, Compress, OCR, Edit Metadata, Unlock, Rotate, Delete, Reorder, Convert, Page Numbers, Watermark) plus 2 Financial PDF Workflows (Form Filler & Privacy Redaction)."
         path="/tools"
         schema={schema}
       />
@@ -226,7 +306,7 @@ export const AllToolsPage: React.FC = () => {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-        {filteredTools.length === 0 && matchedBankingServices.length === 0 ? (
+        {filteredTools.length === 0 && filteredFinancialWorkflows.length === 0 && matchedBankingServices.length === 0 ? (
           <div className="pq-card p-10 text-center max-w-xl mx-auto mb-12">
             <EmptySearchIllustration className="mb-4" />
             <p className="text-sm text-[#64748B] mb-4">{t('tools.noResults')}</p>
@@ -360,17 +440,18 @@ export const AllToolsPage: React.FC = () => {
             {renderCategorySection(t('tools.cat.edit'), editTools, 'text-[#7C3AED]')}
             {renderCategorySection(t('tools.cat.optimize'), optimizeTools, 'text-[#059669]')}
             {renderCategorySection(t('tools.cat.convert'), convertTools, 'text-[#D97706]')}
+            {renderCategorySection(t('tools.cat.financial'), filteredFinancialWorkflows, 'text-[#059669]')}
           </>
         )}
 
-        {/* Feature Comparison & Decision Matrix (All 13 Tools) */}
+        {/* Feature Comparison & Decision Matrix (All 15 Tools: 13 Core + 2 Financial Workflows) */}
         <section className="pq-card p-6 sm:p-8 my-10 text-start">
           <div className="mb-6">
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-2">
               PDFQuick Tool Comparison &amp; Technical Capabilities
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-              Compare all 13 client-side engines, supported US/UK paper geometries, and browser execution modes to choose the right utility:
+              Compare all 15 client-side tools (13 Core PDF Tools and 2 Financial PDF Workflows), supported US/UK paper geometries, and browser execution modes to choose the right utility:
             </p>
           </div>
 
@@ -619,6 +700,44 @@ export const AllToolsPage: React.FC = () => {
                   </td>
                   <td className="py-3.5 px-3.5">
                     Requires valid user/owner password if open-locked; supports AES-256/128 &amp; RC4.
+                  </td>
+                </tr>
+
+                <tr className="hover:bg-[#F8FAFC] transition-colors">
+                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
+                    <Link to="/banking/financial-pdf-form-filler" className="text-[#059669] hover:underline">
+                      Financial PDF Form Filler
+                    </Link>
+                  </td>
+                  <td className="py-3.5 px-3.5">
+                    Generating print-ready Personal Financial, Budget, Income, Business, and Beneficiary PDFs.
+                  </td>
+                  <td className="py-3.5 px-3.5 font-mono text-[11px]">5 Structured Schemas</td>
+                  <td className="py-3.5 px-3.5 font-mono text-[11px]">US Letter / A4 .pdf</td>
+                  <td className="py-3.5 px-3.5">
+                    Local pdf-lib form synthesis with live browser preview and USD helper totals.
+                  </td>
+                  <td className="py-3.5 px-3.5">
+                    Helper preparation worksheets only; not official bank or IRS forms.
+                  </td>
+                </tr>
+
+                <tr className="hover:bg-[#F8FAFC] transition-colors">
+                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
+                    <Link to="/banking/financial-document-privacy" className="text-[#7C3AED] hover:underline">
+                      Financial Document Privacy &amp; Redaction
+                    </Link>
+                  </td>
+                  <td className="py-3.5 px-3.5">
+                    Permanently blacking out account numbers, SSNs, or addresses and scrubbing Metadata/XMP.
+                  </td>
+                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single)</td>
+                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Flattened Redacted .pdf</td>
+                  <td className="py-3.5 px-3.5">
+                    Destructive pixel-flattened canvas burn-in + Info/XMP scrubbing with text verification.
+                  </td>
+                  <td className="py-3.5 px-3.5">
+                    Redacted pages become flattened raster images to eliminate hidden text layers.
                   </td>
                 </tr>
               </tbody>
