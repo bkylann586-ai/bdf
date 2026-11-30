@@ -236,8 +236,8 @@ export const AllToolsPage: React.FC = () => {
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title="All 15 PDF Tools – 13 Core PDF Tools & 2 Financial Workflows | PDFQuick"
-        description="Explore all 15 free in-browser tools: 13 Core PDF Tools (Merge, Split, Compress, OCR, Edit Metadata, Unlock, Rotate, Delete, Reorder, Convert, Page Numbers, Watermark) plus 2 Financial PDF Workflows (Form Filler & Privacy Redaction)."
+        title="All 15 Free PDF Tools – Merge, Split, OCR | PDFQuick"
+        description="Explore all 15 free client-side PDF tools: 13 Core PDF Tools (Merge, Split, Compress, OCR, Unlock, Metadata, Convert) plus 2 Financial Workflows."
         path="/tools"
         schema={schema}
       />
@@ -305,7 +305,16 @@ export const AllToolsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        {/* Concise AEO Overview Card */}
+        <section className="pq-card p-5 sm:p-6 mb-8 text-start">
+          <h2 className="text-sm sm:text-base font-bold text-[#0F172A] mb-1.5">
+            Which Free Browser PDF Tool Should You Choose?
+          </h2>
+          <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            PDFQuick organizes 15 local-only tools into five clear workflows: Organize (<Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">Merge</Link>, <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">Split</Link>, <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">Rotate</Link>, Delete, Reorder), Edit (<Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">Page Numbers</Link>, <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">Watermark</Link>, <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">Metadata</Link>, <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">Unlock</Link>), Optimize (<Link to="/compress-pdf" className="text-[#059669] font-semibold hover:underline">Compress</Link>), Convert &amp; OCR (<Link to="/images-to-pdf" className="text-[#D97706] font-semibold hover:underline">Images to PDF</Link>, <Link to="/pdf-to-images" className="text-[#D97706] font-semibold hover:underline">PDF to Images</Link>, <Link to="/ocr-pdf" className="text-[#D97706] font-semibold hover:underline">OCR PDF</Link>), and 2 Financial Workflows (<Link to="/banking/financial-pdf-form-filler" className="text-[#059669] font-semibold hover:underline">Form Filler</Link> &amp; <Link to="/banking/financial-document-privacy" className="text-[#7C3AED] font-semibold hover:underline">Privacy Redaction</Link>).
+          </p>
+        </section>
         {filteredTools.length === 0 && filteredFinancialWorkflows.length === 0 && matchedBankingServices.length === 0 ? (
           <div className="pq-card p-10 text-center max-w-xl mx-auto mb-12">
             <EmptySearchIllustration className="mb-4" />
@@ -451,7 +460,7 @@ export const AllToolsPage: React.FC = () => {
               PDFQuick Tool Comparison &amp; Technical Capabilities
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-              Compare all 15 client-side tools (13 Core PDF Tools and 2 Financial PDF Workflows), supported US/UK paper geometries, and browser execution modes to choose the right utility:
+              Compare all 15 client-side tools (13 Core PDF Tools and 2 Financial PDF Workflows), supported US Letter &amp; UK/CA/AU A4 paper geometries, and browser execution modes:
             </p>
           </div>
 
@@ -753,18 +762,31 @@ export const AllToolsPage: React.FC = () => {
         {/* Practical Workflow & Decision Guides */}
         <section className="pq-card p-6 sm:p-8 my-10 text-start">
           <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-5">
-            Practical PDF Workflows for US, UK &amp; Global Teams
+            Practical PDF Workflows for US, UK, Canada &amp; Australia Teams
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs sm:text-sm text-[#64748B] leading-relaxed">
             <div className="p-5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
               <h3 className="font-bold text-[#0F172A] text-sm mb-2">
-                US Letter, UK A4 &amp; Court Packet Assembly
+                US Letter, A4 &amp; Court Packet Assembly
               </h3>
               <p>
-                Assemble loose scans with <strong className="text-[#0F172A]">Merge PDF</strong>, fix sideways forms with{' '}
-                <strong className="text-[#0F172A]">Rotate PDF</strong>, strip blank separator sheets via{' '}
-                <strong className="text-[#0F172A]">Delete PDF Pages</strong>, and apply court-ready headers or footers with{' '}
-                <strong className="text-[#0F172A]">Add Page Numbers</strong> before filing.
+                Assemble loose scans with{' '}
+                <Link to="/merge-pdf" className="font-bold text-[#2563EB] hover:underline">
+                  Merge PDF
+                </Link>
+                , fix sideways forms with{' '}
+                <Link to="/rotate-pdf" className="font-bold text-[#2563EB] hover:underline">
+                  Rotate PDF
+                </Link>
+                , strip blank separator sheets via{' '}
+                <Link to="/delete-pdf-pages" className="font-bold text-[#2563EB] hover:underline">
+                  Delete PDF Pages
+                </Link>
+                , and apply court-ready headers or footers with{' '}
+                <Link to="/add-page-numbers" className="font-bold text-[#7C3AED] hover:underline">
+                  Add Page Numbers
+                </Link>{' '}
+                before filing.
               </p>
             </div>
 
@@ -774,7 +796,14 @@ export const AllToolsPage: React.FC = () => {
               </h3>
               <p>
                 Before circulating contracts, financial statements, or board decks externally, apply a{' '}
-                <strong className="text-[#0F172A]">Watermark PDF</strong> overlay (&ldquo;CONFIDENTIAL&rdquo; or &ldquo;DRAFT&rdquo;) in your browser so sensitive unencrypted copies never pass through remote APIs.
+                <Link to="/watermark-pdf" className="font-bold text-[#7C3AED] hover:underline">
+                  Watermark PDF
+                </Link>{' '}
+                overlay (&ldquo;CONFIDENTIAL&rdquo; or &ldquo;DRAFT&rdquo;) or black out private account numbers via{' '}
+                <Link to="/banking/financial-document-privacy" className="font-bold text-[#7C3AED] hover:underline">
+                  PDF Redaction
+                </Link>{' '}
+                so sensitive copies never pass through remote servers.
               </p>
             </div>
 
@@ -784,8 +813,18 @@ export const AllToolsPage: React.FC = () => {
               </h3>
               <p>
                 Fix backward batch-feeder scans with one-click reversal in{' '}
-                <strong className="text-[#0F172A]">Reorder PDF Pages</strong>, then shrink scanned images with{' '}
-                <strong className="text-[#0F172A]">Compress PDF</strong> to fit email limits and government portal upload caps.
+                <Link to="/reorder-pdf-pages" className="font-bold text-[#2563EB] hover:underline">
+                  Reorder PDF Pages
+                </Link>
+                , make scanned text searchable with{' '}
+                <Link to="/ocr-pdf" className="font-bold text-[#D97706] hover:underline">
+                  OCR PDF
+                </Link>
+                , then shrink scanned images with{' '}
+                <Link to="/compress-pdf" className="font-bold text-[#059669] hover:underline">
+                  Compress PDF
+                </Link>{' '}
+                to fit email limits and government portal upload caps.
               </p>
             </div>
           </div>

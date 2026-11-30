@@ -365,6 +365,7 @@ export const PdfToImagesTool: React.FC = () => {
                 <img
                   src={previewUrls[`${singleFileId}:${img.pageNumber}`]}
                   alt={`Page ${img.pageNumber}`}
+                  decoding="async"
                   className="max-w-full max-h-full object-contain"
                 />
               </div>

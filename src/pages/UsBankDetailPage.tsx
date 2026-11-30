@@ -37,6 +37,8 @@ export const UsBankDetailPage: React.FC<UsBankDetailPageProps> = ({ bankSlug }) 
         '@id': `${baseUrl}${guide.path}#webpage`,
         name: guide.metaTitle,
         url: `${baseUrl}${guide.path}`,
+        inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        publisher: { '@id': `${baseUrl}/#organization` },
         description: guide.metaDescription,
       },
       buildBreadcrumbSchema(
@@ -89,6 +91,23 @@ export const UsBankDetailPage: React.FC<UsBankDetailPageProps> = ({ bankSlug }) 
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-start">
+        {/* Direct Answer Summary (AEO / GEO) */}
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 mb-6 shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
+          <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mb-2">
+            How Do You Organize {guide.bankName} PDF Statements Privately?
+          </h2>
+          <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-3">
+            Download your monthly {guide.bankName} statement PDFs to your device, then process them locally in browser RAM using PDFQuick Merge PDF, Split PDF, Compress PDF, or Financial Document Privacy Redaction—with zero bank credentials, zero cloud uploads, and zero modifications to underlying ledger numbers.
+          </p>
+          <Link
+            to="/banking/financial-document-privacy"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#7C3AED] hover:underline"
+          >
+            <span>Remove Account Numbers Safely Offline (PDF Redaction)</span>
+            <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+          </Link>
+        </section>
+
         {/* Independent Legal Notice */}
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 mb-8 flex items-start gap-3">
           <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
@@ -102,7 +121,7 @@ export const UsBankDetailPage: React.FC<UsBankDetailPageProps> = ({ bankSlug }) 
               <Landmark className="w-4 h-4" />
             </div>
             <h2 className="text-lg font-bold text-[#102A56]">
-              Common {guide.bankName} Statement PDF Tasks
+              What Are the Most Common {guide.bankName} Statement PDF Tasks?
             </h2>
           </div>
           <ul className="space-y-3 text-xs sm:text-sm text-[#64748B]">
@@ -152,7 +171,7 @@ export const UsBankDetailPage: React.FC<UsBankDetailPageProps> = ({ bankSlug }) 
         {/* Viewer Permission / Locked Statement Guidance */}
         <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-8 shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
           <h2 className="text-base sm:text-lg font-bold text-[#102A56] mb-2">
-            Handling Permission-Locked {guide.bankName} PDFs Safely
+            How Should You Handle Permission-Locked {guide.bankName} PDFs?
           </h2>
           <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
             {guide.viewerUnlockTip}

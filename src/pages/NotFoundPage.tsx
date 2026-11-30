@@ -13,7 +13,7 @@ export const NotFoundPage: React.FC = () => {
     <div className="flex-1 bg-pq-hero py-16 sm:py-24">
       <SeoMeta
         title="Page Not Found (404) | PDFQuick"
-        description="The page you requested could not be found. Return to PDFQuick home or select one of our free online PDF tools."
+        description="The page you requested could not be found. Return to PDFQuick home or select one of our 15 free browser PDF and financial document tools."
         path="/404"
         noindex={true}
       />

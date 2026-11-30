@@ -1,5 +1,11 @@
 import React, { useEffect } from 'react';
-import { ToolLayout } from '../components/ToolLayout';
+import {
+  ToolLayout,
+  ToolUseCase,
+  ToolSpecsSummary,
+  ToolTroubleshootingItem,
+  ExtraRelatedToolLink,
+} from '../components/ToolLayout';
 import { EditPdfMetadataTool } from '../components/tools/EditPdfMetadataTool';
 import { getToolById } from '../lib/toolsCatalog';
 import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
@@ -83,12 +89,86 @@ export const EditPdfMetadataPage: React.FC = () => {
     },
   ];
 
+  const useCases: ToolUseCase[] = [
+    {
+      region: 'US',
+      title: 'Clean Author & Computer Names Before Sharing Proposals',
+      description: 'Strip internal employee usernames, Word draft titles, and Creation Dates from US client proposals and court exhibits before publishing.',
+    },
+    {
+      region: 'UK',
+      title: 'UK GDPR Privacy Hygiene & Browser Tab Titles',
+      description: 'Set clean Document Titles with DisplayDocTitle enabled so Chrome and Edge tabs show your report name instead of raw filenames.',
+    },
+    {
+      region: 'Canada',
+      title: 'Standardize Academic & Bilingual Repository PDFs',
+      description: 'Update Subject, Keywords, and Author properties for Canadian library, institutional, or government portal indexing.',
+    },
+    {
+      region: 'Australia',
+      title: 'Remove Stale Creator Tags on Tender Submissions',
+      description: 'Clear legacy Producer strings and embedded XMP XML metadata locally without altering vector pages or digital typography.',
+    },
+  ];
+
+  const specsSummary: ToolSpecsSummary = {
+    supportedInputs: 'Single unencrypted .pdf document.',
+    sizeAndMemoryLimit: 'Up to 250 MB; lossless Info dictionary + optional XMP scrub.',
+    privacyGuarantee: '100% browser RAM—original metadata and pages stay strictly offline.',
+  };
+
+  const troubleshooting: ToolTroubleshootingItem[] = [
+    {
+      mistake: 'Mistake: Updating Title/Author while leaving a stale embedded XMP XML packet intact',
+      fix: 'Fix: Keep "Remove XMP metadata stream" enabled so macOS Finder, Windows Explorer, and Acrobat read your new Info dictionary instead of old XML.',
+    },
+    {
+      mistake: 'Mistake: Expecting metadata clearing to hide text printed visibly inside the pages',
+      fix: 'Fix: Metadata only covers document properties. To remove visible names or account numbers on pages, use Redact Sensitive PDF Info.',
+    },
+    {
+      mistake: 'Mistake: Browser tab still shows filename.pdf instead of your Document Title',
+      fix: 'Fix: Enable the ViewerPreferences DisplayDocTitle toggle before clicking Save PDF Metadata.',
+    },
+  ];
+
+  const extraRelatedTools: ExtraRelatedToolLink[] = [
+    {
+      id: 'financial-document-privacy',
+      name: 'Redact Sensitive PDF Info',
+      shortDescription: 'Black out visible sensitive areas + deep scrub Metadata, XMP & annotations.',
+      path: '/banking/financial-document-privacy',
+      iconName: 'PrivacyRedact',
+    },
+  ];
+
+  const capabilities = {
+    canDo: [
+      'Inspect and modify PDF Title, Author, Subject, Keywords, Creator, Producer, Creation & Mod Dates',
+      'Strip stale embedded XMP XML metadata packets so desktop viewers show updated Info fields',
+      'Toggle ViewerPreferences DisplayDocTitle so browser tabs display Title instead of raw filename',
+    ],
+    limitations: [
+      'Edits document metadata dictionaries only—does not redact visible text printed inside page bodies',
+      'Processes one unencrypted PDF at a time up to 250 MB inside browser RAM',
+      'Encrypted files must be decrypted locally via Unlock PDF before metadata can be rewritten',
+    ],
+  };
+
   return (
     <ToolLayout
       tool={tool}
       howToSteps={howToSteps}
       technicalDetails={technicalDetails}
       faqs={EDIT_METADATA_FAQS}
+      useCases={useCases}
+      specsSummary={specsSummary}
+      capabilities={capabilities}
+      troubleshooting={troubleshooting}
+      extraRelatedTools={extraRelatedTools}
+      directAnswerHeading="How Do You Edit or Remove PDF Metadata Online Without Uploading?"
+      directAnswer="Open PDFQuick Edit PDF Metadata, load an unencrypted PDF to inspect its current Info and XMP properties, edit or clear Title, Author, Subject, Keywords, and Creation Date (with optional XMP cleanup), and save. All catalog metadata updates execute strictly inside browser RAM."
       technicalIntro="PDFQuick inspects and updates PDF document metadata directly inside browser memory using pdf-lib:"
     >
       <EditPdfMetadataTool />

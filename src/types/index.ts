@@ -18,6 +18,8 @@ export type ToolCategory = 'organize' | 'optimize' | 'convert' | 'edit';
 export interface ToolMeta {
   id: ToolId;
   name: string;
+  seoH1?: string;
+  primaryKeyword?: string;
   shortDescription: string;
   tagline: string;
   iconName: string;

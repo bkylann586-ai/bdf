@@ -36,7 +36,7 @@ export const DmcaPage: React.FC = () => {
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title="Copyright & DMCA Policy – Intellectual Property | PDFQuick"
+        title="Copyright and DMCA Policy – Legal Notice | PDFQuick"
         description="Copyright and intellectual property information for PDFQuick. Learn about our client-side processing model and how to submit intellectual property notices."
         path="/dmca"
         schema={schema}

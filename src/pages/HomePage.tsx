@@ -286,13 +286,21 @@ export const HomePage: React.FC = () => {
     '@graph': [
       buildOrganizationSchema(baseUrl),
       {
+        '@type': 'WebSite',
+        '@id': `${homeUrl}#website`,
+        name: 'PDFQuick',
+        url: homeUrl,
+        publisher: { '@id': `${baseUrl}/#organization` },
+        inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU', 'ar', 'es', 'fr'],
+      },
+      {
         '@type': 'WebApplication',
         '@id': `${homeUrl}#webapp`,
         name: 'PDFQuick',
         url: homeUrl,
         publisher: { '@id': `${baseUrl}/#organization` },
         description:
-          'Free, private online PDF tools for US, UK, and international users. Merge, split, compress, OCR scanned PDFs, edit PDF metadata, rotate, delete pages, reorder, number pages, watermark, and convert PDF documents locally in your browser.',
+          'Free browser PDF tools for US, UK, Canada, and Australia users. Merge, split, compress, OCR scanned PDFs, redact sensitive information, edit metadata, unlock, rotate, number pages, watermark, and convert PDFs locally.',
         applicationCategory: 'UtilityApplication',
         operatingSystem: 'All web browsers',
         offers: {
@@ -309,8 +317,8 @@ export const HomePage: React.FC = () => {
   return (
     <div className="flex-1 bg-white">
       <SeoMeta
-        title="PDFQuick – 15 Free PDF Tools (13 Core + 2 Financial Workflows)"
-        description="15 free in-browser PDF tools with zero server uploads: 13 Core PDF Tools (Merge, Split, Compress, OCR, Metadata, Unlock, Rotate, Watermark, Convert) plus 2 Financial PDF Workflows (Form Filler & Privacy Redaction)."
+        title="PDFQuick – Free Private PDF Tools Online (No Uploads)"
+        description="Use 15 free browser PDF tools with zero uploads: Merge, Split, Compress, OCR, Unlock, Convert, and Redact PDFs locally on US Letter & A4 pages."
         path="/"
         schema={schema}
         faqs={HOME_FAQS}
@@ -559,8 +567,36 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      {/* Direct Answer & High-Intent Workflow Links (AEO / GEO) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 text-start flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="max-w-3xl">
+            <h2 className="text-sm sm:text-base font-bold text-[#0F172A] mb-1">
+              What Is PDFQuick &amp; How Does Browser-Only PDF Processing Work?
+            </h2>
+            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+              PDFQuick provides 15 free client-side PDF tools (13 Core PDF Tools plus 2 Financial Workflows) that run directly inside your browser using JavaScript, pdf-lib, PDF.js, Tesseract.js WASM, and qpdf WASM—so tax returns, bank statements, and legal filings stay in local device RAM up to 250 MB per file without server uploads.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold shrink-0">
+            <Link to="/compress-pdf" className="text-[#2563EB] hover:underline">
+              Compress PDF →
+            </Link>
+            <Link to="/ocr-pdf" className="text-[#2563EB] hover:underline">
+              OCR PDF →
+            </Link>
+            <Link to="/unlock-pdf" className="text-[#2563EB] hover:underline">
+              Unlock PDF →
+            </Link>
+            <Link to="/banking/financial-document-privacy" className="text-[#7C3AED] hover:underline">
+              Redact PDF →
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Complete In-Browser PDF Toolkit Discovery */}
-      <section id="toolkit" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="toolkit" className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-7">
           <div className="max-w-2xl text-start">
             <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1.5">
@@ -1034,6 +1070,69 @@ export const HomePage: React.FC = () => {
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
                 No fake user counts, no marketing hyperbole, and no bogus claims of guaranteed compression. We provide accurate byte breakdowns and transparent limitations.
               </p>
+            </div>
+          </div>
+
+          {/* International Paper Standards & Regional Document Workflows (US / UK / CA / AU) */}
+          <div className="mt-10 pq-card p-6 sm:p-8 text-start">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 className="text-lg font-bold text-[#0F172A]">
+                  Built for US, UK, Canada &amp; Australia Paper &amp; Portal Standards
+                </h3>
+                <p className="text-xs sm:text-sm text-[#64748B]">
+                  Process US Letter (8.5 × 11 in), Legal, and UK/Canada/Australia ISO A4 documents locally without uploading sensitive tax, immigration, or banking records.
+                </p>
+              </div>
+              <Link
+                to="/banking/financial-document-privacy"
+                className="text-xs font-semibold text-[#7C3AED] hover:underline shrink-0 inline-flex items-center gap-1"
+              >
+                <span>Redact Sensitive Information in PDF</span>
+                <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] mb-2">
+                  United States
+                </span>
+                <p className="font-bold text-[#0F172A] mb-1">US Letter, IRS &amp; Mortgage Packets</p>
+                <p className="text-[#64748B] leading-relaxed">
+                  Combine 60-day checking statements, convert smartphone receipts to 8.5 × 11 in PDFs, and redact SSNs offline before lender review.
+                </p>
+              </div>
+
+              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] mb-2">
+                  United Kingdom
+                </span>
+                <p className="font-bold text-[#0F172A] mb-1">UK A4, HMRC &amp; Solicitor Bundles</p>
+                <p className="text-[#64748B] leading-relaxed">
+                  Paginate A4 court bundles, stamp &ldquo;CONFIDENTIAL&rdquo; watermarks on drafts, and shrink PDFs for UK e-filing upload limits.
+                </p>
+              </div>
+
+              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] mb-2">
+                  Canada
+                </span>
+                <p className="font-bold text-[#0F172A] mb-1">CRA, IRCC &amp; Bilingual Docs</p>
+                <p className="text-[#64748B] leading-relaxed">
+                  Compress multi-page scans for IRCC Secure Accounts (4 MB per file) or IRCC Web Forms (2 MB), unlock password-protected tax slips, and use English or French UI.
+                </p>
+              </div>
+
+              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] mb-2">
+                  Australia
+                </span>
+                <p className="font-bold text-[#0F172A] mb-1">ATO, myGov &amp; Visa Applications</p>
+                <p className="text-[#64748B] leading-relaxed">
+                  Merge A4 certified IDs with proof-of-address PDFs, OCR scanned invoices into searchable text, and strip metadata locally.
+                </p>
+              </div>
             </div>
           </div>
         </div>

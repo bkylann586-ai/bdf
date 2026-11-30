@@ -242,7 +242,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
               e.stopPropagation();
               onSampleRequested();
             }}
-            className="inline-flex items-center gap-2 text-xs text-[#0F172A] hover:text-[#2563EB] font-semibold bg-[#F8FAFC] hover:bg-[#EFF6FF] px-4 min-h-[40px] rounded-xl border border-[#E2E8F0] hover:border-[#2563EB]/40 transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 text-xs text-[#0F172A] hover:text-[#2563EB] font-semibold bg-[#F8FAFC] hover:bg-[#EFF6FF] px-4 py-2 min-h-[40px] max-w-full rounded-xl border border-[#E2E8F0] hover:border-[#2563EB]/40 transition-colors whitespace-normal text-center leading-snug cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" />
             <span>{displaySampleLabel}</span>

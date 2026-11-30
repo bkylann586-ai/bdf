@@ -1,5 +1,11 @@
 import React, { useEffect } from 'react';
-import { ToolLayout } from '../components/ToolLayout';
+import {
+  ToolLayout,
+  ToolUseCase,
+  ToolSpecsSummary,
+  ToolTroubleshootingItem,
+  ExtraRelatedToolLink,
+} from '../components/ToolLayout';
 import { UnlockPdfTool } from '../components/tools/UnlockPdfTool';
 import { getToolById } from '../lib/toolsCatalog';
 import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
@@ -83,12 +89,86 @@ export const UnlockPdfPage: React.FC = () => {
     },
   ];
 
+  const useCases: ToolUseCase[] = [
+    {
+      region: 'US',
+      title: 'Unlock Authorized US Bank, Payroll & 1099 PDFs',
+      description: 'Decrypt password-protected W-2s, brokerage PDFs, or statements using your valid password locally so you can merge or archive them safely.',
+    },
+    {
+      region: 'UK',
+      title: 'Remove Printing & Copying Locks on Payslips & P60s',
+      description: 'Clear owner permission restrictions from UK payroll or HMRC downloads locally in browser WebAssembly without uploading sensitive tax files.',
+    },
+    {
+      region: 'Canada',
+      title: 'Prepare T4, NOA & Insurance PDFs for Portal Uploads',
+      description: 'Many CRA or lender portals reject encrypted PDFs. Unlock authorized files locally first so portals and Merge PDF can read them cleanly.',
+    },
+    {
+      region: 'Australia',
+      title: 'Decrypt Superannuation & Utility Statements',
+      description: 'Remove open passwords from personal Australian financial statements using your password strictly in browser RAM—never transmitted online.',
+    },
+  ];
+
+  const specsSummary: ToolSpecsSummary = {
+    supportedInputs: 'Single encrypted .pdf (RC4-40, RC4-128, AES-128, AES-256).',
+    sizeAndMemoryLimit: 'Up to 250 MB; decrypted losslessly inside a qpdf WebAssembly worker.',
+    privacyGuarantee: 'Passwords and PDFs stay 100% in local RAM and are cleared on reset.',
+  };
+
+  const troubleshooting: ToolTroubleshootingItem[] = [
+    {
+      mistake: 'Mistake: Expecting a brute-force password cracker when the open password is unknown',
+      fix: 'Fix: PDFQuick only decrypts open-locked PDFs when you supply the valid user or owner password. Owner-only permission locks (like disabled printing) can be cleared directly.',
+    },
+    {
+      mistake: 'Mistake: Trailing space or wrong keyboard layout when entering a Unicode password',
+      fix: 'Fix: Double-check Caps Lock and trailing spaces, or test pasting the exact password from your password manager.',
+    },
+    {
+      mistake: 'Mistake: Leaving unlocked bank statements unredacted before sharing externally',
+      fix: 'Fix: Once decrypted, open Redact Sensitive PDF Info to black out sensitive numbers and scrub metadata before sending.',
+    },
+  ];
+
+  const extraRelatedTools: ExtraRelatedToolLink[] = [
+    {
+      id: 'financial-document-privacy',
+      name: 'Redact Sensitive PDF Info',
+      shortDescription: 'Black out account numbers & scrub Metadata/XMP after unlocking.',
+      path: '/banking/financial-document-privacy',
+      iconName: 'PrivacyRedact',
+    },
+  ];
+
+  const capabilities = {
+    canDo: [
+      'Decrypt RC4-40, RC4-128, AES-128, and AES-256 PDFs locally using a WebAssembly qpdf worker',
+      'Remove owner permission locks (disabled printing/copying) directly when no open password is set',
+      'Preserve lossless selectable vector text, fonts, annotations, bookmarks, and form layouts',
+    ],
+    limitations: [
+      'Does not crack or bypass unknown open (user) passwords—you must enter your valid authorized password',
+      'Does NOT re-encrypt or add passwords to PDFs (password protection/encryption is not currently offered)',
+      'Single-file browser RAM limit of 250 MB; password is cleared from memory immediately on reset',
+    ],
+  };
+
   return (
     <ToolLayout
       tool={tool}
       howToSteps={howToSteps}
       technicalDetails={technicalDetails}
       faqs={UNLOCK_PDF_FAQS}
+      useCases={useCases}
+      specsSummary={specsSummary}
+      capabilities={capabilities}
+      troubleshooting={troubleshooting}
+      extraRelatedTools={extraRelatedTools}
+      directAnswerHeading="How Can You Remove a PDF Password or Printing Lock Locally?"
+      directAnswer="Load an encrypted PDF into PDFQuick Unlock PDF, enter your valid user or owner password if open-locked (or click Unlock directly for owner-only printing/editing locks), and download a clean unrestricted PDF. Decryption runs 100% locally via qpdf WebAssembly inside your browser—neither passwords nor files ever leave your device."
       technicalIntro="PDFQuick removes password protection and usage restrictions strictly inside browser memory using WebAssembly:"
     >
       <UnlockPdfTool />

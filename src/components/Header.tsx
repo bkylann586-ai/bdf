@@ -86,6 +86,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                 <Link
                   key={link.href}
                   to={link.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0 py-1.5 border-b-2 ${
                     isActive
                       ? 'text-[#2563EB] border-[#2563EB]'
@@ -264,11 +265,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {navLinks.map((link) => {
-              const isActive = currentPath === link.href;
+              const isActive =
+                currentPath === link.href ||
+                (link.href === '/banking-finance' && currentPath.startsWith('/banking/'));
               return (
                 <Link
                   key={link.href}
                   to={link.href}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center px-3 min-h-[44px] rounded-xl text-sm font-semibold transition-colors ${
                     isActive
@@ -286,6 +290,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                 <Link
                   key={link.href}
                   to={link.href}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl text-sm font-medium transition-colors ${
                     isActive

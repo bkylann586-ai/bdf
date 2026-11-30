@@ -1,5 +1,11 @@
 import React, { useEffect } from 'react';
-import { ToolLayout } from '../components/ToolLayout';
+import {
+  ToolLayout,
+  ToolUseCase,
+  ToolSpecsSummary,
+  ToolTroubleshootingItem,
+  ExtraRelatedToolLink,
+} from '../components/ToolLayout';
 import { DeletePagesTool } from '../components/tools/DeletePagesTool';
 import { getToolById } from '../lib/toolsCatalog';
 import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
@@ -71,12 +77,86 @@ export const DeletePdfPagesPage: React.FC = () => {
     },
   ];
 
+  const useCases: ToolUseCase[] = [
+    {
+      region: 'US',
+      title: 'Strip Blank & Legal Disclosure Tail Pages',
+      description: 'Remove recurring "This page intentionally left blank" separators and promotional inserts from US bank or loan PDFs.',
+    },
+    {
+      region: 'UK',
+      title: 'Trim Confidential HR or Board Pack Appendices',
+      description: 'Drop salary or internal annex pages from UK A4 board packs cleanly inside your browser before external circulation.',
+    },
+    {
+      region: 'Canada',
+      title: 'Clean Double-Sided Duplex Scanner Outputs',
+      description: 'Eliminate every blank reverse-side sheet produced by automatic document feeders on tax slips and leases.',
+    },
+    {
+      region: 'Australia',
+      title: 'Prepare Lean Property & Application PDFs',
+      description: 'Keep only essential identification and income pages from long multi-section statements without losing vector clarity.',
+    },
+  ];
+
+  const specsSummary: ToolSpecsSummary = {
+    supportedInputs: 'Single unencrypted .pdf document (2+ pages).',
+    sizeAndMemoryLimit: 'Up to 250 MB; at least 1 page must remain in the final PDF.',
+    privacyGuarantee: 'Omitted pages are never copied into the output catalog or sent online.',
+  };
+
+  const troubleshooting: ToolTroubleshootingItem[] = [
+    {
+      mistake: 'Mistake: Attempting to delete all pages in the file',
+      fix: 'Fix: A PDF requires at least 1 remaining page. Check the live Remaining Pages indicator before saving.',
+    },
+    {
+      mistake: 'Mistake: Deleting a page only removes whole sheets—not a single sensitive line on a kept page',
+      fix: 'Fix: To black out an account number or SSN while keeping the rest of that page, use Redact Sensitive PDF Info.',
+    },
+    {
+      mistake: 'Mistake: Getting an out-of-range validation error',
+      fix: 'Fix: Verify the 1-based page numbers match the document page count displayed above the range field.',
+    },
+  ];
+
+  const extraRelatedTools: ExtraRelatedToolLink[] = [
+    {
+      id: 'financial-document-privacy',
+      name: 'Redact Sensitive PDF Info',
+      shortDescription: 'Destructively black out text regions on kept pages & scrub Metadata/XMP.',
+      path: '/banking/financial-document-privacy',
+      iconName: 'PrivacyRedact',
+    },
+  ];
+
+  const capabilities = {
+    canDo: [
+      'Omit individual pages, cover sheets, or continuous ranges cleanly into a fresh PDF catalog',
+      'Preview exact removed and remaining page counts before building the output PDF',
+      'Preserve lossless text, embedded vector graphics, and US Letter / A4 geometry on kept pages',
+    ],
+    limitations: [
+      'At least 1 page must remain in the final PDF (100% deletion is blocked)',
+      'Deletes whole pages only—use Financial Document Privacy Redaction to black out text on a kept page',
+      'Encrypted PDFs must be decrypted locally in Unlock PDF before removing pages',
+    ],
+  };
+
   return (
     <ToolLayout
       tool={tool}
       howToSteps={howToSteps}
       technicalDetails={technicalDetails}
       faqs={DELETE_PAGES_FAQS}
+      useCases={useCases}
+      specsSummary={specsSummary}
+      capabilities={capabilities}
+      troubleshooting={troubleshooting}
+      extraRelatedTools={extraRelatedTools}
+      directAnswerHeading="How Do You Delete Pages from a PDF Free Without Acrobat?"
+      directAnswer="Load your PDF into PDFQuick Delete PDF Pages, enter the page numbers or ranges you want removed (such as 1, 4-5) or click Cover/Last Page presets, verify the remaining page count, and export immediately. Omitted pages stay strictly off servers and are excluded from the new PDF catalog."
       technicalIntro="PDFQuick removes unwanted, blank, or sensitive pages by constructing a new pruned document catalog containing only the pages you choose to keep:"
     >
       <DeletePagesTool />

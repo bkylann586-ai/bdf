@@ -1,5 +1,10 @@
 import React, { useEffect } from 'react';
-import { ToolLayout } from '../components/ToolLayout';
+import {
+  ToolLayout,
+  ToolUseCase,
+  ToolSpecsSummary,
+  ToolTroubleshootingItem,
+} from '../components/ToolLayout';
 import { PdfToImagesTool } from '../components/tools/PdfToImagesTool';
 import { getToolById } from '../lib/toolsCatalog';
 import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
@@ -71,12 +76,75 @@ export const PdfToImagesPage: React.FC = () => {
     },
   ];
 
+  const useCases: ToolUseCase[] = [
+    {
+      region: 'US',
+      title: 'US Accounting & Slide Deck Thumbnails',
+      description: 'Export crisp PNG or JPG snapshots of specific invoice tables, W-2 boxes, or pitch slides for portals that only accept image uploads.',
+    },
+    {
+      region: 'UK',
+      title: 'UK Property & Design Proof Reviews',
+      description: 'Render architectural floor plans or marketing brochures into high-resolution 3.0x PNG images for browser previews and client approvals.',
+    },
+    {
+      region: 'Canada',
+      title: 'Sequential Batch PDF-to-JPG Archives',
+      description: 'Convert multiple PDF statements or course handouts in one sequential queue and save organized ZIP folders locally.',
+    },
+    {
+      region: 'Australia',
+      title: 'High-DPI Chart & Form Extraction',
+      description: 'Turn multi-page reports into sharp lossless PNG images in browser memory with zero third-party cloud retention.',
+    },
+  ];
+
+  const specsSummary: ToolSpecsSummary = {
+    supportedInputs: 'Single or batch unencrypted .pdf documents.',
+    sizeAndMemoryLimit: '250 MB safety limit; canvas buffers are released immediately per page.',
+    privacyGuarantee: 'Local PDF.js Web Worker + HTML5 Canvas rendering—no server uploads.',
+  };
+
+  const troubleshooting: ToolTroubleshootingItem[] = [
+    {
+      mistake: 'Mistake: Choosing JPEG for small-font text screenshots and seeing compression blur',
+      fix: 'Fix: Select PNG format at 2.0x or 3.0x resolution whenever rendering crisp typography, spreadsheets, or diagrams.',
+    },
+    {
+      mistake: 'Mistake: Rendering 100+ pages at 3.0x Ultra Crisp on a low-memory phone',
+      fix: 'Fix: Use Specific Page Range (e.g. "1-10") or switch to 1.5x–2.0x scale to keep mobile tab memory comfortable.',
+    },
+    {
+      mistake: 'Mistake: Trying to convert a password-protected PDF without unlocking',
+      fix: 'Fix: Open Unlock PDF first with your valid password, then convert the decrypted file to PNG or JPG.',
+    },
+  ];
+
+  const capabilities = {
+    canDo: [
+      'Render PDF pages to lossless PNG or compact JPEG at 1.5x, 2.0x, or 3.0x DPI scale',
+      'Export single pages, custom page ranges, or multi-PDF sequential batches as ZIP folders',
+      'Release per-page HTML5 canvas buffers immediately so multi-page files remain stable',
+    ],
+    limitations: [
+      'Renders full page visuals into image files rather than extracting raw embedded image objects',
+      'Very long 100+ page batches at 3.0x Ultra Crisp should be split into page ranges on mobile',
+      'Password-locked PDFs require decryption via Unlock PDF before page rendering',
+    ],
+  };
+
   return (
     <ToolLayout
       tool={tool}
       howToSteps={howToSteps}
       technicalDetails={technicalDetails}
       faqs={PDF_TO_IMAGES_FAQS}
+      useCases={useCases}
+      specsSummary={specsSummary}
+      capabilities={capabilities}
+      troubleshooting={troubleshooting}
+      directAnswerHeading="How Do You Convert PDF Pages to JPG or PNG Images Online?"
+      directAnswer="Load an unencrypted PDF into PDFQuick PDF to Images, select PNG (crisp text) or JPEG (smaller photos) and resolution scale (1.5x to 3.0x), and export single images or a bundled ZIP archive. Pages rasterize strictly inside your browser via PDF.js without uploading documents."
       technicalIntro="PDFQuick converts vector PDF pages into raster bitmap images by evaluating PDF graphics state commands, path operators, and font glyph outlines directly in HTML5 canvas buffers:"
     >
       <PdfToImagesTool />

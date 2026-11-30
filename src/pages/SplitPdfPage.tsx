@@ -1,5 +1,11 @@
 import React, { useEffect } from 'react';
-import { ToolLayout } from '../components/ToolLayout';
+import {
+  ToolLayout,
+  ToolUseCase,
+  ToolSpecsSummary,
+  ToolTroubleshootingItem,
+  ExtraRelatedToolLink,
+} from '../components/ToolLayout';
 import { SplitPdfTool } from '../components/tools/SplitPdfTool';
 import { getToolById } from '../lib/toolsCatalog';
 import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
@@ -71,12 +77,86 @@ export const SplitPdfPage: React.FC = () => {
     },
   ];
 
+  const useCases: ToolUseCase[] = [
+    {
+      region: 'US',
+      title: 'Extract Single Pages from 1099 & Tax Packets',
+      description: 'Pull specific schedule pages or signature sheets out of consolidated year-end brokerage PDFs before sharing with an accountant.',
+    },
+    {
+      region: 'UK',
+      title: 'Separate Multi-Invoice PDFs for HMRC Bookkeeping',
+      description: 'Split combined monthly supplier statements into individual A4 invoice PDFs bundled in one clean ZIP download.',
+    },
+    {
+      region: 'Canada',
+      title: 'Isolate Single Lease or Employer Proof Pages',
+      description: 'Extract just the employment verification or rent receipt page from a multi-page contract without exposing unrelated clauses.',
+    },
+    {
+      region: 'Australia',
+      title: 'Divide Long Tender & Visa Evidence Bundles',
+      description: 'Split oversized government or corporate PDFs into balanced chunks when portals cap pages or attachment sizes.',
+    },
+  ];
+
+  const specsSummary: ToolSpecsSummary = {
+    supportedInputs: 'Single unencrypted .pdf document (multi-page).',
+    sizeAndMemoryLimit: 'Up to 250 MB per file; multi-output exports bundle via in-browser JSZip.',
+    privacyGuarantee: '100% browser RAM execution with zero remote storage.',
+  };
+
+  const troubleshooting: ToolTroubleshootingItem[] = [
+    {
+      mistake: 'Mistake: Entering page numbers outside the total document page count',
+      fix: 'Fix: Check the detected page count badge after loading your PDF and ensure ranges like "2-5" do not exceed the last page.',
+    },
+    {
+      mistake: 'Mistake: Splitting an annual PDF and accidentally keeping sensitive pages in the output',
+      fix: 'Fix: Use Custom Page Range (e.g. "1, 4-6") for targeted extraction, or pair with Redact Sensitive PDF Info to scrub remaining pages.',
+    },
+    {
+      mistake: 'Mistake: Expecting individual browser download popups when splitting 20+ pages',
+      fix: 'Fix: Separate Every Page automatically packs all single-page PDFs into one tidy .zip archive so browsers do not block multiple downloads.',
+    },
+  ];
+
+  const extraRelatedTools: ExtraRelatedToolLink[] = [
+    {
+      id: 'financial-document-privacy',
+      name: 'Redact Sensitive PDF Info',
+      shortDescription: 'Black out sensitive details permanently and scrub Metadata/XMP.',
+      path: '/banking/financial-document-privacy',
+      iconName: 'PrivacyRedact',
+    },
+  ];
+
+  const capabilities = {
+    canDo: [
+      'Extract exact single pages or ranges (for example "1-3, 5") into one PDF',
+      'Burst every page into standalone 1-page PDFs packed into one ZIP archive',
+      'Split large files into equal multi-page chunks (every 2, 5, or N pages)',
+    ],
+    limitations: [
+      'Processes one unencrypted PDF at a time inside local RAM (up to 250 MB)',
+      'Out-of-range page numbers above the detected document length are blocked',
+      'Internal bookmarks pointing to excluded pages are safely removed during export',
+    ],
+  };
+
   return (
     <ToolLayout
       tool={tool}
       howToSteps={howToSteps}
       technicalDetails={technicalDetails}
       faqs={SPLIT_PDF_FAQS}
+      useCases={useCases}
+      specsSummary={specsSummary}
+      capabilities={capabilities}
+      troubleshooting={troubleshooting}
+      extraRelatedTools={extraRelatedTools}
+      directAnswerHeading="How Do You Split a PDF or Extract Specific Pages Free?"
+      directAnswer="Open PDFQuick Split PDF, load an unencrypted PDF (up to 250 MB), pick Custom Page Range (such as 1-3, 5), Equal Groups, or Every Page to ZIP, and download immediately. All page slicing runs strictly in browser RAM without uploading confidential contracts, tax forms, or statements."
       technicalIntro="PDFQuick splits PDF documents by traversing the document page tree hierarchy, copying required page dictionaries, and synthesizing clean standalone PDF structures in memory:"
     >
       <SplitPdfTool />

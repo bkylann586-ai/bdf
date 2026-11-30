@@ -11,7 +11,7 @@ export const BANKING_SERVICES: BankingServiceMeta[] = [
     primaryPath: '/merge-pdf',
     linkedToolIds: ['merge-pdf'],
     usUseCases: [
-      'US mortgage 60-day bank statement packets (Fannie Mae / Freddie Mac)',
+      'US 60-day mortgage checking and savings statement packets',
       'SBA 7(a) & business line-of-credit applications',
       'CPA tax year consolidation across checking and credit accounts',
     ],
@@ -60,7 +60,7 @@ export const BANKING_SERVICES: BankingServiceMeta[] = [
     primaryPath: '/compress-pdf',
     linkedToolIds: ['compress-pdf'],
     usUseCases: [
-      'Fitting scanned statements under 5 MB or 10 MB lender upload portals',
+      'Fitting scanned statements under strict lender portal upload limits',
       'Shrinking check-image heavy business bank statements',
       'Keeping legible text while stripping bloated embedded scanner overhead',
     ],
@@ -256,9 +256,9 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by JPMorgan Chase Bank, N.A. customers. PDFQuick is not affiliated with, endorsed by, or integrated with Chase.',
     headline: 'Preparing & Organizing Chase Bank Statement PDFs Locally',
-    metaTitle: 'Chase Bank Statement PDF Guide – Merge, Split & Organize | PDFQuick',
+    metaTitle: 'Chase Statement PDF Guide – Merge & Organize | PDFQuick',
     metaDescription:
-      'Step-by-step privacy-first guide to merging, splitting, rotating, and compressing Chase checking, savings, and credit card PDF statements locally in your browser.',
+      'Step-by-step privacy-first guide to merging, splitting, rotating, and compressing Chase checking, savings, and credit card PDF statements locally.',
     overview:
       'When preparing a US mortgage application, apartment lease packet, or CPA tax binder using Chase Personal Checking, Chase Business Complete Banking, or Chase Sapphire/Ink credit card statements, borrowers often need 2 to 12 separate monthly PDFs combined into a single chronological file.',
     commonStatementTasks: [
@@ -319,9 +319,9 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by Bank of America, N.A. customers. PDFQuick is not affiliated with, endorsed by, or integrated with Bank of America.',
     headline: 'Preparing Bank of America Statement & eStatement PDFs Privately',
-    metaTitle: 'Bank of America PDF Statement Guide – Organize & Compress | PDFQuick',
+    metaTitle: 'Bank of America PDF Statement Guide – Organize | PDFQuick',
     metaDescription:
-      'Organize Bank of America Advantage Checking, business, and credit card PDF statements offline in your browser: merge months, trim inserts, compress, and number pages.',
+      'Organize Bank of America Advantage checking, business, and credit card PDF statements in your browser: merge months, trim inserts, and compress.',
     overview:
       'Bank of America eStatements for Advantage Checking, Business Fundamentals, and Preferred Rewards credit cards often include multi-page check images, reconciliation worksheets, and summary disclosures. Organizing them locally prevents sensitive routing details and deposit histories from hitting third-party servers.',
     commonStatementTasks: [
@@ -382,9 +382,9 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by Wells Fargo Bank, N.A. customers. PDFQuick is not affiliated with, endorsed by, or integrated with Wells Fargo.',
     headline: 'Organizing Wells Fargo Statement & Loan Document PDFs in Browser',
-    metaTitle: 'Wells Fargo PDF Statement Guide – Rotate, Watermark & Merge | PDFQuick',
+    metaTitle: 'Wells Fargo Statement PDF Guide – Merge, Rotate | PDFQuick',
     metaDescription:
-      'Handle Wells Fargo checking, mortgage, and business account statement PDFs privately in your browser: fix sideways scans, watermark lender copies, and merge statements.',
+      'Organize Wells Fargo checking, mortgage, and business PDF statements privately in your browser: fix sideways scans, watermark, and merge files.',
     overview:
       'Wells Fargo customers preparing home equity, auto, or small-business financing packages frequently mix downloaded digital statements with scanned paper letters and wide landscape transaction printouts. Managing these files strictly inside browser RAM safeguards household financial privacy.',
     commonStatementTasks: [
@@ -447,7 +447,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
     headline: 'Managing Citi Statement & Credit Card Billing PDFs Privately',
     metaTitle: 'Citi Bank & Credit Card Statement PDF Guide | PDFQuick',
     metaDescription:
-      'Split, merge, number, and compress Citibank checking and Citi credit card PDF billing statements strictly inside your browser with zero cloud uploads.',
+      'Split, merge, number, and compress Citibank checking and Citi credit card PDF billing statements strictly inside your browser with zero uploads.',
     overview:
       'Citi checking, savings, and Citi credit card customers—including frequent international travelers and US corporate cardholders—often need to isolate specific expense-report charges, combine multi-currency trip receipts with monthly statements, or prepare tidy tax-deductible documentation.',
     commonStatementTasks: [
@@ -508,9 +508,9 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by U.S. Bank National Association customers. PDFQuick is not affiliated with, endorsed by, or integrated with U.S. Bank.',
     headline: 'Organizing U.S. Bank Checking, Business & SBA Loan PDFs Locally',
-    metaTitle: 'U.S. Bank Statement PDF Guide – Merge, Delete Pages & Convert | PDFQuick',
+    metaTitle: 'U.S. Bank Statement PDF Guide – Merge, Convert | PDFQuick',
     metaDescription:
-      'Organize U.S. Bank Smartly Checking and business statement PDFs locally in your browser: merge monthly cycles, remove blank pages, convert receipts, and watermark.',
+      'Organize U.S. Bank Smartly checking and business statement PDFs locally in your browser: merge monthly cycles, remove blank pages, and convert.',
     overview:
       'U.S. Bank personal and small-business account holders regularly assemble multi-month statement bundles, check copies, and vendor invoices for SBA financing, commercial leases, and annual state/federal tax filings. Handling everything in local browser memory eliminates third-party SaaS upload risks.',
     commonStatementTasks: [

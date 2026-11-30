@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ShieldCheck, BookOpen, Cpu, HelpCircle } from 'lucide-react';
+import { ShieldCheck, BookOpen, Cpu, HelpCircle, Globe2, Wrench, Sparkles } from 'lucide-react';
 import { FinancialFormFillerTool } from '../components/tools/FinancialFormFillerTool';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { AdPlaceholder } from '../components/AdPlaceholder';
@@ -37,7 +37,7 @@ const FORM_FILLER_FAQS: FaqSchemaItem[] = [
 ];
 
 export const FinancialFormFillerPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const baseUrl = getProductionBaseUrl();
   const canonicalUrl = `${baseUrl}/banking/financial-pdf-form-filler`;
 
@@ -58,6 +58,8 @@ export const FinancialFormFillerPage: React.FC = () => {
         url: canonicalUrl,
         applicationCategory: 'FinanceApplication',
         operatingSystem: 'All web browsers',
+        inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        publisher: { '@id': `${baseUrl}/#organization` },
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description:
           'Create and fill 5 structured USD financial helper worksheets (Personal Financial, Income & Expense, Monthly Budget, Business Financial, Beneficiary) locally in browser memory and export print-ready US Letter or A4 PDFs.',
@@ -101,8 +103,8 @@ export const FinancialFormFillerPage: React.FC = () => {
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title="Financial PDF Form Filler – US Letter & A4 USD Worksheets | PDFQuick"
-        description="Fill Personal Financial Information, Income & Expense Statement, Monthly Budget, Business Financial, and Beneficiary helper PDFs privately in your browser. Supports US Letter, A4, and USD calculations."
+        title="Financial PDF Form Filler – Letter & A4 | PDFQuick"
+        description="Fill 5 structured USD financial helper worksheets (Personal, Budget, Income & Expense, Business, Beneficiary) locally into Letter or A4 PDFs."
         path="/banking/financial-pdf-form-filler"
         schema={schema}
         faqs={FORM_FILLER_FAQS}
@@ -127,7 +129,9 @@ export const FinancialFormFillerPage: React.FC = () => {
               <span>{t('header.privacyBadge')}</span>
             </p>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-3">
-              {t('banking.formFillerTitle')}
+              {language === 'en'
+                ? 'Financial PDF Form Filler – Free Local Worksheet Generator'
+                : t('banking.formFillerTitle')}
             </h1>
             <p className="text-sm sm:text-base text-[#64748B] leading-relaxed max-w-2xl mx-auto">
               Prepare print-ready US Letter or ISO A4 helper financial worksheets in USD directly inside your browser—with live summary math, visual PDF page preview, and zero server storage.
@@ -142,6 +146,21 @@ export const FinancialFormFillerPage: React.FC = () => {
           <FinancialFormFillerTool />
         </div>
 
+        {/* Direct Answer Summary (AEO / GEO) */}
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-7 my-8 max-w-4xl mx-auto shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
+          <div className="flex items-center gap-2.5 mb-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
+              <Sparkles className="w-3.5 h-3.5" />
+            </div>
+            <h2 className="text-base sm:text-lg font-bold text-[#102A56]">
+              How Do You Create &amp; Fill Financial Helper PDFs Without Cloud Storage?
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            PDFQuick Financial PDF Form Filler builds five structured USD preparation worksheets—Personal Financial Information, Income &amp; Expense, Monthly Budget, Business Financial Information, and Beneficiary Information—directly inside volatile browser memory and exports US Letter (8.5 × 11 in) or ISO A4 PDFs with live totals and zero database or localStorage writes. These are helper planning sheets only, never official IRS, HMRC, CRA, ATO, or bank forms.
+          </p>
+        </section>
+
         {/* How To Use */}
         <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-8 max-w-4xl mx-auto shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
           <div className="flex items-center gap-2.5 mb-6">
@@ -149,7 +168,7 @@ export const FinancialFormFillerPage: React.FC = () => {
               <BookOpen className="w-4 h-4" />
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-[#102A56]">
-              How to Prepare &amp; Export Financial Helper PDFs
+              How Do You Prepare &amp; Export Financial Helper PDFs?
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#64748B] leading-relaxed">
@@ -182,16 +201,102 @@ export const FinancialFormFillerPage: React.FC = () => {
           <AdPlaceholder placement="tool-below-workspace" />
         </div>
 
-        {/* Technical Details */}
+        {/* Practical Use Cases Across US, UK, Canada & Australia */}
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-8 max-w-4xl mx-auto shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center">
+              <Globe2 className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#102A56]">
+              Practical Use Cases Across the US, UK, Canada &amp; Australia
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded border bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]">
+                  US
+                </span>
+                <h3 className="font-bold text-[#0F172A]">Mortgage &amp; CPA Preparation</h3>
+              </div>
+              <p className="text-[#64748B] leading-relaxed">
+                Organize USD net worth, monthly cash flow, and small-business income summaries onto standard US Letter (8.5 × 11 in) pages before meeting loan officers or tax preparers.
+              </p>
+            </div>
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded border bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]">
+                  UK
+                </span>
+                <h3 className="font-bold text-[#0F172A]">ISO A4 Household &amp; Business Planning</h3>
+              </div>
+              <p className="text-[#64748B] leading-relaxed">
+                Switch paper geometry to ISO A4 for UK printers when summarizing assets, liabilities, or estate beneficiary notes offline without cloud sign-ups.
+              </p>
+            </div>
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded border bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]">
+                  Canada
+                </span>
+                <h3 className="font-bold text-[#0F172A]">Bilingual Budget &amp; Rental Applications</h3>
+              </div>
+              <p className="text-[#64748B] leading-relaxed">
+                Export crisp US Letter summary worksheets pairing monthly income and fixed expenses alongside bank statements for landlords or financial advisors.
+              </p>
+            </div>
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded border bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]">
+                  Australia
+                </span>
+                <h3 className="font-bold text-[#0F172A]">Private A4 Accountant Summaries</h3>
+              </div>
+              <p className="text-[#64748B] leading-relaxed">
+                Compile business profit-and-loss summaries or family beneficiary reference sheets locally in browser RAM, then merge with ATO or bank PDFs.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Technical Details & Limits Summary */}
         <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-8 max-w-4xl mx-auto shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
           <div className="flex items-center gap-2.5 mb-4">
             <div className="w-8 h-8 rounded-lg bg-[#F4F7FB] border border-[#E2E8F0] text-[#102A56] flex items-center justify-center">
               <Cpu className="w-4 h-4" />
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-[#102A56]">
-              In-Browser PDF Synthesis &amp; Data Boundaries
+              What Are the Data Limits &amp; Privacy Boundaries?
             </h2>
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-5 p-4 rounded-xl bg-[#EFF6FF]/60 border border-[#DBEAFE] text-xs">
+            <div>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">
+                Supported Formats
+              </h3>
+              <p className="text-[#0F172A] leading-relaxed">
+                5 structured helper templates outputting vector US Letter (8.5 × 11 in) or ISO A4 PDFs.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">
+                Scope &amp; Limits
+              </h3>
+              <p className="text-[#0F172A] leading-relaxed">
+                Helper preparation worksheets only—not official IRS, HMRC, CRA, ATO, or bank forms.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#047857] mb-1">
+                Privacy Guarantee
+              </h3>
+              <p className="text-[#0F172A] leading-relaxed">
+                Zero cloud storage, zero localStorage persistence, and built-in PII guardrails against SSNs.
+              </p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#64748B] leading-relaxed">
             <div className="p-4 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
               <h3 className="font-bold text-[#17243A] mb-1">Native Vector PDF Typography (English &amp; Arabic)</h3>
@@ -209,6 +314,32 @@ export const FinancialFormFillerPage: React.FC = () => {
             <Link to="/banking/financial-document-privacy" className="text-[#2563EB] hover:underline">
               Redact &amp; Scrub PDFs Before Sending →
             </Link>
+          </div>
+        </section>
+
+        {/* Common Mistakes & Troubleshooting */}
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-8 max-w-4xl mx-auto shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="w-8 h-8 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#D97706] flex items-center justify-center">
+              <Wrench className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#102A56]">
+              Common Mistakes &amp; Troubleshooting
+            </h2>
+          </div>
+          <div className="space-y-3.5 text-xs">
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <h3 className="font-bold text-[#0F172A] mb-1">Mistake: Entering full SSNs, TINs, or credit card numbers</h3>
+              <p className="text-[#475569] leading-relaxed">Fix: Leave sensitive government IDs out of browser forms. Use placeholders or masked suffixes during drafting, then handle confidential numbers offline if required.</p>
+            </div>
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <h3 className="font-bold text-[#0F172A] mb-1">Mistake: Refreshing the browser tab before exporting the PDF</h3>
+              <p className="text-[#475569] leading-relaxed">Fix: By design, entries are kept only in temporary tab RAM. Always click Download PDF before reloading or closing the page.</p>
+            </div>
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <h3 className="font-bold text-[#0F172A] mb-1">Mistake: Mismatched paper size when printing</h3>
+              <p className="text-[#475569] leading-relaxed">Fix: Choose US Letter for US/Canadian printers or ISO A4 for UK/Australian printers before generating the PDF.</p>
+            </div>
           </div>
         </section>
 

@@ -1,5 +1,10 @@
 import React, { useEffect } from 'react';
-import { ToolLayout } from '../components/ToolLayout';
+import {
+  ToolLayout,
+  ToolUseCase,
+  ToolSpecsSummary,
+  ToolTroubleshootingItem,
+} from '../components/ToolLayout';
 import { RotatePdfTool } from '../components/tools/RotatePdfTool';
 import { getToolById } from '../lib/toolsCatalog';
 import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
@@ -71,12 +76,75 @@ export const RotatePdfPage: React.FC = () => {
     },
   ];
 
+  const useCases: ToolUseCase[] = [
+    {
+      region: 'US',
+      title: 'US 1099-B & Sideways Financial Schedules',
+      description: 'Turn wide landscape brokerage tables or upside-down signed mortgage disclosures upright permanently for underwriters.',
+    },
+    {
+      region: 'UK',
+      title: 'UK A4 Deeds, Floorplans & Land Registry Scans',
+      description: 'Rotate specific sideways architectural sheets inside mixed-orientation A4 legal bundles without touching portrait text pages.',
+    },
+    {
+      region: 'Canada',
+      title: 'Batch Rotate Multi-File Office Scans',
+      description: 'Fix upside-down scanner batches across single or multiple PDFs sequentially and download clean ZIP outputs offline.',
+    },
+    {
+      region: 'Australia',
+      title: 'Fix Upside-Down Signed Agreements & IDs',
+      description: 'Correct 180-degree rotated mobile scans permanently so recipients never have to turn pages manually in their PDF viewer.',
+    },
+  ];
+
+  const specsSummary: ToolSpecsSummary = {
+    supportedInputs: 'Single or batch unencrypted .pdf files.',
+    sizeAndMemoryLimit: 'Up to 250 MB total; lossless /Rotate dictionary updates in milliseconds.',
+    privacyGuarantee: 'Zero cloud processing—confidential forms remain inside local RAM.',
+  };
+
+  const troubleshooting: ToolTroubleshootingItem[] = [
+    {
+      mistake: 'Mistake: Rotating only in a browser previewer instead of saving the PDF',
+      fix: 'Fix: Viewer rotation resets as soon as the file closes. Export with PDFQuick Rotate PDF to rewrite the permanent /Rotate page flag.',
+    },
+    {
+      mistake: 'Mistake: Rotating every page when only Page 3 is sideways',
+      fix: 'Fix: Select "Specific Page Range" and enter "3" (or "3, 5-7") so upright pages remain untouched.',
+    },
+    {
+      mistake: 'Mistake: Confusing 90° clockwise vs 270° counter-clockwise',
+      fix: 'Fix: If a clockwise turn points text upside-down or the wrong way, simply re-run or pick 270° (90° counter-clockwise) before saving.',
+    },
+  ];
+
+  const capabilities = {
+    canDo: [
+      'Permanently update /Rotate page dictionary flags by 90°, 180°, or 270° losslessly',
+      'Rotate all pages or target specific ranges across single PDFs or sequential batches',
+      'Keep searchable vector text, US Letter, Legal, and ISO A4 print dimensions intact',
+    ],
+    limitations: [
+      'Rotates in strict 90-degree orthogonal increments (does not auto-deskew 2° crooked scans)',
+      'Password-protected PDFs must be decrypted locally using Unlock PDF first',
+      'Cumulative single-file or batch queue size is capped at 250 MB in browser RAM',
+    ],
+  };
+
   return (
     <ToolLayout
       tool={tool}
       howToSteps={howToSteps}
       technicalDetails={technicalDetails}
       faqs={ROTATE_PDF_FAQS}
+      useCases={useCases}
+      specsSummary={specsSummary}
+      capabilities={capabilities}
+      troubleshooting={troubleshooting}
+      directAnswerHeading="How Do You Permanently Rotate PDF Pages in Your Browser?"
+      directAnswer="Upload one or more PDFs into PDFQuick Rotate PDF, select 90° clockwise, 180°, or 270° counter-clockwise for all pages or a custom range, and click Rotate PDF Now. PDFQuick writes the updated /Rotate page metadata directly into a fresh lossless PDF without server uploads."
       technicalIntro="PDFQuick permanently rotates scanned forms, wide financial spreadsheets, and upside-down pages by modifying page orientation dictionaries in memory:"
     >
       <RotatePdfTool />

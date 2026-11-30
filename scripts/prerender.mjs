@@ -235,27 +235,27 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
   let html = templateHtml;
 
   // Replace <title>
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapedTitle}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapedTitle}</title>`);
 
   // Replace or insert robots meta
   if (/<meta\s+name="robots"[^>]*>/i.test(html)) {
     html = html.replace(
       /<meta\s+name="robots"[^>]*>/i,
-      `<meta name="robots" content="${head.noindex ? 'noindex, nofollow' : 'index, follow'}" />`
+      () => `<meta name="robots" content="${head.noindex ? 'noindex, nofollow' : 'index, follow'}" />`
     );
   }
 
   // Replace meta description (multiline-safe)
   html = html.replace(
     /<meta\s+name="description"[\s\S]*?\/>/i,
-    `<meta name="description" content="${escapedDescAttr}" />`
+    () => `<meta name="description" content="${escapedDescAttr}" />`
   );
 
   // Replace canonical link
   if (canonical) {
     html = html.replace(
       /<link\s+rel="canonical"[^>]*\/?>/i,
-      `<link rel="canonical" href="${escapeHtmlAttr(canonical)}" />`
+      () => `<link rel="canonical" href="${escapeHtmlAttr(canonical)}" />`
     );
   } else {
     html = html.replace(/<link\s+rel="canonical"[^>]*\/?>\s*/gi, '');
@@ -270,27 +270,27 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
     ].join('\n    ');
     html = html.replace(
       /(<link\s+rel="canonical"[^>]*\/?>)/i,
-      `$1\n    ${hreflangTags}`
+      (_match, canonTag) => `${canonTag}\n    ${hreflangTags}`
     );
   }
 
   // Replace OpenGraph & Twitter Card tags (including 1200x630 social image bound to baseUrl)
   html = html.replace(
     /<meta\s+property="og:title"[^>]*\/?>/i,
-    `<meta property="og:title" content="${escapedTitleAttr}" />`
+    () => `<meta property="og:title" content="${escapedTitleAttr}" />`
   );
   html = html.replace(
     /<meta\s+property="og:description"[\s\S]*?\/>/i,
-    `<meta property="og:description" content="${escapedDescAttr}" />`
+    () => `<meta property="og:description" content="${escapedDescAttr}" />`
   );
   html = html.replace(
     /<meta\s+property="og:image"[^>]*\/?>/i,
-    `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
+    () => `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
   );
   if (canonical) {
     html = html.replace(
       /<meta\s+property="og:url"[^>]*\/?>/i,
-      `<meta property="og:url" content="${escapeHtmlAttr(canonical)}" />`
+      () => `<meta property="og:url" content="${escapeHtmlAttr(canonical)}" />`
     );
   } else {
     html = html.replace(/<meta\s+property="og:url"[^>]*\/?>\s*/gi, '');
@@ -298,15 +298,15 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
 
   html = html.replace(
     /<meta\s+name="twitter:title"[^>]*\/?>/i,
-    `<meta name="twitter:title" content="${escapedTitleAttr}" />`
+    () => `<meta name="twitter:title" content="${escapedTitleAttr}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:description"[\s\S]*?\/>/i,
-    `<meta name="twitter:description" content="${escapedDescAttr}" />`
+    () => `<meta name="twitter:description" content="${escapedDescAttr}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:image"[^>]*\/?>/i,
-    `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
+    () => `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
   );
 
   // Inject Consent Mode v2 default in <head> BEFORE any CMP/AdSense script
@@ -348,13 +348,14 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
   }
 
   if (headInjections.length > 0) {
-    html = html.replace('</head>', `    ${headInjections.join('\n    ')}\n  </head>`);
+    html = html.replace('</head>', () => `    ${headInjections.join('\n    ')}\n  </head>`);
   }
 
   // Inject rendered React HTML & data-ssr-route marker into #root
+  // Use function replacer so '$' sequences inside financial numbers (e.g. $15,200.00) never trigger $1 backreference corruption
   html = html.replace(
     /<div\s+id="root"\s+class="([^"]*)"\s*><\/div>/i,
-    `<div id="root" class="$1" data-ssr-route="${escapeHtmlAttr(routePath)}">${appHtml}</div>`
+    (_match, classAttr) => `<div id="root" class="${classAttr}" data-ssr-route="${escapeHtmlAttr(routePath)}">${appHtml}</div>`
   );
 
   return html;

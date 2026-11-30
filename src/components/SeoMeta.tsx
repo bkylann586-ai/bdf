@@ -109,6 +109,8 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
         name: 'PDFQuick',
         applicationCategory: 'UtilityApplication',
         operatingSystem: 'All modern web browsers',
+        inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        publisher: { '@id': `${baseUrl}/#organization` },
         offers: {
           '@type': 'Offer',
           price: '0',
@@ -179,6 +181,8 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
       tag.setAttribute('content', content);
     };
 
+    upsertMetaByProp('og:type', 'website');
+    upsertMetaByProp('og:locale', 'en_US');
     upsertMetaByProp('og:title', title);
     upsertMetaByProp('og:description', description);
     upsertMetaByProp('og:image', ogImageHref);
@@ -264,19 +268,21 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
       scriptElem.remove();
     }
 
-    // 9. Optional FAQPage JSON-LD synced with visible FAQ items
+    // 9. Optional FAQPage JSON-LD synced with visible FAQ items (cleaned up on non-FAQ pages)
+    const existingFaqScript = document.getElementById(
+      DEFAULT_FAQ_SCHEMA_SCRIPT_ID
+    ) as HTMLScriptElement | null;
     if (resolvedFaqSchema) {
-      let faqScript = document.getElementById(
-        DEFAULT_FAQ_SCHEMA_SCRIPT_ID
-      ) as HTMLScriptElement | null;
-      if (!faqScript) {
-        faqScript = document.createElement('script');
-        faqScript.id = DEFAULT_FAQ_SCHEMA_SCRIPT_ID;
-        faqScript.type = 'application/ld+json';
-        document.head.appendChild(faqScript);
-      }
+      const faqScript = existingFaqScript ?? document.createElement('script');
+      faqScript.id = DEFAULT_FAQ_SCHEMA_SCRIPT_ID;
+      faqScript.type = 'application/ld+json';
       faqScript.setAttribute('data-tool', path.replace(/^\//, '') || 'home');
       faqScript.textContent = JSON.stringify(resolvedFaqSchema);
+      if (!existingFaqScript) {
+        document.head.appendChild(faqScript);
+      }
+    } else if (existingFaqScript) {
+      existingFaqScript.remove();
     }
   }, [title, description, path, canonicalHref, noindex, resolvedSchema, resolvedFaqSchema]);
 

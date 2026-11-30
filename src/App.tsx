@@ -72,11 +72,15 @@ const routeLoaders = {
     })),
 } as const;
 
+type LoadedPageComponent = React.ComponentType<any>;
+const preloadedComponents: Partial<Record<keyof typeof routeLoaders, LoadedPageComponent>> = {};
+
 export async function preloadRouteComponent(path: string): Promise<void> {
   const normalized = normalizePath(path) as keyof typeof routeLoaders;
   const loader = routeLoaders[normalized];
   if (loader) {
-    await loader();
+    const mod = await loader();
+    preloadedComponents[normalized] = mod.default;
   }
 }
 
@@ -143,6 +147,16 @@ function AppContent({ ssrPageElement }: AppContentProps) {
   const renderCurrentPage = () => {
     if (ssrPageElement) {
       return ssrPageElement;
+    }
+
+    const normalized = normalizePath(currentPath) as keyof typeof routeLoaders;
+    const PreloadedPage = preloadedComponents[normalized];
+    if (PreloadedPage) {
+      if (normalized.startsWith('/banking/us-banks/')) {
+        const slug = normalized.replace('/banking/us-banks/', '');
+        return <PreloadedPage bankSlug={slug} />;
+      }
+      return <PreloadedPage />;
     }
 
     switch (currentPath) {

@@ -339,6 +339,7 @@ export const ImagesToPdfTool: React.FC = () => {
                   <img
                     src={img.previewUrl}
                     alt={img.name}
+                    decoding="async"
                     className="w-full h-full object-contain"
                   />
                   <span className="absolute top-1.5 start-1.5 bg-[#102A56]/90 text-white text-[10px] font-mono px-1.5 py-0.5 rounded-md">

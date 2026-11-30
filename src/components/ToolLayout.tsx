@@ -1,5 +1,16 @@
 import React from 'react';
-import { ShieldCheck, ChevronRight, HelpCircle, BookOpen, Cpu } from 'lucide-react';
+import {
+  ShieldCheck,
+  ChevronRight,
+  HelpCircle,
+  BookOpen,
+  Cpu,
+  Globe2,
+  Wrench,
+  CheckCircle2,
+  AlertCircle,
+  Sparkles,
+} from 'lucide-react';
 import { ToolMeta } from '../types';
 import { Breadcrumbs } from './Breadcrumbs';
 import { AdPlaceholder } from './AdPlaceholder';
@@ -9,6 +20,36 @@ import { Link } from './Link';
 import { ToolIcon } from './illustrations/PdfIllustrations';
 import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
 
+export interface ToolUseCase {
+  region: 'US' | 'UK' | 'Canada' | 'Australia' | 'Global';
+  title: string;
+  description: string;
+}
+
+export interface ToolSpecsSummary {
+  supportedInputs: string;
+  sizeAndMemoryLimit: string;
+  privacyGuarantee: string;
+}
+
+export interface ToolCapabilitiesSummary {
+  canDo: string[];
+  limitations: string[];
+}
+
+export interface ToolTroubleshootingItem {
+  mistake: string;
+  fix: string;
+}
+
+export interface ExtraRelatedToolLink {
+  id: string;
+  name: string;
+  shortDescription: string;
+  path: string;
+  iconName: string;
+}
+
 interface ToolLayoutProps {
   tool: ToolMeta;
   children: React.ReactNode;
@@ -16,6 +57,13 @@ interface ToolLayoutProps {
   technicalDetails: { title: string; content: string }[];
   faqs: { question: string; answer: string }[];
   technicalIntro?: string;
+  directAnswerHeading?: string;
+  directAnswer?: string;
+  capabilities?: ToolCapabilitiesSummary;
+  useCases?: ToolUseCase[];
+  specsSummary?: ToolSpecsSummary;
+  troubleshooting?: ToolTroubleshootingItem[];
+  extraRelatedTools?: ExtraRelatedToolLink[];
 }
 
 const STEP_BADGE_CLASSES = [
@@ -24,6 +72,14 @@ const STEP_BADGE_CLASSES = [
   'bg-gradient-to-br from-[#10B981] to-[#059669] text-white',
 ];
 
+const REGION_BADGE_CLASSES: Record<ToolUseCase['region'], string> = {
+  US: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
+  UK: 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]',
+  Canada: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
+  Australia: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+  Global: 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]',
+};
+
 export const ToolLayout: React.FC<ToolLayoutProps> = ({
   tool,
   children,
@@ -31,14 +87,37 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   technicalDetails,
   faqs,
   technicalIntro,
+  directAnswerHeading,
+  directAnswer,
+  capabilities,
+  useCases,
+  specsSummary,
+  troubleshooting,
+  extraRelatedTools,
 }) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const localizedTool = getLocalizedToolMeta(tool, t);
 
   const others = TOOLS.filter((item) => item.id !== tool.id);
   const sameCategory = others.filter((item) => item.category === tool.category);
   const otherCategories = others.filter((item) => item.category !== tool.category);
-  const relatedTools = [...sameCategory, ...otherCategories].slice(0, 4);
+  const extraCount = extraRelatedTools ? Math.min(extraRelatedTools.length, 2) : 0;
+  const relatedCoreCount = extraCount > 0 ? 6 - extraCount : 4;
+  const relatedCoreTools = [...sameCategory, ...otherCategories].slice(0, relatedCoreCount);
+  const relatedCards = [
+    ...relatedCoreTools.map((relTool) => {
+      const relLocalized = getLocalizedToolMeta(relTool, t);
+      return {
+        id: relTool.id,
+        name: relLocalized.name,
+        shortDescription: relLocalized.shortDescription,
+        path: relTool.path,
+        iconName: relTool.iconName,
+      };
+    }),
+    ...(extraRelatedTools ? extraRelatedTools.slice(0, 2) : []),
+  ];
+
   const baseUrl = getProductionBaseUrl();
   const toolCanonicalUrl = `${baseUrl}/${tool.id}`;
 
@@ -50,6 +129,8 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
       url: toolCanonicalUrl,
       applicationCategory: 'UtilityApplication',
       operatingSystem: 'All web browsers',
+      inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+      publisher: { '@id': `${baseUrl}/#organization` },
       browserRequirements: 'Requires modern web browser with HTML5 and JavaScript enabled.',
       offers: {
         '@type': 'Offer',
@@ -105,6 +186,8 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     '@graph': schemaGraph,
   };
 
+  const displayH1 = language === 'en' && tool.seoH1 ? tool.seoH1 : localizedTool.name;
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-16">
       <SeoMeta
@@ -135,7 +218,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-3">
-              {localizedTool.name}
+              {displayH1}
             </h1>
             <p className="text-sm sm:text-base text-[#475569] leading-relaxed max-w-2xl mx-auto">
               {localizedTool.tagline}
@@ -146,7 +229,27 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         {/* Interactive Tool Container */}
-        <div className="max-w-4xl mx-auto mb-12">{children}</div>
+        <div className="max-w-4xl mx-auto mb-10">{children}</div>
+
+        {/* Concise AEO Direct Answer Card */}
+        {directAnswer && (
+          <section
+            aria-label="Direct Answer"
+            className="pq-card p-6 sm:p-7 my-8 max-w-4xl mx-auto text-start border-s-4 border-s-[#2563EB]"
+          >
+            <div className="flex items-center gap-2.5 mb-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
+                {directAnswerHeading || `What Does ${tool.name} Do Online Without Uploading Files?`}
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+              {directAnswer}
+            </p>
+          </section>
+        )}
 
         {/* Step-by-Step Guide (Separates Tool Controls from Ad Area) */}
         <section className="pq-card p-6 sm:p-8 my-8 max-w-4xl mx-auto">
@@ -155,7 +258,9 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               <BookOpen className="w-4 h-4" />
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
-              {t('toolLayout.howTo', { tool: localizedTool.name })}
+              {language === 'en'
+                ? `How Do I Use ${tool.name} Locally in 3 Steps?`
+                : t('toolLayout.howTo', { tool: localizedTool.name })}
             </h2>
           </div>
 
@@ -184,20 +289,119 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
           <AdPlaceholder placement="tool-below-workspace" />
         </div>
 
-        {/* Technical Details & In-Browser Limitations */}
-        <section className="pq-card p-6 sm:p-8 my-8 max-w-4xl mx-auto">
+        {/* Practical Use Cases across US, UK, Canada & Australia */}
+        {useCases && useCases.length > 0 && (
+          <section className="pq-card p-6 sm:p-8 my-8 max-w-4xl mx-auto text-start">
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center">
+                <Globe2 className="w-4 h-4" />
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+                Where Is {tool.name} Used Across the US, UK, Canada &amp; Australia?
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {useCases.map((uc, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl"
+                >
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span
+                      className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded border ${
+                        REGION_BADGE_CLASSES[uc.region]
+                      }`}
+                    >
+                      {uc.region}
+                    </span>
+                    <h3 className="text-xs sm:text-sm font-bold text-[#0F172A]">{uc.title}</h3>
+                  </div>
+                  <p className="text-xs text-[#64748B] leading-relaxed">{uc.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Technical Details & Honest Capabilities / Limitations */}
+        <section className="pq-card p-6 sm:p-8 my-8 max-w-4xl mx-auto text-start">
           <div className="flex items-center gap-2.5 mb-4">
             <div className="w-9 h-9 rounded-xl bg-[#F5F3FF] border border-[#EDE9FE] text-[#7C3AED] flex items-center justify-center">
               <Cpu className="w-4 h-4" />
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
-              {t('toolLayout.techTitle')}
+              {language === 'en'
+                ? `How Does ${tool.name} Work Technically & What Are Its Limits?`
+                : t('toolLayout.techTitle')}
             </h2>
           </div>
 
           <p className="text-xs sm:text-sm text-[#475569] mb-6 leading-relaxed">
             {technicalIntro || t('toolLayout.techIntro', { tool: localizedTool.name })}
           </p>
+
+          {specsSummary && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-5 p-4 rounded-xl bg-[#EFF6FF]/60 border border-[#DBEAFE]">
+              <div>
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">
+                  Supported File Types
+                </h3>
+                <p className="text-xs text-[#0F172A] leading-relaxed">
+                  {specsSummary.supportedInputs}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">
+                  Size &amp; Memory Limits
+                </h3>
+                <p className="text-xs text-[#0F172A] leading-relaxed">
+                  {specsSummary.sizeAndMemoryLimit}
+                </p>
+              </div>
+              <div>
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#047857] mb-1">
+                  Privacy Guarantee
+                </h3>
+                <p className="text-xs text-[#0F172A] leading-relaxed">
+                  {specsSummary.privacyGuarantee}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {capabilities && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+              <div className="p-4 rounded-xl bg-[#ECFDF5]/60 border border-[#A7F3D0]">
+                <h3 className="text-xs font-bold text-[#065F46] mb-2 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
+                  <span>What {tool.name} Supports</span>
+                </h3>
+                <ul className="space-y-1.5 text-xs text-[#0F172A] leading-relaxed">
+                  {capabilities.canDo.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-[#10B981] font-bold">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="p-4 rounded-xl bg-[#FFFBEB]/70 border border-[#FDE68A]">
+                <h3 className="text-xs font-bold text-[#92400E] mb-2 flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 text-[#D97706] shrink-0" />
+                  <span>Honest Boundaries &amp; Limitations</span>
+                </h3>
+                <ul className="space-y-1.5 text-xs text-[#0F172A] leading-relaxed">
+                  {capabilities.limitations.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-[#D97706] font-bold">•</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {technicalDetails.map((item, idx) => (
@@ -212,6 +416,34 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
           </div>
         </section>
 
+        {/* Common Mistakes & Troubleshooting */}
+        {troubleshooting && troubleshooting.length > 0 && (
+          <section className="pq-card p-6 sm:p-8 my-8 max-w-4xl mx-auto text-start">
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="w-9 h-9 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#D97706] flex items-center justify-center">
+                <Wrench className="w-4 h-4" />
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+                How Can I Fix Common {tool.name} Mistakes?
+              </h2>
+            </div>
+
+            <div className="space-y-3.5">
+              {troubleshooting.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl"
+                >
+                  <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] mb-1">
+                    {item.mistake}
+                  </h3>
+                  <p className="text-xs text-[#475569] leading-relaxed">{item.fix}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Frequently Asked Questions */}
         <section
           id="faqs"
@@ -222,7 +454,9 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               <HelpCircle className="w-4 h-4" />
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
-              {t('toolLayout.faqsTitle')}
+              {language === 'en'
+                ? `Frequently Asked Questions About ${tool.name}`
+                : t('toolLayout.faqsTitle')}
             </h2>
           </div>
 
@@ -243,31 +477,32 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         {/* Related Tools Navigation */}
         <section className="my-10 max-w-4xl mx-auto">
           <h2 className="text-base font-bold text-[#0F172A] mb-4">{t('toolLayout.relatedTitle')}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            {relatedTools.map((relTool) => {
-              const relLocalized = getLocalizedToolMeta(relTool, t);
-              return (
-                <Link
-                  key={relTool.id}
-                  to={relTool.path}
-                  className="p-4 bg-white border border-[#E2E8F0] hover:border-[#2563EB] rounded-2xl pq-card-hover group flex flex-col justify-between"
-                >
-                  <div>
-                    <ToolIcon name={relTool.iconName} size="md" className="mb-3" />
-                    <h3 className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors mb-1">
-                      {relLocalized.name}
-                    </h3>
-                    <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">
-                      {relLocalized.shortDescription}
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] mt-3">
-                    <span>{t('toolLayout.openTool')}</span>
-                    <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5 transition-transform" />
-                  </span>
-                </Link>
-              );
-            })}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              relatedCards.length > 4 ? 'lg:grid-cols-3' : 'md:grid-cols-4'
+            } gap-4`}
+          >
+            {relatedCards.map((relTool) => (
+              <Link
+                key={relTool.id}
+                to={relTool.path}
+                className="p-4 bg-white border border-[#E2E8F0] hover:border-[#2563EB] rounded-2xl pq-card-hover group flex flex-col justify-between text-start"
+              >
+                <div>
+                  <ToolIcon name={relTool.iconName} size="md" className="mb-3" />
+                  <h3 className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors mb-1">
+                    {relTool.name}
+                  </h3>
+                  <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">
+                    {relTool.shortDescription}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] mt-3">
+                  <span>{t('toolLayout.openTool')}</span>
+                  <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5 transition-transform" />
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
       </div>

@@ -55,8 +55,10 @@ export const FinancialTemplatesPage: React.FC = () => {
       {
         '@type': 'WebPage',
         '@id': `${baseUrl}/banking/financial-templates#webpage`,
-        name: 'Fillable Financial Form Templates Structure – PDFQuick',
+        name: 'Financial Worksheet Schemas – Letter & A4 | PDFQuick',
         url: `${baseUrl}/banking/financial-templates`,
+        inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        publisher: { '@id': `${baseUrl}/#organization` },
         description:
           'Structured schemas for Personal Financial Information, Income & Expense Statement, Monthly Budget, Business Financial Information, and Beneficiary Information helper worksheets.',
       },
@@ -74,8 +76,8 @@ export const FinancialTemplatesPage: React.FC = () => {
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title="Financial Worksheet Schemas & Fillable Templates Structure | PDFQuick"
-        description="Explore the 5 structured financial helper schemas (Personal Financial, Income & Expense, Monthly Budget, Business Financial, Beneficiary) powered by our offline US Letter & A4 PDF Form Filler."
+        title="Financial Worksheet Schemas – Letter & A4 | PDFQuick"
+        description="Inspect field schemas for 5 personal and small-business USD financial helper PDFs formatted for US Letter and ISO A4 with strict PII limits."
         path="/banking/financial-templates"
         schema={schema}
         faqs={FINANCIAL_TEMPLATES_FAQS}
@@ -107,6 +109,16 @@ export const FinancialTemplatesPage: React.FC = () => {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-start">
+        {/* Direct Answer Summary (AEO / GEO) */}
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 mb-6 shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
+          <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mb-2">
+            What Are PDFQuick Financial Worksheet Schemas &amp; How Are Fields Protected?
+          </h2>
+          <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            These five structured schemas define every field used inside PDFQuick&rsquo;s offline Financial PDF Form Filler for US Letter (8.5 × 11 in) and ISO A4 PDF exports. By design, they omit SSNs, card numbers, PINs, and online banking credentials, keeping all entered values in temporary browser memory only.
+          </p>
+        </section>
+
         {/* Non-Official Form Legal Notice */}
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-8 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />

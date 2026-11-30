@@ -51,6 +51,8 @@ export const UsBanksIndexPage: React.FC = () => {
         '@id': `${baseUrl}/banking/us-banks#webpage`,
         name: 'US Bank Statement PDF Guides – PDFQuick',
         url: `${baseUrl}/banking/us-banks`,
+        inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        publisher: { '@id': `${baseUrl}/#organization` },
         description:
           'Independent workflows for merging, splitting, rotating, and compressing PDF statements downloaded from major US banks privately in your browser.',
       },
@@ -68,7 +70,7 @@ export const UsBanksIndexPage: React.FC = () => {
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title="US Bank Statement PDF Guides – Chase, BofA, Wells Fargo, Citi, U.S. Bank | PDFQuick"
+        title="US Bank Statement PDF Guides – Chase, BofA, Citi | PDFQuick"
         description="Independent privacy-first guides for organizing PDF statements downloaded from Chase, Bank of America, Wells Fargo, Citi, and U.S. Bank locally in your browser."
         path="/banking/us-banks"
         schema={schema}
@@ -102,6 +104,16 @@ export const UsBanksIndexPage: React.FC = () => {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-start">
+        {/* Direct Answer Summary (AEO / GEO) */}
+        <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 mb-6 shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
+          <h2 className="text-base sm:text-lg font-bold text-[#0F172A] mb-2">
+            How Do You Prepare Downloaded US Bank Statement PDFs for Mortgages &amp; Taxes?
+          </h2>
+          <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Download monthly statement PDFs directly from your US bank portal, combine consecutive months chronologically with Merge PDF, trim trailing blank or promo sheets if permitted, or redact private numbers offline via Financial Document Privacy—all inside your browser without altering figures or exposing logins.
+          </p>
+        </section>
+
         {/* Trademark & Independence Disclaimer */}
         <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 mb-10 flex items-start gap-3 shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
           <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">

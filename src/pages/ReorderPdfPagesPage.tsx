@@ -1,5 +1,10 @@
 import React, { useEffect } from 'react';
-import { ToolLayout } from '../components/ToolLayout';
+import {
+  ToolLayout,
+  ToolUseCase,
+  ToolSpecsSummary,
+  ToolTroubleshootingItem,
+} from '../components/ToolLayout';
 import { ReorderPagesTool } from '../components/tools/ReorderPagesTool';
 import { getToolById } from '../lib/toolsCatalog';
 import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
@@ -71,12 +76,75 @@ export const ReorderPdfPagesPage: React.FC = () => {
     },
   ];
 
+  const useCases: ToolUseCase[] = [
+    {
+      region: 'US',
+      title: 'Fix Back-to-Front US Legal & Tax Scans',
+      description: 'Click Reverse Order once to turn backwards automatic-feeder batches chronologically before submitting CPA workpapers or court filings.',
+    },
+    {
+      region: 'UK',
+      title: 'Arrange UK A4 Contract Clauses & Schedules',
+      description: 'Move misplaced appendix or signature pages into exact numbered sequence without re-exporting from desktop software.',
+    },
+    {
+      region: 'Canada',
+      title: 'Sort Bilingual French/English Application Packets',
+      description: 'Place cover summaries upfront and reorder supporting reference pages cleanly inside browser RAM.',
+    },
+    {
+      region: 'Australia',
+      title: 'Organize Multi-Page Property & Audit Reports',
+      description: 'Swap individual sheets using keyboard-friendly Up/Down controls and drop spare divider pages simultaneously.',
+    },
+  ];
+
+  const specsSummary: ToolSpecsSummary = {
+    supportedInputs: 'Single unencrypted .pdf document.',
+    sizeAndMemoryLimit: 'Up to 250 MB; lossless copyPages catalog remapping.',
+    privacyGuarantee: '100% browser RAM—no server upload or temporary cloud cache.',
+  };
+
+  const troubleshooting: ToolTroubleshootingItem[] = [
+    {
+      mistake: 'Mistake: Manually dragging 30 backward-scanned pages one by one',
+      fix: 'Fix: Click the one-click "Reverse Order" button to flip the entire document back-to-front instantly.',
+    },
+    {
+      mistake: 'Mistake: Losing track after moving several pages around',
+      fix: 'Fix: Click Reset anytime to restore the original loaded sequence without re-uploading your file.',
+    },
+    {
+      mistake: 'Mistake: Trying to combine pages from two separate PDF files here',
+      fix: 'Fix: Use Merge PDF first to combine files together, then adjust individual page positions if needed.',
+    },
+  ];
+
+  const capabilities = {
+    canDo: [
+      'Move individual pages up or down or reverse an entire backward-scanned PDF in one click',
+      'Remove stray blank sheets inline while rearranging your reading order',
+      'Use full keyboard-accessible buttons with lossless page copying and zero raster degradation',
+    ],
+    limitations: [
+      'Operates on one unencrypted PDF at a time (use Merge PDF first to combine multiple files)',
+      'Requires at least 1 kept page before saving the reordered PDF',
+      'File size is capped at 250 MB in browser RAM to ensure responsive mobile/desktop execution',
+    ],
+  };
+
   return (
     <ToolLayout
       tool={tool}
       howToSteps={howToSteps}
       technicalDetails={technicalDetails}
       faqs={REORDER_PAGES_FAQS}
+      useCases={useCases}
+      specsSummary={specsSummary}
+      capabilities={capabilities}
+      troubleshooting={troubleshooting}
+      directAnswerHeading="How Do You Rearrange or Reverse PDF Page Order Online?"
+      directAnswer="Open PDFQuick Reorder PDF Pages, upload a multi-page PDF, click Reverse Order to flip backward duplex scans or use Up and Down buttons on individual rows, and click Save Reordered PDF. Pages remap losslessly inside browser RAM without re-rendering fonts or images."
       technicalIntro="PDFQuick reorganizes PDF page order by remapping page references inside memory without altering underlying vector graphics or scanned imagery:"
     >
       <ReorderPagesTool />
