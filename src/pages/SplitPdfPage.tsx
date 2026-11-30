@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -8,7 +8,7 @@ import {
 } from '../components/ToolLayout';
 import { SplitPdfTool } from '../components/tools/SplitPdfTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const SPLIT_PDF_FAQS: FaqSchemaItem[] = [
   {
@@ -35,10 +35,6 @@ const SPLIT_PDF_FAQS: FaqSchemaItem[] = [
 
 export const SplitPdfPage: React.FC = () => {
   const tool = getToolById('split-pdf')!;
-
-  useEffect(() => {
-    return injectFaqSchema(SPLIT_PDF_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {

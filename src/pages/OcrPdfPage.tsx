@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -8,7 +8,7 @@ import {
 } from '../components/ToolLayout';
 import { OcrPdfTool } from '../components/tools/OcrPdfTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const OCR_PDF_FAQS: FaqSchemaItem[] = [
   {
@@ -40,10 +40,6 @@ const OCR_PDF_FAQS: FaqSchemaItem[] = [
 
 export const OcrPdfPage: React.FC = () => {
   const tool = getToolById('ocr-pdf')!;
-
-  useEffect(() => {
-    return injectFaqSchema(OCR_PDF_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {

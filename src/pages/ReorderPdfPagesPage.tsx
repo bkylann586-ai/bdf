@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -7,7 +7,7 @@ import {
 } from '../components/ToolLayout';
 import { ReorderPagesTool } from '../components/tools/ReorderPagesTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const REORDER_PAGES_FAQS: FaqSchemaItem[] = [
   {
@@ -34,10 +34,6 @@ const REORDER_PAGES_FAQS: FaqSchemaItem[] = [
 
 export const ReorderPdfPagesPage: React.FC = () => {
   const tool = getToolById('reorder-pdf-pages')!;
-
-  useEffect(() => {
-    return injectFaqSchema(REORDER_PAGES_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {

@@ -309,9 +309,14 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
     () => `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
   );
 
-  // Inject Consent Mode v2 default in <head> BEFORE any CMP/AdSense script
+  // Inject Consent Mode v2 default at the top of <head> BEFORE any CMP/AdSense script
   // (in-memory dataLayer push only; zero network calls, zero cookies, zero ads)
-  const headInjections = [buildConsentHeadScript()];
+  html = html.replace(
+    /<meta\s+charset="UTF-8"\s*\/?>/i,
+    (match) => `${match}\n    ${buildConsentHeadScript()}`
+  );
+
+  const headInjections = [];
 
   // Inject JSON-LD structured data cleanly before </head>
   if (!head.noindex && head.schema) {
@@ -326,7 +331,7 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
     );
   }
 
-  // Only inject external CMP / AdSense tags when explicitly enabled & configured by the site owner
+  // Only inject external CMP / extra AdSense tags when explicitly enabled & configured by the site owner
   if (cmpScriptUrl) {
     headInjections.push(`<script async src="${escapeHtmlAttr(cmpScriptUrl)}"></script>`);
     if (cmpScriptUrl.includes('fundingchoicesmessages.google.com')) {
@@ -334,12 +339,16 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
     }
   }
   if (adsense.enabled && adsense.clientId) {
-    headInjections.push(
-      `<meta name="google-adsense-account" content="${escapeHtmlAttr(adsense.clientId)}" />`
-    );
-    headInjections.push(
-      `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsense.clientId)}" crossorigin="anonymous"></script>`
-    );
+    if (!html.includes('name="google-adsense-account"')) {
+      headInjections.push(
+        `<meta name="google-adsense-account" content="${escapeHtmlAttr(adsense.clientId)}" />`
+      );
+    }
+    if (!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) {
+      headInjections.push(
+        `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsense.clientId)}" crossorigin="anonymous"></script>`
+      );
+    }
   }
   if (monetagVerificationToken) {
     headInjections.push(

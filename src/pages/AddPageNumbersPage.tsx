@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -8,7 +8,7 @@ import {
 } from '../components/ToolLayout';
 import { AddPageNumbersTool } from '../components/tools/AddPageNumbersTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const ADD_PAGE_NUMBERS_FAQS: FaqSchemaItem[] = [
   {
@@ -35,10 +35,6 @@ const ADD_PAGE_NUMBERS_FAQS: FaqSchemaItem[] = [
 
 export const AddPageNumbersPage: React.FC = () => {
   const tool = getToolById('add-page-numbers')!;
-
-  useEffect(() => {
-    return injectFaqSchema(ADD_PAGE_NUMBERS_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {

@@ -104,3 +104,90 @@ export function injectFaqSchema(
     }
   };
 }
+
+export interface MergePrivacyFaqsOptions {
+  subject?: string;
+  scope?: 'home' | 'tool' | 'financial';
+}
+
+export const PRIVACY_SAFETY_FAQS: {
+  noUpload: FaqSchemaItem;
+  memoryRetention: FaqSchemaItem;
+  originalFileIntegrity: FaqSchemaItem;
+  sensitiveDocuments: FaqSchemaItem;
+} = {
+  noUpload: {
+    question: 'Are my PDF files uploaded or stored on any remote server?',
+    answer:
+      'No. PDFQuick runs 100% locally inside your web browser memory using client-side JavaScript, pdf-lib, PDF.js, and WebAssembly workers. Your PDFs, scanned images, and entered form details stay strictly on your device and never touch external servers.',
+  },
+  memoryRetention: {
+    question: 'Does PDFQuick keep a copy of my PDF files or data after I download or close the tab?',
+    answer:
+      'No. Files are held exclusively in volatile browser tab RAM during processing—never written to server disks, user accounts, or persistent browser localStorage. Clearing the workspace or closing your tab discards temporary file buffers immediately.',
+  },
+  originalFileIntegrity: {
+    question: 'Can PDFQuick damage or overwrite my original PDF file?',
+    answer:
+      'No. Your original file is read strictly in read-only browser memory and is never overwritten on your hard drive or phone storage. PDFQuick generates a separate processed copy when you download, keeping your source file intact.',
+  },
+  sensitiveDocuments: {
+    question: 'Is PDFQuick safe for bank statements, tax filings, and encrypted PDFs?',
+    answer:
+      'Yes. Because documents never leave your device, PDFQuick is suitable for sensitive financial, legal, and personal files. Password-protected PDFs remain unreadable until you unlock your authorized copy locally, and sensitive fields can be destructively flattened with Financial Document Privacy.',
+  },
+};
+
+/**
+ * Append core Privacy & PDF File Safety FAQs to a page's FAQ list without duplicating
+ * topics that are already explicitly answered by the page's tool-specific questions.
+ */
+export function mergePrivacySafetyFaqs(
+  baseFaqs: FaqSchemaItem[],
+  options: MergePrivacyFaqsOptions = {}
+): FaqSchemaItem[] {
+  const existing = (baseFaqs || []).filter(
+    (item) => item && item.question.trim().length > 0 && item.answer.trim().length > 0
+  );
+
+  const combinedQuestions = existing.map((f) => f.question).join(' \n ');
+  const combinedAll = existing.map((f) => `${f.question} ${f.answer}`).join(' \n ');
+  const additions: FaqSchemaItem[] = [];
+
+  const hasUploadCoverage =
+    /(upload|remote server|cloud|leave your (device|browser)|leave my (device|browser)|sent to)/i.test(
+      combinedQuestions
+    );
+  if (!hasUploadCoverage) {
+    additions.push({
+      question: options.subject
+        ? `Are my PDF files uploaded to a server when using ${options.subject}?`
+        : PRIVACY_SAFETY_FAQS.noUpload.question,
+      answer: PRIVACY_SAFETY_FAQS.noUpload.answer,
+    });
+  }
+
+  const hasRetentionCoverage =
+    /(keep a copy|retain|close the tab|resetting|volatile|after i download|localstorage|store.*after)/i.test(
+      combinedAll
+    );
+  if (!hasRetentionCoverage) {
+    additions.push(PRIVACY_SAFETY_FAQS.memoryRetention);
+  }
+
+  const hasOriginalSafetyCoverage =
+    /(overwrite|corrupt|damage.*original|original file|read-only)/i.test(combinedQuestions);
+  if (!hasOriginalSafetyCoverage) {
+    additions.push(PRIVACY_SAFETY_FAQS.originalFileIntegrity);
+  }
+
+  const hasSensitiveCoverage =
+    /(bank statement|tax|confidential|encrypted|password-protected|ssn|sensitive|nda|legal)/i.test(
+      combinedQuestions
+    );
+  if (!hasSensitiveCoverage && options.scope !== 'financial') {
+    additions.push(PRIVACY_SAFETY_FAQS.sensitiveDocuments);
+  }
+
+  return [...existing, ...additions];
+}

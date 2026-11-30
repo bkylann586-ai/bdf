@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -7,7 +7,7 @@ import {
 } from '../components/ToolLayout';
 import { RotatePdfTool } from '../components/tools/RotatePdfTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const ROTATE_PDF_FAQS: FaqSchemaItem[] = [
   {
@@ -34,10 +34,6 @@ const ROTATE_PDF_FAQS: FaqSchemaItem[] = [
 
 export const RotatePdfPage: React.FC = () => {
   const tool = getToolById('rotate-pdf')!;
-
-  useEffect(() => {
-    return injectFaqSchema(ROTATE_PDF_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {

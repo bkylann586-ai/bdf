@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -8,7 +8,7 @@ import {
 } from '../components/ToolLayout';
 import { WatermarkPdfTool } from '../components/tools/WatermarkPdfTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const WATERMARK_PDF_FAQS: FaqSchemaItem[] = [
   {
@@ -35,10 +35,6 @@ const WATERMARK_PDF_FAQS: FaqSchemaItem[] = [
 
 export const WatermarkPdfPage: React.FC = () => {
   const tool = getToolById('watermark-pdf')!;
-
-  useEffect(() => {
-    return injectFaqSchema(WATERMARK_PDF_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {

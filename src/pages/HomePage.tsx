@@ -13,7 +13,6 @@ import {
   FileSpreadsheet,
   Clock,
   CheckCircle2,
-  HelpCircle,
   Upload,
   Sparkles,
   FileText,
@@ -46,40 +45,44 @@ import {
   ToolAccentTone,
 } from '../components/illustrations/PdfIllustrations';
 import { useTranslation, getLocalizedToolMeta } from '../lib/i18n';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem, mergePrivacySafetyFaqs } from '../lib/faqSchema';
+import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions';
 
-const HOME_FAQS: FaqSchemaItem[] = [
-  {
-    question: 'Are my PDFs and bank statements uploaded to PDFQuick servers?',
-    answer:
-      'No. All PDFQuick tools run 100% locally inside your web browser using JavaScript, pdf-lib, PDF.js, and HTML5 Canvas. Your documents, financial statements, and images never leave your device or get transmitted to remote servers.',
-  },
-  {
-    question: 'Are all 15 PDFQuick tools free to use without registration?',
-    answer:
-      'Yes. All 15 specialized browser tools—13 Core PDF Tools and 2 Financial PDF Workflows (Form Filler and Privacy Redaction)—are free to use with no account registration, no email sign-up, and no forced PDFQuick watermarks added to your downloaded files.',
-  },
-  {
-    question: 'Which PDF operations can I perform with PDFQuick?',
-    answer:
-      'You can merge PDFs, split page ranges, compress PDF size, convert JPG/PNG/WebP images to PDF, export PDF pages to PNG or JPEG images, rotate pages, delete or reorder pages, add page numbers, apply text watermarks, run in-browser OCR to build searchable PDFs, edit PDF metadata, and unlock password-protected PDFs.',
-  },
-  {
-    question: 'Can I edit PDF metadata or run OCR on scanned PDFs offline?',
-    answer:
-      'Yes. Once loaded, PDFQuick supports Progressive Web App (PWA) offline caching so core tools work without an active internet connection. Edit PDF Metadata runs purely locally, and OCR PDF uses a lazy-loaded Tesseract.js WebAssembly worker with language dictionaries cached locally in your browser.',
-  },
-  {
-    question: 'Does PDFQuick support US Letter, ISO A4, and Arabic or multilingual documents?',
-    answer:
-      'Yes. PDFQuick supports US Letter, Legal, and ISO A4 paper sizes, offers an interface in English, Spanish, French, and Arabic, and embeds Noto Sans and Noto Sans Arabic fonts for accurate bilingual and right-to-left PDF text output.',
-  },
-  {
-    question: 'What are the file size limits and can PDFQuick process encrypted PDFs?',
-    answer:
-      'To protect browser tab memory, PDFQuick enforces a 250 MB safety limit per file and per multi-file queue. For password-protected or encrypted PDFs, use our Unlock PDF tool locally with your valid password before running other PDFQuick operations.',
-  },
-];
+const HOME_FAQS: FaqSchemaItem[] = mergePrivacySafetyFaqs(
+  [
+    {
+      question: 'Are my PDFs and bank statements uploaded to PDFQuick servers?',
+      answer:
+        'No. All PDFQuick tools run 100% locally inside your web browser using JavaScript, pdf-lib, PDF.js, and HTML5 Canvas. Your documents, financial statements, and images never leave your device or get transmitted to remote servers.',
+    },
+    {
+      question: 'Are all 15 PDFQuick tools free to use without registration?',
+      answer:
+        'Yes. All 15 specialized browser tools—13 Core PDF Tools and 2 Financial PDF Workflows (Form Filler and Privacy Redaction)—are free to use with no account registration, no email sign-up, and no forced PDFQuick watermarks added to your downloaded files.',
+    },
+    {
+      question: 'Which PDF operations can I perform with PDFQuick?',
+      answer:
+        'You can merge PDFs, split page ranges, compress PDF size, convert JPG/PNG/WebP images to PDF, export PDF pages to PNG or JPEG images, rotate pages, delete or reorder pages, add page numbers, apply text watermarks, run in-browser OCR to build searchable PDFs, edit PDF metadata, and unlock password-protected PDFs.',
+    },
+    {
+      question: 'Can I edit PDF metadata or run OCR on scanned PDFs offline?',
+      answer:
+        'Yes. Once loaded, PDFQuick supports Progressive Web App (PWA) offline caching so core tools work without an active internet connection. Edit PDF Metadata runs purely locally, and OCR PDF uses a lazy-loaded Tesseract.js WebAssembly worker with language dictionaries cached locally in your browser.',
+    },
+    {
+      question: 'Does PDFQuick support US Letter, ISO A4, and Arabic or multilingual documents?',
+      answer:
+        'Yes. PDFQuick supports US Letter, Legal, and ISO A4 paper sizes, offers an interface in English, Spanish, French, and Arabic, and embeds Noto Sans and Noto Sans Arabic fonts for accurate bilingual and right-to-left PDF text output.',
+    },
+    {
+      question: 'What are the file size limits and can PDFQuick process encrypted PDFs?',
+      answer:
+        'To protect browser tab memory, PDFQuick enforces a 250 MB safety limit per file and per multi-file queue. For password-protected or encrypted PDFs, use our Unlock PDF tool locally with your valid password before running other PDFQuick operations.',
+    },
+  ],
+  { scope: 'home' }
+);
 
 const MAX_BYTES = 250 * 1024 * 1024;
 
@@ -132,13 +135,6 @@ export const HomePage: React.FC = () => {
   const [isQuickDragActive, setIsQuickDragActive] = useState(false);
   const [quickDropError, setQuickDropError] = useState<string | null>(null);
   const [loadingSample, setLoadingSample] = useState(false);
-
-  useEffect(() => {
-    return injectFaqSchema(HOME_FAQS, {
-      toolId: 'home',
-      pageUrl: getProductionBaseUrl(),
-    });
-  }, []);
 
   const handleQuickFiles = (incoming: File[]) => {
     setQuickDropError(null);
@@ -276,6 +272,8 @@ export const HomePage: React.FC = () => {
           { question: t('home.faq2Q'), answer: t('home.faq2A') },
           { question: t('home.faq3Q'), answer: t('home.faq3A') },
           { question: t('home.faq4Q'), answer: t('home.faq4A') },
+          { question: t('home.faq5Q'), answer: t('home.faq5A') },
+          { question: t('home.faq6Q'), answer: t('home.faq6A') },
         ];
 
   const baseUrl = getProductionBaseUrl();
@@ -1175,31 +1173,13 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Landing Page Frequently Asked Questions */}
-      <section id="faqs" className="pb-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-start">
-        <div className="pq-card p-6 sm:p-8">
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center">
-              <HelpCircle className="w-4 h-4" />
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
-              {t('home.faqsTitle')}
-            </h2>
-          </div>
-
-          <div className="space-y-4">
-            {displayFaqs.map((faq, idx) => (
-              <div
-                key={faq.question}
-                id={`home-faq-${idx + 1}`}
-                className="pb-4 border-b border-[#E2E8F0] last:border-0 last:pb-0"
-              >
-                <h3 className="text-sm font-bold text-[#0F172A] mb-1.5">{faq.question}</h3>
-                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FrequentlyAskedQuestions
+        faqs={displayFaqs}
+        title={t('home.faqsTitle')}
+        idPrefix="home-faq"
+        resetKey={`home-${language}`}
+        className="pb-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"
+      />
     </div>
   );
 };

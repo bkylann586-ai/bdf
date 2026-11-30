@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -8,7 +8,7 @@ import {
 } from '../components/ToolLayout';
 import { EditPdfMetadataTool } from '../components/tools/EditPdfMetadataTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const EDIT_METADATA_FAQS: FaqSchemaItem[] = [
   {
@@ -40,10 +40,6 @@ const EDIT_METADATA_FAQS: FaqSchemaItem[] = [
 
 export const EditPdfMetadataPage: React.FC = () => {
   const tool = getToolById('edit-pdf-metadata')!;
-
-  useEffect(() => {
-    return injectFaqSchema(EDIT_METADATA_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {

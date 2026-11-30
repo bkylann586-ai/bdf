@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ShieldCheck,
   ChevronRight,
-  HelpCircle,
   BookOpen,
   Cpu,
   Globe2,
@@ -15,6 +14,8 @@ import { ToolMeta } from '../types';
 import { Breadcrumbs } from './Breadcrumbs';
 import { AdPlaceholder } from './AdPlaceholder';
 import { SeoMeta, getProductionBaseUrl } from './SeoMeta';
+import { FrequentlyAskedQuestions } from './FrequentlyAskedQuestions';
+import { mergePrivacySafetyFaqs } from '../lib/faqSchema';
 import { TOOLS } from '../lib/toolsCatalog';
 import { Link } from './Link';
 import { ToolIcon } from './illustrations/PdfIllustrations';
@@ -97,6 +98,10 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
 }) => {
   const { t, language } = useTranslation();
   const localizedTool = getLocalizedToolMeta(tool, t);
+  const resolvedFaqs = useMemo(
+    () => mergePrivacySafetyFaqs(faqs, { subject: tool.name, scope: 'tool' }),
+    [faqs, tool.name]
+  );
 
   const others = TOOLS.filter((item) => item.id !== tool.id);
   const sameCategory = others.filter((item) => item.category === tool.category);
@@ -195,7 +200,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         description={tool.metaDescription}
         path={`/${tool.id}`}
         schema={schema}
-        faqs={faqs}
+        faqs={resolvedFaqs}
       />
 
       {/* Unified Light Gradient Header Band with 3D Tool Icon */}
@@ -445,34 +450,16 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         )}
 
         {/* Frequently Asked Questions */}
-        <section
-          id="faqs"
-          className="pq-card p-6 sm:p-8 my-8 max-w-4xl mx-auto"
-        >
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-[#ECFDF5] border border-[#D1FAE5] text-[#10B981] flex items-center justify-center">
-              <HelpCircle className="w-4 h-4" />
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
-              {language === 'en'
-                ? `Frequently Asked Questions About ${tool.name}`
-                : t('toolLayout.faqsTitle')}
-            </h2>
-          </div>
-
-          <div className="space-y-4">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                id={`faq-${idx + 1}`}
-                className="pb-4 border-b border-[#E2E8F0] last:border-0 last:pb-0"
-              >
-                <h3 className="text-sm font-bold text-[#0F172A] mb-1.5">{faq.question}</h3>
-                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <FrequentlyAskedQuestions
+          faqs={resolvedFaqs}
+          idPrefix="faq"
+          resetKey={tool.id}
+          title={
+            language === 'en'
+              ? `Frequently Asked Questions About ${tool.name}`
+              : t('toolLayout.faqsTitle')
+          }
+        />
 
         {/* Related Tools Navigation */}
         <section className="my-10 max-w-4xl mx-auto">

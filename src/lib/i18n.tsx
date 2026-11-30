@@ -111,14 +111,23 @@ export const translations = {
     'home.faq3A': 'The full interface supports English, Arabic (RTL), Spanish, and French, and PDF generators support US Letter, ISO A4, Legal, and custom Fit-to-Image dimensions.',
     'home.faq4Q': 'Is PDFQuick free without sign-ups or watermarks?',
     'home.faq4A': 'Yes. All 15 specialized browser tools—13 Core PDF Tools and 2 Financial PDF Workflows—execute without login walls, file limits beyond your device RAM, or forced promotional watermarks.',
+    'home.faq5Q': 'Does PDFQuick keep a copy of my PDF files or data after I download?',
+    'home.faq5A': 'No. Files are processed strictly in volatile browser tab RAM with zero server storage or localStorage persistence. Closing or clearing the tab discards all temporary file buffers immediately.',
+    'home.faq6Q': 'Can PDFQuick damage or overwrite my original PDF file?',
+    'home.faq6A': 'No. Your source file is read in read-only browser memory and never overwritten on your device. PDFQuick creates a new downloaded copy while keeping your original file intact.',
 
-    // Tool Layout Sections
+    // Tool Layout & FAQ Component Sections
     'toolLayout.howTo': 'How to Use {tool}',
     'toolLayout.techTitle': 'Technical Specifications & Browser Execution',
     'toolLayout.techIntro': 'PDFQuick executes all {tool} operations directly in your browser using client-side JavaScript, HTML5 Canvas, and memory buffers without uploading files to remote servers:',
     'toolLayout.faqsTitle': 'Frequently Asked Questions',
     'toolLayout.relatedTitle': 'Related PDF Tools',
     'toolLayout.openTool': 'Open tool',
+    'faq.subtitle': 'Direct answers about local browser privacy, file retention, and document safety.',
+    'faq.privacyBanner': 'Zero server uploads, zero account tracking, and zero retention—your files stay inside your browser tab RAM.',
+    'faq.privacyLink': 'Read Privacy Architecture',
+    'faq.expandAll': 'Expand all',
+    'faq.collapseAll': 'Collapse all',
 
     // Directory Search & Categories
     'tools.searchPlaceholder': 'Search PDF tools (e.g. rotate, watermark, US Letter, compress)...',
@@ -429,6 +438,10 @@ export const translations = {
     'home.faq3A': 'Admite inglés, árabe (RTL), español y francés, además de formatos US Letter, ISO A4 y Legal.',
     'home.faq4Q': '¿Es gratuito y sin marcas de agua?',
     'home.faq4A': 'Sí. Las 15 herramientas especializadas (13 herramientas PDF principales y 2 flujos financieros) funcionan gratis sin registro ni marcas de agua forzadas.',
+    'home.faq5Q': '¿PDFQuick guarda una copia de mis PDF o datos después de descargarlos?',
+    'home.faq5A': 'No. Los archivos se procesan únicamente en la memoria RAM temporal de la pestaña, sin almacenamiento en servidor ni en localStorage. Al cerrar la pestaña se descartan de inmediato.',
+    'home.faq6Q': '¿Puede PDFQuick dañar o sobrescribir mi archivo PDF original?',
+    'home.faq6A': 'No. Tu archivo original se lee en modo de solo lectura y nunca se modifica en tu dispositivo; siempre se genera una copia nueva para descargar.',
 
     'toolLayout.howTo': 'Cómo usar {tool}',
     'toolLayout.techTitle': 'Especificaciones técnicas y ejecución local',
@@ -436,6 +449,11 @@ export const translations = {
     'toolLayout.faqsTitle': 'Preguntas frecuentes',
     'toolLayout.relatedTitle': 'Herramientas PDF relacionadas',
     'toolLayout.openTool': 'Abrir herramienta',
+    'faq.subtitle': 'Respuestas directas sobre privacidad en el navegador, retención de datos y seguridad de archivos.',
+    'faq.privacyBanner': 'Sin subidas a servidores, sin cuentas y sin retención: tus archivos permanecen en la memoria RAM del navegador.',
+    'faq.privacyLink': 'Ver arquitectura de privacidad',
+    'faq.expandAll': 'Expandir todo',
+    'faq.collapseAll': 'Contraer todo',
 
     'tools.searchPlaceholder': 'Buscar herramientas PDF (ej. rotar, marca de agua, carta, comprimir)...',
     'tools.searchClear': 'Limpiar búsqueda',
@@ -736,6 +754,10 @@ export const translations = {
     'home.faq3A': 'L’interface prend en charge l’anglais, l’arabe (RTL), l’espagnol et le français, avec formats US Letter, A4 et Legal.',
     'home.faq4Q': 'Est-ce gratuit et sans filigrane imposé ?',
     'home.faq4A': 'Oui. Les 15 outils spécialisés (13 outils PDF principaux et 2 workflows financiers) sont gratuits sans compte et sans filigrane publicitaire.',
+    'home.faq5Q': 'PDFQuick conserve-t-il une copie de mes fichiers PDF après le téléchargement ?',
+    'home.faq5A': 'Non. Les documents restent exclusivement dans la mémoire vive (RAM) temporaire de votre onglet, sans stockage serveur ni localStorage persistant.',
+    'home.faq6Q': 'PDFQuick risque-t-il d’endommager ou d’écraser mon PDF d’origine ?',
+    'home.faq6A': 'Non. Votre fichier source est lu en lecture seule dans le navigateur et reste intact sur votre appareil ; une nouvelle copie est générée au téléchargement.',
 
     'toolLayout.howTo': 'Comment utiliser {tool}',
     'toolLayout.techTitle': 'Spécifications techniques et exécution locale',
@@ -743,6 +765,11 @@ export const translations = {
     'toolLayout.faqsTitle': 'Questions fréquentes',
     'toolLayout.relatedTitle': 'Outils PDF associés',
     'toolLayout.openTool': 'Ouvrir l’outil',
+    'faq.subtitle': 'Réponses directes sur la confidentialité locale, la rétention des données et la sécurité des fichiers.',
+    'faq.privacyBanner': 'Aucun envoi serveur, aucun compte requis et aucune rétention : vos fichiers restent dans la RAM de votre navigateur.',
+    'faq.privacyLink': 'Politique de confidentialité',
+    'faq.expandAll': 'Tout développer',
+    'faq.collapseAll': 'Tout réduire',
 
     'tools.searchPlaceholder': 'Rechercher un outil PDF (ex. pivoter, filigrane, numéroter, compresser)...',
     'tools.searchClear': 'Effacer la recherche',
@@ -1043,6 +1070,10 @@ export const translations = {
     'home.faq3A': 'تدعم الواجهة العربية (RTL) والإنجليزية والإسبانية والفرنسية، وتدعم الأدوات مقاسات US Letter وA4 وLegal.',
     'home.faq4Q': 'هل الخدمة مجانية وبدون علامات مائية إجبارية؟',
     'home.faq4A': 'نعم. جميع الوظائف الـ 15 المتخصصة (13 أداة PDF أساسية + مسارَي العمل الماليين) مجانية بالكامل دون تسجيل حساب أو وضع شعارات إجبارية على ملفاتك.',
+    'home.faq5Q': 'هل يحتفظ PDFQuick بنسخة من ملفاتي أو بياناتي بعد التنزيل أو إغلاق الصفحة؟',
+    'home.faq5A': 'لا. تبقى الملفات داخل ذاكرة التبويب المؤقتة (RAM) فقط أثناء المعالجة دون حفظها على أي خادم أو في localStorage، وتُمحى فور مسح مساحة العمل أو إغلاق المتصفح.',
+    'home.faq6Q': 'هل يمكن أن يغيّر PDFQuick أو يُتلف ملف PDF الأصلي على جهازي؟',
+    'home.faq6A': 'لا. تتم قراءة ملفك الأصلي بصيغة للقراءة فقط داخل المتصفح دون المساس بالنسخة المحفوظة على جهازك، ويُنشأ ملف جديد مستقل عند التنزيل.',
 
     'toolLayout.howTo': 'طريقة استخدام {tool}',
     'toolLayout.techTitle': 'المواصفات التقنية والمعالجة المحلية',
@@ -1050,6 +1081,11 @@ export const translations = {
     'toolLayout.faqsTitle': 'الأسئلة الشائعة',
     'toolLayout.relatedTitle': 'أدوات PDF ذات صلة',
     'toolLayout.openTool': 'فتح الأداة',
+    'faq.subtitle': 'إجابات واضحة حول الخصوصية المحلية، عدم تخزين الملفات، وسلامة مستندات PDF.',
+    'faq.privacyBanner': 'دون رفع للخوادم ودون تتبع ودون احتفاظ بالملفات — تبقى مستنداتك داخل ذاكرة متصفحك فقط.',
+    'faq.privacyLink': 'اقرأ سياسة الخصوصية',
+    'faq.expandAll': 'توسيع الكل',
+    'faq.collapseAll': 'طي الكل',
 
     'tools.searchPlaceholder': 'ابحث في أدوات PDF (مثل: تدوير، حذف، ترقيم، علامة مائية، ضغط)...',
     'tools.searchClear': 'مسح البحث',

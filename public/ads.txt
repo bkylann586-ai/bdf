@@ -12,7 +12,4 @@
 # <partner-ssp-domain>, <MONETAG_SEAT_OR_ACCOUNT_ID>, RESELLER, <TAG_ID_IF_PROVIDED>
 #
 # --- Google AdSense Authorized Seller ---
-# No AdSense publisher ID is activated yet.
-# Once approved, set VITE_ADSENSE_PUBLISHER_ID=pub-XXXXXXXXXXXXXXXX in your build
-# environment; scripts/prerender.mjs will safely merge and deduplicate:
-# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-1175958520157388, DIRECT, f08c47fec0942fa0

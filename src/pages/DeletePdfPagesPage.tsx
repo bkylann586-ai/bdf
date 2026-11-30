@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -8,7 +8,7 @@ import {
 } from '../components/ToolLayout';
 import { DeletePagesTool } from '../components/tools/DeletePagesTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const DELETE_PAGES_FAQS: FaqSchemaItem[] = [
   {
@@ -35,10 +35,6 @@ const DELETE_PAGES_FAQS: FaqSchemaItem[] = [
 
 export const DeletePdfPagesPage: React.FC = () => {
   const tool = getToolById('delete-pdf-pages')!;
-
-  useEffect(() => {
-    return injectFaqSchema(DELETE_PAGES_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { ShieldCheck, BookOpen, Cpu, HelpCircle, Globe2, Wrench, Sparkles } from 'lucide-react';
+import React from 'react';
+import { ShieldCheck, BookOpen, Cpu, Globe2, Wrench, Sparkles } from 'lucide-react';
 import { FinancialPrivacyRedactionTool } from '../components/tools/FinancialPrivacyRedactionTool';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { AdPlaceholder } from '../components/AdPlaceholder';
@@ -8,45 +8,42 @@ import {
   buildBreadcrumbSchema,
   getProductionBaseUrl,
 } from '../components/SeoMeta';
+import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions';
 import { Link } from '../components/Link';
 import { ToolIcon } from '../components/illustrations/PdfIllustrations';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem, mergePrivacySafetyFaqs } from '../lib/faqSchema';
 import { useTranslation } from '../lib/i18n';
 
-const PRIVACY_REDACTION_FAQS: FaqSchemaItem[] = [
-  {
-    question: 'Why does true redaction flatten pages instead of drawing black boxes over text?',
-    answer: 'Simply placing a black rectangle on a PDF leaves the original account numbers, SSNs, or text intact underneath so anyone can copy, paste, or search them. PDFQuick destructively clears the pixel buffer on redacted pages and discards original page text streams so removed content cannot be extracted.',
-  },
-  {
-    question: 'What metadata and hidden structures are removed from the exported PDF?',
-    answer: 'PDFQuick deletes the catalog XMP /Metadata stream, removes Info trailer keys (Author, Title, Subject, Keywords, Creator, Producer, Dates), and strips page annotations (/Annots), /AcroForm fields, /PieceInfo, /OCProperties layer dictionaries, and embedded scripts.',
-  },
-  {
-    question: 'What happens to pages where I did not draw any redaction boxes?',
-    answer: 'In Targeted Mode (default), untouched pages keep their exact page count and crisp vector layout with annotations and metadata stripped. If a source PDF may contain hidden layers or invisible OCR text on untouched pages, enable Deep-Flatten All Pages to convert every page to clean flattened images.',
-  },
-  {
-    question: 'Does it work on both text-based bank PDFs and scanned image PDFs?',
-    answer: 'Yes. You can draw manual blackout regions over both text PDFs and image/scanned PDFs, and on text-layer PDFs you can also auto-mark exact text matches directly on the page preview.',
-  },
-  {
-    question: 'What happens if I upload a password-protected or encrypted bank PDF?',
-    answer: 'Encrypted or owner-locked PDFs are cleanly rejected in browser memory rather than silently bypassing locks. Unlock your authorized copy locally via your viewer before redacting.',
-  },
-];
+const PRIVACY_REDACTION_FAQS: FaqSchemaItem[] = mergePrivacySafetyFaqs(
+  [
+    {
+      question: 'Why does true redaction flatten pages instead of drawing black boxes over text?',
+      answer: 'Simply placing a black rectangle on a PDF leaves the original account numbers, SSNs, or text intact underneath so anyone can copy, paste, or search them. PDFQuick destructively clears the pixel buffer on redacted pages and discards original page text streams so removed content cannot be extracted.',
+    },
+    {
+      question: 'What metadata and hidden structures are removed from the exported PDF?',
+      answer: 'PDFQuick deletes the catalog XMP /Metadata stream, removes Info trailer keys (Author, Title, Subject, Keywords, Creator, Producer, Dates), and strips page annotations (/Annots), /AcroForm fields, /PieceInfo, /OCProperties layer dictionaries, and embedded scripts.',
+    },
+    {
+      question: 'What happens to pages where I did not draw any redaction boxes?',
+      answer: 'In Targeted Mode (default), untouched pages keep their exact page count and crisp vector layout with annotations and metadata stripped. If a source PDF may contain hidden layers or invisible OCR text on untouched pages, enable Deep-Flatten All Pages to convert every page to clean flattened images.',
+    },
+    {
+      question: 'Does it work on both text-based bank PDFs and scanned image PDFs?',
+      answer: 'Yes. You can draw manual blackout regions over both text PDFs and image/scanned PDFs, and on text-layer PDFs you can also auto-mark exact text matches directly on the page preview.',
+    },
+    {
+      question: 'What happens if I upload a password-protected or encrypted bank PDF?',
+      answer: 'Encrypted or owner-locked PDFs are cleanly rejected in browser memory rather than silently bypassing locks. Unlock your authorized copy locally via your viewer before redacting.',
+    },
+  ],
+  { subject: 'Financial Document Privacy & Redaction', scope: 'financial' }
+);
 
 export const FinancialPrivacyRedactionPage: React.FC = () => {
   const { t, language } = useTranslation();
   const baseUrl = getProductionBaseUrl();
   const canonicalUrl = `${baseUrl}/banking/financial-document-privacy`;
-
-  useEffect(() => {
-    return injectFaqSchema(PRIVACY_REDACTION_FAQS, {
-      toolId: 'financial-document-privacy',
-      pageUrl: canonicalUrl,
-    });
-  }, [canonicalUrl]);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -347,22 +344,16 @@ export const FinancialPrivacyRedactionPage: React.FC = () => {
         </section>
 
         {/* FAQs */}
-        <section id="faqs" className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-8 max-w-4xl mx-auto shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-8 h-8 rounded-lg bg-[#F4F7FB] border border-[#E2E8F0] text-[#2563EB] flex items-center justify-center">
-              <HelpCircle className="w-4 h-4" />
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#102A56]">Frequently Asked Questions</h2>
-          </div>
-          <div className="space-y-4">
-            {PRIVACY_REDACTION_FAQS.map((faq, idx) => (
-              <div key={idx} className="pb-4 border-b border-[#E2E8F0] last:border-0 last:pb-0">
-                <h3 className="text-sm font-bold text-[#17243A] mb-1.5">{faq.question}</h3>
-                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <FrequentlyAskedQuestions
+          faqs={PRIVACY_REDACTION_FAQS}
+          idPrefix="faq"
+          resetKey="financial-document-privacy"
+          title={
+            language === 'en'
+              ? 'Frequently Asked Questions About PDF Redaction & File Privacy'
+              : t('toolLayout.faqsTitle')
+          }
+        />
       </div>
     </div>
   );

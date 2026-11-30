@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { ShieldCheck, BookOpen, Cpu, HelpCircle, Globe2, Wrench, Sparkles } from 'lucide-react';
+import React from 'react';
+import { ShieldCheck, BookOpen, Cpu, Globe2, Wrench, Sparkles } from 'lucide-react';
 import { FinancialFormFillerTool } from '../components/tools/FinancialFormFillerTool';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { AdPlaceholder } from '../components/AdPlaceholder';
@@ -8,45 +8,42 @@ import {
   buildBreadcrumbSchema,
   getProductionBaseUrl,
 } from '../components/SeoMeta';
+import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions';
 import { Link } from '../components/Link';
 import { ToolIcon } from '../components/illustrations/PdfIllustrations';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem, mergePrivacySafetyFaqs } from '../lib/faqSchema';
 import { useTranslation } from '../lib/i18n';
 
-const FORM_FILLER_FAQS: FaqSchemaItem[] = [
-  {
-    question: 'Are the 5 Financial Form Filler templates official bank or government forms?',
-    answer: 'No. Personal Financial Information, Income and Expense Statement, Monthly Budget, Business Financial Information, and Beneficiary Information are personal preparation helper worksheets only—never official forms issued by any bank, mortgage lender, or government agency.',
-  },
-  {
-    question: 'Do any numbers or personal details I enter leave my browser?',
-    answer: 'Never. Entered values remain strictly inside volatile React state in browser RAM, are never written to localStorage or remote databases, and clear immediately when you reset or close the tab.',
-  },
-  {
-    question: 'Which paper sizes and currency formats are supported?',
-    answer: 'You can export clean print-ready PDFs formatted for US Letter (8.5 x 11 inches) or international ISO A4 (210 x 297 mm), with USD totals automatically calculated across assets, liabilities, cash flow, budgets, and beneficiary splits.',
-  },
-  {
-    question: 'Can I preview and edit my filled worksheet before downloading the PDF?',
-    answer: 'Yes. You see live layout updates while typing, can generate a rendered pixel preview of every output PDF page inside the browser, keep editing any field, or print directly.',
-  },
-  {
-    question: 'Why are SSNs, card numbers, and bank passwords excluded?',
-    answer: 'PDFQuick follows strict financial data minimization: templates intentionally exclude SSNs, PINs, card numbers, and bank logins and actively warn if SSN or payment-card patterns are entered.',
-  },
-];
+const FORM_FILLER_FAQS: FaqSchemaItem[] = mergePrivacySafetyFaqs(
+  [
+    {
+      question: 'Are the 5 Financial Form Filler templates official bank or government forms?',
+      answer: 'No. Personal Financial Information, Income and Expense Statement, Monthly Budget, Business Financial Information, and Beneficiary Information are personal preparation helper worksheets only—never official forms issued by any bank, mortgage lender, or government agency.',
+    },
+    {
+      question: 'Do any numbers or personal details I enter leave my browser?',
+      answer: 'Never. Entered values remain strictly inside volatile React state in browser RAM, are never written to localStorage or remote databases, and clear immediately when you reset or close the tab.',
+    },
+    {
+      question: 'Which paper sizes and currency formats are supported?',
+      answer: 'You can export clean print-ready PDFs formatted for US Letter (8.5 x 11 inches) or international ISO A4 (210 x 297 mm), with USD totals automatically calculated across assets, liabilities, cash flow, budgets, and beneficiary splits.',
+    },
+    {
+      question: 'Can I preview and edit my filled worksheet before downloading the PDF?',
+      answer: 'Yes. You see live layout updates while typing, can generate a rendered pixel preview of every output PDF page inside the browser, keep editing any field, or print directly.',
+    },
+    {
+      question: 'Why are SSNs, card numbers, and bank passwords excluded?',
+      answer: 'PDFQuick follows strict financial data minimization: templates intentionally exclude SSNs, PINs, card numbers, and bank logins and actively warn if SSN or payment-card patterns are entered.',
+    },
+  ],
+  { subject: 'Financial PDF Form Filler', scope: 'financial' }
+);
 
 export const FinancialFormFillerPage: React.FC = () => {
   const { t, language } = useTranslation();
   const baseUrl = getProductionBaseUrl();
   const canonicalUrl = `${baseUrl}/banking/financial-pdf-form-filler`;
-
-  useEffect(() => {
-    return injectFaqSchema(FORM_FILLER_FAQS, {
-      toolId: 'financial-pdf-form-filler',
-      pageUrl: canonicalUrl,
-    });
-  }, [canonicalUrl]);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -344,22 +341,16 @@ export const FinancialFormFillerPage: React.FC = () => {
         </section>
 
         {/* FAQs */}
-        <section id="faqs" className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-8 max-w-4xl mx-auto shadow-[0_1px_3px_rgba(16,42,86,0.04)]">
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-8 h-8 rounded-lg bg-[#F4F7FB] border border-[#E2E8F0] text-[#2563EB] flex items-center justify-center">
-              <HelpCircle className="w-4 h-4" />
-            </div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#102A56]">Frequently Asked Questions</h2>
-          </div>
-          <div className="space-y-4">
-            {FORM_FILLER_FAQS.map((faq, idx) => (
-              <div key={idx} className="pb-4 border-b border-[#E2E8F0] last:border-0 last:pb-0">
-                <h3 className="text-sm font-bold text-[#17243A] mb-1.5">{faq.question}</h3>
-                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <FrequentlyAskedQuestions
+          faqs={FORM_FILLER_FAQS}
+          idPrefix="faq"
+          resetKey="financial-pdf-form-filler"
+          title={
+            language === 'en'
+              ? 'Frequently Asked Questions About Financial PDF Form Filler'
+              : t('toolLayout.faqsTitle')
+          }
+        />
       </div>
     </div>
   );

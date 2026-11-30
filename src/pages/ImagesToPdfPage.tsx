@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   ToolLayout,
   ToolUseCase,
@@ -8,7 +8,7 @@ import {
 } from '../components/ToolLayout';
 import { ImagesToPdfTool } from '../components/tools/ImagesToPdfTool';
 import { getToolById } from '../lib/toolsCatalog';
-import { injectFaqSchema, FaqSchemaItem } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 
 const IMAGES_TO_PDF_FAQS: FaqSchemaItem[] = [
   {
@@ -35,10 +35,6 @@ const IMAGES_TO_PDF_FAQS: FaqSchemaItem[] = [
 
 export const ImagesToPdfPage: React.FC = () => {
   const tool = getToolById('images-to-pdf')!;
-
-  useEffect(() => {
-    return injectFaqSchema(IMAGES_TO_PDF_FAQS, { toolId: tool.id });
-  }, [tool.id]);
 
   const howToSteps = [
     {
