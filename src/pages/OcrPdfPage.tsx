@@ -110,7 +110,7 @@ export const OcrPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single unencrypted scanned or hybrid .pdf document.',
-    sizeAndMemoryLimit: '250 MB safety limit; language traineddata cached locally in IndexedDB.',
+    sizeAndMemoryLimit: 'Device-aware RAM limit (up to 250 MB desktop; ~75–100 MB mobile); traineddata cached locally in IndexedDB.',
     privacyGuarantee: 'Zero document uploads—recognition runs inside local WebAssembly.',
   };
 

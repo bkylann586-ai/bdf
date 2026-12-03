@@ -1,12 +1,62 @@
+import fs from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+
+function prerenderStaticRoutePreviewPlugin(): Plugin {
+  return {
+    name: 'pdfquick-prerender-preview',
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) {
+          return next();
+        }
+        const [pathname, search] = req.url.split('?');
+        const normalized = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+        if (normalized === '/home') {
+          res.statusCode = 301;
+          res.setHeader('Location', '/' + (search ? `?${search}` : ''));
+          res.end();
+          return;
+        }
+        if (normalized === '/ar/home') {
+          res.statusCode = 301;
+          res.setHeader('Location', '/ar' + (search ? `?${search}` : ''));
+          res.end();
+          return;
+        }
+        if (!path.posix.extname(normalized)) {
+          const distDir = path.resolve(server.config.root, server.config.build.outDir || 'dist');
+          const candidate =
+            normalized === '/'
+              ? path.join(distDir, 'index.html')
+              : path.join(distDir, normalized.replace(/^\//, ''), 'index.html');
+          if (fs.existsSync(candidate)) {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            fs.createReadStream(candidate).pipe(res);
+            return;
+          }
+          const notFoundPage = path.join(distDir, '404.html');
+          if (fs.existsSync(notFoundPage)) {
+            res.statusCode = 404;
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            fs.createReadStream(notFoundPage).pipe(res);
+            return;
+          }
+        }
+        next();
+      });
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
+      prerenderStaticRoutePreviewPlugin(),
       react(),
       tailwindcss(),
       VitePWA({
@@ -58,7 +108,6 @@ export default defineConfig(() => {
           globIgnores: [
             'tesseract/**',
             'fonts/**',
-            'monetag/**',
             '404.html',
             'og-image.png',
             'google*.html',

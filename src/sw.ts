@@ -23,7 +23,7 @@ interface SwGlobalScope {
 
 declare const self: SwGlobalScope;
 
-const CANONICAL_ROUTES = new Set<string>([
+const BASE_CANONICAL_ROUTES: string[] = [
   '/',
   '/tools',
   '/merge-pdf',
@@ -48,12 +48,18 @@ const CANONICAL_ROUTES = new Set<string>([
   '/banking/us-banks/us-bank',
   '/banking/financial-templates',
   '/banking/financial-pdf-form-filler',
+  '/redact-pdf',
   '/banking/financial-document-privacy',
   '/about',
   '/contact',
   '/privacy',
   '/terms',
   '/dmca',
+];
+
+const CANONICAL_ROUTES = new Set<string>([
+  ...BASE_CANONICAL_ROUTES,
+  ...BASE_CANONICAL_ROUTES.map((route) => (route === '/' ? '/ar' : `/ar${route}`)),
 ]);
 
 function normalizeNavPath(pathname: string): string {

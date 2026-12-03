@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { trackLanguageSwitch } from './analytics';
 import { ToolMeta } from '../types';
+import { isArabicPath, navigate, toLocalizedPath, usePathname } from './router';
 
 export type SupportedLanguage = 'en' | 'es' | 'fr' | 'ar';
 
@@ -39,6 +40,7 @@ export const translations = {
     'nav.ocrPdf': 'OCR PDF',
     'nav.editMetadata': 'Edit Metadata',
     'nav.unlockPdf': 'Unlock PDF',
+    'nav.redactPdf': 'Redact PDF',
     'nav.about': 'About PDFQuick',
     'nav.privacy': 'Privacy & Local Processing',
     'nav.exploreTools': 'Explore All Tools',
@@ -103,18 +105,22 @@ export const translations = {
     'home.whySubtitle': 'Built for confidential tax packets, bank statements, legal filings, and everyday office documents.',
     'home.limitsTitle': 'Browser Memory & File Size Guidelines',
     'home.faqsTitle': 'Frequently Asked Questions',
-    'home.faq1Q': 'Are my PDF files uploaded to PDFQuick servers?',
-    'home.faq1A': 'No. Every tool merges, splits, compresses, edits metadata, redacts, and converts files directly inside your browser memory using client-side JavaScript. Your files never leave your device.',
-    'home.faq2Q': 'Can I use PDFQuick without an internet connection?',
-    'home.faq2A': 'Yes. Once visited or installed as a PWA, PDFQuick caches its core tools, styles, and PDF engine locally so you can organize and process documents even while offline.',
-    'home.faq3Q': 'What languages and page sizes are supported?',
-    'home.faq3A': 'The full interface supports English, Arabic (RTL), Spanish, and French, and PDF generators support US Letter, ISO A4, Legal, and custom Fit-to-Image dimensions.',
-    'home.faq4Q': 'Is PDFQuick free without sign-ups or watermarks?',
-    'home.faq4A': 'Yes. All 15 specialized browser tools—13 Core PDF Tools and 2 Financial PDF Workflows—execute without login walls, file limits beyond your device RAM, or forced promotional watermarks.',
-    'home.faq5Q': 'Does PDFQuick keep a copy of my PDF files or data after I download?',
-    'home.faq5A': 'No. Files are processed strictly in volatile browser tab RAM with zero server storage or localStorage persistence. Closing or clearing the tab discards all temporary file buffers immediately.',
-    'home.faq6Q': 'Can PDFQuick damage or overwrite my original PDF file?',
-    'home.faq6A': 'No. Your source file is read in read-only browser memory and never overwritten on your device. PDFQuick creates a new downloaded copy while keeping your original file intact.',
+    'home.faq1Q': 'Are my PDFs and bank statements uploaded to PDFQuick servers?',
+    'home.faq1A': 'No. All PDFQuick tools run locally inside your browser using JavaScript, pdf-lib, PDF.js, and WebAssembly workers. Your PDFs, bank statements, and images never leave your device.',
+    'home.faq2Q': 'Is PDFQuick free without registration or watermarks?',
+    'home.faq2A': 'Yes. All 15 tools (13 core tools and 2 financial workflows) are free to use with no account registration, no email sign-up, and no promotional watermarks added to your downloaded files.',
+    'home.faq3Q': 'Which PDF operations can I perform with PDFQuick?',
+    'home.faq3A': 'You can merge, split, compress, rotate, delete, and reorder pages, add page numbers and watermarks, redact sensitive areas, edit metadata, run OCR, unlock PDFs, fill financial worksheets, and convert between images and PDF.',
+    'home.faq4Q': 'Can I edit PDF metadata or run OCR on scanned PDFs offline?',
+    'home.faq4A': 'Yes. Once visited, PDFQuick caches core tools—including Edit PDF Metadata, Unlock PDF, and OCR PDF with English and Arabic language data—so they keep working offline in your browser.',
+    'home.faq5Q': 'Does PDFQuick support US Letter, ISO A4, and Arabic documents?',
+    'home.faq5A': 'Yes. Tools support US Letter, Legal, ISO A4, and custom image dimensions, with a full Arabic (RTL) interface and embedded Noto Sans Arabic fonts for readable multilingual PDFs.',
+    'home.faq6Q': 'What are the file size limits and can PDFQuick process encrypted PDFs?',
+    'home.faq6A': 'File limits scale safely to your device memory (conservative caps on mobile browsers to prevent crashes). Password-protected PDFs are blocked in standard tools until unlocked locally via Unlock PDF using your valid password.',
+    'home.faq7Q': 'Does PDFQuick keep a copy of my PDF files or data after I close the tab?',
+    'home.faq7A': 'No. Files stay strictly in temporary browser memory during processing—never sent to servers or stored in localStorage—and clear immediately when you reset or close the tab.',
+    'home.faq8Q': 'Can PDFQuick damage or overwrite my original PDF file?',
+    'home.faq8A': 'No. Your source file is read in read-only browser memory and never overwritten on your device. Saving always downloads a separate new copy.',
 
     // Tool Layout & FAQ Component Sections
     'toolLayout.howTo': 'How to Use {tool}',
@@ -141,6 +147,7 @@ export const translations = {
     'tools.cat.edit': 'Edit & Stamp',
     'tools.cat.financial': 'Financial PDF Workflows',
     'tools.cat.banking': 'Banking & Finance',
+    'tools.cat.bankingTab': 'Banking & Finance: 2 tools + 8 guides',
 
     // Catalog Metadata Translations
     'tool.meta.merge-pdf.name': 'Merge PDF',
@@ -185,9 +192,10 @@ export const translations = {
 
     // Banking
     'banking.badge': 'US-First & Global · 100% In-Browser Processing',
-    'banking.title': 'Banking & Finance PDF Tools',
-    'banking.subtitle': 'Organize bank statements, financial packets, receipts, and helper worksheets locally inside your browser—with zero server uploads or credential requests.',
+    'banking.title': 'Banking & Finance: 2 Tools + 8 Guides',
+    'banking.subtitle': 'Organize bank statements, financial packets, and receipts locally in your browser using 2 dedicated financial workflows and 8 step-by-step banking guides linking to our 13 core PDF tools.',
     'banking.statusActive': 'Active Tool',
+    'banking.guideBadge': 'Banking Guide',
     'banking.statusPlanned': 'Phase 2 Planned',
     'banking.optionalLogTitle': 'Optional Local Operation Counters',
     'banking.optionalLogDesc': 'Disabled by default. Never stores file names, bank accounts, or PDF contents.',
@@ -209,11 +217,11 @@ export const translations = {
     'dropzone.sample': 'Try with a sample document',
     'dropzone.helper': 'Files remain strictly inside your browser. No files are uploaded to any server.',
     'dropzone.helperSingle': 'Drop a single PDF document here or click to browse.',
-    'dropzone.sizeLimit': 'File size exceeds browser memory limit (250 MB).',
+    'dropzone.sizeLimit': 'File size exceeds this device browser memory limit.',
     'dropzone.invalidType': 'Unsupported file type. Please upload supported documents.',
     'dropzone.singleFile': 'Single file',
     'dropzone.batchFiles': 'Single or batch',
-    'dropzone.maxSize': 'Up to 250 MB',
+    'dropzone.maxSize': 'Device-aware RAM cap',
     'dropzone.releaseSingle': 'Release to open file directly in browser memory',
     'dropzone.releaseBatch': 'Release to add native files to your local queue',
 
@@ -370,6 +378,7 @@ export const translations = {
     'nav.ocrPdf': 'OCR PDF',
     'nav.editMetadata': 'Editar metadatos',
     'nav.unlockPdf': 'Desbloquear PDF',
+    'nav.redactPdf': 'Censurar PDF',
     'nav.about': 'Acerca de PDFQuick',
     'nav.privacy': 'Privacidad y Procesamiento Local',
     'nav.exploreTools': 'Explorar todas las herramientas',
@@ -430,18 +439,22 @@ export const translations = {
     'home.whySubtitle': 'Pensado para declaraciones fiscales, extractos bancarios y documentos confidenciales.',
     'home.limitsTitle': 'Guía de memoria del navegador y tamaño de archivo',
     'home.faqsTitle': 'Preguntas frecuentes',
-    'home.faq1Q': '¿Se suben mis archivos PDF a los servidores de PDFQuick?',
-    'home.faq1A': 'No. Todas las herramientas procesan los documentos directamente en la memoria de tu navegador con JavaScript local.',
-    'home.faq2Q': '¿Puedo usar PDFQuick sin conexión a internet?',
-    'home.faq2A': 'Sí. Al visitar o instalar la PWA, las herramientas y el motor PDF quedan guardados localmente para trabajar sin conexión.',
-    'home.faq3Q': '¿Qué idiomas y tamaños de papel admite?',
-    'home.faq3A': 'Admite inglés, árabe (RTL), español y francés, además de formatos US Letter, ISO A4 y Legal.',
-    'home.faq4Q': '¿Es gratuito y sin marcas de agua?',
-    'home.faq4A': 'Sí. Las 15 herramientas especializadas (13 herramientas PDF principales y 2 flujos financieros) funcionan gratis sin registro ni marcas de agua forzadas.',
-    'home.faq5Q': '¿PDFQuick guarda una copia de mis PDF o datos después de descargarlos?',
-    'home.faq5A': 'No. Los archivos se procesan únicamente en la memoria RAM temporal de la pestaña, sin almacenamiento en servidor ni en localStorage. Al cerrar la pestaña se descartan de inmediato.',
-    'home.faq6Q': '¿Puede PDFQuick dañar o sobrescribir mi archivo PDF original?',
-    'home.faq6A': 'No. Tu archivo original se lee en modo de solo lectura y nunca se modifica en tu dispositivo; siempre se genera una copia nueva para descargar.',
+    'home.faq1Q': '¿Se suben mis archivos PDF o bancarios a servidores externos?',
+    'home.faq1A': 'No. Todas las herramientas procesan documentos localmente en tu navegador con JavaScript y WebAssembly; tus archivos nunca salen de tu dispositivo.',
+    'home.faq2Q': '¿Es gratuito y sin registro ni marcas de agua?',
+    'home.faq2A': 'Sí. Las 15 herramientas (13 herramientas principales y 2 flujos financieros) funcionan gratis sin registro ni marcas de agua promocionales.',
+    'home.faq3Q': '¿Qué operaciones PDF puedo realizar en PDFQuick?',
+    'home.faq3A': 'Puedes unir, dividir, comprimir, rotar, eliminar y reordenar páginas, numerar, aplicar marcas de agua, censurar datos, editar metadatos, ejecutar OCR, desbloquear PDF y convertir imágenes.',
+    'home.faq4Q': '¿Puedo editar metadatos o ejecutar OCR sin conexión?',
+    'home.faq4A': 'Sí. Una vez cargado, la PWA guarda las herramientas principales y los datos locales de idioma OCR para trabajar incluso sin internet.',
+    'home.faq5Q': '¿Admite US Letter, ISO A4 y documentos en árabe?',
+    'home.faq5A': 'Sí. Admite US Letter, Legal, A4, interfaz RTL en árabe y fuentes Noto Sans Arabic integradas para texto multilingüe legible.',
+    'home.faq6Q': '¿Cuáles son los límites de tamaño y admite PDF cifrados?',
+    'home.faq6A': 'Los límites se adaptan a la memoria del dispositivo para evitar bloqueos en móviles. Los PDF con contraseña se rechazan hasta desbloquearlos localmente en Desbloquear PDF.',
+    'home.faq7Q': '¿PDFQuick guarda copias después de cerrar la pestaña?',
+    'home.faq7A': 'No. Los archivos permanecen solo en la memoria RAM temporal de la pestaña y se descartan al reiniciar o cerrarla.',
+    'home.faq8Q': '¿Puede dañar o sobrescribir mi PDF original?',
+    'home.faq8A': 'No. El archivo original se lee en modo de solo lectura y al descargar siempre se crea una copia nueva independiente.',
 
     'toolLayout.howTo': 'Cómo usar {tool}',
     'toolLayout.techTitle': 'Especificaciones técnicas y ejecución local',
@@ -466,6 +479,7 @@ export const translations = {
     'tools.cat.edit': 'Editar y Sellar',
     'tools.cat.financial': 'Flujos financieros PDF',
     'tools.cat.banking': 'Banca y Finanzas',
+    'tools.cat.bankingTab': 'Banca y Finanzas: 2 herramientas + 8 guías',
 
     'tool.meta.merge-pdf.name': 'Unir PDF',
     'tool.meta.merge-pdf.desc': 'Combina varios documentos PDF en un solo archivo organizado en el orden que elijas.',
@@ -508,9 +522,10 @@ export const translations = {
     'tool.meta.unlock-pdf.tagline': 'Desbloquea documentos PDF protegidos de forma 100% local.',
 
     'banking.badge': 'EE. UU. y Global · Procesamiento 100% en Navegador',
-    'banking.title': 'Herramientas PDF para Banca y Finanzas',
-    'banking.subtitle': 'Organiza estados de cuenta bancarios, paquetes financieros y recibos localmente en tu navegador, sin subir archivos ni pedir credenciales.',
+    'banking.title': 'Banca y Finanzas: 2 Herramientas + 8 Guías',
+    'banking.subtitle': 'Organiza estados de cuenta y paquetes financieros localmente con 2 flujos financieros dedicados y 8 guías conectadas a nuestras 13 herramientas PDF principales.',
     'banking.statusActive': 'Herramienta Activa',
+    'banking.guideBadge': 'Guía Bancaria',
     'banking.statusPlanned': 'Fase 2 Planificada',
     'banking.optionalLogTitle': 'Contadores Locales Opcionales',
     'banking.optionalLogDesc': 'Desactivado por defecto. Nunca guarda nombres de archivo, cuentas ni contenido PDF.',
@@ -531,11 +546,11 @@ export const translations = {
     'dropzone.sample': 'Probar con un documento de ejemplo',
     'dropzone.helper': 'Tus archivos se procesan únicamente en tu navegador. Nada se sube a ningún servidor.',
     'dropzone.helperSingle': 'Arrastra un documento PDF aquí o haz clic para explorar.',
-    'dropzone.sizeLimit': 'El tamaño excede el límite de memoria del navegador (250 MB).',
+    'dropzone.sizeLimit': 'El tamaño excede el límite de memoria del navegador en este dispositivo.',
     'dropzone.invalidType': 'Tipo de archivo no compatible. Sube documentos compatibles.',
     'dropzone.singleFile': 'Archivo único',
     'dropzone.batchFiles': 'Individual o lote',
-    'dropzone.maxSize': 'Hasta 250 MB',
+    'dropzone.maxSize': 'Límite según RAM del dispositivo',
     'dropzone.releaseSingle': 'Suelta para abrir el archivo en memoria del navegador',
     'dropzone.releaseBatch': 'Suelta para agregar archivos a tu cola local',
 
@@ -686,6 +701,7 @@ export const translations = {
     'nav.ocrPdf': 'OCR PDF',
     'nav.editMetadata': 'Métadonnées PDF',
     'nav.unlockPdf': 'Déverrouiller PDF',
+    'nav.redactPdf': 'Biffer PDF',
     'nav.about': 'À propos de PDFQuick',
     'nav.privacy': 'Confidentialité et Traitement Local',
     'nav.exploreTools': 'Découvrir tous les outils',
@@ -746,18 +762,22 @@ export const translations = {
     'home.whySubtitle': 'Conçu pour les déclarations fiscales, relevés bancaires et documents confidentiels.',
     'home.limitsTitle': 'Recommandations mémoire et taille de fichier',
     'home.faqsTitle': 'Questions fréquentes',
-    'home.faq1Q': 'Mes fichiers PDF sont-ils envoyés vers des serveurs PDFQuick ?',
-    'home.faq1A': 'Non. Tous les outils exécutent le traitement localement dans la mémoire de votre navigateur via JavaScript.',
-    'home.faq2Q': 'Puis-je utiliser PDFQuick sans connexion internet ?',
-    'home.faq2A': 'Oui. Une fois visité ou installé en PWA, PDFQuick fonctionne hors ligne avec son moteur PDF en cache.',
-    'home.faq3Q': 'Quelles langues et formats de papier sont pris en charge ?',
-    'home.faq3A': 'L’interface prend en charge l’anglais, l’arabe (RTL), l’espagnol et le français, avec formats US Letter, A4 et Legal.',
-    'home.faq4Q': 'Est-ce gratuit et sans filigrane imposé ?',
-    'home.faq4A': 'Oui. Les 15 outils spécialisés (13 outils PDF principaux et 2 workflows financiers) sont gratuits sans compte et sans filigrane publicitaire.',
-    'home.faq5Q': 'PDFQuick conserve-t-il une copie de mes fichiers PDF après le téléchargement ?',
-    'home.faq5A': 'Non. Les documents restent exclusivement dans la mémoire vive (RAM) temporaire de votre onglet, sans stockage serveur ni localStorage persistant.',
-    'home.faq6Q': 'PDFQuick risque-t-il d’endommager ou d’écraser mon PDF d’origine ?',
-    'home.faq6A': 'Non. Votre fichier source est lu en lecture seule dans le navigateur et reste intact sur votre appareil ; une nouvelle copie est générée au téléchargement.',
+    'home.faq1Q': 'Mes fichiers PDF sont-ils envoyés vers des serveurs externes ?',
+    'home.faq1A': 'Non. Tous les outils exécutent le traitement localement dans votre navigateur via JavaScript et WebAssembly sans jamais transmettre vos fichiers.',
+    'home.faq2Q': 'PDFQuick est-il gratuit sans inscription ni filigrane ?',
+    'home.faq2A': 'Oui. Les 15 outils (13 outils PDF principaux et 2 workflows financiers) sont gratuits, sans compte ni filigrane promotionnel.',
+    'home.faq3Q': 'Quelles opérations PDF puis-je effectuer ?',
+    'home.faq3A': 'Fusionner, diviser, compresser, pivoter, supprimer ou réorganiser des pages, numéroter, filigraner, biffurer, modifier les métadonnées, lancer l’OCR, déverrouiller et convertir.',
+    'home.faq4Q': 'Puis-je modifier les métadonnées ou exécuter l’OCR hors ligne ?',
+    'home.faq4A': 'Oui. Une fois visitée, la PWA met en cache les outils et les données linguistiques OCR locales pour fonctionner hors connexion.',
+    'home.faq5Q': 'Les formats US Letter, A4 et l’arabe sont-ils pris en charge ?',
+    'home.faq5A': 'Oui. Les formats US Letter, Legal et A4 sont supportés, avec une interface arabe RTL et les polices Noto Sans Arabic intégrées.',
+    'home.faq6Q': 'Quelles sont les limites de taille et qu’en est-il des PDF chiffrés ?',
+    'home.faq6A': 'Les limites s’ajustent à la RAM de l’appareil pour éviter tout plantage mobile. Les PDF protégés doivent être déverrouillés localement via Déverrouiller PDF.',
+    'home.faq7Q': 'PDFQuick conserve-t-il une copie après fermeture de l’onglet ?',
+    'home.faq7A': 'Non. Les fichiers restent uniquement en RAM temporaire pendant la session et sont effacés dès que vous fermez l’onglet.',
+    'home.faq8Q': 'Mon fichier PDF d’origine risque-t-il d’être écrasé ?',
+    'home.faq8A': 'Non. Le fichier source est lu en lecture seule et le téléchargement produit toujours un nouveau fichier distinct.',
 
     'toolLayout.howTo': 'Comment utiliser {tool}',
     'toolLayout.techTitle': 'Spécifications techniques et exécution locale',
@@ -782,6 +802,7 @@ export const translations = {
     'tools.cat.edit': 'Éditer & Tamponner',
     'tools.cat.financial': 'Workflows financiers PDF',
     'tools.cat.banking': 'Banque & Finance',
+    'tools.cat.bankingTab': 'Banque & Finance : 2 outils + 8 guides',
 
     'tool.meta.merge-pdf.name': 'Fusionner PDF',
     'tool.meta.merge-pdf.desc': 'Combinez plusieurs documents PDF en un seul fichier ordonné selon votre choix.',
@@ -824,9 +845,10 @@ export const translations = {
     'tool.meta.unlock-pdf.tagline': 'Déverrouillez vos fichiers PDF localement en mémoire.',
 
     'banking.badge': 'États-Unis & International · 100% Local dans le Navigateur',
-    'banking.title': 'Outils PDF Banque & Finance',
-    'banking.subtitle': 'Organisez vos relevés bancaires, dossiers financiers et reçus localement dans votre navigateur, sans aucun téléversement serveur ni identifiant bancaire.',
+    'banking.title': 'Banque & Finance : 2 Outils + 8 Guides',
+    'banking.subtitle': 'Organisez vos relevés bancaires et dossiers financiers localement grâce à 2 workflows financiers dédiés et 8 guides reliés à nos 13 outils PDF principaux.',
     'banking.statusActive': 'Outil Actif',
+    'banking.guideBadge': 'Guide Bancaire',
     'banking.statusPlanned': 'Phase 2 Prévue',
     'banking.optionalLogTitle': 'Compteurs Locaux Optionnels',
     'banking.optionalLogDesc': 'Désactivé par défaut. Ne stocke jamais de noms de fichiers, de comptes ou de contenu PDF.',
@@ -847,11 +869,11 @@ export const translations = {
     'dropzone.sample': 'Essayer avec un document exemple',
     'dropzone.helper': 'Vos fichiers restent strictement dans votre navigateur. Aucun fichier n’est envoyé à un serveur.',
     'dropzone.helperSingle': 'Glissez un document PDF ici ou cliquez pour parcourir.',
-    'dropzone.sizeLimit': 'La taille dépasse la mémoire maximale du navigateur (250 Mo).',
+    'dropzone.sizeLimit': 'La taille dépasse la limite mémoire du navigateur sur cet appareil.',
     'dropzone.invalidType': 'Type de fichier non supporté. Veuillez importer des formats compatibles.',
     'dropzone.singleFile': 'Fichier unique',
     'dropzone.batchFiles': 'Unique ou lot',
-    'dropzone.maxSize': 'Jusqu’à 250 Mo',
+    'dropzone.maxSize': 'Selon la RAM de l’appareil',
     'dropzone.releaseSingle': 'Relâchez pour ouvrir le fichier en mémoire locale',
     'dropzone.releaseBatch': 'Relâchez pour ajouter les fichiers à votre file locale',
 
@@ -1002,6 +1024,7 @@ export const translations = {
     'nav.ocrPdf': 'استخراج النص (OCR)',
     'nav.editMetadata': 'تعديل البيانات الوصفية',
     'nav.unlockPdf': 'فتح قفل PDF',
+    'nav.redactPdf': 'حجب بيانات PDF',
     'nav.about': 'عن PDFQuick',
     'nav.privacy': 'الخصوصية والمعالجة المحلية',
     'nav.exploreTools': 'استكشاف جميع الأدوات',
@@ -1062,18 +1085,22 @@ export const translations = {
     'home.whySubtitle': 'مثالي لكشوف الحسابات البنكية والإقرارات الضريبية والمستندات القانونية والشخصية.',
     'home.limitsTitle': 'إرشادات الذاكرة وحدود أحجام الملفات',
     'home.faqsTitle': 'الأسئلة الشائعة',
-    'home.faq1Q': 'هل يتم رفع ملفات PDF الخاصة بي إلى خوادم PDFQuick؟',
-    'home.faq1A': 'لا. تنفّذ كل أداة عمليات الدمج والتقسيم والضغط والتحرير محلياً في ذاكرة متصفحك دون إرسال أي ملف عبر الشبكة.',
-    'home.faq2Q': 'هل يمكنني استخدام PDFQuick بدون اتصال بالإنترنت؟',
-    'home.faq2A': 'نعم. بمجرد زيارة الموقع أو تثبيته كتطبيق ويب، يتم حفظ الصفحات ومحرك PDF محلياً للعمل حتى عند انقطاع الإنترنت.',
-    'home.faq3Q': 'ما اللغات ومقاسات الصفحات المدعومة؟',
-    'home.faq3A': 'تدعم الواجهة العربية (RTL) والإنجليزية والإسبانية والفرنسية، وتدعم الأدوات مقاسات US Letter وA4 وLegal.',
-    'home.faq4Q': 'هل الخدمة مجانية وبدون علامات مائية إجبارية؟',
-    'home.faq4A': 'نعم. جميع الوظائف الـ 15 المتخصصة (13 أداة PDF أساسية + مسارَي العمل الماليين) مجانية بالكامل دون تسجيل حساب أو وضع شعارات إجبارية على ملفاتك.',
-    'home.faq5Q': 'هل يحتفظ PDFQuick بنسخة من ملفاتي أو بياناتي بعد التنزيل أو إغلاق الصفحة؟',
-    'home.faq5A': 'لا. تبقى الملفات داخل ذاكرة التبويب المؤقتة (RAM) فقط أثناء المعالجة دون حفظها على أي خادم أو في localStorage، وتُمحى فور مسح مساحة العمل أو إغلاق المتصفح.',
-    'home.faq6Q': 'هل يمكن أن يغيّر PDFQuick أو يُتلف ملف PDF الأصلي على جهازي؟',
-    'home.faq6A': 'لا. تتم قراءة ملفك الأصلي بصيغة للقراءة فقط داخل المتصفح دون المساس بالنسخة المحفوظة على جهازك، ويُنشأ ملف جديد مستقل عند التنزيل.',
+    'home.faq1Q': 'هل يتم رفع ملفات PDF أو كشوفاتي البنكية إلى أي خادم؟',
+    'home.faq1A': 'لا. تعمل جميع الأدوات محلياً بالكامل داخل متصفحك باستخدام JavaScript وWebAssembly، ولا تغادر ملفاتك جهازك مطلقاً.',
+    'home.faq2Q': 'هل جميع أدوات PDFQuick مجانية دون تسجيل أو علامات مائية؟',
+    'home.faq2A': 'نعم. جميع الأدوات الـ 15 (13 أداة PDF أساسية وأداتان ماليتان) مجانية بالكامل دون إنشاء حساب أو إضافة علامات مائية ترويجية.',
+    'home.faq3Q': 'ما عمليات PDF التي يدعمها الموقع؟',
+    'home.faq3A': 'يمكنك الدمج والتقسيم والضغط والتدوير وحذف الصفحات وإعادة ترتيبها والترقيم وإضافة علامة مائية وطمس البيانات وتعديل البيانات الوصفية وOCR وفتح القفل والتحويل بين الصور وPDF.',
+    'home.faq4Q': 'هل يمكنني تعديل البيانات الوصفية أو تشغيل OCR دون إنترنت؟',
+    'home.faq4A': 'نعم. بعد التحميل الأول، يحفظ تطبيق الويب (PWA) الأدوات الأساسية وبيانات OCR العربية والإنجليزية محلياً للعمل دون اتصال بالإنترنت.',
+    'home.faq5Q': 'هل يدعم الموقع مقاسات US Letter وA4 واللغة العربية؟',
+    'home.faq5A': 'نعم. تدعم الأدوات مقاسات US Letter وLegal وISO A4 مع واجهة عربية كاملة من اليمين إلى اليسار وخطوط Noto Sans Arabic المدمجة.',
+    'home.faq6Q': 'ما حدود أحجام الملفات وهل يعمل مع الملفات المشفرة؟',
+    'home.faq6A': 'تتكيّف حدود الحجم تلقائياً مع ذاكرة جهازك (مع حدود أكثر تحفظاً على الهواتف لحماية المتصفح). تُرفض الملفات المحمية بكلمة مرور حتى تفك قفلها محلياً عبر أداة فتح قفل PDF.',
+    'home.faq7Q': 'هل يحتفظ الموقع بنسخة من ملفاتي بعد إغلاق علامة التبويب؟',
+    'home.faq7A': 'لا. تبقى الملفات في ذاكرة التبويب المؤقتة فقط أثناء المعالجة دون تخزين على خادم أو localStorage وتُمسح فور الإغلاق.',
+    'home.faq8Q': 'هل يمكن أن يتلف PDFQuick ملفي الأصلي أو يستبدله؟',
+    'home.faq8A': 'لا. تتم قراءة ملفك الأصلي بصيغة للقراءة فقط ويتم تنزيل نسخة جديدة مستقلة مع بقاء ملفك الأصلي سليماً.',
 
     'toolLayout.howTo': 'طريقة استخدام {tool}',
     'toolLayout.techTitle': 'المواصفات التقنية والمعالجة المحلية',
@@ -1098,6 +1125,7 @@ export const translations = {
     'tools.cat.edit': 'تحرير وختم',
     'tools.cat.financial': 'مسارات العمل المالية PDF',
     'tools.cat.banking': 'البنوك والمالية',
+    'tools.cat.bankingTab': 'البنوك والمالية: أداتان + 8 أدلة إرشادية',
 
     'tool.meta.merge-pdf.name': 'دمج ملفات PDF',
     'tool.meta.merge-pdf.desc': 'اجمع عدة مستندات PDF في ملف واحد منظم بالترتيب الذي تختاره بسهولة.',
@@ -1140,9 +1168,10 @@ export const translations = {
     'tool.meta.unlock-pdf.tagline': 'فك تشفير ملفات PDF المحمية باستخدام كلمة المرور الصحيحة داخل ذاكرة المتصفح.',
 
     'banking.badge': 'السوق الأمريكي والعالمي · معالجة محلية 100%',
-    'banking.title': 'أدوات PDF للبنوك والمالية',
-    'banking.subtitle': 'نظّم كشوف الحسابات البنكية والملفات المالية والفواتير محلياً داخل متصفحك دون رفع أي مستند أو طلب بيانات دخول بنكية.',
+    'banking.title': 'البنوك والمالية: أداتان + 8 أدلة إرشادية',
+    'banking.subtitle': 'نظّم كشوف الحسابات البنكية والملفات المالية محلياً باستخدام أداتين ماليتين متخصصتين و8 أدلة إرشادية مرتبطة بأدوات PDF الـ 13 الأساسية دون رفع أي مستند.',
     'banking.statusActive': 'أداة مفعّلة',
+    'banking.guideBadge': 'دليل إرشادي',
     'banking.statusPlanned': 'مخطط للمرحلة الثانية',
     'banking.optionalLogTitle': 'سجل إحصائيات محلي اختياري',
     'banking.optionalLogDesc': 'معطّل افتراضياً. لا يحفظ أسماء الملفات أو الحسابات البنكية أو محتوى المستندات مطلقاً.',
@@ -1163,11 +1192,11 @@ export const translations = {
     'dropzone.sample': 'تجربة مستند نموذجي',
     'dropzone.helper': 'تبقى ملفاتك بالكامل داخل متصفحك. لا يتم رفع أي ملف إلى أي خادم خارجي.',
     'dropzone.helperSingle': 'أفلت مستند PDF واحداً هنا أو انقر للتصفح.',
-    'dropzone.sizeLimit': 'حجم الملف يتجاوز حد ذاكرة المتصفح (250 ميغابايت).',
+    'dropzone.sizeLimit': 'حجم الملف يتجاوز حد ذاكرة المتصفح المتاح على هذا الجهاز.',
     'dropzone.invalidType': 'نوع الملف غير مدعوم. يرجى اختيار ملفات متوافقة.',
     'dropzone.singleFile': 'ملف واحد',
     'dropzone.batchFiles': 'ملف أو دفعة',
-    'dropzone.maxSize': 'حتى 250 MB',
+    'dropzone.maxSize': 'حسب ذاكرة الجهاز',
     'dropzone.releaseSingle': 'حرر الملف لفتحه مباشرة في ذاكرة المتصفح',
     'dropzone.releaseBatch': 'حرر لإضافة الملفات إلى قائمة المعالجة المحلية',
 
@@ -1336,7 +1365,11 @@ const LanguageContext = createContext<LanguageContextType>({
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const pathname = usePathname();
+  const routeIsArabic = isArabicPath(pathname);
+
   const [language, setLanguageState] = useState<SupportedLanguage>(() => {
+    if (isArabicPath(pathname)) return 'ar';
     if (typeof window === 'undefined') return 'en';
     const rootEl = typeof document !== 'undefined' ? document.getElementById('root') : null;
     if (rootEl && rootEl.hasAttribute('data-ssr-route')) {
@@ -1344,45 +1377,26 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     try {
       const saved = localStorage.getItem('pdfquick_lang') as SupportedLanguage;
-      if (saved && (saved === 'en' || saved === 'es' || saved === 'fr' || saved === 'ar')) {
+      if (saved === 'es' || saved === 'fr' || saved === 'en') {
         return saved;
       }
-      const navLang = navigator.language?.toLowerCase() || '';
-      if (navLang.startsWith('es')) return 'es';
-      if (navLang.startsWith('fr')) return 'fr';
-      if (navLang.startsWith('ar')) return 'ar';
     } catch {
       // ignore
     }
     return 'en';
   });
 
+  // Synchronize language state with URL (/ar vs non-/ar routes) during SPA navigation
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const saved = localStorage.getItem('pdfquick_lang') as SupportedLanguage;
-      if (saved && (saved === 'en' || saved === 'es' || saved === 'fr' || saved === 'ar')) {
-        if (saved !== language) setLanguageState(saved);
-        return;
-      }
-      const navLang = navigator.language?.toLowerCase() || '';
-      const detected: SupportedLanguage = navLang.startsWith('es')
-        ? 'es'
-        : navLang.startsWith('fr')
-          ? 'fr'
-          : navLang.startsWith('ar')
-            ? 'ar'
-            : 'en';
-      if (detected !== language) {
-        setLanguageState(detected);
-      }
-    } catch {
-      // ignore
+    if (routeIsArabic && language !== 'ar') {
+      setLanguageState('ar');
+    } else if (!routeIsArabic && language === 'ar') {
+      setLanguageState('en');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [routeIsArabic, language]);
 
-  const currentOption = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+  const activeLanguage: SupportedLanguage = routeIsArabic ? 'ar' : language;
+  const currentOption = LANGUAGES.find((l) => l.code === activeLanguage) || LANGUAGES[0];
   const dir = currentOption.dir || 'ltr';
 
   const setLanguage = (newLang: SupportedLanguage) => {
@@ -1398,17 +1412,25 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch {
       // ignore
     }
+
+    if (typeof window !== 'undefined') {
+      if (newLang === 'ar' && !isArabicPath(pathname)) {
+        navigate(toLocalizedPath(pathname, 'ar'));
+      } else if (newLang !== 'ar' && isArabicPath(pathname)) {
+        navigate(toLocalizedPath(pathname, 'en'));
+      }
+    }
   };
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.lang = language;
+      document.documentElement.lang = activeLanguage;
       document.documentElement.dir = dir;
     }
-  }, [language, dir]);
+  }, [activeLanguage, dir]);
 
   const t = (key: TranslationKey | string, params?: Record<string, string | number>): string => {
-    const langDict = (translations as any)[language] || translations.en;
+    const langDict = (translations as any)[activeLanguage] || translations.en;
     let text = langDict[key] || (translations.en as any)[key] || key;
 
     if (params) {
@@ -1421,7 +1443,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, dir }}>
+    <LanguageContext.Provider value={{ language: activeLanguage, setLanguage, t, dir }}>
       {children}
     </LanguageContext.Provider>
   );

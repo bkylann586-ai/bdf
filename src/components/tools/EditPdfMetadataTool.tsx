@@ -26,7 +26,8 @@ import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
 
 export const EditPdfMetadataTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
 
   const [file, setFile] = useState<ProcessingFile | null>(null);
@@ -98,7 +99,9 @@ export const EditPdfMetadataTool: React.FC = () => {
     try {
       metadata = await readPdfMetadata(selected);
     } catch (e: any) {
-      errorParts.push(e?.message || 'Failed to read PDF metadata.');
+      errorParts.push(
+        e?.message || (isAr ? 'فشل قراءة البيانات الوصفية لملف PDF.' : 'Failed to read PDF metadata.')
+      );
       setErrorMessage(errorParts.join(' '));
       return;
     }
@@ -139,7 +142,11 @@ export const EditPdfMetadataTool: React.FC = () => {
       const sample = await createSampleMetadataPdf();
       await handleFileSelected([sample]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample PDF: ${err?.message || 'Unknown error'}`);
+      setErrorMessage(
+        isAr
+          ? `تعذر إنشاء ملف PDF التجريبي: ${err?.message || 'خطأ غير معروف'}`
+          : `Could not create sample PDF: ${err?.message || 'Unknown error'}`
+      );
     }
   };
 
@@ -200,7 +207,9 @@ export const EditPdfMetadataTool: React.FC = () => {
       });
     } catch (err: any) {
       setStatus('error');
-      setErrorMessage(err?.message || 'Failed to update PDF metadata.');
+      setErrorMessage(
+        err?.message || (isAr ? 'فشل تحديث البيانات الوصفية لملف PDF.' : 'Failed to update PDF metadata.')
+      );
       trackToolError('edit-pdf-metadata', err?.name || 'MetadataEditError');
     }
   };
@@ -221,7 +230,7 @@ export const EditPdfMetadataTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.editMetadata.successTitle')}
         relatedToolPath="/watermark-pdf"
-        relatedToolName="Watermark PDF"
+        relatedToolName={t('tool.watermark.title')}
       />
     );
   }
@@ -247,8 +256,12 @@ export const EditPdfMetadataTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFileSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Load a sample PDF with existing metadata"
-            helperText="Select 1 PDF file (up to 250 MB) to inspect and edit Title, Author, Creation Date, and document properties."
+            sampleLabel={isAr ? 'تحميل ملف PDF تجريبي يحتوي على بيانات وصفية' : 'Load a sample PDF with existing metadata'}
+            helperText={
+              isAr
+                ? 'اختر ملف PDF واحدًا ضمن سعة ذاكرة المتصفح المتاحة لفحص وتعديل العنوان والمؤلف وتاريخ الإنشاء وخصائص المستند.'
+                : 'Select 1 PDF file within your browser memory budget to inspect and edit Title, Author, Creation Date, and document properties.'
+            }
           />
           {errorMessage && (
             <div
@@ -271,9 +284,9 @@ export const EditPdfMetadataTool: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-[#17243A] truncate">{file.name}</p>
                 <p className="text-xs text-[#64748B] font-mono tabular-nums">
-                  {formatBytes(file.size)} · {file.pageCount}{' '}
-                  {file.pageCount === 1 ? 'page' : 'pages'}
-                  {originalMetadata?.hasXmpStream ? ' · XMP metadata stream detected' : ''}
+                  {isAr
+                    ? `${formatBytes(file.size)} · ${file.pageCount} ${file.pageCount === 1 ? 'صفحة' : 'صفحات'}${originalMetadata?.hasXmpStream ? ' · تم اكتشاف حزمة بيانات XMP' : ''}`
+                    : `${formatBytes(file.size)} · ${file.pageCount} ${file.pageCount === 1 ? 'page' : 'pages'}${originalMetadata?.hasXmpStream ? ' · XMP metadata stream detected' : ''}`}
                 </p>
               </div>
             </div>
@@ -282,14 +295,16 @@ export const EditPdfMetadataTool: React.FC = () => {
               onClick={handleReset}
               className="text-xs font-medium text-[#64748B] hover:text-[#102A56] underline shrink-0 whitespace-nowrap cursor-pointer"
             >
-              Choose different file
+              {isAr ? 'اختر ملفًا آخر' : 'Choose different file'}
             </button>
           </div>
 
           {/* Primary Metadata Fields: Title, Author, Creation Date */}
           <div className="space-y-4">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5">
-              <h3 className="text-sm font-bold text-[#102A56]">Core Document Properties</h3>
+              <h3 className="text-sm font-bold text-[#102A56]">
+                {isAr ? 'خصائص المستند الأساسية' : 'Core Document Properties'}
+              </h3>
               <div className="flex items-center gap-3 text-xs">
                 <button
                   type="button"
@@ -297,7 +312,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                   className="inline-flex items-center gap-1 text-[#64748B] hover:text-[#102A56] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Restore Original</span>
+                  <span>{isAr ? 'استعادة الأصلي' : 'Restore Original'}</span>
                 </button>
                 <button
                   type="button"
@@ -305,7 +320,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                   className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Clear All</span>
+                  <span>{isAr ? 'مسح الكل' : 'Clear All'}</span>
                 </button>
               </div>
             </div>
@@ -314,7 +329,7 @@ export const EditPdfMetadataTool: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="metaTitleInput" className="text-xs font-semibold text-[#17243A]">
-                    Document Title
+                    {isAr ? 'عنوان المستند' : 'Document Title'}
                   </label>
                   {title && (
                     <button
@@ -322,7 +337,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       onClick={() => setTitle('')}
                       className="text-[11px] text-[#64748B] hover:text-[#17243A] cursor-pointer"
                     >
-                      Clear
+                      {isAr ? 'مسح' : 'Clear'}
                     </button>
                   )}
                 </div>
@@ -332,7 +347,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                   maxLength={250}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Annual Financial Report 2026"
+                  placeholder={isAr ? 'مثال: التقرير المالي السنوي 2026' : 'e.g. Annual Financial Report 2026'}
                   className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                 />
               </div>
@@ -340,7 +355,7 @@ export const EditPdfMetadataTool: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label htmlFor="metaAuthorInput" className="text-xs font-semibold text-[#17243A]">
-                    Author
+                    {isAr ? 'المؤلف' : 'Author'}
                   </label>
                   {author && (
                     <button
@@ -348,7 +363,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       onClick={() => setAuthor('')}
                       className="text-[11px] text-[#64748B] hover:text-[#17243A] cursor-pointer"
                     >
-                      Clear
+                      {isAr ? 'مسح' : 'Clear'}
                     </button>
                   )}
                 </div>
@@ -358,7 +373,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                   maxLength={200}
                   value={author}
                   onChange={(e) => setAuthor(e.target.value)}
-                  placeholder="e.g. Alex Morgan or Finance Department"
+                  placeholder={isAr ? 'مثال: قسم المالية' : 'e.g. Alex Morgan or Finance Department'}
                   className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                 />
               </div>
@@ -371,7 +386,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17243A]"
                 >
                   <Calendar className="w-3.5 h-3.5 text-[#2563EB]" />
-                  <span>Creation Date &amp; Time</span>
+                  <span>{isAr ? 'تاريخ ووقت الإنشاء' : 'Creation Date & Time'}</span>
                 </label>
                 <div className="flex items-center gap-3 text-[11px]">
                   <button
@@ -379,7 +394,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                     onClick={() => setCreationDate(formatDateTimeLocalInput(new Date()))}
                     className="text-[#2563EB] hover:text-[#1D4ED8] font-semibold whitespace-nowrap cursor-pointer"
                   >
-                    Set to Now
+                    {isAr ? 'ضبط على الآن' : 'Set to Now'}
                   </button>
                   {creationDate && (
                     <button
@@ -387,7 +402,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       onClick={() => setCreationDate('')}
                       className="text-[#64748B] hover:text-[#17243A] whitespace-nowrap cursor-pointer"
                     >
-                      Clear Date
+                      {isAr ? 'مسح التاريخ' : 'Clear Date'}
                     </button>
                   )}
                 </div>
@@ -400,7 +415,9 @@ export const EditPdfMetadataTool: React.FC = () => {
                 className="w-full sm:w-80 min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 font-mono tabular-nums outline-none"
               />
               <p className="text-[11px] text-[#64748B] mt-1">
-                Leave blank to remove the CreationDate entry from the PDF Info dictionary.
+                {isAr
+                  ? 'اتركه فارغًا لإزالة حقل CreationDate من قاموس معلومات PDF.'
+                  : 'Leave blank to remove the CreationDate entry from the PDF Info dictionary.'}
               </p>
             </div>
           </div>
@@ -414,7 +431,9 @@ export const EditPdfMetadataTool: React.FC = () => {
               className="w-full flex items-center justify-between px-4 py-3 text-start text-xs font-semibold text-[#102A56] hover:bg-[#F4F7FB] transition-colors cursor-pointer"
             >
               <span>
-                Additional PDF Properties (Subject, Keywords, Creator, Producer, Modification Date)
+                {isAr
+                  ? 'خصائص PDF الإضافية (الموضوع، الكلمات المفتاحية، التطبيق المنشئ، المُنتِج، تاريخ التعديل)'
+                  : 'Additional PDF Properties (Subject, Keywords, Creator, Producer, Modification Date)'}
               </span>
               {showAdvanced ? (
                 <ChevronUp className="w-4 h-4 text-[#64748B] shrink-0" />
@@ -431,7 +450,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       htmlFor="metaSubjectInput"
                       className="block text-xs font-semibold text-[#17243A] mb-1.5"
                     >
-                      Subject
+                      {isAr ? 'الموضوع (Subject)' : 'Subject'}
                     </label>
                     <input
                       id="metaSubjectInput"
@@ -439,7 +458,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       maxLength={250}
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder="Brief document summary or topic"
+                      placeholder={isAr ? 'ملخص موجز لمحتوى المستند' : 'Brief document summary or topic'}
                       className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                     />
                   </div>
@@ -449,7 +468,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       htmlFor="metaKeywordsInput"
                       className="block text-xs font-semibold text-[#17243A] mb-1.5"
                     >
-                      Keywords (comma-separated)
+                      {isAr ? 'الكلمات المفتاحية (مفصولة بفواصل)' : 'Keywords (comma-separated)'}
                     </label>
                     <input
                       id="metaKeywordsInput"
@@ -457,7 +476,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       maxLength={250}
                       value={keywords}
                       onChange={(e) => setKeywords(e.target.value)}
-                      placeholder="e.g. invoice, 2026, tax, summary"
+                      placeholder={isAr ? 'مثال: فاتورة, 2026, ضرائب, ملخص' : 'e.g. invoice, 2026, tax, summary'}
                       className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                     />
                   </div>
@@ -467,7 +486,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       htmlFor="metaCreatorInput"
                       className="block text-xs font-semibold text-[#17243A] mb-1.5"
                     >
-                      Creator Application
+                      {isAr ? 'التطبيق المنشئ (Creator)' : 'Creator Application'}
                     </label>
                     <input
                       id="metaCreatorInput"
@@ -475,7 +494,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       maxLength={200}
                       value={creator}
                       onChange={(e) => setCreator(e.target.value)}
-                      placeholder="e.g. Microsoft Word, Google Docs"
+                      placeholder={isAr ? 'مثال: Microsoft Word, Google Docs' : 'e.g. Microsoft Word, Google Docs'}
                       className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                     />
                   </div>
@@ -485,7 +504,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       htmlFor="metaProducerInput"
                       className="block text-xs font-semibold text-[#17243A] mb-1.5"
                     >
-                      PDF Producer
+                      {isAr ? 'مُنتِج PDF (Producer)' : 'PDF Producer'}
                     </label>
                     <input
                       id="metaProducerInput"
@@ -493,7 +512,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                       maxLength={200}
                       value={producer}
                       onChange={(e) => setProducer(e.target.value)}
-                      placeholder="e.g. PDFQuick"
+                      placeholder={isAr ? 'مثال: PDFQuick' : 'e.g. PDFQuick'}
                       className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                     />
                   </div>
@@ -508,7 +527,9 @@ export const EditPdfMetadataTool: React.FC = () => {
                       className="rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
                     />
                     <span className="font-medium">
-                      Set Modification Date (ModDate) to current time when saving
+                      {isAr
+                        ? 'تحديث تاريخ التعديل (ModDate) إلى الوقت الحالي عند الحفظ'
+                        : 'Set Modification Date (ModDate) to current time when saving'}
                     </span>
                   </label>
 
@@ -518,7 +539,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                         htmlFor="metaModDateInput"
                         className="block text-xs font-medium text-[#64748B] mb-1"
                       >
-                        Custom Modification Date &amp; Time
+                        {isAr ? 'تاريخ ووقت تعديل مخصص' : 'Custom Modification Date & Time'}
                       </label>
                       <input
                         id="metaModDateInput"
@@ -545,10 +566,14 @@ export const EditPdfMetadataTool: React.FC = () => {
               />
               <span>
                 <span className="font-semibold text-[#102A56]">
-                  Display document title in browser &amp; PDF viewer title bar
+                  {isAr
+                    ? 'عرض عنوان المستند في شريط عنوان المتصفح وعارض PDF'
+                    : 'Display document title in browser & PDF viewer title bar'}
                 </span>
                 <span className="block text-[11px] text-[#64748B] mt-0.5">
-                  Sets ViewerPreferences DisplayDocTitle when a Document Title is provided.
+                  {isAr
+                    ? 'يضبط خيار DisplayDocTitle في تفضيلات العارض عند إدخال عنوان للمستند.'
+                    : 'Sets ViewerPreferences DisplayDocTitle when a Document Title is provided.'}
                 </span>
               </span>
             </label>
@@ -562,10 +587,14 @@ export const EditPdfMetadataTool: React.FC = () => {
               />
               <span>
                 <span className="font-semibold text-[#102A56]">
-                  Remove embedded XMP XML metadata stream (recommended)
+                  {isAr
+                    ? 'إزالة حزمة بيانات XMP XML المضمنة (موصى به)'
+                    : 'Remove embedded XMP XML metadata stream (recommended)'}
                 </span>
                 <span className="block text-[11px] text-[#64748B] mt-0.5">
-                  Ensures desktop PDF readers display your updated Info Title, Author, and Creation Date instead of stale cached XMP fields.
+                  {isAr
+                    ? 'يضمن أن تعرض قارئات PDF المكتبية العنوان والمؤلف وتاريخ الإنشاء المحدّثة بدل الحقول المخزنة قديمًا في XMP.'
+                    : 'Ensures desktop PDF readers display your updated Info Title, Author, and Creation Date instead of stale cached XMP fields.'}
                 </span>
               </span>
             </label>

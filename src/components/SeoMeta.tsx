@@ -9,6 +9,12 @@ import {
   getSiteBaseUrl,
   getSiteConfig,
 } from '../lib/siteConfig';
+import {
+  isArabicPath,
+  stripLocalePrefix,
+  toLocalizedPath,
+  usePathname,
+} from '../lib/router';
 
 interface SeoMetaProps {
   title: string;
@@ -23,6 +29,9 @@ export interface SeoHeadSnapshot {
   title: string;
   description: string;
   canonicalHref: string | null;
+  enHref: string | null;
+  arHref: string | null;
+  locale: 'en' | 'ar';
   noindex: boolean;
   schema: Record<string, any> | null;
   faqSchema: Record<string, any> | null;
@@ -98,8 +107,17 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
   noindex = false,
 }) => {
   const collector = useContext(SeoCollectorContext);
+  const currentPathname = usePathname();
   const baseUrl = getProductionBaseUrl();
-  const canonicalHref = noindex ? null : buildCanonicalHref(path, baseUrl);
+  const inArabicRoute = !noindex && (isArabicPath(currentPathname) || isArabicPath(path));
+
+  const enBasePath = stripLocalePrefix(path);
+  const arBasePath = toLocalizedPath(enBasePath, 'ar');
+  const activePath = inArabicRoute ? arBasePath : enBasePath;
+
+  const canonicalHref = noindex ? null : buildCanonicalHref(activePath, baseUrl);
+  const enHref = noindex ? null : buildCanonicalHref(enBasePath, baseUrl);
+  const arHref = noindex ? null : buildCanonicalHref(arBasePath, baseUrl);
 
   const resolvedSchema = noindex
     ? null
@@ -109,7 +127,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
         name: 'PDFQuick',
         applicationCategory: 'UtilityApplication',
         operatingSystem: 'All modern web browsers',
-        inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        inLanguage: inArabicRoute ? ['ar', 'ar-SA'] : ['en-US', 'en-GB', 'en-CA', 'en-AU'],
         publisher: { '@id': `${baseUrl}/#organization` },
         offers: {
           '@type': 'Offer',
@@ -132,6 +150,9 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
       title,
       description,
       canonicalHref,
+      enHref,
+      arHref,
+      locale: inArabicRoute ? 'ar' : 'en',
       noindex,
       schema: resolvedSchema,
       faqSchema: resolvedFaqSchema,
@@ -182,7 +203,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     };
 
     upsertMetaByProp('og:type', 'website');
-    upsertMetaByProp('og:locale', 'en_US');
+    upsertMetaByProp('og:locale', inArabicRoute ? 'ar_SA' : 'en_US');
     upsertMetaByProp('og:title', title);
     upsertMetaByProp('og:description', description);
     upsertMetaByProp('og:image', ogImageHref);
@@ -224,19 +245,18 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     upsertMetaByName('twitter:image', ogImageHref);
     upsertMetaByName('twitter:image:alt', 'PDFQuick – Free, Private Online PDF and Financial Document Tools');
 
-    // 7. Valid Hreflang Tags: only 'en' and 'x-default' (all public URLs serve English HTML).
-    // Clean up any stale non-existent language hreflang tags (es/fr/ar/de) if previously injected.
+    // 7. Hreflang Tags: 'en', 'ar', and 'x-default'
     document
       .querySelectorAll('link[rel="alternate"][hreflang]')
       .forEach((el) => {
         const hl = el.getAttribute('hreflang');
-        if (noindex || (hl !== 'en' && hl !== 'x-default')) {
+        if (noindex || (hl !== 'en' && hl !== 'ar' && hl !== 'x-default')) {
           el.remove();
         }
       });
 
-    if (canonicalHref && !noindex) {
-      const upsertHreflang = (langCode: 'en' | 'x-default') => {
+    if (canonicalHref && enHref && arHref && !noindex) {
+      const upsertHreflang = (langCode: 'en' | 'ar' | 'x-default', hrefVal: string) => {
         let tag = document.querySelector(
           `link[rel="alternate"][hreflang="${langCode}"]`
         ) as HTMLLinkElement | null;
@@ -247,10 +267,11 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
           tag.hreflang = langCode;
           document.head.appendChild(tag);
         }
-        tag.href = canonicalHref;
+        tag.href = hrefVal;
       };
-      upsertHreflang('en');
-      upsertHreflang('x-default');
+      upsertHreflang('en', enHref);
+      upsertHreflang('ar', arHref);
+      upsertHreflang('x-default', enHref);
     }
 
     // 8. Schema.org JSON-LD Structured Data
@@ -276,7 +297,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
       const faqScript = existingFaqScript ?? document.createElement('script');
       faqScript.id = DEFAULT_FAQ_SCHEMA_SCRIPT_ID;
       faqScript.type = 'application/ld+json';
-      faqScript.setAttribute('data-tool', path.replace(/^\//, '') || 'home');
+      faqScript.setAttribute('data-tool', activePath.replace(/^\//, '') || 'home');
       faqScript.textContent = JSON.stringify(resolvedFaqSchema);
       if (!existingFaqScript) {
         document.head.appendChild(faqScript);
@@ -284,7 +305,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     } else if (existingFaqScript) {
       existingFaqScript.remove();
     }
-  }, [title, description, path, canonicalHref, noindex, resolvedSchema, resolvedFaqSchema]);
+  }, [title, description, activePath, canonicalHref, enHref, arHref, inArabicRoute, noindex, resolvedSchema, resolvedFaqSchema]);
 
   return null;
 };

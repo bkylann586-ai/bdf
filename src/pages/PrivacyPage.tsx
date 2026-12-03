@@ -24,10 +24,16 @@ import {
   resetConsentPreference,
   saveConsentPreference,
 } from '../lib/consent';
+import { useTranslation } from '../lib/i18n';
+import { toLocalizedPath } from '../lib/router';
 
 export const PrivacyPage: React.FC = () => {
+  const { language } = useTranslation();
+  const isAr = language === 'ar';
   const baseUrl = getProductionBaseUrl();
-  const { operator, cmp, adsense, monetag } = getSiteConfig();
+  const localizedPath = toLocalizedPath('/privacy', isAr ? 'ar' : 'en');
+  const pageUrl = `${baseUrl}${localizedPath}`;
+  const { operator, cmp, adsense } = getSiteConfig();
 
   const [consentState, setConsentState] = useState<ConsentState>(DEFAULT_DENIED_CONSENT);
   const [cmpStatus, setCmpStatus] = useState<CmpIntegrationStatus>({
@@ -61,8 +67,12 @@ export const PrivacyPage: React.FC = () => {
       analytics_storage: 'denied',
     });
     setConsentState(next);
-    setSavedNotice('All optional ad & analytics storage signals set to Denied.');
-    setTimeout(() => setSavedNotice(null), 3000);
+    setSavedNotice(
+      isAr
+        ? 'تم تعيين جميع إشارات تخزين الإعلانات والتحليلات الاختيارية إلى مرفوض (Denied) ولن يتم تحميل Google AdSense.'
+        : 'All optional ad & analytics storage signals set to Denied. Google AdSense scripts will not load.'
+    );
+    setTimeout(() => setSavedNotice(null), 3500);
   };
 
   const handleAcceptEssential = () => {
@@ -74,18 +84,20 @@ export const PrivacyPage: React.FC = () => {
     });
     setConsentState(next);
     setSavedNotice(
-      'Consent Mode v2 updated (Non-personalized ad storage granted; personalization denied).'
+      isAr
+        ? 'تم تحديث وضع الموافقة (Consent Mode v2): السماح بالإعلانات غير المخصّصة فقط على صفحات المحتوى مع رفض التخصيص.'
+        : 'Consent Mode v2 updated (Non-personalized ad storage granted on content pages only; personalization denied).'
     );
-    setTimeout(() => setSavedNotice(null), 3000);
+    setTimeout(() => setSavedNotice(null), 3500);
   };
 
   const handleResetDefault = () => {
     const next = resetConsentPreference();
     setConsentState(next);
     setSavedNotice(
-      monetag.isConfigured && !monetag.requireConsent
-        ? 'Cleared saved preference (restored default state where Monetag loads automatically unless you click Deny).'
-        : 'Reset to default privacy-first Denied state.'
+      isAr
+        ? 'تمت إعادة التعيين إلى الحالة الافتراضية الخاصة برفض الإعلانات (Denied) مع إزالة سكربتات الإعلان.'
+        : 'Reset to default privacy-first Denied state until explicit consent is given.'
     );
     setTimeout(() => setSavedNotice(null), 4000);
   };
@@ -94,7 +106,9 @@ export const PrivacyPage: React.FC = () => {
     const opened = openCmpPreferences();
     if (!opened) {
       setSavedNotice(
-        'No external CMP script is currently loaded. Use the local Consent controls below.'
+        isAr
+          ? 'لا يوجد سكربت CMP خارجي محمّل حالياً. استخدم أدوات التحكم المحلية أدناه.'
+          : 'No external CMP script is currently loaded. Use the local Consent controls below.'
       );
       setTimeout(() => setSavedNotice(null), 4000);
     }
@@ -106,32 +120,61 @@ export const PrivacyPage: React.FC = () => {
       (cmpStatus.isExternalCmpActive && cmpStatus.tcfCmpId)
   );
 
+  const pageTitle = isAr
+    ? 'سياسة الخصوصية – حماية البيانات داخل المتصفح | PDFQuick'
+    : 'Privacy Policy – Client-Side Data Protection | PDFQuick';
+  const pageDescription = isAr
+    ? 'سياسة الخصوصية لـ PDFQuick: تعرّف على بقاء مستنداتك داخل متصفحك، وإدارة الذاكرة المؤقتة، وضوابط الموافقة على الإعلانات (EEA/UK).'
+    : 'Comprehensive privacy policy for PDFQuick. Learn how documents remain on your device, how browser memory is handled, and our EEA/UK consent controls.';
+
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebPage',
-        '@id': `${baseUrl}/privacy#webpage`,
-        name: 'Privacy Policy – Client-Side Data Protection | PDFQuick',
-        url: `${baseUrl}/privacy`,
-        description:
-          'Comprehensive privacy policy for PDFQuick. Learn how documents remain on your device, how browser memory is handled, and our EEA/UK consent controls.',
+        '@id': `${pageUrl}#webpage`,
+        name: pageTitle,
+        url: pageUrl,
+        inLanguage: isAr ? ['ar', 'ar-SA'] : ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        description: pageDescription,
       },
       buildBreadcrumbSchema(
-        [
-          { name: 'Home', path: '/' },
-          { name: 'Privacy Policy', path: '/privacy' },
-        ],
+        isAr
+          ? [
+              { name: 'الرئيسية', path: '/ar' },
+              { name: 'سياسة الخصوصية', path: '/ar/privacy' },
+            ]
+          : [
+              { name: 'Home', path: '/' },
+              { name: 'Privacy Policy', path: '/privacy' },
+            ],
         baseUrl
       ),
     ],
   };
 
+  const statusBadgeText = (() => {
+    if (cmpStatus.hasGoogleFundingChoices) {
+      return isAr ? 'Google Funding Choices نشط على صفحات المحتوى' : 'Funding Choices CMP Loaded on Content Pages';
+    }
+    if (cmpStatus.isExternalCmpActive && cmpStatus.tcfCmpId) {
+      return isAr
+        ? `منصة TCF CMP خارجية نشطة (ID #${cmpStatus.tcfCmpId})`
+        : `External TCF CMP Loaded (ID #${cmpStatus.tcfCmpId})`;
+    }
+    if (adsense.isConfigured) {
+      return isAr
+        ? 'AdSense مفعّل بعد الموافقة على صفحات المحتوى فقط (0 إعلانات في الأدوات)'
+        : 'AdSense Post-Consent on Content Pages Only (0 Ads on Tool Pages)';
+    }
+    return isAr ? 'الإعلانات غير مفعّلة' : 'Advertising Disabled';
+  })();
+
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title="Privacy Policy – Client-Side Data Protection | PDFQuick"
-        description="Comprehensive privacy policy for PDFQuick. Learn how documents remain on your device, how browser memory is handled, and our EEA/UK consent controls."
+        title={pageTitle}
+        description={pageDescription}
         path="/privacy"
         schema={schema}
       />
@@ -139,18 +182,20 @@ export const PrivacyPage: React.FC = () => {
       {/* Editorial Header Band */}
       <div className="bg-pq-hero border-b border-[#E2E8F0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-10">
-          <Breadcrumbs items={[{ label: 'Privacy Policy' }]} />
+          <Breadcrumbs items={[{ label: isAr ? 'سياسة الخصوصية' : 'Privacy Policy' }]} />
 
           <div className="pt-5 text-start">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669] mb-2">
               <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-              <span>Privacy-First Architecture</span>
+              <span>{isAr ? 'معمارية الخصوصية أولاً' : 'Privacy-First Architecture'}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-2">
-              Privacy Policy
+              {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
             </h1>
             <p className="text-xs text-[#64748B] font-mono">
-              Effective Date: {operator.effectiveDate} · Plain Language Privacy &amp; EEA/UK Consent Disclosures
+              {isAr
+                ? `تاريخ السريان: ${operator.effectiveDate} · إفصاحات الخصوصية وضوابط الموافقة (EEA/UK)`
+                : `Effective Date: ${operator.effectiveDate} · Plain Language Privacy & EEA/UK Consent Disclosures`}
             </p>
           </div>
         </div>
@@ -162,153 +207,332 @@ export const PrivacyPage: React.FC = () => {
           <div className="p-5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
             <h2 className="text-base font-bold text-[#102A56] mb-2.5 flex items-center gap-2">
               <EyeOff className="w-4 h-4 text-[#2563EB]" />
-              Summary of Our Privacy Commitments
+              {isAr ? 'ملخص التزاماتنا بالخصوصية' : 'Summary of Our Privacy Commitments'}
             </h2>
             <ul className="text-xs space-y-2 text-[#64748B]">
-              <li>
-                • <strong className="text-[#17243A]">No Document Uploads:</strong> When you use Merge, Split, Compress, OCR, Redaction, Unlock, or conversion tools, files load directly into your browser&apos;s local sandbox memory. They are never transmitted across the network to our servers.
-              </li>
-              <li>
-                • <strong className="text-[#17243A]">No Accounts Required:</strong> You do not need to register, provide an email address, or create a profile to use PDFQuick.
-              </li>
-              <li>
-                • <strong className="text-[#17243A]">No Tracking of Document Content:</strong> We cannot inspect, log, or read your document text, images, filenames, bank statements, or metadata.
-              </li>
+              {isAr ? (
+                <>
+                  <li>
+                    • <strong className="text-[#17243A]">لا يتم رفع أي مستند:</strong> عند استخدام الدمج أو التقسيم أو الضغط أو OCR أو الحجب أو فك القفل أو التحويل، تُحمَّل الملفات داخل ذاكرة متصفحك المحلية فقط ولا تُرسل أبداً إلى خوادمنا.
+                  </li>
+                  <li>
+                    • <strong className="text-[#17243A]">دون حسابات أو تسجيل:</strong> لا تحتاج إلى إنشاء حساب أو إدخال بريد إلكتروني لاستخدام أي أداة في PDFQuick.
+                  </li>
+                  <li>
+                    • <strong className="text-[#17243A]">عدم تتبع محتوى الملفات:</strong> لا يمكننا الاطلاع على نصوص مستنداتك أو صورها أو أسمائها أو كشوفك البنكية أو بياناتها الوصفية.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    • <strong className="text-[#17243A]">No Document Uploads:</strong> When you use Merge, Split, Compress, OCR, Redaction, Unlock, or conversion tools, files load directly into your browser&apos;s local sandbox memory. They are never transmitted across the network to our servers.
+                  </li>
+                  <li>
+                    • <strong className="text-[#17243A]">No Accounts Required:</strong> You do not need to register, provide an email address, or create a profile to use PDFQuick.
+                  </li>
+                  <li>
+                    • <strong className="text-[#17243A]">No Tracking of Document Content:</strong> We cannot inspect, log, or read your document text, images, filenames, bank statements, or metadata.
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 
           <section>
             <h2 className="text-lg font-bold text-[#102A56] mb-3">
-              1. How Local Document Processing Works
+              {isAr ? '1. كيف تتم معالجة المستندات محلياً' : '1. How Local Document Processing Works'}
             </h2>
             <p className="text-[#64748B]">
-              Unlike traditional cloud-based PDF web services that upload your documents to backend servers, PDFQuick is engineered as a client-side web application.
+              {isAr
+                ? 'بخلاف خدمات PDF السحابية التقليدية التي ترفع مستنداتك إلى خوادم خارجية، تم تصميم PDFQuick كتطبيق ويب يعمل بالكامل على طرف العميل داخل متصفحك.'
+                : 'Unlike traditional cloud-based PDF web services that upload your documents to backend servers, PDFQuick is engineered as a client-side web application.'}
             </p>
             <p className="mt-2 text-[#64748B]">
-              Using the HTML5 File API, HTML5 Canvas, and local WebAssembly/JavaScript libraries (pdf-lib, PDF.js, JSZip, and Tesseract.js), all PDF parsing, OCR text recognition, financial form filling, true redaction, and document compression happen locally on your computer, tablet, or smartphone. When processing finishes, output files download directly from browser memory via local{' '}
-              <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
-                blob:
-              </code>{' '}
-              URLs.
+              {isAr ? (
+                <>
+                  باستخدام HTML5 File API وHTML5 Canvas ومكتبات JavaScript/WebAssembly المحلية (pdf-lib وPDF.js وJSZip وTesseract.js)، تجري جميع عمليات التحليل وOCR وتعبئة النماذج المالية والحجب الفعلي وضغط الملفات على جهازك مباشرة. وعند اكتمال المعالجة، يتم تنزيل الملف الناتج من ذاكرة المتصفح عبر روابط محلية بصيغة{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                    blob:
+                  </code>
+                  .
+                </>
+              ) : (
+                <>
+                  Using the HTML5 File API, HTML5 Canvas, and local WebAssembly/JavaScript libraries (pdf-lib, PDF.js, JSZip, and Tesseract.js), all PDF parsing, OCR text recognition, financial form filling, true redaction, and document compression happen locally on your computer, tablet, or smartphone. When processing finishes, output files download directly from browser memory via local{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                    blob:
+                  </code>{' '}
+                  URLs.
+                </>
+              )}
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-bold text-[#102A56] mb-3">
-              2. Memory Management, Offline PWA Cache &amp; Resource Disposal
+              {isAr
+                ? '2. إدارة الذاكرة، ذاكرة العمل دون اتصال (PWA)، وتحرير الموارد'
+                : '2. Memory Management, Offline PWA Cache & Resource Disposal'}
             </h2>
-            <p className="text-[#64748B]">When a document is loaded:</p>
+            <p className="text-[#64748B]">
+              {isAr ? 'عند تحميل أي مستند:' : 'When a document is loaded:'}
+            </p>
             <ul className="list-disc ps-5 space-y-1.5 mt-2 text-[#64748B]">
-              <li>
-                Temporary binary buffers reside exclusively in your web browser&apos;s volatile RAM allocated to that tab.
-              </li>
-              <li>
-                Generated download URLs are revoked via{' '}
-                <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
-                  URL.revokeObjectURL()
-                </code>{' '}
-                once complete.
-              </li>
-              <li>
-                Closing or refreshing the browser tab purges allocated document buffers from RAM.
-              </li>
-              <li>
-                PDFQuick&apos;s Service Worker caches only static application code, PDF worker scripts, fonts, and optional OCR language packs for offline capability—never user-selected PDF files.
-              </li>
+              {isAr ? (
+                <>
+                  <li>تبقى المخازن الثنائية المؤقتة حصرياً في ذاكرة RAM المتقلبة المخصّصة لتبويب المتصفح فقط.</li>
+                  <li>
+                    يتم تحرير روابط التنزيل المؤقتة عبر{' '}
+                    <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                      URL.revokeObjectURL()
+                    </code>{' '}
+                    بعد انتهاء التحميل.
+                  </li>
+                  <li>إغلاق تبويب المتصفح أو تحديثه يمسح مخازن المستندات من الذاكرة فوراً.</li>
+                  <li>
+                    يخزّن مشغّل الخدمة (Service Worker) الخاص بـ PDFQuick ملفات التطبيق الثابتة وسكربتات PDF.js والخطوط وحزم لغات OCR فقط للعمل دون اتصال، ولا يخزّن أبداً ملفات PDF الخاصة بالمستخدم.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    Temporary binary buffers reside exclusively in your web browser&apos;s volatile RAM allocated to that tab.
+                  </li>
+                  <li>
+                    Generated download URLs are revoked via{' '}
+                    <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                      URL.revokeObjectURL()
+                    </code>{' '}
+                    once complete.
+                  </li>
+                  <li>
+                    Closing or refreshing the browser tab purges allocated document buffers from RAM.
+                  </li>
+                  <li>
+                    PDFQuick&apos;s Service Worker caches only static application code, PDF worker scripts, fonts, and optional OCR language packs for offline capability—never user-selected PDF files.
+                  </li>
+                </>
+              )}
             </ul>
           </section>
 
           <section>
             <h2 className="text-lg font-bold mb-3 flex items-center gap-2 text-amber-800">
               <AlertTriangle className="w-5 h-5 text-amber-600" />
-              3. Important User Security Guidance (Shared &amp; Public Devices)
+              {isAr
+                ? '3. إرشاد أمني مهم للمستخدمين (الأجهزة المشتركة والعامة)'
+                : '3. Important User Security Guidance (Shared & Public Devices)'}
             </h2>
             <div className="p-4 bg-amber-50/75 border border-amber-200 rounded-xl text-xs text-amber-950 leading-relaxed">
               <p className="font-semibold mb-1">
-                Do not process sensitive documents on untrusted or public devices:
+                {isAr
+                  ? 'لا تعالج المستندات الحساسة على أجهزة عامة أو غير موثوقة:'
+                  : 'Do not process sensitive documents on untrusted or public devices:'}
               </p>
               <p>
-                While PDFQuick does not transmit your files over the Internet, your browser still writes downloaded output to your device&apos;s Downloads folder. On a shared or public computer, always use a Private/Incognito window and delete downloaded files before signing out.
+                {isAr
+                  ? 'رغم أن PDFQuick لا يرسل ملفاتك عبر الإنترنت، فإن المتصفح يحفظ النسخ التي تقوم بتنزيلها في مجلد التنزيلات على الجهاز. على الأجهزة المشتركة، استخدم التصفح المتخفي واحذف الملفات المنزّلة قبل تسجيل الخروج.'
+                  : "While PDFQuick does not transmit your files over the Internet, your browser still writes downloaded output to your device's Downloads folder. On a shared or public computer, always use a Private/Incognito window and delete downloaded files before signing out."}
               </p>
             </div>
           </section>
 
           <section>
             <h2 className="text-lg font-bold text-[#102A56] mb-3">
-              4. Cookies, Local Storage &amp; Privacy Tracking
+              {isAr
+                ? '4. ملفات الارتباط، التخزين المحلي، وتتبع الخصوصية'
+                : '4. Cookies, Local Storage & Privacy Tracking'}
             </h2>
             <p className="text-[#64748B]">
-              {adsense.isConfigured || monetag.isConfigured
-                ? 'PDFQuick’s own application code and document tools do not run analytics pixels, fingerprinting scripts, or cross-site trackers, and never store or inspect document contents. However, third-party advertising scripts active on this site (as disclosed in Section 5) may set cookies, browser storage, or collect standard ad-delivery signals under their own privacy policies.'
-                : 'PDFQuick does not use third-party behavioral advertising cookies, fingerprinting scripts, or cross-site tracking pixels.'}
+              {isAr
+                ? 'لا تشغّل برمجيات PDFQuick الخاصة أو أدوات المستندات أي بكسلات تتبع أو سكربتات بصمة متصفح ولا تقرأ أو تخزّن محتوى مستنداتك أبداً. غير أن سكربتات الإعلانات الخارجية النشطة على الموقع (الموضّحة في القسم 5) قد تضع ملفات ارتباط أو تخزيناً محلياً أو تستقبل إشارات عرض الإعلانات وفق سياسات الخصوصية وإعدادات الموافقة الخاصة بها.'
+                : 'PDFQuick’s own application code and document tools do not run analytics pixels, fingerprinting scripts, or cross-site trackers, and never store or inspect document contents. However, third-party advertising scripts loaded on this site (as disclosed in Section 5) may set cookies, use browser storage, or collect standard ad-delivery signals under their own privacy policies and consent settings.'}
             </p>
             <p className="mt-2 text-[#64748B]">
-              Strictly local preferences—your selected UI language (
-              <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
-                pdfquick_lang
-              </code>
-              ), optional opt-in operation counters (disabled by default in the Banking &amp; Finance Hub), and your local ad-consent preference (
-              <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
-                pdfquick_consent_v1
-              </code>
-              )—stay solely inside your browser&apos;s localStorage.
+              {isAr ? (
+                <>
+                  التفضيلات المحلية البحتة — مثل لغة الواجهة المختارة (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                    pdfquick_lang
+                  </code>
+                  )، وعدادات العمليات الاختيارية المعطّلة افتراضياً (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                    pdfquick_local_history_opt_in
+                  </code>
+                  )، وتفضيل الموافقة الإعلانية المحلي (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                    pdfquick_consent_v1
+                  </code>
+                  ) — تبقى داخل localStorage في متصفحك فقط.
+                </>
+              ) : (
+                <>
+                  Strictly local preferences—your selected UI language (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                    pdfquick_lang
+                  </code>
+                  ), optional opt-in operation counters disabled by default (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                    pdfquick_local_history_opt_in
+                  </code>
+                  ), and your local ad-consent preference (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-xs text-[#102A56]">
+                    pdfquick_consent_v1
+                  </code>
+                  )—stay solely inside your browser&apos;s localStorage.
+                </>
+              )}
             </p>
             <p className="mt-2 text-[#64748B]">
-              Standard web hosting logs (such as HTTP request IP addresses and user-agent strings) may be recorded by infrastructure providers strictly for reliability, security headers, and DDoS mitigation. These logs never contain document contents.
+              {isAr
+                ? 'قد يسجّل مزود الاستضافة سجلات HTTP القياسية (مثل عنوان IP لطلب الصفحة وسلسلة المتصفح) لأغراض الأمان والحماية من الهجمات فقط، ولا تتضمن هذه السجلات أي محتوى من مستنداتك.'
+                : 'Standard web hosting logs (such as HTTP request IP addresses and user-agent strings) may be recorded by infrastructure providers strictly for reliability, security headers, and DDoS mitigation. These logs never contain document contents.'}
             </p>
           </section>
 
           <section>
-            <h2 className="text-lg font-bold text-[#102A56] mb-3">5. Advertising Disclosures</h2>
+            <h2 className="text-lg font-bold text-[#102A56] mb-3">
+              {isAr
+                ? '5. الأطراف الثالثة، الإعلانات (Google AdSense)، وملفات الارتباط الإعلانية'
+                : '5. Third-Party Scripts, Advertising (Google AdSense) & Ad Cookies'}
+            </h2>
             <p className="text-[#64748B]">
-              {adsense.isConfigured || monetag.isConfigured ? (
+              {isAr ? (
                 <>
-                  {monetag.isConfigured &&
-                    (monetag.requireConsent
-                      ? 'To keep PDFQuick free, Monetag advertising scripts are configured with pre-consent gating enabled and load only after explicit ad storage consent is granted in your browser.'
-                      : 'To keep PDFQuick free, Monetag advertising scripts and its isolated /monetag/ service worker load automatically by default on page visit without waiting for prior explicit consent (pre-consent gating is disabled). You can opt out locally in this browser at any time using the "Deny All Ad & Analytics Storage" button in Section 6 below, which immediately removes active Monetag script tags, unregisters the /monetag/ worker, and keeps Monetag blocked while that saved opt-out remains in localStorage.')}
-                  {monetag.isConfigured && adsense.isConfigured ? ' ' : ''}
-                  {adsense.isConfigured &&
-                    'Google AdSense is active and subject to the regional Consent Mode v2 and CMP settings below.'}
-                  {!adsense.isConfigured &&
-                    monetag.isConfigured &&
-                    ' Google AdSense is not currently active.'}{' '}
-                  PDFQuick&apos;s document tools process files locally in browser memory and do not send your PDF contents to advertising scripts.
+                  <strong className="text-[#0F172A]">صفحات أدوات PDF التفاعلية (15 أداة باللغتين العربية والإنجليزية):</strong>{' '}
+                  لا تحمّل أي سكربتات إعلانية أو شبكات تتبع أو منصات إدارة موافقة من طرف ثالث إطلاقاً. ولا يُحمّل سوى مشغّل الخدمة المحلي الخاص بـ PDFQuick (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">/sw.js</code>
+                  ) للعمل دون اتصال.
                 </>
               ) : (
-                'PDFQuick currently operates without active advertising networks configured.'
+                <>
+                  <strong className="text-[#0F172A]">Interactive PDF Tool Pages (all 15 EN &amp; 15 AR tool routes):</strong>{' '}
+                  Zero third-party advertising networks, CMP scripts, or analytics trackers ever load on tool workspace pages. Only PDFQuick&apos;s own offline PWA Service Worker (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">/sw.js</code>
+                  ) is registered.
+                </>
+              )}
+            </p>
+            <p className="mt-2.5 text-[#64748B]">
+              {isAr ? (
+                <>
+                  <strong className="text-[#0F172A]">صفحات المحتوى والأدلة فقط (مثل الرئيسية، دليل الأدوات، الأدلة البنكية، والصفحات المعلوماتية):</strong>{' '}
+                  نضبط أولاً إشارات Google Consent Mode v2 (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>
+                  ،{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_user_data</code>
+                  ،{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_personalization</code>
+                  ، و
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">analytics_storage</code>
+                  ) على الحالة الافتراضية{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">denied</code>
+                  . ويُستخدم فقط مزود Google Funding Choices CMP (عبر{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                    fundingchoicesmessages.google.com
+                  </code>
+                  ) لزوار المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا إلى جانب شريط الموافقة. ولا يُحمّل سكربت Google AdSense (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                    pagead2.googlesyndication.com · ca-pub-1175958520157388
+                  </code>
+                  ) إلا بعد حسم قرار الموافقة بالسماح بـ{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>
+                  ، وفي أقسام المحتوى فقط بعيداً عن أزرار الرفع والتنزيل.
+                </>
+              ) : (
+                <>
+                  <strong className="text-[#0F172A]">Content &amp; Guide Pages Only (Homepage, Tool Directory, Banking Guides, Legal Pages):</strong>{' '}
+                  Google Consent Mode v2 signals (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>,{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_user_data</code>,{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_personalization</code>, and{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">analytics_storage</code>
+                  ) default strictly to{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">denied</code>{' '}
+                  prior to any choice. On non-tool content pages, Google Funding Choices CMP (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                    fundingchoicesmessages.google.com
+                  </code>
+                  ) handles EEA/UK/Switzerland consent alongside our local consent banner. Google AdSense (
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                    pagead2.googlesyndication.com · ca-pub-1175958520157388
+                  </code>
+                  ) is never injected until consent resolves with{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage: &apos;granted&apos;</code>, and only within content sections separated from tool buttons.
+                </>
+              )}
+            </p>
+            <p className="mt-2.5 text-[#64748B]">
+              {isAr ? (
+                <>
+                  عند السماح بـ Google AdSense على صفحات المحتوى، قد يستخدم مزود Google وشركاؤه ملفات ارتباط لعرض الإعلانات وقياس تكرارها ومنع الاحتيال (بما في ذلك ملفات مثل{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">__gads</code>
+                  ،{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">__gpi</code>
+                  ، أو{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">IDE</code>
+                  {' '}عند تفعيل التخصيص). يمكنك تعطيل الإعلانات المخصّصة في أي وقت عبر اختيار «السماح بالإعلانات غير المخصّصة فقط» أو «رفض جميع تخزينات الإعلانات» أدناه، أو مباشرة عبر{' '}
+                  <a
+                    href="https://adssettings.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#2563EB] font-semibold underline"
+                  >
+                    إعدادات إعلانات Google (adssettings.google.com)
+                  </a>
+                  . لا يصل Google AdSense ولا أي طرف ثالث إلى الملفات التي تعالجها محلياً في متصفحك.
+                </>
+              ) : (
+                <>
+                  When Google AdSense is permitted on content pages, Google and certified partners may set standard advertising cookies for delivery, frequency capping, and fraud prevention (such as{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">__gads</code>,{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">__gpi</code>, or{' '}
+                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">IDE</code>{' '}
+                  when personalization is enabled). You can disable personalized ads anytime by choosing &ldquo;Allow Non-Personalized Ads Only&rdquo; or &ldquo;Deny All Ad &amp; Analytics Storage&rdquo; below, or via{' '}
+                  <a
+                    href="https://adssettings.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#2563EB] font-semibold underline"
+                  >
+                    Google Ads Settings (adssettings.google.com)
+                  </a>
+                  . Neither AdSense nor any external partner can read or access files processed locally in your browser.
+                </>
               )}
             </p>
           </section>
 
           <section id="consent-settings" className="scroll-mt-20">
             <h2 className="text-lg font-bold text-[#102A56] mb-3">
-              6. Ad Consent Controls &amp; Google Consent Mode v2 Status
+              {isAr
+                ? '6. ضوابط موافقة الإعلانات وحالة Google Consent Mode v2'
+                : '6. Ad Consent Controls & Google Consent Mode v2 Status'}
             </h2>
             <p className="text-[#64748B]">
-              {hasExternalCmp && adsense.isConfigured ? (
+              {isAr ? (
                 <>
-                  PDFQuick initializes Google Consent Mode v2 defaults (
+                  يهيّئ PDFQuick إشارات Google Consent Mode v2 (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     ad_storage
                   </code>
-                  ,{' '}
+                  ،{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     ad_user_data
                   </code>
-                  ,{' '}
+                  ،{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     ad_personalization
                   </code>
-                  , and{' '}
+                  ، و{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     analytics_storage
                   </code>
-                  {' '}set to{' '}
+                  ) بالحالة الافتراضية{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     denied
-                  </code>
-                  ) for EEA, UK, and Swiss visitors and connects to the active external CMP listed below.
+                  </code>{' '}
+                  قبل تحميل أي سكربت إعلاني. لا يُحقن Google AdSense إطلاقاً قبل الموافقة، ويبقى معزولاً بالكامل عن جميع مساحات أدوات PDF الـ 15 باللغتين العربية والإنجليزية.
                 </>
               ) : (
                 <>
@@ -332,20 +556,7 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     denied
                   </code>
-                  ) in the document{' '}
-                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
-                    &lt;head&gt;
-                  </code>{' '}
-                  for Google tag compatibility.{' '}
-                  {monetag.isConfigured && !monetag.requireConsent ? (
-                    <>
-                      <strong className="text-[#0F172A]">Important runtime behavior:</strong> Google AdSense is currently disabled,{' '}
-                      <strong className="text-[#0F172A]">no external Consent Management Platform (CMP) is active</strong>, and Monetag pre-consent gating is disabled. Consequently, Monetag advertising loads automatically by default without waiting for prior consent. To disable Monetag in this browser, click{' '}
-                      <strong className="text-[#0F172A]">Deny All Ad &amp; Analytics Storage</strong> below.
-                    </>
-                  ) : (
-                    'Google AdSense is currently disabled and no external IAB TCF v2.2 or Google Funding Choices CMP is loaded on this site.'
-                  )}
+                  ) before any ad script can run. AdSense never loads prior to consent resolution and is permanently blocked on all 15 EN + 15 AR interactive PDF tool routes.
                 </>
               )}
             </p>
@@ -356,7 +567,9 @@ export const PrivacyPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-4 h-4 text-[#2563EB]" />
                   <h3 className="text-sm font-bold text-[#102A56]">
-                    Local Privacy &amp; Ad Opt-Out Controls
+                    {isAr
+                      ? 'ضوابط الخصوصية المحلية وتعطيل الإعلانات'
+                      : 'Local Privacy & Ad Opt-Out Controls'}
                   </h3>
                 </div>
                 <span
@@ -364,24 +577,12 @@ export const PrivacyPage: React.FC = () => {
                     cmpStatus.hasGoogleFundingChoices ||
                     (cmpStatus.isExternalCmpActive && cmpStatus.tcfCmpId)
                       ? 'bg-emerald-100 text-emerald-800'
-                      : adsense.isConfigured || monetag.isConfigured
-                        ? 'bg-amber-100 text-amber-900'
+                      : adsense.isConfigured
+                        ? 'bg-blue-100 text-blue-900'
                         : 'bg-slate-100 text-[#102A56]'
                   }`}
                 >
-                  {cmpStatus.hasGoogleFundingChoices
-                    ? 'Funding Choices Loaded'
-                    : cmpStatus.isExternalCmpActive && cmpStatus.tcfCmpId
-                      ? `External TCF CMP Loaded (ID #${cmpStatus.tcfCmpId})`
-                      : adsense.isConfigured && monetag.isConfigured
-                        ? 'AdSense & Monetag Active (No External CMP Detected)'
-                        : adsense.isConfigured
-                          ? 'AdSense Active (Verify External CMP)'
-                          : monetag.isConfigured
-                            ? monetag.requireConsent
-                              ? 'Monetag Active (Pre-Consent Gating Enabled; No External CMP)'
-                              : 'Monetag Active (Loads Automatically · No External CMP)'
-                            : 'No Advertising Networks Configured'}
+                  {statusBadgeText}
                 </span>
               </div>
 
@@ -418,21 +619,25 @@ export const PrivacyPage: React.FC = () => {
                   onClick={handleRejectAll}
                   className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-[#102A56] text-white hover:bg-[#1A3C75] transition-colors cursor-pointer"
                 >
-                  Deny All Ad &amp; Analytics Storage
+                  {isAr
+                    ? 'رفض جميع تخزينات الإعلانات والتحليلات'
+                    : 'Deny All Ad & Analytics Storage'}
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptEssential}
                   className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-white border border-[#E2E8F0] text-[#17243A] hover:border-[#2563EB] transition-colors cursor-pointer"
                 >
-                  Allow Non-Personalized Ads Only
+                  {isAr
+                    ? 'السماح بالإعلانات غير المخصّصة فقط'
+                    : 'Allow Non-Personalized Ads Only'}
                 </button>
                 <button
                   type="button"
                   onClick={handleResetDefault}
                   className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#102A56] transition-colors cursor-pointer"
                 >
-                  Reset Default
+                  {isAr ? 'إعادة التعيين للافتراضي' : 'Reset Default'}
                 </button>
                 {hasExternalCmp && (
                   <button
@@ -440,7 +645,7 @@ export const PrivacyPage: React.FC = () => {
                     onClick={handleOpenExternalCmp}
                     className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] hover:bg-[#DBEAFE] transition-colors cursor-pointer"
                   >
-                    Open External CMP Preferences
+                    {isAr ? 'فتح تفضيلات CMP الخارجية' : 'Open External CMP Preferences'}
                   </button>
                 )}
               </div>
@@ -453,25 +658,48 @@ export const PrivacyPage: React.FC = () => {
               )}
 
               <p className="text-[11px] text-[#64748B] leading-relaxed">
-                Technical note: This local browser panel stores preferences in{' '}
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">pdfquick_consent_v1</code>{' '}
-                and updates Google Consent Mode v2 in-memory defaults; it is{' '}
-                <strong className="text-[#0F172A]">not</strong> an external IAB TCF v2.2 CMP and does not emit a{' '}
-                <code className="bg-white px-1 rounded border border-[#E2E8F0]">TCString</code>.
-                {monetag.isConfigured && !monetag.requireConsent
-                  ? ' Because Monetag is currently configured to load automatically without prior consent, only clicking "Deny All Ad & Analytics Storage" keeps Monetag disabled in this browser; clicking "Reset Default" removes that opt-out and allows automatic Monetag loading again.'
-                  : ''}
+                {isAr ? (
+                  <>
+                    تُحفظ تفضيلاتك محلياً في{' '}
+                    <code className="bg-white px-1 rounded border border-[#E2E8F0]">pdfquick_consent_v1</code>{' '}
+                    وتُحدّث إشارات Google Consent Mode v2 فوراً، بينما يتكامل Google Funding Choices CMP على صفحات المحتوى لطلب موافقة زوار EEA/UK/Switzerland وإدارتها قبل تحميل أي إعلانات. لتعطيل الإعلانات المخصّصة عبر حسابك في Google كذلك، تفضّل بزيارة{' '}
+                    <a
+                      href="https://adssettings.google.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#2563EB] underline font-semibold"
+                    >
+                      adssettings.google.com
+                    </a>
+                    .
+                  </>
+                ) : (
+                  <>
+                    Preferences are saved locally in{' '}
+                    <code className="bg-white px-1 rounded border border-[#E2E8F0]">pdfquick_consent_v1</code>{' '}
+                    and update Google Consent Mode v2 immediately, while Google Funding Choices CMP handles EEA/UK/Switzerland consent on content pages before AdSense may load. To opt out of personalized Google ads across the web, visit{' '}
+                    <a
+                      href="https://adssettings.google.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#2563EB] underline font-semibold"
+                    >
+                      adssettings.google.com
+                    </a>
+                    .
+                  </>
+                )}
               </p>
             </div>
           </section>
 
           <section>
             <h2 className="text-lg font-bold text-[#102A56] mb-3">
-              7. Contacting Us Regarding Privacy
+              {isAr ? '7. التواصل بشأن الخصوصية' : '7. Contacting Us Regarding Privacy'}
             </h2>
             {operator.privacyEmail ? (
               <p className="text-[#64748B]">
-                For privacy inquiries, data protection questions, or EEA/UK consent requests, email{' '}
+                {isAr ? 'لاستفسارات الخصوصية أو طلبات حماية البيانات، راسلنا على ' : 'For privacy inquiries, data protection questions, or EEA/UK consent requests, email '}
                 <a
                   href={`mailto:${operator.privacyEmail}`}
                   className="text-[#2563EB] underline font-semibold"
@@ -479,19 +707,31 @@ export const PrivacyPage: React.FC = () => {
                   {operator.privacyEmail}
                 </a>{' '}
                 {operator.legalName ? `(${operator.legalName}) ` : ''}
-                or review troubleshooting guidance on our{' '}
+                {isAr ? 'أو راجع إرشادات التواصل في ' : 'or review troubleshooting guidance on our '}
                 <Link to="/contact" className="text-[#2563EB] font-semibold hover:underline">
-                  Contact &amp; Support page
+                  {isAr ? 'صفحة التواصل والدعم' : 'Contact & Support page'}
                 </Link>
                 .
               </p>
             ) : (
               <p className="text-[#64748B]">
-                The operator&apos;s verified privacy contact email is awaiting owner configuration prior to commercial launch. Current operator contact status and guidance are published on our{' '}
-                <Link to="/contact" className="text-[#2563EB] font-semibold hover:underline">
-                  Contact &amp; Support page
-                </Link>
-                .
+                {isAr ? (
+                  <>
+                    بريد التواصل الرسمي الخاص بالخصوصية بانتظار تأكيد المالك قبل الإطلاق التجاري، ويمكنك مراجعة إرشادات الدعم الحالية عبر{' '}
+                    <Link to="/contact" className="text-[#2563EB] font-semibold hover:underline">
+                      صفحة التواصل والدعم
+                    </Link>
+                    .
+                  </>
+                ) : (
+                  <>
+                    The operator&apos;s verified privacy contact email is awaiting owner configuration prior to commercial launch. Current operator contact status and guidance are published on our{' '}
+                    <Link to="/contact" className="text-[#2563EB] font-semibold hover:underline">
+                      Contact &amp; Support page
+                    </Link>
+                    .
+                  </>
+                )}
               </p>
             )}
           </section>

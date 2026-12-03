@@ -24,7 +24,8 @@ import {
 } from '../../lib/batchProcessing';
 
 export const RotatePdfTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [files, setFiles] = useState<ProcessingFile[]>([]);
   const [angle, setAngle] = useState<RotateAngle>(90);
@@ -109,7 +110,11 @@ export const RotatePdfTool: React.FC = () => {
       setFiles([]);
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample PDFs: ${err.message}`);
+      setErrorMessage(
+        isAr
+          ? `تعذر إنشاء ملفات PDF التجريبية: ${err.message}`
+          : `Could not create sample PDFs: ${err.message}`
+      );
     }
   };
 
@@ -152,14 +157,20 @@ export const RotatePdfTool: React.FC = () => {
 
       if (summary.cancelled) {
         setStatus('idle');
-        setErrorMessage('Batch processing was cancelled. Your queued files remain ready.');
+        setErrorMessage(
+          isAr
+            ? 'تم إلغاء المعالجة الدفعية. ملفاتك المضافة ما زالت جاهزة.'
+            : 'Batch processing was cancelled. Your queued files remain ready.'
+        );
         return;
       }
 
       if (summary.successCount === 0) {
         const firstError = summary.items.find((item) => item.error)?.error;
         setStatus('error');
-        setErrorMessage(firstError || 'Failed to rotate selected PDFs.');
+        setErrorMessage(
+          firstError || (isAr ? 'فشل تدوير ملفات PDF المحددة.' : 'Failed to rotate selected PDFs.')
+        );
         trackToolError('rotate-pdf', 'BatchRotateFailed');
         return;
       }
@@ -178,7 +189,9 @@ export const RotatePdfTool: React.FC = () => {
         setProgress({
           current: files.length * 100,
           total: files.length * 100,
-          message: 'Packaging rotated PDFs into ZIP archive...',
+          message: isAr
+            ? 'جارٍ تجميع ملفات PDF المدورة في أرشيف ZIP...'
+            : 'Packaging rotated PDFs into ZIP archive...',
         });
         const zipSummary = await packageBatchPdfsToZip(summary.items, 'rotated-pdfs-batch.zip');
         setResult(null);
@@ -194,7 +207,7 @@ export const RotatePdfTool: React.FC = () => {
     } catch (err: any) {
       abortControllerRef.current = null;
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to rotate PDF.');
+      setErrorMessage(err.message || (isAr ? 'فشل تدوير ملف PDF.' : 'Failed to rotate PDF.'));
       trackToolError('rotate-pdf', err.name || 'RotateError');
     }
   };
@@ -218,7 +231,7 @@ export const RotatePdfTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.rotate.successTitle')}
         relatedToolPath="/reorder-pdf-pages"
-        relatedToolName="Reorder PDF Pages"
+        relatedToolName={t('tool.reorder.title')}
       />
     );
   }
@@ -226,12 +239,12 @@ export const RotatePdfTool: React.FC = () => {
   if (status === 'success' && batchItems) {
     return (
       <BatchSuccessDownload
-        title="Batch Rotation Complete"
+        title={isAr ? 'اكتمل تدوير الدفعة' : 'Batch Rotation Complete'}
         items={batchItems}
         zipSummary={batchZip}
         onReset={handleReset}
         relatedToolPath="/reorder-pdf-pages"
-        relatedToolName="Reorder PDF Pages"
+        relatedToolName={t('tool.reorder.title')}
       />
     );
   }
@@ -269,11 +282,29 @@ export const RotatePdfTool: React.FC = () => {
   }
   const targetedPreviewSet = new Set(targetedPreviewPages);
 
-  const angleOptions: { value: RotateAngle; label: string; desc: string }[] = [
-    { value: 90, label: '90° Clockwise (Right)', desc: 'Fixes scans turned sideways to the left' },
-    { value: 180, label: '180° Upside Down', desc: 'Flips upside-down pages upright' },
-    { value: 270, label: '270° Counter-Clockwise (Left)', desc: 'Fixes scans turned sideways to the right' },
-  ];
+  const angleOptions: { value: RotateAngle; label: string; desc: string }[] = isAr
+    ? [
+        {
+          value: 90,
+          label: '90° باتجاه عقارب الساعة (يمين)',
+          desc: 'يصحح الصفحات الممسوحة المائلة إلى اليسار',
+        },
+        {
+          value: 180,
+          label: '180° قلب رأسي كامل',
+          desc: 'يعدل الصفحات المقلوبة رأساً على عقب',
+        },
+        {
+          value: 270,
+          label: '270° عكس عقارب الساعة (يسار)',
+          desc: 'يصحح الصفحات الممسوحة المائلة إلى اليمين',
+        },
+      ]
+    : [
+        { value: 90, label: '90° Clockwise (Right)', desc: 'Fixes scans turned sideways to the left' },
+        { value: 180, label: '180° Upside Down', desc: 'Flips upside-down pages upright' },
+        { value: 270, label: '270° Counter-Clockwise (Left)', desc: 'Fixes scans turned sideways to the right' },
+      ];
 
   return (
     <div className="w-full bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(16,42,86,0.06)]">
@@ -285,8 +316,12 @@ export const RotatePdfTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFilesSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Load 2 sample PDFs for batch rotation"
-            helperText="Select 1 or more PDF files (up to 250 MB total) to fix sideways or upside-down page orientation."
+            sampleLabel={isAr ? 'تحميل ملفي PDF تجريبيين للتدوير الدفعي' : 'Load 2 sample PDFs for batch rotation'}
+            helperText={
+              isAr
+                ? 'اختر ملف PDF واحدًا أو أكثر ضمن سعة ذاكرة المتصفح المتاحة لتصحيح اتجاه الصفحات المائلة أو المقلوبة.'
+                : 'Select 1 or more PDF files within your browser memory budget to fix sideways or upside-down page orientation.'
+            }
           />
           {errorMessage && (
             <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
@@ -307,7 +342,9 @@ export const RotatePdfTool: React.FC = () => {
           {/* Angle Selection */}
           <div>
             <label className="block text-xs font-semibold text-[#17243A] mb-2">
-              Rotation Angle {files.length > 1 ? '(applied to all queued PDFs)' : ''}
+              {isAr
+                ? `زاوية التدوير ${files.length > 1 ? '(تُطبّق على جميع الملفات في القائمة)' : ''}`
+                : `Rotation Angle ${files.length > 1 ? '(applied to all queued PDFs)' : ''}`}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {angleOptions.map((opt) => (
@@ -334,7 +371,9 @@ export const RotatePdfTool: React.FC = () => {
           {/* Target Pages */}
           <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-semibold text-[#17243A]">Apply Rotation To:</span>
+              <span className="text-xs font-semibold text-[#17243A]">
+                {isAr ? 'تطبيق التدوير على:' : 'Apply Rotation To:'}
+              </span>
               <button
                 type="button"
                 onClick={() => setPageSelection('all')}
@@ -347,8 +386,12 @@ export const RotatePdfTool: React.FC = () => {
                 <Layers className="w-3.5 h-3.5" />
                 <span>
                   {files.length === 1
-                    ? `All ${files[0].pageCount ?? 1} Pages`
-                    : 'All Pages in Each PDF'}
+                    ? isAr
+                      ? `جميع الصفحات (${files[0].pageCount ?? 1})`
+                      : `All ${files[0].pageCount ?? 1} Pages`
+                    : isAr
+                      ? 'جميع الصفحات في كل ملف'
+                      : 'All Pages in Each PDF'}
                 </span>
               </button>
               <button
@@ -360,7 +403,7 @@ export const RotatePdfTool: React.FC = () => {
                     : 'bg-white text-[#17243A] border-[#E2E8F0] hover:border-[#2563EB]/40'
                 }`}
               >
-                <span>Specific Page Range</span>
+                <span>{isAr ? 'نطاق صفحات محدد' : 'Specific Page Range'}</span>
               </button>
             </div>
 
@@ -368,8 +411,12 @@ export const RotatePdfTool: React.FC = () => {
               <div>
                 <label htmlFor="rotatePageRange" className="block text-xs font-medium text-[#17243A] mb-1.5">
                   {files.length === 1
-                    ? `Enter pages to rotate (1–${files[0].pageCount ?? 1}) or click pages below`
-                    : 'Enter pages to rotate in each PDF (e.g. 1, 3-4)'}
+                    ? isAr
+                      ? `أدخل أرقام الصفحات لتدويرها (1–${files[0].pageCount ?? 1}) أو انقر على الصفحات أدناه`
+                      : `Enter pages to rotate (1–${files[0].pageCount ?? 1}) or click pages below`
+                    : isAr
+                      ? 'أدخل الصفحات لتدويرها في كل ملف PDF (مثال: 1, 3-4)'
+                      : 'Enter pages to rotate in each PDF (e.g. 1, 3-4)'}
                 </label>
                 <input
                   id="rotatePageRange"
@@ -377,7 +424,7 @@ export const RotatePdfTool: React.FC = () => {
                   value={pageRange}
                   onChange={(e) => setPageRange(e.target.value)}
                   className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
-                  placeholder="e.g. 1, 3-4"
+                  placeholder={isAr ? 'مثال: 1, 3-4' : 'e.g. 1, 3-4'}
                 />
               </div>
             )}
@@ -386,15 +433,19 @@ export const RotatePdfTool: React.FC = () => {
           {previewTargetFile && (
             <LazyPdfPreview
               file={previewTargetFile.file}
-              title="Orientation Preview"
+              title={isAr ? 'معاينة الاتجاه' : 'Orientation Preview'}
               subtitle={
                 previewRotated
-                  ? `Previewing +${angle}° clockwise rotation on ${targetedPreviewPages.length} of ${previewMaxPages} page(s)`
-                  : `Original orientation (${previewTargetFile.name})`
+                  ? isAr
+                    ? `معاينة تدوير +${angle}° على ${targetedPreviewPages.length} من أصل ${previewMaxPages} صفحة`
+                    : `Previewing +${angle}° clockwise rotation on ${targetedPreviewPages.length} of ${previewMaxPages} page(s)`
+                  : isAr
+                    ? `الاتجاه الأصلي (${previewTargetFile.name})`
+                    : `Original orientation (${previewTargetFile.name})`
               }
               markedPageNumbers={pageSelection === 'range' ? targetedPreviewPages : []}
               markVariant="select"
-              markBadgeText={previewRotated ? `+${angle}°` : 'Target'}
+              markBadgeText={previewRotated ? `+${angle}°` : isAr ? 'محدد' : 'Target'}
               getPageExtraRotation={(pageNum) =>
                 previewRotated && targetedPreviewSet.has(pageNum) ? angle : 0
               }
@@ -410,7 +461,7 @@ export const RotatePdfTool: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   {files.length > 1 && (
                     <select
-                      aria-label="Select queued PDF to preview"
+                      aria-label={isAr ? 'اختر ملف PDF من القائمة لمعاينته' : 'Select queued PDF to preview'}
                       value={safePreviewFileIdx}
                       onChange={(e) => setPreviewFileIdx(Number(e.target.value))}
                       className="text-[11px] px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg max-w-[160px] truncate text-[#17243A]"
@@ -424,7 +475,7 @@ export const RotatePdfTool: React.FC = () => {
                   )}
                   <div
                     role="group"
-                    aria-label="Rotation preview state"
+                    aria-label={isAr ? 'حالة معاينة التدوير' : 'Rotation preview state'}
                     className="inline-flex items-center p-0.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-lg text-[11px] font-medium"
                   >
                     <button
@@ -436,7 +487,7 @@ export const RotatePdfTool: React.FC = () => {
                           : 'text-[#64748B] hover:text-[#102A56]'
                       }`}
                     >
-                      Before (0°)
+                      {isAr ? 'قبل (0°)' : 'Before (0°)'}
                     </button>
                     <button
                       type="button"
@@ -447,7 +498,7 @@ export const RotatePdfTool: React.FC = () => {
                           : 'text-[#64748B] hover:text-[#102A56]'
                       }`}
                     >
-                      After (+{angle}°)
+                      {isAr ? `بعد (+${angle}°)` : `After (+${angle}°)`}
                     </button>
                   </div>
                 </div>
@@ -469,7 +520,11 @@ export const RotatePdfTool: React.FC = () => {
               onClick={handleRotate}
               className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
             >
-              {files.length > 1 ? `Rotate ${files.length} PDFs Sequentially` : t('tool.rotate.button')}
+              {files.length > 1
+                ? isAr
+                  ? `تدوير ${files.length} ملفات PDF بالتسلسل`
+                  : `Rotate ${files.length} PDFs Sequentially`
+                : t('tool.rotate.button')}
             </button>
           </div>
         </div>

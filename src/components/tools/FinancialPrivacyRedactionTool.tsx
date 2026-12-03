@@ -20,6 +20,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { PerformanceMonitor } from '../PerformanceMonitor';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { ProcessingFile } from '../../types';
 import {
   PdfPrivacyInspection,
@@ -50,7 +51,8 @@ interface DragDraft {
 }
 
 export const FinancialPrivacyRedactionTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
 
   const [fileItem, setFileItem] = useState<ProcessingFile | null>(null);
@@ -137,7 +139,9 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
         }
       } catch (err: any) {
         if (!cancelled) {
-          setErrorMsg(err?.message || 'Failed to render PDF page preview.');
+          setErrorMsg(
+            err?.message || (isAr ? 'تعذر عرض معاينة صفحة PDF.' : 'Failed to render PDF page preview.')
+          );
         }
       }
     };
@@ -241,7 +245,12 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
       setInspection(info);
     } catch (err: any) {
       setFileItem(null);
-      setErrorMsg(err?.message || 'Could not load PDF file. It may be encrypted or corrupted.');
+      setErrorMsg(
+        err?.message ||
+          (isAr
+            ? 'تعذر تحميل ملف PDF. قد يكون مشفرًا بكلمة مرور أو تالفًا.'
+            : 'Could not load PDF file. It may be encrypted or corrupted.')
+      );
     } finally {
       setInspecting(false);
     }
@@ -357,7 +366,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
           y,
           width,
           height,
-          label: `Page ${currentPage} area`,
+          label: isAr ? `منطقة في الصفحة ${currentPage}` : `Page ${currentPage} area`,
         },
       ]);
     }
@@ -375,18 +384,28 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
         if (found.length === 0) {
           setSearchNotice(
             currentPageMeta?.isLikelyScanned
-              ? `Page ${currentPage} appears to be a scanned image (no text layer). Draw blackout boxes manually with your mouse/finger.`
-              : `No selectable text matching "${searchTerm.trim()}" found on Page ${currentPage}.`
+              ? isAr
+                ? `تبدو الصفحة ${currentPage} صورة ممسوحة ضوئيًا (بدون طبقة نصية). ارسم مربعات التعتيم يدويًا بالماوس أو اللمس.`
+                : `Page ${currentPage} appears to be a scanned image (no text layer). Draw blackout boxes manually with your mouse/finger.`
+              : isAr
+                ? `لم يتم العثور على نص قابل للتحديد يطابق "${searchTerm.trim()}" في الصفحة ${currentPage}.`
+                : `No selectable text matching "${searchTerm.trim()}" found on Page ${currentPage}.`
           );
         } else {
           setRegions((prev) => [...prev, ...found]);
-          setSearchNotice(`Marked ${found.length} matching region(s) on Page ${currentPage}.`);
+          setSearchNotice(
+            isAr
+              ? `تم تحديد ${found.length} موضعًا مطابقًا في الصفحة ${currentPage}.`
+              : `Marked ${found.length} matching region(s) on Page ${currentPage}.`
+          );
         }
       } finally {
         await cleanup();
       }
     } catch (err: any) {
-      setSearchNotice(err?.message || 'Unable to scan text on this page.');
+      setSearchNotice(
+        err?.message || (isAr ? 'تعذر البحث في نصوص هذه الصفحة.' : 'Unable to scan text on this page.')
+      );
     } finally {
       setIsSearchingText(false);
     }
@@ -396,7 +415,11 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
     if (!fileItem || !inspection) return;
     setErrorMsg(null);
     setIsProcessing(true);
-    setProgress({ current: 0, total: inspection.pageCount, message: 'Preparing local redaction engine...' });
+    setProgress({
+      current: 0,
+      total: inspection.pageCount,
+      message: isAr ? 'جارٍ تهيئة محرك التنقيح المحلي...' : 'Preparing local redaction engine...',
+    });
     const startedAt = Date.now();
     trackToolStart('financial-document-privacy');
 
@@ -418,7 +441,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
         pageCount: redactOutput.pageCount,
       });
     } catch (err: any) {
-      const msg = err?.message || 'Redaction processing failed.';
+      const msg = err?.message || (isAr ? 'فشلت معالجة التنقيح.' : 'Redaction processing failed.');
       setErrorMsg(msg);
       trackToolError('financial-document-privacy', err?.name || 'RedactionError');
     } finally {
@@ -459,7 +482,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
       result.audit.redactionBoxCount === 0;
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0 max-w-full">
         {/* Guarantee Status Banner (Strictly honest about what was destroyed vs preserved) */}
         <div
           className={`rounded-2xl border p-5 sm:p-6 ${
@@ -476,17 +499,25 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
             ) : (
               <CheckCircle2 className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
             )}
-            <div className="space-y-2 text-xs sm:text-sm">
+            <div className="space-y-2 text-xs sm:text-sm min-w-0">
               <h3 className="font-bold text-base">
                 {result.audit.guaranteeLevel === 'metadata-only'
-                  ? 'Metadata Scrubbed Only (No Content Redactions Marked)'
+                  ? isAr
+                    ? 'تم مسح البيانات الوصفية فقط (دون تحديد مناطق تعتيم بالمحتوى)'
+                    : 'Metadata Scrubbed Only (No Content Redactions Marked)'
                   : isFullVerified
-                    ? 'Destructive Redaction & Full-Document Sanitization Verified'
+                    ? isAr
+                      ? 'تم التحقق من الطمس الإتلافي وتطهير كامل المستند'
+                      : 'Destructive Redaction & Full-Document Sanitization Verified'
                     : result.audit.redactionBoxCount === 0
-                      ? 'Document Flattened & Rebuilt (No Blackout Regions Marked)'
-                      : 'Targeted Destructive Redaction Complete (Verify Warnings Below)'}
+                      ? isAr
+                        ? 'تم تسطيح المستند وإعادة بنائه (دون مناطق تعتيم محددة)'
+                        : 'Document Flattened & Rebuilt (No Blackout Regions Marked)'
+                      : isAr
+                        ? 'اكتمل التنقيح الإتلافي الموجه (يرجى مراجعة التنبيهات أدناه)'
+                        : 'Targeted Destructive Redaction Complete (Verify Warnings Below)'}
               </h3>
-              <p>{result.message}</p>
+              <p className="break-words">{result.message}</p>
               {result.audit.warnings.length > 0 && (
                 <ul className="space-y-1 pt-2 border-t border-black/10 text-xs">
                   {result.audit.warnings.map((w, idx) => (
@@ -505,34 +536,36 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
         <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(16,42,86,0.06)]">
           <h3 className="text-sm font-bold text-[#102A56] mb-4 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Post-Export Automated Security Verification</span>
+            <span>{isAr ? 'التحقق الأمني التلقائي بعد التصدير' : 'Post-Export Automated Security Verification'}</span>
           </h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
-              <div className="text-[#64748B] mb-1">Pages Preserved</div>
+              <div className="text-[#64748B] mb-1">{isAr ? 'الصفحات المحفوظة' : 'Pages Preserved'}</div>
               <div className="font-mono font-bold text-[#102A56] text-sm">
                 {result.audit.outputPageCount} / {result.audit.inputPageCount}
               </div>
             </div>
             <div className="p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
-              <div className="text-[#64748B] mb-1">Redacted Regions</div>
+              <div className="text-[#64748B] mb-1">{isAr ? 'المناطق المطموسة' : 'Redacted Regions'}</div>
               <div className="font-mono font-bold text-[#102A56] text-sm">
                 {result.audit.redactionBoxCount}
               </div>
             </div>
             <div className="p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
-              <div className="text-[#64748B] mb-1">Text on Redacted Pages</div>
+              <div className="text-[#64748B] mb-1">{isAr ? 'النصوص في الصفحات المنقحة' : 'Text on Redacted Pages'}</div>
               <div
                 className={`font-mono font-bold text-sm ${
                   result.audit.textCountOnRedactedPages === 0 ? 'text-emerald-700' : 'text-red-700'
                 }`}
               >
-                {result.audit.textCountOnRedactedPages} extractable
+                {isAr
+                  ? `${result.audit.textCountOnRedactedPages} قابل للاستخراج`
+                  : `${result.audit.textCountOnRedactedPages} extractable`}
               </div>
             </div>
             <div className="p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
-              <div className="text-[#64748B] mb-1">XMP &amp; Info Metadata</div>
+              <div className="text-[#64748B] mb-1">{isAr ? 'بيانات XMP و Info' : 'XMP & Info Metadata'}</div>
               <div
                 className={`font-mono font-bold text-sm ${
                   !result.audit.hasXmpMetadataAfter && result.audit.remainingInfoKeys.length === 0
@@ -541,15 +574,19 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                 }`}
               >
                 {!result.audit.hasXmpMetadataAfter && result.audit.remainingInfoKeys.length === 0
-                  ? '0 Remaining'
-                  : `${result.audit.remainingInfoKeys.length} Info keys`}
+                  ? isAr
+                    ? '0 متبقي'
+                    : '0 Remaining'
+                  : isAr
+                    ? `${result.audit.remainingInfoKeys.length} حقول Info`
+                    : `${result.audit.remainingInfoKeys.length} Info keys`}
               </div>
             </div>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2E8F0]">
-            <div className="text-xs text-[#64748B] font-mono">
-              {result.downloadName} · {formatBytes(result.fileSize)} (Original: {formatBytes(result.originalSize)})
+            <div className="text-xs text-[#64748B] font-mono break-all min-w-0">
+              {result.downloadName} · {formatBytes(result.fileSize)} ({isAr ? 'الأصل:' : 'Original:'} {formatBytes(result.originalSize)})
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <button
@@ -558,14 +595,14 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                 className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs cursor-pointer transition-colors"
               >
                 <Download className="w-4 h-4" />
-                <span>Download Sanitized PDF</span>
+                <span>{isAr ? 'تنزيل ملف PDF المطهّر' : 'Download Sanitized PDF'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setResult(null)}
                 className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#17243A] bg-[#F4F7FB] hover:bg-[#E2E8F0]/70 border border-[#E2E8F0] rounded-xl cursor-pointer transition-colors"
               >
-                <span>Edit Redaction Areas</span>
+                <span>{isAr ? 'تعديل مناطق التعتيم' : 'Edit Redaction Areas'}</span>
               </button>
               <button
                 type="button"
@@ -573,7 +610,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                 className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium text-[#64748B] hover:text-[#102A56] bg-white border border-[#E2E8F0] hover:bg-[#F4F7FB] rounded-xl cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>New Document</span>
+                <span>{isAr ? 'مستند جديد' : 'New Document'}</span>
               </button>
             </div>
           </div>
@@ -592,10 +629,12 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
             <div>
               <h3 className="text-sm font-bold text-[#102A56] flex items-center gap-2">
                 <Eye className="w-4 h-4 text-[#2563EB]" />
-                <span>Before &amp; After Inspection Preview</span>
+                <span>{isAr ? 'معاينة الفحص قبل وبعد التنقيح' : 'Before & After Inspection Preview'}</span>
               </h3>
               <p className="text-xs text-[#64748B]">
-                Verify visually and structurally that sensitive regions are gone before sharing.
+                {isAr
+                  ? 'تحقق بصريًا وهيكليًا من إزالة المناطق الحساسة نهائيًا قبل مشاركة الملف.'
+                  : 'Verify visually and structurally that sensitive regions are gone before sharing.'}
               </p>
             </div>
 
@@ -606,32 +645,40 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                   disabled={comparePage <= 1}
                   onClick={() => setComparePage((p) => Math.max(1, p - 1))}
                   className="p-1.5 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] text-[#17243A] disabled:opacity-40 cursor-pointer"
-                  aria-label="Previous comparison page"
+                  aria-label={isAr ? 'صفحة المقارنة السابقة' : 'Previous comparison page'}
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
                 </button>
                 <span className="font-mono text-[#17243A]">
-                  Page {comparePage} / {result.audit.outputPageCount}
+                  {isAr
+                    ? `صفحة ${comparePage} / ${result.audit.outputPageCount}`
+                    : `Page ${comparePage} / ${result.audit.outputPageCount}`}
                 </span>
                 <button
                   type="button"
                   disabled={comparePage >= result.audit.outputPageCount}
                   onClick={() => setComparePage((p) => Math.min(result.audit.outputPageCount, p + 1))}
                   className="p-1.5 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] text-[#17243A] disabled:opacity-40 cursor-pointer"
-                  aria-label="Next comparison page"
+                  aria-label={isAr ? 'صفحة المقارنة التالية' : 'Next comparison page'}
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#17243A]">BEFORE (Original Page {comparePage})</span>
+            <div className="space-y-2 min-w-0">
+              <div className="flex items-center justify-between text-xs gap-2">
+                <span className="font-bold text-[#17243A]">
+                  {isAr ? `قبل (الصفحة الأصلية ${comparePage})` : `BEFORE (Original Page ${comparePage})`}
+                </span>
                 <span className="font-mono text-[11px] text-[#64748B]">
-                  {beforeTextCount !== null ? `${beforeTextCount} text runs` : '...'}
+                  {beforeTextCount !== null
+                    ? isAr
+                      ? `${beforeTextCount} مقطع نصي`
+                      : `${beforeTextCount} text runs`
+                    : '...'}
                 </span>
               </div>
               <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-2 flex justify-center overflow-auto max-h-[460px]">
@@ -639,15 +686,21 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-emerald-800">AFTER (Sanitized Page {comparePage})</span>
+            <div className="space-y-2 min-w-0">
+              <div className="flex items-center justify-between text-xs gap-2">
+                <span className="font-bold text-emerald-800">
+                  {isAr ? `بعد (الصفحة المطهّرة ${comparePage})` : `AFTER (Sanitized Page ${comparePage})`}
+                </span>
                 <span
                   className={`font-mono text-[11px] font-semibold ${
                     afterTextCount === 0 ? 'text-emerald-700' : 'text-amber-700'
                   }`}
                 >
-                  {afterTextCount !== null ? `${afterTextCount} selectable text runs` : '...'}
+                  {afterTextCount !== null
+                    ? isAr
+                      ? `${afterTextCount} مقطع نصي قابل للتحديد`
+                      : `${afterTextCount} selectable text runs`
+                    : '...'}
                 </span>
               </div>
               <div className="bg-[#F4F7FB] border border-emerald-200 rounded-xl p-2 flex justify-center overflow-auto max-h-[460px]">
@@ -661,29 +714,28 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full max-w-full min-w-0 space-y-6">
       {/* Anti-Fake-Redaction Security Warning */}
       <div className="bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
         <ShieldAlert className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-        <div className="text-xs sm:text-sm text-red-950 leading-relaxed">
+        <div className="text-xs sm:text-sm text-red-950 leading-relaxed min-w-0">
           <p className="font-bold mb-1">
-            True Destructive Pixel-Flattening + Metadata/XMP Scrubbing (Never Black-Box Overlays)
+            {isAr
+              ? 'طمس بكسل إتلافي حقيقي + مسح Metadata و XMP (ليس مجرد مربعات سوداء فوق النص)'
+              : 'True Destructive Pixel-Flattening + Metadata/XMP Scrubbing (Never Black-Box Overlays)'}
           </p>
           <p className="text-xs text-red-900">
-            Unlike unsafe tools that merely layer black rectangles on top of selectable text, PDFQuick permanently clears redacted regions from rendered page pixels and discards underlying text streams, annotations, hidden OCG layers, Info fields, and XMP streams into a freshly rebuilt PDF catalog.
+            {isAr
+              ? 'على عكس الأدوات غير الآمنة التي تضع مستطيلات سوداء فوق نص قابل للتحديد والنسخ، يمسح PDFQuick المناطق المنقحة نهائيًا من بكسلات الصفحة المصيرة ويتخلص من طبقات النص الأساسية والتعليقات والطبقات المخفية (OCG) وحقول Info و XMP في بنية PDF نظيفة جديدة.'
+              : 'Unlike unsafe tools that merely layer black rectangles on top of selectable text, PDFQuick permanently clears redacted regions from rendered page pixels and discards underlying text streams, annotations, hidden OCG layers, Info fields, and XMP streams into a freshly rebuilt PDF catalog.'}
           </p>
         </div>
       </div>
 
-      {errorMsg && (
-        <div role="alert" className="bg-red-50 border border-red-300 rounded-2xl p-4 text-xs sm:text-sm text-red-900 flex items-start gap-2.5">
-          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
+      <ToolErrorBanner message={errorMsg} />
 
       {!fileItem || !inspection ? (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(16,42,86,0.06)]">
+        <div className="w-full max-w-full min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-8 shadow-[0_1px_3px_rgba(16,42,86,0.06)]">
           <DropZone
             accept="application/pdf,.pdf"
             multiple={false}
@@ -691,75 +743,96 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
             delegateValidation={true}
             helperText={
               inspecting
-                ? 'Inspecting PDF structure, metadata, and page streams in browser memory...'
+                ? isAr
+                  ? 'جارٍ فحص بنية ملف PDF والبيانات الوصفية وطبقات الصفحات في ذاكرة المتصفح...'
+                  : 'Inspecting PDF structure, metadata, and page streams in browser memory...'
                 : t('dropzone.helperSingle')
             }
             onFilesSelected={(files) => {
               void handleFilesSelected(files);
             }}
             onSampleRequested={handleLoadSampleStatement}
-            sampleLabel="Try with a sample statement PDF (safe fake data + test metadata)"
+            sampleLabel={
+              isAr
+                ? 'جرّب كشف حساب PDF تجريبي (بيانات وهمية آمنة + بيانات وصفية للاختبار)'
+                : 'Try with a sample statement PDF (safe fake data + test metadata)'
+            }
           />
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left 8 Cols: Interactive Page Preview & Drag-to-Redact Canvas */}
-          <div className="lg:col-span-8 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-4">
+          <div className="lg:col-span-8 min-w-0 bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-9 h-9 rounded-xl bg-[#102A56] text-[#38BDF8] flex items-center justify-center shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h2 className="text-sm font-bold text-[#102A56] truncate">
                     {fileItem.name}
                   </h2>
-                  <p className="text-[11px] text-[#64748B] mt-0.5">
-                    Drag across any sensitive text or number on Page {currentPage} to mark for permanent removal.
+                  <p className="text-[11px] text-[#64748B] mt-0.5 break-words">
+                    {isAr
+                      ? `اسحب فوق أي نص أو رقم حساس في الصفحة ${currentPage} لتحديده للإزالة الدائمة.`
+                      : `Drag across any sensitive text or number on Page ${currentPage} to mark for permanent removal.`}
                     {currentPageMeta && (
                       <span className="ms-1.5 font-mono">
                         ({Math.round(currentPageMeta.widthPt)}×{Math.round(currentPageMeta.heightPt)} pt ·{' '}
-                        {currentPageMeta.isLikelyScanned ? 'Image/Scanned Page' : 'Text-Layer Page'})
+                        {currentPageMeta.isLikelyScanned
+                          ? isAr
+                            ? 'صفحة صورة/ممسوحة'
+                            : 'Image/Scanned Page'
+                          : isAr
+                            ? 'صفحة بطبقة نصية'
+                            : 'Text-Layer Page'}
+                        )
                       </span>
                     )}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   className="p-1.5 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] text-[#17243A] disabled:opacity-40 cursor-pointer"
-                  aria-label="Previous page"
+                  aria-label={isAr ? 'الصفحة السابقة' : 'Previous page'}
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
                 </button>
                 <span className="text-xs font-mono text-[#17243A] px-1">
-                  Page {currentPage} / {inspection.pageCount}
+                  {isAr
+                    ? `صفحة ${currentPage} / ${inspection.pageCount}`
+                    : `Page ${currentPage} / ${inspection.pageCount}`}
                 </span>
                 <button
                   type="button"
                   disabled={currentPage >= inspection.pageCount}
                   onClick={() => setCurrentPage((p) => Math.min(inspection.pageCount, p + 1))}
                   className="p-1.5 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] text-[#17243A] disabled:opacity-40 cursor-pointer"
-                  aria-label="Next page"
+                  aria-label={isAr ? 'الصفحة التالية' : 'Next page'}
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                 </button>
               </div>
             </div>
 
             {/* Text Search Auto-Locator Bar */}
             <div className="flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-0">
                 <Search className="w-4 h-4 text-[#64748B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Find & auto-mark text on this page (e.g. 4829, address, name)..."
+                  placeholder={
+                    isAr
+                      ? 'ابحث وحدد النص تلقائيًا في هذه الصفحة (مثال: 4829، عنوان، اسم)...'
+                      : 'Find & auto-mark text on this page (e.g. 4829, address, name)...'
+                  }
                   className="w-full min-h-[40px] ps-9 pe-3 py-2 text-xs bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                 />
               </div>
@@ -769,7 +842,13 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                 onClick={handleFindTextOnPage}
                 className="min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#2563EB]/25 rounded-xl disabled:opacity-50 cursor-pointer whitespace-nowrap transition-colors"
               >
-                {isSearchingText ? 'Scanning...' : 'Auto-Mark Text Matches'}
+                {isSearchingText
+                  ? isAr
+                    ? 'جارٍ المسح...'
+                    : 'Scanning...'
+                  : isAr
+                    ? 'تحديد المطابقات تلقائيًا'
+                    : 'Auto-Mark Text Matches'}
               </button>
             </div>
 
@@ -780,8 +859,8 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
             )}
 
             {/* Interactive Canvas + Normalized SVG/Box Redaction Layer */}
-            <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-3 flex justify-center overflow-auto max-h-[650px]">
-              <div className="relative inline-block select-none touch-none shadow-md bg-white">
+            <div className="w-full bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-2 sm:p-3 overflow-auto max-h-[650px]">
+              <div className="relative mx-auto w-fit max-w-full select-none touch-none shadow-md bg-white">
                 <canvas ref={editorCanvasRef} className="block max-w-full h-auto" />
 
                 <div
@@ -791,7 +870,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                   onPointerUp={handlePointerUp}
                   onPointerCancel={() => setDragDraft(null)}
                   className="absolute inset-0 cursor-crosshair"
-                  aria-label="Drag to draw sensitive redaction regions"
+                  aria-label={isAr ? 'اسحب لرسم مناطق الطمس الحساسة' : 'Drag to draw sensitive redaction regions'}
                 >
                   {currentPageRegions.map((box, idx) => (
                     <div
@@ -814,8 +893,8 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                           e.stopPropagation();
                           setRegions((prev) => prev.filter((item) => item.id !== box.id));
                         }}
-                        aria-label={`Remove redaction box ${idx + 1}`}
-                        className="absolute -top-2.5 -right-2.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow cursor-pointer"
+                        aria-label={isAr ? `إزالة مربع الطمس ${idx + 1}` : `Remove redaction box ${idx + 1}`}
+                        className="absolute -top-2.5 -end-2.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow cursor-pointer"
                       >
                         ×
                       </button>
@@ -839,47 +918,61 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
           </div>
 
           {/* Right 4 Cols: Pre-Scrubbing Diagnostics, Region List & Controls */}
-          <div className="lg:col-span-4 space-y-5">
+          <div className="lg:col-span-4 min-w-0 space-y-5">
             {/* Detected Risks Panel */}
             <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#102A56]">
-                  Detected Hidden Metadata
+                  {isAr ? 'البيانات الوصفية المخفية المكتشفة' : 'Detected Hidden Metadata'}
                 </h3>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="text-[11px] font-medium text-[#64748B] hover:text-red-600 cursor-pointer"
+                  className="text-[11px] font-medium text-[#64748B] hover:text-red-600 cursor-pointer shrink-0"
                 >
-                  Change File
+                  {isAr ? 'تغيير الملف' : 'Change File'}
                 </button>
               </div>
 
               <ul className="space-y-1.5 text-xs text-[#64748B]">
-                <li className="flex justify-between">
-                  <span>Info Metadata Fields:</span>
-                  <span className="font-mono font-semibold text-[#102A56]">
+                <li className="flex justify-between gap-2">
+                  <span>{isAr ? 'حقول بيانات Info:' : 'Info Metadata Fields:'}</span>
+                  <span className="font-mono font-semibold text-[#102A56] text-end break-all">
                     {inspection.infoFieldsPresent.length > 0
                       ? `${inspection.infoFieldsPresent.length} (${inspection.infoFieldsPresent.slice(0, 3).join(', ')})`
-                      : 'None'}
+                      : isAr
+                        ? 'لا يوجد'
+                        : 'None'}
                   </span>
                 </li>
-                <li className="flex justify-between">
-                  <span>XMP Packet (/Metadata):</span>
+                <li className="flex justify-between gap-2">
+                  <span>{isAr ? 'حزمة XMP (/Metadata):' : 'XMP Packet (/Metadata):'}</span>
                   <span className="font-mono font-semibold text-[#102A56]">
-                    {inspection.hasXmpMetadata ? 'Present' : 'None'}
+                    {inspection.hasXmpMetadata
+                      ? isAr
+                        ? 'موجودة'
+                        : 'Present'
+                      : isAr
+                        ? 'لا يوجد'
+                        : 'None'}
                   </span>
                 </li>
-                <li className="flex justify-between">
-                  <span>Annotations / Comments:</span>
+                <li className="flex justify-between gap-2">
+                  <span>{isAr ? 'التعليقات والحواشي:' : 'Annotations / Comments:'}</span>
                   <span className="font-mono font-semibold text-[#102A56]">
                     {inspection.annotationCount}
                   </span>
                 </li>
-                <li className="flex justify-between">
-                  <span>Hidden OCG / AcroForm:</span>
+                <li className="flex justify-between gap-2">
+                  <span>{isAr ? 'طبقات مخفية OCG / AcroForm:' : 'Hidden OCG / AcroForm:'}</span>
                   <span className="font-mono font-semibold text-[#102A56]">
-                    {inspection.hasHiddenLayersOcg || inspection.hasAcroForm ? 'Detected' : 'None'}
+                    {inspection.hasHiddenLayersOcg || inspection.hasAcroForm
+                      ? isAr
+                        ? 'تم الاكتشاف'
+                        : 'Detected'
+                      : isAr
+                        ? 'لا يوجد'
+                        : 'None'}
                   </span>
                 </li>
               </ul>
@@ -887,11 +980,13 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
 
             {/* Marked Regions Manager */}
             <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#102A56]">
-                  Marked Blackout Areas ({regions.length})
+                  {isAr
+                    ? `مناطق التعتيم المحددة (${regions.length})`
+                    : `Marked Blackout Areas (${regions.length})`}
                 </h3>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     disabled={regions.length === 0}
@@ -899,7 +994,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                     className="inline-flex items-center gap-1 text-[11px] text-[#64748B] hover:text-[#102A56] disabled:opacity-40 cursor-pointer"
                   >
                     <Undo2 className="w-3 h-3" />
-                    Undo
+                    {isAr ? 'تراجع' : 'Undo'}
                   </button>
                   <button
                     type="button"
@@ -908,14 +1003,16 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                     className="inline-flex items-center gap-1 text-[11px] text-red-600 hover:underline disabled:opacity-40 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
-                    Clear
+                    {isAr ? 'مسح' : 'Clear'}
                   </button>
                 </div>
               </div>
 
               {regions.length === 0 ? (
                 <p className="text-xs text-[#64748B] leading-relaxed">
-                  No blackout regions marked yet. Draw rectangles directly over the page preview, or use &ldquo;Auto-Mark Text Matches&rdquo; above.
+                  {isAr
+                    ? 'لم تُحدد مناطق تعتيم بعد. ارسم مستطيلات مباشرة فوق معاينة الصفحة، أو استخدم زر «تحديد المطابقات تلقائيًا» أعلاه.'
+                    : 'No blackout regions marked yet. Draw rectangles directly over the page preview, or use “Auto-Mark Text Matches” above.'}
                 </p>
               ) : (
                 <div className="max-h-40 overflow-y-auto space-y-1.5 pe-1">
@@ -929,13 +1026,15 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                         onClick={() => setCurrentPage(r.pageNumber)}
                         className="text-start truncate font-medium text-[#17243A] hover:text-[#2563EB] cursor-pointer"
                       >
-                        #{i + 1} · Page {r.pageNumber} {r.label ? `(${r.label})` : ''}
+                        {isAr
+                          ? `#${i + 1} · صفحة ${r.pageNumber} ${r.label ? `(${r.label})` : ''}`
+                          : `#${i + 1} · Page ${r.pageNumber} ${r.label ? `(${r.label})` : ''}`}
                       </button>
                       <button
                         type="button"
                         onClick={() => setRegions((prev) => prev.filter((it) => it.id !== r.id))}
                         className="text-[#64748B] hover:text-red-600 ms-2 shrink-0 cursor-pointer"
-                        aria-label={`Delete region ${i + 1}`}
+                        aria-label={isAr ? `حذف المنطقة ${i + 1}` : `Delete region ${i + 1}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -950,7 +1049,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#102A56] mb-2 flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5 text-[#2563EB]" />
-                  <span>Destructive Flattening Scope</span>
+                  <span>{isAr ? 'نطاق التسطيح الإتلافي' : 'Destructive Flattening Scope'}</span>
                 </h3>
                 <div className="space-y-2 text-xs">
                   <label
@@ -968,9 +1067,13 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                       className="mt-0.5 text-[#2563EB] focus:ring-[#2563EB]"
                     />
                     <div>
-                      <div className="font-semibold text-[#102A56]">Targeted Pages (Default)</div>
+                      <div className="font-semibold text-[#102A56]">
+                        {isAr ? 'الصفحات المستهدفة فقط (الافتراضي)' : 'Targeted Pages (Default)'}
+                      </div>
                       <div className="text-[11px] text-[#64748B]">
-                        Destructively flattens only pages with blackout boxes; keeps untouched pages crisp (with annotations &amp; metadata stripped).
+                        {isAr
+                          ? 'يسطّح الصفحات التي تحتوي على مربعات تعتيم إتلافيًا فقط، ويُبقي بقية الصفحات بدقتها الأصلية مع حذف التعليقات والبيانات الوصفية.'
+                          : 'Destructively flattens only pages with blackout boxes; keeps untouched pages crisp (with annotations & metadata stripped).'}
                       </div>
                     </div>
                   </label>
@@ -990,9 +1093,13 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                       className="mt-0.5 text-[#2563EB] focus:ring-[#2563EB]"
                     />
                     <div>
-                      <div className="font-semibold text-[#102A56]">Deep-Flatten All Pages (Max Scrub)</div>
+                      <div className="font-semibold text-[#102A56]">
+                        {isAr ? 'تسطيح عميق لجميع الصفحات (أقصى تطهير)' : 'Deep-Flatten All Pages (Max Scrub)'}
+                      </div>
                       <div className="text-[11px] text-[#64748B]">
-                        Flattens every page to clean raster images to eliminate any hidden layers or invisible OCR text across the entire PDF.
+                        {isAr
+                          ? 'يحوّل كل صفحة إلى صورة نقطية نظيفة لإزالة أي طبقات مخفية أو نصوص OCR غير مرئية في كامل ملف PDF.'
+                          : 'Flattens every page to clean raster images to eliminate any hidden layers or invisible OCR text across the entire PDF.'}
                       </div>
                     </div>
                   </label>
@@ -1007,7 +1114,11 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                     onChange={(e) => setScrubMetadata(e.target.checked)}
                     className="rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
                   />
-                  <span>Scrub Author, Title, Creator, Dates &amp; XMP Stream</span>
+                  <span>
+                    {isAr
+                      ? 'مسح المؤلف والعنوان والتطبيق المنشئ والتواريخ وحزمة XMP'
+                      : 'Scrub Author, Title, Creator, Dates & XMP Stream'}
+                  </span>
                 </label>
 
                 <label className="flex items-center gap-2 text-[#17243A] cursor-pointer">
@@ -1017,7 +1128,9 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                     onChange={(e) => setStampRedactedLabel(e.target.checked)}
                     className="rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
                   />
-                  <span>Label blackout boxes &ldquo;REDACTED&rdquo;</span>
+                  <span>
+                    {isAr ? 'توسيم مربعات التعتيم بعبارة «REDACTED»' : 'Label blackout boxes “REDACTED”'}
+                  </span>
                 </label>
               </div>
 

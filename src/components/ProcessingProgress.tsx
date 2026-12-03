@@ -92,9 +92,12 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
   batchItems,
   currentFileIndex,
   totalFiles,
-  itemLabel = 'File',
+  itemLabel,
 }) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
+  const resolvedItemLabel =
+    itemLabel ?? (isAr ? 'ملف' : 'File');
   const { startRun, finishRun } = usePerformanceMonitor();
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
@@ -148,7 +151,7 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
           <div className="w-14 h-14 rounded-2xl bg-[#F4F7FB] text-[#2563EB] flex items-center justify-center border border-[#E2E8F0]">
             <Loader2 className="w-7 h-7 animate-spin text-[#2563EB]" />
           </div>
-          <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#102A56] border-2 border-white flex items-center justify-center">
+          <span className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-[#102A56] border-2 border-white flex items-center justify-center">
             {isBatchMode ? (
               <Layers className="w-2.5 h-2.5 text-[#38BDF8]" />
             ) : (
@@ -162,7 +165,9 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
           <h3 className="text-lg font-bold text-[#102A56] tracking-tight">{displayTitle}</h3>
           {isBatchMode && resolvedTotalFiles > 1 && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#F4F7FB] text-[#2563EB] border border-[#E2E8F0] font-mono tabular-nums">
-              {completedCount}/{resolvedTotalFiles} done
+              {isAr
+                ? `تمت معالجة ${completedCount}/${resolvedTotalFiles}`
+                : `${completedCount}/${resolvedTotalFiles} done`}
             </span>
           )}
         </div>
@@ -182,7 +187,7 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
           <div className="text-start font-mono tabular-nums">
             {isBatchMode && resolvedTotalFiles > 1 && activeItemIndex ? (
               <span>
-                <span className="text-[#64748B] font-sans">{itemLabel} </span>
+                <span className="text-[#64748B] font-sans">{resolvedItemLabel} </span>
                 <strong className="text-[#17243A]">{activeItemIndex}</strong>
                 <span className="text-[#64748B] font-sans"> {t('progress.of')} </span>
                 <strong className="text-[#17243A]">{resolvedTotalFiles}</strong>
@@ -214,7 +219,7 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
         {/* Live Per-File Batch Queue Status List */}
         {batchItems && batchItems.length > 1 && (
           <div
-            aria-label="Batch file progress list"
+            aria-label={isAr ? 'قائمة تقدم معالجة الملفات' : 'Batch file progress list'}
             className="w-full mt-4 text-start border border-[#E2E8F0] rounded-xl bg-[#F4F7FB]/60 divide-y divide-[#E2E8F0] max-h-56 overflow-y-auto"
           >
             {batchItems.map((item, idx) => {
@@ -288,12 +293,18 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
                       }`}
                     >
                       {isCompleted
-                        ? 'Done'
+                        ? isAr
+                          ? 'مكتمل'
+                          : 'Done'
                         : isError
-                          ? 'Error'
+                          ? isAr
+                            ? 'خطأ'
+                            : 'Error'
                           : isActive
                             ? `${itemPct}%`
-                            : 'Queued'}
+                            : isAr
+                              ? 'في الانتظار'
+                              : 'Queued'}
                     </span>
                   </div>
 

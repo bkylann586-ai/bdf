@@ -21,10 +21,10 @@ import {
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { PerformanceMonitor } from '../PerformanceMonitor';
-import { OCR_LANGUAGE_OPTIONS, runPdfOcr } from '../../lib/ocrPdf';
-import { downloadBlob, formatBytes, getPdfPageCount } from '../../lib/pdfUtils';
+import { ToolErrorBanner } from '../ToolErrorBanner';
+import { OCR_LANGUAGE_OPTIONS } from '../../lib/ocrLanguages';
+import { downloadBlob, formatBytes } from '../../lib/fileHelpers';
 import { validateSelectedFiles } from '../../lib/fileValidation';
-import { createSampleScannedPdf } from '../../lib/sampleFiles';
 import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import {
@@ -35,11 +35,12 @@ import {
 } from '../../lib/analytics';
 
 export const OcrPdfTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language: uiLanguage } = useTranslation();
+  const isAr = uiLanguage === 'ar';
   const { registerDropHandler } = useGlobalDrop();
 
   const [file, setFile] = useState<ProcessingFile | null>(null);
-  const [language, setLanguage] = useState<OcrLanguageCode>('eng');
+  const [language, setLanguage] = useState<OcrLanguageCode>(() => (uiLanguage === 'ar' ? 'ara' : 'eng'));
   const [mode, setMode] = useState<OcrMode>('hybrid');
   const [scale, setScale] = useState<number>(1.5);
   const [pageSelection, setPageSelection] = useState<'all' | 'range'>('all');
@@ -91,9 +92,12 @@ export const OcrPdfTool: React.FC = () => {
 
     let pageCount = 1;
     try {
+      const { getPdfPageCount } = await import('../../lib/pdfUtils');
       pageCount = await getPdfPageCount(selected);
     } catch (err: any) {
-      setErrorMessage(err?.message || 'Failed to read PDF document.');
+      setErrorMessage(
+        err?.message || (isAr ? 'تعذر قراءة مستند PDF.' : 'Failed to read PDF document.')
+      );
       return;
     }
 
@@ -131,10 +135,15 @@ export const OcrPdfTool: React.FC = () => {
     setErrorMessage(null);
     trackSampleUse('ocr-pdf');
     try {
+      const { createSampleScannedPdf } = await import('../../lib/sampleFiles');
       const sample = await createSampleScannedPdf();
       await handleFileSelected([sample]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample scanned PDF: ${err?.message || 'Unknown error'}`);
+      setErrorMessage(
+        isAr
+          ? `تعذر إنشاء ملف PDF الممسوح التجريبي: ${err?.message || 'خطأ غير معروف'}`
+          : `Could not create sample scanned PDF: ${err?.message || 'Unknown error'}`
+      );
     }
   };
 
@@ -150,7 +159,7 @@ export const OcrPdfTool: React.FC = () => {
     setProgress({
       current: 2,
       total: 100,
-      message: 'Initializing client-side OCR workspace...',
+      message: isAr ? 'جارٍ تهيئة بيئة التعرف الضوئي المحلية...' : 'Initializing client-side OCR workspace...',
     });
     trackToolStart('ocr-pdf');
     const startedAt = Date.now();
@@ -164,6 +173,7 @@ export const OcrPdfTool: React.FC = () => {
         pageRange,
       };
 
+      const { runPdfOcr } = await import('../../lib/ocrPdf');
       const ocrResult = await runPdfOcr(file, options, {
         signal: controller.signal,
         onProgress: (curr, tot, msg) => {
@@ -182,11 +192,18 @@ export const OcrPdfTool: React.FC = () => {
     } catch (err: any) {
       if (err?.name === 'AbortError') {
         setStatus('idle');
-        setErrorMessage('OCR run cancelled. Adjust settings or restart whenever ready.');
+        setErrorMessage(
+          isAr
+            ? 'تم إلغاء التعرف الضوئي. يمكنك تعديل الإعدادات أو إعادة التشغيل في أي وقت.'
+            : 'OCR run cancelled. Adjust settings or restart whenever ready.'
+        );
         return;
       }
       setStatus('error');
-      setErrorMessage(err?.message || 'OCR recognition failed for this document.');
+      setErrorMessage(
+        err?.message ||
+          (isAr ? 'تعذر تنفيذ التعرف الضوئي على هذا المستند.' : 'OCR recognition failed for this document.')
+      );
       trackToolError('ocr-pdf', err?.name || 'OcrError');
     } finally {
       abortControllerRef.current = null;
@@ -217,7 +234,11 @@ export const OcrPdfTool: React.FC = () => {
       setCopiedText(true);
       setTimeout(() => setCopiedText(false), 2000);
     } catch {
-      setErrorMessage('Clipboard access was denied by browser permissions.');
+      setErrorMessage(
+        isAr
+          ? 'تم رفض الوصول إلى الحافظة وفق أذونات المتصفح.'
+          : 'Clipboard access was denied by browser permissions.'
+      );
     }
   };
 
@@ -248,17 +269,24 @@ export const OcrPdfTool: React.FC = () => {
   const displayedText = useMemo(() => {
     if (visiblePages.length === 0) return '';
     if (visiblePages.length === 1 && selectedPageFilter !== 'all') {
-      return visiblePages[0].text || '(No text recognized on this page.)';
+      return (
+        visiblePages[0].text ||
+        (isAr ? '(لم يتم التعرف على نص في هذه الصفحة.)' : '(No text recognized on this page.)')
+      );
     }
     return visiblePages
       .map(
         (p) =>
-          `=== Page ${p.pageNumber} (${p.source === 'ocr' ? `OCR · ${p.confidence ?? 0}% confidence` : 'Embedded Text'}) ===\n${
-            p.text || '(No text detected on this page)'
-          }`
+          isAr
+            ? `=== صفحة ${p.pageNumber} (${p.source === 'ocr' ? `OCR · ثقة ${p.confidence ?? 0}%` : 'نص مضمن'}) ===\n${
+                p.text || '(لم يتم اكتشاف نص في هذه الصفحة)'
+              }`
+            : `=== Page ${p.pageNumber} (${p.source === 'ocr' ? `OCR · ${p.confidence ?? 0}% confidence` : 'Embedded Text'}) ===\n${
+                p.text || '(No text detected on this page)'
+              }`
       )
       .join('\n\n');
-  }, [visiblePages, selectedPageFilter]);
+  }, [visiblePages, selectedPageFilter, isAr]);
 
   const containsArabicResult = /[\u0600-\u06FF]/.test(displayedText) || language.includes('ara');
 
@@ -278,7 +306,7 @@ export const OcrPdfTool: React.FC = () => {
             onClick={handleCancelOcr}
             className="px-4 py-2 text-xs font-semibold text-[#17243A] hover:text-[#102A56] bg-white hover:bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
-            Cancel OCR Processing
+            {isAr ? 'إلغاء معالجة OCR' : 'Cancel OCR Processing'}
           </button>
         </div>
       </div>
@@ -295,13 +323,25 @@ export const OcrPdfTool: React.FC = () => {
               {t('tool.ocrPdf.successTitle')}
             </h3>
             <p className="text-xs text-[#64748B] mt-1 tabular-nums">
-              <span>{result.totalProcessedPages} {result.totalProcessedPages === 1 ? 'page' : 'pages'} processed</span>
+              <span>
+                {isAr
+                  ? `تمت معالجة ${result.totalProcessedPages} ${result.totalProcessedPages === 1 ? 'صفحة' : 'صفحات'}`
+                  : `${result.totalProcessedPages} ${result.totalProcessedPages === 1 ? 'page' : 'pages'} processed`}
+              </span>
               <span aria-hidden="true"> · </span>
-              <span>{result.totalWords.toLocaleString()} words extracted</span>
+              <span>
+                {isAr
+                  ? `تم استخراج ${result.totalWords.toLocaleString()} كلمة`
+                  : `${result.totalWords.toLocaleString()} words extracted`}
+              </span>
               {result.averageConfidence !== null && (
                 <>
                   <span aria-hidden="true"> · </span>
-                  <span>{result.averageConfidence}% avg OCR confidence</span>
+                  <span>
+                    {isAr
+                      ? `متوسط دقة OCR: ${result.averageConfidence}%`
+                      : `${result.averageConfidence}% avg OCR confidence`}
+                  </span>
                 </>
               )}
               <span aria-hidden="true"> · </span>
@@ -316,7 +356,7 @@ export const OcrPdfTool: React.FC = () => {
               className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              <span>Download Searchable PDF</span>
+              <span>{isAr ? 'تنزيل PDF قابل للبحث' : 'Download Searchable PDF'}</span>
             </button>
 
             <button
@@ -325,7 +365,7 @@ export const OcrPdfTool: React.FC = () => {
               className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#17243A] bg-[#F4F7FB] hover:bg-[#E2E8F0]/60 border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FileText className="w-4 h-4 text-[#2563EB]" />
-              <span>Save .TXT</span>
+              <span>{isAr ? 'حفظ .TXT' : 'Save .TXT'}</span>
             </button>
 
             <button
@@ -333,7 +373,7 @@ export const OcrPdfTool: React.FC = () => {
               onClick={handleReset}
               className="min-h-[44px] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[#17243A] hover:text-[#102A56] bg-white hover:bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              OCR another PDF
+              {isAr ? 'معالجة ملف PDF آخر' : 'OCR another PDF'}
             </button>
           </div>
         </div>
@@ -348,25 +388,33 @@ export const OcrPdfTool: React.FC = () => {
         {/* Quantitative Breakdown */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-start">
           <div className="p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
-            <div className="text-[11px] font-medium text-[#64748B]">OCR Scanned Pages</div>
+            <div className="text-[11px] font-medium text-[#64748B]">
+              {isAr ? 'الصفحات الممسوحة بـ OCR' : 'OCR Scanned Pages'}
+            </div>
             <div className="text-lg font-bold text-[#102A56] font-mono tabular-nums mt-0.5">
               {result.ocrPageCount}
             </div>
           </div>
           <div className="p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
-            <div className="text-[11px] font-medium text-[#64748B]">Existing Text Reused</div>
+            <div className="text-[11px] font-medium text-[#64748B]">
+              {isAr ? 'النصوص المضمنة المعاد استخدامها' : 'Existing Text Reused'}
+            </div>
             <div className="text-lg font-bold text-[#102A56] font-mono tabular-nums mt-0.5">
               {result.embeddedTextPageCount}
             </div>
           </div>
           <div className="p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
-            <div className="text-[11px] font-medium text-[#64748B]">Total Characters</div>
+            <div className="text-[11px] font-medium text-[#64748B]">
+              {isAr ? 'إجمالي الأحرف' : 'Total Characters'}
+            </div>
             <div className="text-lg font-bold text-[#102A56] font-mono tabular-nums mt-0.5">
               {result.totalCharacters.toLocaleString()}
             </div>
           </div>
           <div className="p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
-            <div className="text-[11px] font-medium text-[#64748B]">Searchable PDF Size</div>
+            <div className="text-[11px] font-medium text-[#64748B]">
+              {isAr ? 'حجم ملف PDF القابل للبحث' : 'Searchable PDF Size'}
+            </div>
             <div className="text-lg font-bold text-[#102A56] font-mono tabular-nums mt-0.5">
               {formatBytes(result.searchablePdfBlob.size)}
             </div>
@@ -386,7 +434,7 @@ export const OcrPdfTool: React.FC = () => {
                     : 'bg-white text-[#64748B] border-[#E2E8F0] hover:bg-[#F4F7FB] hover:text-[#17243A]'
                 }`}
               >
-                All ({result.pages.length})
+                {isAr ? `الكل (${result.pages.length})` : `All (${result.pages.length})`}
               </button>
               {result.pages.map((p) => (
                 <button
@@ -399,7 +447,7 @@ export const OcrPdfTool: React.FC = () => {
                       : 'bg-white text-[#64748B] border-[#E2E8F0] hover:bg-[#F4F7FB] hover:text-[#17243A]'
                   }`}
                 >
-                  P.{p.pageNumber}
+                  {isAr ? `ص.${p.pageNumber}` : `P.${p.pageNumber}`}
                 </button>
               ))}
             </div>
@@ -411,15 +459,15 @@ export const OcrPdfTool: React.FC = () => {
                   type="search"
                   value={textFilterQuery}
                   onChange={(e) => setTextFilterQuery(e.target.value)}
-                  placeholder="Filter extracted text..."
-                  aria-label="Filter extracted text"
+                  placeholder={isAr ? 'تصفية النص المستخرج...' : 'Filter extracted text...'}
+                  aria-label={isAr ? 'تصفية النص المستخرج' : 'Filter extracted text'}
                   className="w-full ps-8 pe-7 py-1.5 text-xs bg-[#F4F7FB] border border-[#E2E8F0] rounded-lg text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                 />
                 {textFilterQuery && (
                   <button
                     type="button"
                     onClick={() => setTextFilterQuery('')}
-                    aria-label="Clear text filter"
+                    aria-label={isAr ? 'مسح تصفية النص' : 'Clear text filter'}
                     className="absolute end-2 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#17243A] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -433,7 +481,7 @@ export const OcrPdfTool: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#17243A] hover:text-[#102A56] bg-white hover:bg-[#F4F7FB] border border-[#E2E8F0] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {copiedText ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedText ? 'Copied' : 'Copy Text'}</span>
+                <span>{copiedText ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ النص' : 'Copy Text'}</span>
               </button>
             </div>
           </div>
@@ -443,9 +491,11 @@ export const OcrPdfTool: React.FC = () => {
             dir={containsArabicResult ? 'rtl' : 'ltr'}
             value={
               displayedText ||
-              'No pages matched your filter or no readable text was detected.'
+              (isAr
+                ? 'لم تطابق أي صفحة عبارة التصفية أو لم يتم اكتشاف نص مقروء.'
+                : 'No pages matched your filter or no readable text was detected.')
             }
-            aria-label="Extracted OCR text preview"
+            aria-label={isAr ? 'معاينة النص المستخرج بالتعرف الضوئي' : 'Extracted OCR text preview'}
             rows={12}
             className="w-full p-4 text-xs sm:text-sm font-mono leading-relaxed text-[#17243A] bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none resize-y"
           />
@@ -464,18 +514,14 @@ export const OcrPdfTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFileSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Load a 2-page scanned sample PDF"
-            helperText="Upload 1 scanned or image-based PDF (up to 250 MB). Tesseract.js OCR runs strictly inside your browser."
+            sampleLabel={isAr ? 'تحميل ملف PDF ممسوح ضوئيًا من صفحتين للتجربة' : 'Load a 2-page scanned sample PDF'}
+            helperText={
+              isAr
+                ? 'ارفع ملف PDF واحدًا ممسوحًا ضوئيًا أو مبنيًا على الصور ضمن سعة ذاكرة المتصفح. يعمل محرك Tesseract.js OCR محليًا بالكامل داخل متصفحك.'
+                : 'Upload 1 scanned or image-based PDF within your browser memory budget. Tesseract.js OCR runs strictly inside your browser.'
+            }
           />
-          {errorMessage && (
-            <div
-              role="alert"
-              className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -488,7 +534,9 @@ export const OcrPdfTool: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-[#17243A] truncate">{file.name}</p>
                 <p className="text-xs text-[#64748B] font-mono tabular-nums">
-                  {formatBytes(file.size)} · {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'} total
+                  {isAr
+                    ? `${formatBytes(file.size)} · إجمالي ${file.pageCount} ${file.pageCount === 1 ? 'صفحة' : 'صفحات'}`
+                    : `${formatBytes(file.size)} · ${file.pageCount} ${file.pageCount === 1 ? 'page' : 'pages'} total`}
                 </p>
               </div>
             </div>
@@ -497,7 +545,7 @@ export const OcrPdfTool: React.FC = () => {
               onClick={handleReset}
               className="text-xs font-medium text-[#64748B] hover:text-[#102A56] underline ms-3 shrink-0 whitespace-nowrap cursor-pointer"
             >
-              Choose different file
+              {isAr ? 'اختر ملفًا آخر' : 'Choose different file'}
             </button>
           </div>
 
@@ -505,7 +553,7 @@ export const OcrPdfTool: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label htmlFor="ocrLanguageSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Document Language
+                {isAr ? 'لغة المستند' : 'Document Language'}
               </label>
               <select
                 id="ocrLanguageSelect"
@@ -523,7 +571,7 @@ export const OcrPdfTool: React.FC = () => {
 
             <div>
               <label htmlFor="ocrModeSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Recognition Strategy
+                {isAr ? 'استراتيجية التعرف' : 'Recognition Strategy'}
               </label>
               <select
                 id="ocrModeSelect"
@@ -531,14 +579,18 @@ export const OcrPdfTool: React.FC = () => {
                 onChange={(e) => setMode(e.target.value as OcrMode)}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
-                <option value="hybrid">Smart Hybrid (OCR scans only)</option>
-                <option value="force-ocr">Force OCR on all pages</option>
+                <option value="hybrid">
+                  {isAr ? 'هجين ذكي (OCR للصفحات الممسوحة فقط)' : 'Smart Hybrid (OCR scans only)'}
+                </option>
+                <option value="force-ocr">
+                  {isAr ? 'فرض OCR على جميع الصفحات' : 'Force OCR on all pages'}
+                </option>
               </select>
             </div>
 
             <div>
               <label htmlFor="ocrScaleSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Scan Resolution
+                {isAr ? 'دقة المسح' : 'Scan Resolution'}
               </label>
               <select
                 id="ocrScaleSelect"
@@ -546,14 +598,14 @@ export const OcrPdfTool: React.FC = () => {
                 onChange={(e) => setScale(parseFloat(e.target.value))}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
-                <option value={1.5}>Fast &amp; Light (1.5× / ~110 DPI)</option>
-                <option value={2.0}>High Accuracy (2.0× / ~150 DPI)</option>
+                <option value={1.5}>{isAr ? 'سريع وخفيف (1.5× / ~110 DPI)' : 'Fast & Light (1.5× / ~110 DPI)'}</option>
+                <option value={2.0}>{isAr ? 'دقة عالية (2.0× / ~150 DPI)' : 'High Accuracy (2.0× / ~150 DPI)'}</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="ocrPagesSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Pages to Process
+                {isAr ? 'الصفحات المطلوب معالجتها' : 'Pages to Process'}
               </label>
               <select
                 id="ocrPagesSelect"
@@ -561,8 +613,10 @@ export const OcrPdfTool: React.FC = () => {
                 onChange={(e) => setPageSelection(e.target.value as 'all' | 'range')}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
-                <option value="all">All Pages (1 to {file.pageCount})</option>
-                <option value="range">Specific Page Range</option>
+                <option value="all">
+                  {isAr ? `جميع الصفحات (1 إلى ${file.pageCount})` : `All Pages (1 to ${file.pageCount})`}
+                </option>
+                <option value="range">{isAr ? 'نطاق صفحات محدد' : 'Specific Page Range'}</option>
               </select>
             </div>
           </div>
@@ -570,7 +624,7 @@ export const OcrPdfTool: React.FC = () => {
           {pageSelection === 'range' && (
             <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4">
               <label htmlFor="ocrRangeInput" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Specify Pages (e.g. 1-3, 5)
+                {isAr ? 'حدد الصفحات (مثال: 1-3, 5)' : 'Specify Pages (e.g. 1-3, 5)'}
               </label>
               <input
                 id="ocrRangeInput"
@@ -578,7 +632,7 @@ export const OcrPdfTool: React.FC = () => {
                 value={pageRange}
                 onChange={(e) => setPageRange(e.target.value)}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 font-mono outline-none"
-                placeholder="e.g. 1-5"
+                placeholder={isAr ? 'مثال: 1-5' : 'e.g. 1-5'}
               />
             </div>
           )}
@@ -587,19 +641,13 @@ export const OcrPdfTool: React.FC = () => {
           <div className="flex items-start gap-2.5 p-3.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-xs text-[#64748B] leading-relaxed">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <p>
-              OCR runs 100% locally in a WebAssembly worker inside your browser. On first run for a new language, Tesseract loads that language&apos;s compact dictionary locally from this site once and caches it in IndexedDB for offline reuse—your PDF pages and recognized text are never uploaded.
+              {isAr
+                ? 'يعمل التعرف الضوئي على النصوص (OCR) بنسبة 100% محليًا داخل مشغّل WebAssembly في متصفحك. عند التشغيل الأول للغة جديدة، يحمّل Tesseract قاموسها المدمج من هذا الموقع مرة واحدة ويخزّنه محليًا في IndexedDB لإعادة الاستخدام دون اتصال—ولا يتم رفع صفحات PDF أو نصوصك مطلقًا.'
+                : "OCR runs 100% locally in a WebAssembly worker inside your browser. On first run for a new language, Tesseract loads that language's compact dictionary locally from this site once and caches it in IndexedDB for offline reuse—your PDF pages and recognized text are never uploaded."}
             </p>
           </div>
 
-          {errorMessage && (
-            <div
-              role="alert"
-              className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           {/* Primary Action */}
           <div className="flex items-center justify-end pt-2">

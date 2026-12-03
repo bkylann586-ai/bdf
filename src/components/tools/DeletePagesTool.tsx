@@ -19,7 +19,8 @@ import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
 
 export const DeletePagesTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [file, setFile] = useState<ProcessingFile | null>(null);
   const [pageRange, setPageRange] = useState('1');
@@ -100,7 +101,11 @@ export const DeletePagesTool: React.FC = () => {
       const sample = await createSamplePdf('Quarterly Report Draft', 5);
       await handleFileSelected([sample]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample PDF: ${err.message}`);
+      setErrorMessage(
+        isAr
+          ? `تعذر إنشاء ملف PDF التجريبي: ${err.message}`
+          : `Could not create sample PDF: ${err.message}`
+      );
     }
   };
 
@@ -114,7 +119,9 @@ export const DeletePagesTool: React.FC = () => {
       markedDeletePages = indices.map((idx) => idx + 1);
       previewRemoveCount = markedDeletePages.length;
       if (previewRemoveCount >= file.pageCount) {
-        previewError = 'At least 1 page must remain in the final PDF.';
+        previewError = isAr
+          ? 'يجب أن تبقى صفحة واحدة على الأقل في ملف PDF النهائي.'
+          : 'At least 1 page must remain in the final PDF.';
       }
     } catch (err: any) {
       previewError = err.message;
@@ -145,7 +152,7 @@ export const DeletePagesTool: React.FC = () => {
       });
     } catch (err: any) {
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to delete pages.');
+      setErrorMessage(err.message || (isAr ? 'فشل حذف الصفحات.' : 'Failed to delete pages.'));
       trackToolError('delete-pdf-pages', err.name || 'DeletePagesError');
     }
   };
@@ -165,7 +172,7 @@ export const DeletePagesTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.deletePages.successTitle')}
         relatedToolPath="/compress-pdf"
-        relatedToolName="Compress PDF"
+        relatedToolName={t('tool.compress.title')}
       />
     );
   }
@@ -198,8 +205,12 @@ export const DeletePagesTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFileSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Load a 5-page sample PDF to remove pages"
-            helperText="Select 1 PDF file (up to 250 MB) to strip blank, duplicate, or unwanted pages."
+            sampleLabel={isAr ? 'تحميل ملف PDF تجريبي من 5 صفحات لحذف صفحات منه' : 'Load a 5-page sample PDF to remove pages'}
+            helperText={
+              isAr
+                ? 'اختر ملف PDF واحدًا ضمن سعة ذاكرة المتصفح المتاحة لإزالة الصفحات الفارغة أو المكررة أو غير المرغوب فيها.'
+                : 'Select 1 PDF file within your browser memory budget to strip blank, duplicate, or unwanted pages.'
+            }
           />
           {errorMessage && (
             <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
@@ -219,7 +230,9 @@ export const DeletePagesTool: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-[#17243A] truncate">{file.name}</p>
                 <p className="text-xs text-[#64748B] font-mono tabular-nums">
-                  {formatBytes(file.size)} · {totalPages} {totalPages === 1 ? 'page' : 'pages'} total
+                  {isAr
+                    ? `${formatBytes(file.size)} · إجمالي ${totalPages} ${totalPages === 1 ? 'صفحة' : 'صفحات'}`
+                    : `${formatBytes(file.size)} · ${totalPages} ${totalPages === 1 ? 'page' : 'pages'} total`}
                 </p>
               </div>
             </div>
@@ -228,19 +241,23 @@ export const DeletePagesTool: React.FC = () => {
               onClick={handleReset}
               className="px-3 py-1.5 min-h-[36px] text-xs font-semibold text-[#64748B] hover:text-[#102A56] bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-lg shrink-0 cursor-pointer transition-colors"
             >
-              Choose different file
+              {isAr ? 'اختر ملفًا آخر' : 'Choose different file'}
             </button>
           </div>
 
           {totalPages === 1 ? (
             <div role="alert" className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
-              This document only contains 1 page. At least 1 page must remain in a valid PDF, so no pages can be deleted.
+              {isAr
+                ? 'يحتوي هذا المستند على صفحة واحدة فقط. يجب أن تبقى صفحة واحدة على الأقل في أي ملف PDF صالح، لذا لا يمكن حذف صفحات.'
+                : 'This document only contains 1 page. At least 1 page must remain in a valid PDF, so no pages can be deleted.'}
             </div>
           ) : (
             <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
               <div>
                 <label htmlFor="deleteRangeInput" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                  Pages or Ranges to Delete (1–{totalPages})
+                  {isAr
+                    ? `الصفحات أو النطاقات المطلوب حذفها (1–${totalPages})`
+                    : `Pages or Ranges to Delete (1–${totalPages})`}
                 </label>
                 <input
                   id="deleteRangeInput"
@@ -248,25 +265,25 @@ export const DeletePagesTool: React.FC = () => {
                   value={pageRange}
                   onChange={(e) => setPageRange(e.target.value)}
                   className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
-                  placeholder="e.g. 1, 3-4"
+                  placeholder={isAr ? 'مثال: 1, 3-4' : 'e.g. 1, 3-4'}
                 />
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#64748B]">
-                <span>Quick select:</span>
+                <span>{isAr ? 'تحديد سريع:' : 'Quick select:'}</span>
                 <button
                   type="button"
                   onClick={() => setPageRange('1')}
                   className="px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
                 >
-                  Cover Page (1)
+                  {isAr ? 'صفحة الغلاف (1)' : 'Cover Page (1)'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPageRange(String(totalPages))}
                   className="px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
                 >
-                  Last Page ({totalPages})
+                  {isAr ? `الصفحة الأخيرة (${totalPages})` : `Last Page (${totalPages})`}
                 </button>
                 {totalPages >= 3 && (
                   <button
@@ -274,15 +291,26 @@ export const DeletePagesTool: React.FC = () => {
                     onClick={() => setPageRange(`2-${totalPages - 1}`)}
                     className="px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
                   >
-                    Middle Pages (2–{totalPages - 1})
+                    {isAr
+                      ? `الصفحات الوسطى (2–${totalPages - 1})`
+                      : `Middle Pages (2–${totalPages - 1})`}
                   </button>
                 )}
               </div>
 
               {!previewError && previewRemoveCount > 0 && (
                 <p className="text-xs text-[#17243A] font-medium">
-                  Preview: Removing <span className="font-mono font-bold text-red-600">{previewRemoveCount}</span> page(s) ·{' '}
-                  <span className="font-mono font-bold text-emerald-700">{remainingCount}</span> page(s) will be kept.
+                  {isAr ? (
+                    <>
+                      المعاينة: سيتم حذف <span className="font-mono font-bold text-red-600">{previewRemoveCount}</span> صفحة · وستبقى{' '}
+                      <span className="font-mono font-bold text-emerald-700">{remainingCount}</span> صفحة.
+                    </>
+                  ) : (
+                    <>
+                      Preview: Removing <span className="font-mono font-bold text-red-600">{previewRemoveCount}</span> page(s) ·{' '}
+                      <span className="font-mono font-bold text-emerald-700">{remainingCount}</span> page(s) will be kept.
+                    </>
+                  )}
                 </p>
               )}
               {previewError && (
@@ -294,19 +322,23 @@ export const DeletePagesTool: React.FC = () => {
           {/* Interactive Page Preview (Before & Resulting Pages Preview) */}
           <LazyPdfPreview
             file={file.file}
-            title="Select & Preview Pages"
+            title={isAr ? 'تحديد ومعاينة الصفحات' : 'Select & Preview Pages'}
             subtitle={
               totalPages > 1
-                ? 'Click any page to mark/unmark for deletion before saving'
-                : '1 page total'
+                ? isAr
+                  ? 'انقر على أي صفحة لتحديدها أو إلغاء تحديدها للحذف قبل الحفظ'
+                  : 'Click any page to mark/unmark for deletion before saving'
+                : isAr
+                  ? 'إجمالي صفحة واحدة'
+                  : '1 page total'
             }
             pageOrder={
               previewViewTab === 'kept' && keptPages.length > 0 ? keptPages : undefined
             }
             markedPageNumbers={previewViewTab === 'all' ? markedDeletePages : []}
             markVariant="delete"
-            markBadgeText="Delete"
-            unmarkedBadgeText={previewViewTab === 'all' ? 'Keep' : undefined}
+            markBadgeText={isAr ? 'حذف' : 'Delete'}
+            unmarkedBadgeText={previewViewTab === 'all' ? (isAr ? 'إبقاء' : 'Keep') : undefined}
             onPageClick={
               previewViewTab === 'all' && totalPages > 1
                 ? (pageNum) =>
@@ -321,7 +353,7 @@ export const DeletePagesTool: React.FC = () => {
               totalPages > 1 ? (
                 <div
                   role="group"
-                  aria-label="Deletion preview filter"
+                  aria-label={isAr ? 'تصفية معاينة الحذف' : 'Deletion preview filter'}
                   className="inline-flex items-center p-0.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-lg text-[11px] font-medium"
                 >
                   <button
@@ -333,7 +365,7 @@ export const DeletePagesTool: React.FC = () => {
                         : 'text-[#64748B] hover:text-[#102A56]'
                     }`}
                   >
-                    Before ({totalPages})
+                    {isAr ? `قبل (${totalPages})` : `Before (${totalPages})`}
                   </button>
                   <button
                     type="button"
@@ -345,7 +377,7 @@ export const DeletePagesTool: React.FC = () => {
                         : 'text-[#64748B] hover:text-[#102A56]'
                     }`}
                   >
-                    After ({keptPages.length})
+                    {isAr ? `بعد (${keptPages.length})` : `After (${keptPages.length})`}
                   </button>
                 </div>
               ) : undefined

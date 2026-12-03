@@ -19,6 +19,40 @@ export function normalizePath(path: string): string {
   return normalized;
 }
 
+export function isArabicPath(path: string): boolean {
+  const normalized = normalizePath(path);
+  return normalized === '/ar' || normalized.startsWith('/ar/');
+}
+
+export function stripLocalePrefix(path: string): string {
+  const normalized = normalizePath(path);
+  if (normalized === '/ar') return '/';
+  if (normalized.startsWith('/ar/')) {
+    return normalized.slice(3) || '/';
+  }
+  return normalized;
+}
+
+export function toLocalizedPath(to: string, targetLang: 'en' | 'ar'): string {
+  if (!to || !to.startsWith('/') || to.startsWith('//')) return to;
+  const hashIndex = to.indexOf('#');
+  const queryIndex = to.indexOf('?');
+  let splitIdx = -1;
+  if (queryIndex !== -1 && hashIndex !== -1) splitIdx = Math.min(queryIndex, hashIndex);
+  else if (queryIndex !== -1) splitIdx = queryIndex;
+  else if (hashIndex !== -1) splitIdx = hashIndex;
+
+  const pathnamePart = splitIdx === -1 ? to : to.slice(0, splitIdx);
+  const suffix = splitIdx === -1 ? '' : to.slice(splitIdx);
+  const base = stripLocalePrefix(pathnamePart);
+
+  if (targetLang === 'ar') {
+    const arPath = base === '/' ? '/ar' : `/ar${base}`;
+    return `${arPath}${suffix}`;
+  }
+  return `${base}${suffix}`;
+}
+
 export function getCurrentPath(): string {
   if (typeof window === 'undefined') return '/';
 
@@ -36,15 +70,27 @@ export function getCurrentPath(): string {
 export function navigate(to: string): void {
   if (typeof window === 'undefined') return;
 
-  const target = normalizePath(to);
+  const hashIdx = to.indexOf('#');
+  const hashId = hashIdx !== -1 ? to.slice(hashIdx + 1) : '';
+  const targetPath = normalizePath(to);
+  const targetUrl = hashId ? `${targetPath}#${hashId}` : targetPath;
   const current = normalizePath(window.location.pathname);
 
-  if (target !== current) {
-    window.history.pushState(null, '', target);
-    window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: target }));
+  if (targetPath !== current || window.location.hash !== (hashId ? `#${hashId}` : '')) {
+    window.history.pushState(null, '', targetUrl);
+    window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: targetPath }));
   }
 
-  window.scrollTo(0, 0);
+  if (hashId) {
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(hashId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  } else {
+    window.scrollTo(0, 0);
+  }
 }
 
 /**
@@ -55,9 +101,13 @@ export function usePathname(): string {
   const [pathname, setPathname] = useState<string>(() => ssrPath ?? getCurrentPath());
 
   useEffect(() => {
+    if (ssrPath) return;
+
     const handlePopState = () => {
       setPathname(getCurrentPath());
-      window.scrollTo(0, 0);
+      if (!window.location.hash) {
+        window.scrollTo(0, 0);
+      }
     };
 
     const handleCustomNavigate = () => {
@@ -71,9 +121,9 @@ export function usePathname(): string {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener(NAVIGATE_EVENT, handleCustomNavigate);
     };
-  }, []);
+  }, [ssrPath]);
 
-  return pathname;
+  return ssrPath ?? pathname;
 }
 
 /**

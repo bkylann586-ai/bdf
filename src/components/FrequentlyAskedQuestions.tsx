@@ -135,56 +135,52 @@ export const FrequentlyAskedQuestions: React.FC<FrequentlyAskedQuestionsProps> =
           </div>
         )}
 
-        {/* Interactive Accordion Items */}
+        {/* Crawlable Semantic Accordion Items (<details>/<summary>) */}
         <div className="divide-y divide-[#E2E8F0]">
           {faqs.map((faq, idx) => {
             const isOpen = openIndices.includes(idx);
             const itemNumber = String(idx + 1).padStart(2, '0');
-            const triggerId = `${idPrefix}-trigger-${idx + 1}`;
             const panelId = `${idPrefix}-panel-${idx + 1}`;
 
             return (
-              <div key={`${idPrefix}-${idx}-${faq.question}`} id={`${idPrefix}-${idx + 1}`} className="py-3.5 first:pt-1 last:pb-1">
-                <h3 className="m-0">
-                  <button
-                    type="button"
-                    id={triggerId}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => toggleItem(idx)}
-                    className="w-full flex items-start justify-between gap-4 py-1.5 text-start group rounded-lg transition-colors"
-                  >
-                    <span className="flex items-start gap-3">
-                      <span
-                        className="font-mono tabular-nums text-xs font-semibold text-[#64748B] pt-0.5 shrink-0 select-none"
-                        aria-hidden="true"
-                      >
-                        {itemNumber}
-                      </span>
-                      <span className="text-sm sm:text-[15px] font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors leading-snug">
-                        {faq.question}
-                      </span>
-                    </span>
-                    <ChevronDown
+              <details
+                key={`${idPrefix}-${idx}-${faq.question}`}
+                id={`${idPrefix}-${idx + 1}`}
+                open={isOpen}
+                onToggle={(e) => {
+                  const nextOpen = e.currentTarget.open;
+                  setOpenIndices((prev) => {
+                    const has = prev.includes(idx);
+                    if (nextOpen && !has) return [...prev, idx];
+                    if (!nextOpen && has) return prev.filter((item) => item !== idx);
+                    return prev;
+                  });
+                }}
+                className="group py-3.5 first:pt-1 last:pb-1"
+              >
+                <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer w-full flex items-start justify-between gap-4 py-1.5 text-start rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB]">
+                  <h3 className="m-0 flex items-start gap-3">
+                    <span
+                      className="font-mono tabular-nums text-xs font-semibold text-[#64748B] pt-0.5 shrink-0 select-none"
                       aria-hidden="true"
-                      className={`w-4 h-4 text-[#64748B] group-hover:text-[#2563EB] shrink-0 mt-0.5 transition-transform duration-150 ${
-                        isOpen ? 'rotate-180 text-[#2563EB]' : ''
-                      }`}
-                    />
-                  </button>
-                </h3>
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={triggerId}
-                  hidden={!isOpen}
-                  className={isOpen ? 'pt-2 ps-7 pe-4' : 'hidden'}
-                >
+                    >
+                      {itemNumber}
+                    </span>
+                    <span className="text-sm sm:text-[15px] font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors leading-snug">
+                      {faq.question}
+                    </span>
+                  </h3>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="w-4 h-4 text-[#64748B] group-hover:text-[#2563EB] shrink-0 mt-0.5 transition-transform duration-150 group-open:rotate-180 group-open:text-[#2563EB]"
+                  />
+                </summary>
+                <div id={panelId} className="pt-2 ps-7 pe-4">
                   <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
                     {faq.answer}
                   </p>
                 </div>
-              </div>
+              </details>
             );
           })}
         </div>

@@ -5,6 +5,7 @@ import { BrandMark } from './BrandMark';
 import { ToolIcon } from './illustrations/PdfIllustrations';
 import { PWAInstallButton } from './PWAInstallButton';
 import { useTranslation, LANGUAGES, SupportedLanguage } from '../lib/i18n';
+import { isArabicPath, stripLocalePrefix } from '../lib/router';
 
 interface HeaderProps {
   currentPath: string;
@@ -18,6 +19,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const moreToolsRef = useRef<HTMLDivElement>(null);
 
+  const normalizedRoute = stripLocalePrefix(currentPath);
+  const isArabicRoute = isArabicPath(currentPath) || language === 'ar';
   const currentLangOption = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
 
   const navLinks = [
@@ -39,9 +42,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
     { label: t('nav.ocrPdf'), href: '/ocr-pdf', iconName: 'ScanText' },
     { label: t('nav.editMetadata'), href: '/edit-pdf-metadata', iconName: 'FilePenLine' },
     { label: t('nav.unlockPdf'), href: '/unlock-pdf', iconName: 'Unlock' },
+    { label: t('nav.redactPdf'), href: '/redact-pdf', iconName: 'PrivacyRedact' },
   ];
 
-  const isMoreToolActive = moreToolLinks.some((item) => item.href === currentPath);
+  const isMoreToolActive = moreToolLinks.some((item) => item.href === normalizedRoute);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -80,8 +84,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
           <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-semibold text-[#475569]">
             {navLinks.map((link) => {
               const isActive =
-                currentPath === link.href ||
-                (link.href === '/banking-finance' && currentPath.startsWith('/banking/'));
+                normalizedRoute === link.href ||
+                (link.href === '/banking-finance' && normalizedRoute.startsWith('/banking/'));
               return (
                 <Link
                   key={link.href}
@@ -125,7 +129,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                   role="menu"
                 >
                   {moreToolLinks.map((item) => {
-                    const isItemActive = currentPath === item.href;
+                    const isItemActive = normalizedRoute === item.href;
                     return (
                       <Link
                         key={item.href}
@@ -149,15 +153,48 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
           </nav>
 
           {/* Zone 3: Actions */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton />
 
-            {/* Language Selector Dropdown */}
-            <div className="relative" ref={dropdownRef}>
+            {/* Prominent EN / AR Route Switcher */}
+            <nav
+              aria-label="Language switcher (English / Arabic)"
+              className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs font-bold shrink-0"
+            >
+              <Link
+                to={normalizedRoute}
+                locale="en"
+                onClick={() => setLanguage('en')}
+                aria-current={!isArabicRoute ? 'page' : undefined}
+                className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                  !isArabicRoute
+                    ? 'bg-[#2563EB] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                EN
+              </Link>
+              <Link
+                to={normalizedRoute}
+                locale="ar"
+                onClick={() => setLanguage('ar')}
+                aria-current={isArabicRoute ? 'page' : undefined}
+                className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                  isArabicRoute
+                    ? 'bg-[#2563EB] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                العربية
+              </Link>
+            </nav>
+
+            {/* Additional UI Language Selector Dropdown */}
+            <div className="relative hidden sm:block" ref={dropdownRef}>
               <button
                 type="button"
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2 py-1.5 min-h-[38px] text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
                 aria-expanded={langDropdownOpen}
                 aria-haspopup="true"
                 aria-label={t('header.language')}
@@ -248,7 +285,10 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                   <button
                     key={lang.code}
                     type="button"
-                    onClick={() => setLanguage(lang.code)}
+                    onClick={() => {
+                      setLanguage(lang.code);
+                      setMobileMenuOpen(false);
+                    }}
                     className={`flex items-center justify-center gap-1.5 px-2.5 min-h-[44px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#EFF6FF] border-[#2563EB] text-[#102A56]'
@@ -266,8 +306,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {navLinks.map((link) => {
               const isActive =
-                currentPath === link.href ||
-                (link.href === '/banking-finance' && currentPath.startsWith('/banking/'));
+                normalizedRoute === link.href ||
+                (link.href === '/banking-finance' && normalizedRoute.startsWith('/banking/'));
               return (
                 <Link
                   key={link.href}
@@ -285,7 +325,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
               );
             })}
             {moreToolLinks.map((link) => {
-              const isActive = currentPath === link.href;
+              const isActive = normalizedRoute === link.href;
               return (
                 <Link
                   key={link.href}

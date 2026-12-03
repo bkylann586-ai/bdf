@@ -5,15 +5,21 @@ import { SeoMeta } from '../components/SeoMeta';
 import { Link } from '../components/Link';
 import { NotFoundIllustration, ToolIcon } from '../components/illustrations/PdfIllustrations';
 import { useTranslation, getLocalizedToolMeta } from '../lib/i18n';
+import { SITE_COUNTS } from '../lib/siteCounts';
 
 export const NotFoundPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
 
   return (
     <div className="flex-1 bg-pq-hero py-16 sm:py-24">
       <SeoMeta
-        title="Page Not Found (404) | PDFQuick"
-        description="The page you requested could not be found. Return to PDFQuick home or select one of our 15 free browser PDF and financial document tools."
+        title={isAr ? 'الصفحة غير موجودة (404) | PDFQuick' : 'Page Not Found (404) | PDFQuick'}
+        description={
+          isAr
+            ? `الصفحة المطلوبة غير موجودة. عُد إلى الصفحة الرئيسية في PDFQuick أو اختر من بين ${SITE_COUNTS.totalTools} أداة مجانية داخل المتصفح.`
+            : 'The page you requested could not be found. Return to PDFQuick home or select one of our 15 free browser PDF and financial document tools.'
+        }
         path="/404"
         noindex={true}
       />
@@ -23,10 +29,12 @@ export const NotFoundPage: React.FC = () => {
           <NotFoundIllustration className="mb-6" />
 
           <h1 className="text-3xl font-extrabold text-[#0F172A] tracking-tight mb-2">
-            Page Not Found
+            {isAr ? 'الصفحة غير موجودة' : 'Page Not Found'}
           </h1>
           <p className="text-sm text-[#64748B] mb-8 leading-relaxed max-w-md mx-auto">
-            The link you followed may be broken or the page may have moved. You can return home or choose a tool below:
+            {isAr
+              ? 'قد يكون الرابط غير صحيح أو تم نقل الصفحة. يمكنك العودة إلى الرئيسية أو اختيار أداة أدناه:'
+              : 'The link you followed may be broken or the page may have moved. You can return home or choose a tool below:'}
           </p>
 
           <Link
@@ -34,7 +42,7 @@ export const NotFoundPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-6 min-h-[44px] text-sm font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#7C3AED] hover:from-[#1D4ED8] hover:to-[#6D28D9] rounded-xl shadow-xs transition-all mb-10"
           >
             <Home className="w-4 h-4" />
-            <span>Return to Homepage</span>
+            <span>{isAr ? 'العودة إلى الصفحة الرئيسية' : 'Return to Homepage'}</span>
           </Link>
 
           <div className="border-t border-[#E2E8F0] pt-8 text-start">
@@ -65,3 +73,4 @@ export const NotFoundPage: React.FC = () => {
     </div>
   );
 };
+

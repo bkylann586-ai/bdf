@@ -2,6 +2,7 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App';
 import type { SeoHeadCollector, SeoHeadSnapshot } from './components/SeoMeta';
+import { stripLocalePrefix } from './lib/router';
 
 import { HomePage } from './pages/HomePage';
 import { AllToolsPage } from './pages/AllToolsPage';
@@ -23,6 +24,7 @@ import { UsBanksIndexPage } from './pages/UsBanksIndexPage';
 import { UsBankDetailPage } from './pages/UsBankDetailPage';
 import { FinancialTemplatesPage } from './pages/FinancialTemplatesPage';
 import { FinancialFormFillerPage } from './pages/FinancialFormFillerPage';
+import { RedactPdfPage } from './pages/RedactPdfPage';
 import { FinancialPrivacyRedactionPage } from './pages/FinancialPrivacyRedactionPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
@@ -31,7 +33,7 @@ import { TermsPage } from './pages/TermsPage';
 import { DmcaPage } from './pages/DmcaPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-export const CANONICAL_PRERENDER_ROUTES: string[] = [
+const BASE_PRERENDER_ROUTES: string[] = [
   '/',
   '/tools',
   '/merge-pdf',
@@ -56,6 +58,7 @@ export const CANONICAL_PRERENDER_ROUTES: string[] = [
   '/banking/us-banks/us-bank',
   '/banking/financial-templates',
   '/banking/financial-pdf-form-filler',
+  '/redact-pdf',
   '/banking/financial-document-privacy',
   '/about',
   '/contact',
@@ -64,8 +67,14 @@ export const CANONICAL_PRERENDER_ROUTES: string[] = [
   '/dmca',
 ];
 
+export const CANONICAL_PRERENDER_ROUTES: string[] = [
+  ...BASE_PRERENDER_ROUTES,
+  ...BASE_PRERENDER_ROUTES.map((route) => (route === '/' ? '/ar' : `/ar${route}`)),
+];
+
 function getServerPageElement(routePath: string): React.ReactNode {
-  switch (routePath) {
+  const normalizedPath = stripLocalePrefix(routePath);
+  switch (normalizedPath) {
     case '/':
       return <HomePage />;
     case '/tools':
@@ -114,6 +123,8 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <FinancialTemplatesPage />;
     case '/banking/financial-pdf-form-filler':
       return <FinancialFormFillerPage />;
+    case '/redact-pdf':
+      return <RedactPdfPage />;
     case '/banking/financial-document-privacy':
       return <FinancialPrivacyRedactionPage />;
     case '/about':

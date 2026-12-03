@@ -9,7 +9,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { TOOLS, searchTools } from '../lib/toolsCatalog';
-import { BANKING_SERVICES, searchBankingServices } from '../lib/bankingCatalog';
+import { searchBankingServices } from '../lib/bankingCatalog';
+import { SITE_COUNTS } from '../lib/siteCounts';
 import { BankingServiceMeta, ToolCategory, ToolMeta } from '../types';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { AdPlaceholder } from '../components/AdPlaceholder';
@@ -30,14 +31,15 @@ import { useTranslation, getLocalizedToolMeta } from '../lib/i18n';
 const TONE_ACCENTS: Record<ToolAccentTone, { borderHover: string; linkText: string; stripe: string }> = {
   blue: { borderHover: 'hover:border-[#2563EB]', linkText: 'text-[#2563EB]', stripe: 'bg-[#2563EB]' },
   purple: { borderHover: 'hover:border-[#7C3AED]', linkText: 'text-[#7C3AED]', stripe: 'bg-[#7C3AED]' },
-  emerald: { borderHover: 'hover:border-[#10B981]', linkText: 'text-[#059669]', stripe: 'bg-[#10B981]' },
-  amber: { borderHover: 'hover:border-[#F59E0B]', linkText: 'text-[#D97706]', stripe: 'bg-[#F59E0B]' },
+  emerald: { borderHover: 'hover:border-[#10B981]', linkText: 'text-[#047857]', stripe: 'bg-[#10B981]' },
+  amber: { borderHover: 'hover:border-[#F59E0B]', linkText: 'text-[#B45309]', stripe: 'bg-[#F59E0B]' },
 };
 
 type ToolCardItem = Omit<ToolMeta, 'id'> & { id: string };
 
 export const AllToolsPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all' | 'financial' | 'banking'>('all');
 
@@ -94,8 +96,6 @@ export const AllToolsPage: React.FC = () => {
     },
   ];
 
-  const totalUnifiedToolsCount = TOOLS.length + financialWorkflowTools.length;
-
   const filteredTools =
     activeCategory === 'banking' || activeCategory === 'financial'
       ? []
@@ -128,8 +128,8 @@ export const AllToolsPage: React.FC = () => {
           )
         : [];
 
-  const categories: { id: ToolCategory | 'all' | 'financial' | 'banking'; label: string; count: number }[] = [
-    { id: 'all', label: t('tools.cat.all'), count: totalUnifiedToolsCount },
+  const categories: { id: ToolCategory | 'all' | 'financial' | 'banking'; label: string; count?: number }[] = [
+    { id: 'all', label: t('tools.cat.all'), count: SITE_COUNTS.totalTools },
     {
       id: 'organize',
       label: t('tools.cat.organize'),
@@ -153,9 +153,9 @@ export const AllToolsPage: React.FC = () => {
     {
       id: 'financial',
       label: t('tools.cat.financial'),
-      count: financialWorkflowTools.length,
+      count: SITE_COUNTS.financialWorkflows,
     },
-    { id: 'banking', label: t('tools.cat.banking'), count: BANKING_SERVICES.length },
+    { id: 'banking', label: t('tools.cat.bankingTab') },
   ];
 
   const renderCategorySection = (title: string, items: ToolCardItem[], accentColor: string) => {
@@ -212,22 +212,31 @@ export const AllToolsPage: React.FC = () => {
   };
 
   const baseUrl = getProductionBaseUrl();
+  const pageUrl = isAr ? `${baseUrl}/ar/tools` : `${baseUrl}/tools`;
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': `${baseUrl}/tools#webpage`,
-        name: 'All 15 PDF Tools – 13 Core PDF Tools & 2 Financial Workflows | PDFQuick',
-        url: `${baseUrl}/tools`,
-        description:
-          'Explore all 15 free in-browser tools: 13 Core PDF Tools (Merge, Split, Compress, OCR, Edit Metadata, Unlock, Rotate, Delete, Reorder, Convert, Page Numbers, Watermark) plus 2 Financial PDF Workflows (Form Filler & Privacy Redaction).',
+        '@id': `${pageUrl}#webpage`,
+        name: isAr
+          ? `جميع أدوات PDF الـ ${SITE_COUNTS.totalTools} – ${SITE_COUNTS.coreTools} أداة أساسية ومسارا عمل ماليان | PDFQuick`
+          : `All ${SITE_COUNTS.totalTools} PDF Tools – ${SITE_COUNTS.coreTools} Core PDF Tools & ${SITE_COUNTS.financialWorkflows} Financial Workflows | PDFQuick`,
+        url: pageUrl,
+        description: isAr
+          ? `استكشف جميع أدوات PDFQuick الـ ${SITE_COUNTS.totalTools} داخل المتصفح: ${SITE_COUNTS.coreTools} أداة أساسية بالإضافة إلى مسارَي العمل الماليين (تعبئة النماذج وحجب البيانات).`
+          : `Explore all ${SITE_COUNTS.totalTools} free in-browser tools: ${SITE_COUNTS.coreTools} Core PDF Tools (Merge, Split, Compress, OCR, Edit Metadata, Unlock, Rotate, Delete, Reorder, Convert, Page Numbers, Watermark) plus ${SITE_COUNTS.financialWorkflows} Financial PDF Workflows (Form Filler & Privacy Redaction).`,
       },
       buildBreadcrumbSchema(
-        [
-          { name: 'Home', path: '/' },
-          { name: 'All Tools', path: '/tools' },
-        ],
+        isAr
+          ? [
+              { name: t('breadcrumbs.home'), path: '/ar' },
+              { name: t('nav.allTools'), path: '/ar/tools' },
+            ]
+          : [
+              { name: 'Home', path: '/' },
+              { name: 'All Tools', path: '/tools' },
+            ],
         baseUrl
       ),
     ],
@@ -236,8 +245,16 @@ export const AllToolsPage: React.FC = () => {
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title="All 15 Free PDF Tools – Merge, Split, OCR | PDFQuick"
-        description="Explore all 15 free client-side PDF tools: 13 Core PDF Tools (Merge, Split, Compress, OCR, Unlock, Metadata, Convert) plus 2 Financial Workflows."
+        title={
+          isAr
+            ? `كل أدوات PDF الـ ${SITE_COUNTS.totalTools} مجاناً – دمج وتقسيم وضغط وOCR | PDFQuick`
+            : `All ${SITE_COUNTS.totalTools} Free PDF Tools – Merge, Split, OCR | PDFQuick`
+        }
+        description={
+          isAr
+            ? `استعرض جميع الأدوات الـ ${SITE_COUNTS.totalTools} المجانية في المتصفح: ${SITE_COUNTS.coreTools} أداة PDF أساسية (الدمج، التقسيم، الضغط، OCR، فتح القفل، البيانات الوصفية) ومسارا عمل ماليان.`
+            : `Explore all ${SITE_COUNTS.totalTools} free client-side PDF tools: ${SITE_COUNTS.coreTools} Core PDF Tools (Merge, Split, Compress, OCR, Unlock, Metadata, Convert) plus ${SITE_COUNTS.financialWorkflows} Financial Workflows.`
+        }
         path="/tools"
         schema={schema}
       />
@@ -248,7 +265,7 @@ export const AllToolsPage: React.FC = () => {
           <Breadcrumbs items={[{ label: t('nav.allTools') }]} />
 
           <div className="text-center pt-4 max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669] mb-3">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] mb-3">
               <ShieldCheck className="w-4 h-4 text-[#10B981]" />
               <span>{t('header.privacyBadge')}</span>
             </div>
@@ -296,7 +313,7 @@ export const AllToolsPage: React.FC = () => {
                         : 'bg-white text-[#64748B] border-[#E2E8F0] hover:border-[#2563EB] hover:text-[#0F172A]'
                     }`}
                   >
-                    {cat.label} ({cat.count})
+                    {typeof cat.count === 'number' ? `${cat.label} (${cat.count})` : cat.label}
                   </button>
                 ))}
               </div>
@@ -309,10 +326,33 @@ export const AllToolsPage: React.FC = () => {
         {/* Concise AEO Overview Card */}
         <section className="pq-card p-5 sm:p-6 mb-8 text-start">
           <h2 className="text-sm sm:text-base font-bold text-[#0F172A] mb-1.5">
-            Which Free Browser PDF Tool Should You Choose?
+            {isAr
+              ? 'أي أداة PDF مجانية تناسب مهمتك الآن؟'
+              : 'Which Free Browser PDF Tool Should You Choose?'}
           </h2>
           <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-            PDFQuick organizes 15 local-only tools into five clear workflows: Organize (<Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">Merge</Link>, <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">Split</Link>, <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">Rotate</Link>, Delete, Reorder), Edit (<Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">Page Numbers</Link>, <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">Watermark</Link>, <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">Metadata</Link>, <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">Unlock</Link>), Optimize (<Link to="/compress-pdf" className="text-[#059669] font-semibold hover:underline">Compress</Link>), Convert &amp; OCR (<Link to="/images-to-pdf" className="text-[#D97706] font-semibold hover:underline">Images to PDF</Link>, <Link to="/pdf-to-images" className="text-[#D97706] font-semibold hover:underline">PDF to Images</Link>, <Link to="/ocr-pdf" className="text-[#D97706] font-semibold hover:underline">OCR PDF</Link>), and 2 Financial Workflows (<Link to="/banking/financial-pdf-form-filler" className="text-[#059669] font-semibold hover:underline">Form Filler</Link> &amp; <Link to="/banking/financial-document-privacy" className="text-[#7C3AED] font-semibold hover:underline">Privacy Redaction</Link>).
+            {isAr ? (
+              <>
+                ينظّم PDFQuick {SITE_COUNTS.totalTools} أداة محلية ({SITE_COUNTS.coreTools} أداة أساسية + مسارا عمل ماليان): التنظيم (
+                <Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.merge')}</Link>،{' '}
+                <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.split')}</Link>،{' '}
+                <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.rotate')}</Link>، حذف وترتيب الصفحات)، التحرير (
+                <Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.pageNumbers')}</Link>،{' '}
+                <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.watermark')}</Link>،{' '}
+                <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.editMetadata')}</Link>،{' '}
+                <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.unlockPdf')}</Link>)، التحسين (
+                <Link to="/compress-pdf" className="text-[#047857] font-semibold hover:underline">{t('nav.compress')}</Link>)، التحويل وOCR (
+                <Link to="/images-to-pdf" className="text-[#B45309] font-semibold hover:underline">{t('nav.imagesToPdf')}</Link>،{' '}
+                <Link to="/pdf-to-images" className="text-[#B45309] font-semibold hover:underline">{t('nav.pdfToImages')}</Link>،{' '}
+                <Link to="/ocr-pdf" className="text-[#B45309] font-semibold hover:underline">{t('nav.ocrPdf')}</Link>)، ومساري العمل الماليين (
+                <Link to="/banking/financial-pdf-form-filler" className="text-[#047857] font-semibold hover:underline">{t('banking.formFillerTitle')}</Link> و
+                <Link to="/redact-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.redactPdf')}</Link>).
+              </>
+            ) : (
+              <>
+                PDFQuick organizes {SITE_COUNTS.totalTools} local-only tools ({SITE_COUNTS.coreTools} Core PDF Tools + {SITE_COUNTS.financialWorkflows} Financial Workflows): Organize (<Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">Merge</Link>, <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">Split</Link>, <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">Rotate</Link>, Delete, Reorder), Edit (<Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">Page Numbers</Link>, <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">Watermark</Link>, <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">Metadata</Link>, <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">Unlock</Link>), Optimize (<Link to="/compress-pdf" className="text-[#047857] font-semibold hover:underline">Compress</Link>), Convert &amp; OCR (<Link to="/images-to-pdf" className="text-[#B45309] font-semibold hover:underline">Images to PDF</Link>, <Link to="/pdf-to-images" className="text-[#B45309] font-semibold hover:underline">PDF to Images</Link>, <Link to="/ocr-pdf" className="text-[#B45309] font-semibold hover:underline">OCR PDF</Link>), and {SITE_COUNTS.financialWorkflows} Financial Workflows (<Link to="/banking/financial-pdf-form-filler" className="text-[#047857] font-semibold hover:underline">Form Filler</Link> &amp; <Link to="/banking/financial-document-privacy" className="text-[#7C3AED] font-semibold hover:underline">Privacy Redaction</Link>).
+              </>
+            )}
           </p>
         </section>
         {filteredTools.length === 0 && filteredFinancialWorkflows.length === 0 && matchedBankingServices.length === 0 ? (
@@ -338,21 +378,21 @@ export const AllToolsPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Landmark className="w-4 h-4 text-[#10B981]" />
                     <h2 className="font-bold text-[#0F172A] uppercase tracking-wider text-xs">
-                      {t('tools.cat.banking')} ({matchedBankingServices.length})
+                      {t('tools.cat.bankingTab')}
                     </h2>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
                     <Link to="/banking-finance" className="text-[#2563EB] hover:underline">
-                      Open Banking Hub
+                      {isAr ? 'دخول قسم البنوك' : 'Open Banking Hub'}
                     </Link>
                     <Link to="/banking/us-banks" className="text-[#64748B] hover:text-[#2563EB]">
-                      US Bank Guides
+                      {isAr ? 'أدلة البنوك الأمريكية' : 'US Bank Guides'}
                     </Link>
                     <Link
                       to="/banking/financial-templates"
                       className="text-[#64748B] hover:text-[#2563EB]"
                     >
-                      Financial Templates
+                      {isAr ? 'النماذج المالية' : 'Financial Templates'}
                     </Link>
                   </div>
                 </div>
@@ -360,6 +400,7 @@ export const AllToolsPage: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {matchedBankingServices.map((service) => {
                     const isPlanned = service.status === 'planned';
+                    const isGuide = service.linkedToolIds.length > 0;
                     return (
                       <div
                         key={service.id}
@@ -383,7 +424,9 @@ export const AllToolsPage: React.FC = () => {
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${
                                 isPlanned
                                   ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                  : isGuide
+                                    ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                               }`}
                             >
                               {isPlanned ? (
@@ -391,7 +434,11 @@ export const AllToolsPage: React.FC = () => {
                               ) : (
                                 <CheckCircle2 className="w-3 h-3" />
                               )}
-                              {isPlanned ? t('banking.statusPlanned') : t('banking.statusActive')}
+                              {isPlanned
+                                ? t('banking.statusPlanned')
+                                : isGuide
+                                  ? t('banking.guideBadge')
+                                  : t('banking.statusActive')}
                             </span>
                           </div>
 
@@ -419,7 +466,11 @@ export const AllToolsPage: React.FC = () => {
                             }`}
                           >
                             <span>
-                              {isPlanned ? 'View Phase 2 Specification' : t('toolLayout.openTool')}
+                              {isPlanned
+                                ? isAr
+                                  ? 'عرض المواصفات'
+                                  : 'View Phase 2 Specification'
+                                : t('toolLayout.openTool')}
                             </span>
                             <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                           </Link>
@@ -447,9 +498,9 @@ export const AllToolsPage: React.FC = () => {
 
             {renderCategorySection(t('tools.cat.organize'), organizeTools, 'text-[#2563EB]')}
             {renderCategorySection(t('tools.cat.edit'), editTools, 'text-[#7C3AED]')}
-            {renderCategorySection(t('tools.cat.optimize'), optimizeTools, 'text-[#059669]')}
-            {renderCategorySection(t('tools.cat.convert'), convertTools, 'text-[#D97706]')}
-            {renderCategorySection(t('tools.cat.financial'), filteredFinancialWorkflows, 'text-[#059669]')}
+            {renderCategorySection(t('tools.cat.optimize'), optimizeTools, 'text-[#047857]')}
+            {renderCategorySection(t('tools.cat.convert'), convertTools, 'text-[#B45309]')}
+            {renderCategorySection(t('tools.cat.financial'), filteredFinancialWorkflows, 'text-[#047857]')}
           </>
         )}
 
@@ -457,10 +508,14 @@ export const AllToolsPage: React.FC = () => {
         <section className="pq-card p-6 sm:p-8 my-10 text-start">
           <div className="mb-6">
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-2">
-              PDFQuick Tool Comparison &amp; Technical Capabilities
+              {isAr
+                ? 'مقارنة أدوات PDFQuick الـ 15 وقدراتها التقنية'
+                : 'PDFQuick Tool Comparison & Technical Capabilities'}
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-              Compare all 15 client-side tools (13 Core PDF Tools and 2 Financial PDF Workflows), supported US Letter &amp; UK/CA/AU A4 paper geometries, and browser execution modes:
+              {isAr
+                ? `قارن بين جميع الأدوات الـ ${SITE_COUNTS.totalTools} داخل المتصفح (${SITE_COUNTS.coreTools} أداة أساسية + مسارَي العمل الماليين) والمقاسات والصيغ المدعومة:`
+                : 'Compare all 15 client-side tools (13 Core PDF Tools and 2 Financial PDF Workflows), supported US Letter & UK/CA/AU A4 paper geometries, and browser execution modes:'}
             </p>
           </div>
 
@@ -468,287 +523,270 @@ export const AllToolsPage: React.FC = () => {
             <table className="w-full text-start border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#0F172A] text-white">
-                  <th className="py-3 px-3.5 font-semibold">Tool</th>
-                  <th className="py-3 px-3.5 font-semibold">Primary Use Case</th>
-                  <th className="py-3 px-3.5 font-semibold">Supported Inputs</th>
-                  <th className="py-3 px-3.5 font-semibold">Output Format</th>
-                  <th className="py-3 px-3.5 font-semibold">Browser Execution Mechanics</th>
-                  <th className="py-3 px-3.5 font-semibold">Key Constraints</th>
+                  <th className="py-3 px-3.5 font-semibold">{isAr ? 'الأداة' : 'Tool'}</th>
+                  <th className="py-3 px-3.5 font-semibold">{isAr ? 'الاستخدام الأساسي' : 'Primary Use Case'}</th>
+                  <th className="py-3 px-3.5 font-semibold">{isAr ? 'المدخلات' : 'Supported Inputs'}</th>
+                  <th className="py-3 px-3.5 font-semibold">{isAr ? 'المخرجات' : 'Output Format'}</th>
+                  <th className="py-3 px-3.5 font-semibold">{isAr ? 'آلية التنفيذ المحلي' : 'Browser Execution Mechanics'}</th>
+                  <th className="py-3 px-3.5 font-semibold">{isAr ? 'الحدود والضوابط' : 'Key Constraints'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] text-[#64748B]">
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/merge-pdf" className="text-[#2563EB] hover:underline">
-                      Merge PDF
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Combining reports, invoices, legal exhibits, and tax packets into one document.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (2+ files)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Unified .pdf</td>
-                  <td className="py-3.5 px-3.5">
-                    Lossless page dictionary copy via{' '}
-                    <code className="bg-[#F8FAFC] px-1.5 py-0.5 rounded text-[10px] border border-[#E2E8F0]">
-                      pdf-lib
-                    </code>
-                    .
-                  </td>
-                  <td className="py-3.5 px-3.5">250 MB cumulative RAM cap; unlocked files only.</td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/split-pdf" className="text-[#2563EB] hover:underline">
-                      Split PDF
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Extracting specific ranges or bursting full packets into standalone PDFs.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf or .zip</td>
-                  <td className="py-3.5 px-3.5">Page tree pruning &amp; asynchronous JSZip packaging.</td>
-                  <td className="py-3.5 px-3.5">Intervals must fall inside valid document bounds.</td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/rotate-pdf" className="text-[#2563EB] hover:underline">
-                      Rotate PDF
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Permanently fixing sideways landscape scans or upside-down signed pages.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single / Batch)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Rotated .pdf / .zip</td>
-                  <td className="py-3.5 px-3.5">
-                    Updates /Rotate catalog flag by 90°, 180°, or 270° losslessly.
-                  </td>
-                  <td className="py-3.5 px-3.5">Angle steps in 90° increments; unlocked files only.</td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/delete-pdf-pages" className="text-[#2563EB] hover:underline">
-                      Delete PDF Pages
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Removing blank scanner sheets, cover pages, or outdated appendices cleanly.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Pruned .pdf</td>
-                  <td className="py-3.5 px-3.5">
-                    Copies only kept page nodes into a clean fresh PDF catalog.
-                  </td>
-                  <td className="py-3.5 px-3.5">At least 1 page must remain in the final PDF.</td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/reorder-pdf-pages" className="text-[#2563EB] hover:underline">
-                      Reorder PDF Pages
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Swapping page positions or reversing back-to-front duplex scanner stacks.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Reordered .pdf</td>
-                  <td className="py-3.5 px-3.5">
-                    Direct 1-based index remapping via lossless copyPages.
-                  </td>
-                  <td className="py-3.5 px-3.5">Accessible Up/Down controls preserve all vectors.</td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/add-page-numbers" className="text-[#7C3AED] hover:underline">
-                      Add Page Numbers
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Paginating US Letter/UK A4 legal briefs, theses, and exhibit packets.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single / Batch)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Numbered .pdf / .zip</td>
-                  <td className="py-3.5 px-3.5">
-                    CropBox-aware positioning embedding Standard Helvetica fonts.
-                  </td>
-                  <td className="py-3.5 px-3.5">Optional cover-page skip &amp; custom start integer.</td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/watermark-pdf" className="text-[#7C3AED] hover:underline">
-                      Watermark PDF
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Stamping CONFIDENTIAL, DRAFT, or COPY notices across contracts and proofs.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single / Batch)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Stamped .pdf / .zip</td>
-                  <td className="py-3.5 px-3.5">
-                    Vector HelveticaBold alpha compositing with auto-fit width scaling.
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Supports up to 80 characters; diagonal, center, or tiled.
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/compress-pdf" className="text-[#059669] hover:underline">
-                      Compress PDF
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Shrinking scanner files for email limits and US/UK e-filing portals.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single / Batch)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Optimized .pdf / .zip</td>
-                  <td className="py-3.5 px-3.5">
-                    Lossless stream deduplication or 140/100 DPI canvas raster downsampling.
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Pure vector text PDFs see smaller gains than raw scans.
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/images-to-pdf" className="text-[#D97706] hover:underline">
-                      Images to PDF
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Turning photos of receipts, IDs, or whiteboards into US Letter / A4 PDFs.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.jpg, .png, .webp</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Multi-page .pdf</td>
-                  <td className="py-3.5 px-3.5">
-                    Off-screen HTML5 canvas buffer normalization into clean PDF pages.
-                  </td>
-                  <td className="py-3.5 px-3.5">250 MB cumulative upload cap across queued photos.</td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/pdf-to-images" className="text-[#D97706] hover:underline">
-                      PDF to Images
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Rendering PDF pages or slides as high-DPI PNG or JPEG pictures.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single / Batch)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.png / .jpg / .zip</td>
-                  <td className="py-3.5 px-3.5">
-                    PDF.js Web Worker rasterization onto HTML5 Canvas (1.5x–3.0x).
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    High-DPI rendering buffers are released immediately per page.
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/ocr-pdf" className="text-[#D97706] hover:underline">
-                      OCR PDF
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Recognizing text in scanned PDFs and embedding searchable layers.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Searchable .pdf / .txt</td>
-                  <td className="py-3.5 px-3.5">
-                    Lazy single-worker Tesseract.js LSTM WASM + hybrid text-layer check.
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Language traineddata cached locally in IndexedDB on first run.
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/edit-pdf-metadata" className="text-[#7C3AED] hover:underline">
-                      Edit PDF Metadata
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Updating or clearing Title, Author, Creation Date, and document properties.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Updated .pdf</td>
-                  <td className="py-3.5 px-3.5">
-                    pdf-lib Info dictionary rewriting + optional XMP catalog removal.
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Preserves vector pages &amp; layout losslessly; rejects encrypted PDFs.
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/unlock-pdf" className="text-[#7C3AED] hover:underline">
-                      Unlock PDF
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Removing open passwords and owner printing/copying restrictions locally.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Unlocked .pdf</td>
-                  <td className="py-3.5 px-3.5">
-                    WebAssembly qpdf decryption inside isolated browser Web Worker.
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Requires valid user/owner password if open-locked; supports AES-256/128 &amp; RC4.
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/banking/financial-pdf-form-filler" className="text-[#059669] hover:underline">
-                      Financial PDF Form Filler
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Generating print-ready Personal Financial, Budget, Income, Business, and Beneficiary PDFs.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">5 Structured Schemas</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">US Letter / A4 .pdf</td>
-                  <td className="py-3.5 px-3.5">
-                    Local pdf-lib form synthesis with live browser preview and USD helper totals.
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Helper preparation worksheets only; not official bank or IRS forms.
-                  </td>
-                </tr>
-
-                <tr className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
-                    <Link to="/banking/financial-document-privacy" className="text-[#7C3AED] hover:underline">
-                      Financial Document Privacy &amp; Redaction
-                    </Link>
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Permanently blacking out account numbers, SSNs, or addresses and scrubbing Metadata/XMP.
-                  </td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">.pdf (Single)</td>
-                  <td className="py-3.5 px-3.5 font-mono text-[11px]">Flattened Redacted .pdf</td>
-                  <td className="py-3.5 px-3.5">
-                    Destructive pixel-flattened canvas burn-in + Info/XMP scrubbing with text verification.
-                  </td>
-                  <td className="py-3.5 px-3.5">
-                    Redacted pages become flattened raster images to eliminate hidden text layers.
-                  </td>
-                </tr>
+                {[
+                  {
+                    to: '/merge-pdf',
+                    accent: 'text-[#2563EB]',
+                    name: isAr ? 'دمج ملفات PDF' : 'Merge PDF',
+                    useCase: isAr
+                      ? 'جمع التقارير والفواتير والملاحق القانونية والملفات الضريبية في مستند واحد.'
+                      : 'Combining reports, invoices, legal exhibits, and tax packets into one document.',
+                    inputs: isAr ? '.pdf (ملفان فأكثر)' : '.pdf (2+ files)',
+                    output: isAr ? 'ملف .pdf موحد' : 'Unified .pdf',
+                    mechanics: isAr
+                      ? 'نسخ قواميس الصفحات دون فقدان جودة عبر pdf-lib.'
+                      : 'Lossless page dictionary copy via pdf-lib.',
+                    constraints: isAr
+                      ? 'سقف ذاكرة تكيفي حسب الجهاز؛ ملفات غير مقفلة فقط.'
+                      : 'Device-aware RAM cap; unlocked files only.',
+                  },
+                  {
+                    to: '/split-pdf',
+                    accent: 'text-[#2563EB]',
+                    name: isAr ? 'تقسيم ملف PDF' : 'Split PDF',
+                    useCase: isAr
+                      ? 'استخراج نطاق صفحات محدد أو تفكيك المستند إلى ملفات مستقلة.'
+                      : 'Extracting specific ranges or bursting full packets into standalone PDFs.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: '.pdf / .zip',
+                    mechanics: isAr
+                      ? 'اقتطاع شجرة الصفحات وحزم أرشيف ZIP عبر JSZip.'
+                      : 'Page tree pruning & asynchronous JSZip packaging.',
+                    constraints: isAr
+                      ? 'يجب أن تقع النطاقات ضمن حدود صفحات المستند.'
+                      : 'Intervals must fall inside valid document bounds.',
+                  },
+                  {
+                    to: '/rotate-pdf',
+                    accent: 'text-[#2563EB]',
+                    name: isAr ? 'تدوير PDF' : 'Rotate PDF',
+                    useCase: isAr
+                      ? 'تصحيح المسوحات الضوئية الأفقية أو الصفحات الموقعة المقلوبة نهائياً.'
+                      : 'Permanently fixing sideways landscape scans or upside-down signed pages.',
+                    inputs: isAr ? '.pdf (فردي / دفعة)' : '.pdf (Single / Batch)',
+                    output: isAr ? '.pdf مدور / .zip' : 'Rotated .pdf / .zip',
+                    mechanics: isAr
+                      ? 'تحديث وسم /Rotate بمقدار 90° أو 180° أو 270° دون فقدان جودة.'
+                      : 'Updates /Rotate catalog flag by 90°, 180°, or 270° losslessly.',
+                    constraints: isAr
+                      ? 'بمضاعفات 90°؛ للملفات غير المشفرة فقط.'
+                      : 'Angle steps in 90° increments; unlocked files only.',
+                  },
+                  {
+                    to: '/delete-pdf-pages',
+                    accent: 'text-[#2563EB]',
+                    name: isAr ? 'حذف صفحات PDF' : 'Delete PDF Pages',
+                    useCase: isAr
+                      ? 'إزالة الأوراق الفارغة وصفحات الغلاف والملاحق غير المطلوبة بدقة.'
+                      : 'Removing blank scanner sheets, cover pages, or outdated appendices cleanly.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf منقح' : 'Pruned .pdf',
+                    mechanics: isAr
+                      ? 'ينسخ الصفحات المحتفظ بها فقط إلى فهرس PDF جديد ونظيف.'
+                      : 'Copies only kept page nodes into a clean fresh PDF catalog.',
+                    constraints: isAr
+                      ? 'يجب بقاء صفحة واحدة على الأقل في الملف النهائي.'
+                      : 'At least 1 page must remain in the final PDF.',
+                  },
+                  {
+                    to: '/reorder-pdf-pages',
+                    accent: 'text-[#2563EB]',
+                    name: isAr ? 'إعادة ترتيب صفحات PDF' : 'Reorder PDF Pages',
+                    useCase: isAr
+                      ? 'تبديل مواضع الصفحات أو عكس الملفات الممسوحة من الخلف للأمام.'
+                      : 'Swapping page positions or reversing back-to-front duplex scanner stacks.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf مرتب' : 'Reordered .pdf',
+                    mechanics: isAr
+                      ? 'إعادة ربط فهارس الصفحات دون إعادة تصيير عبر copyPages.'
+                      : 'Direct 1-based index remapping via lossless copyPages.',
+                    constraints: isAr
+                      ? 'أزرار تحريك وبدائل وصول كاملة تحفظ الرسوم المتجهة.'
+                      : 'Accessible Up/Down controls preserve all vectors.',
+                  },
+                  {
+                    to: '/add-page-numbers',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'ترقيم صفحات PDF' : 'Add Page Numbers',
+                    useCase: isAr
+                      ? 'ترقيم المذكرات القانونية والأبحاث وحزم المستندات بمقاس A4 وLetter.'
+                      : 'Paginating US Letter/UK A4 legal briefs, theses, and exhibit packets.',
+                    inputs: isAr ? '.pdf (فردي / دفعة)' : '.pdf (Single / Batch)',
+                    output: isAr ? '.pdf مرقم / .zip' : 'Numbered .pdf / .zip',
+                    mechanics: isAr
+                      ? 'تحديد الموضع وفق CropBox مع تضمين خط Helvetica القياسي.'
+                      : 'CropBox-aware positioning embedding Standard Helvetica fonts.',
+                    constraints: isAr
+                      ? 'يدعم تخطي صفحة الغلاف وتحديد رقم البداية.'
+                      : 'Optional cover-page skip & custom start integer.',
+                  },
+                  {
+                    to: '/watermark-pdf',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'علامة مائية PDF' : 'Watermark PDF',
+                    useCase: isAr
+                      ? 'ختم العقود والمسودات بعبارات مثل «سري» أو «مسودة» أو «نسخة».'
+                      : 'Stamping CONFIDENTIAL, DRAFT, or COPY notices across contracts and proofs.',
+                    inputs: isAr ? '.pdf (فردي / دفعة)' : '.pdf (Single / Batch)',
+                    output: isAr ? '.pdf مختوم / .zip' : 'Stamped .pdf / .zip',
+                    mechanics: isAr
+                      ? 'دمج نص متجه بشفافية مخصصة وتحجيم تلقائي لعرض الصفحة.'
+                      : 'Vector HelveticaBold alpha compositing with auto-fit width scaling.',
+                    constraints: isAr
+                      ? 'يدعم حتى 80 حرفاً بوضع مائل أو مركزي أو متكرر.'
+                      : 'Supports up to 80 characters; diagonal, center, or tiled.',
+                  },
+                  {
+                    to: '/compress-pdf',
+                    accent: 'text-[#047857]',
+                    name: isAr ? 'ضغط ملف PDF' : 'Compress PDF',
+                    useCase: isAr
+                      ? 'تصغير ملفات المسح الضوئي لتناسب حدود البريد وبوابات الرفع الرسمية.'
+                      : 'Shrinking scanner files for email limits and US/UK e-filing portals.',
+                    inputs: isAr ? '.pdf (فردي / دفعة)' : '.pdf (Single / Batch)',
+                    output: isAr ? '.pdf مضغوط / .zip' : 'Optimized .pdf / .zip',
+                    mechanics: isAr
+                      ? 'تنظيف التدفقات دون فقدان أو ضغط الصور بدقة 140/100 DPI.'
+                      : 'Lossless stream deduplication or 140/100 DPI canvas raster downsampling.',
+                    constraints: isAr
+                      ? 'ملفات النصوص المتجهة النقية توفر مساحة أقل من المسوحات المصورة.'
+                      : 'Pure vector text PDFs see smaller gains than raw scans.',
+                  },
+                  {
+                    to: '/images-to-pdf',
+                    accent: 'text-[#B45309]',
+                    name: isAr ? 'الصور إلى PDF' : 'Images to PDF',
+                    useCase: isAr
+                      ? 'تحويل صور الإيصالات والهويات والملاحظات إلى مستند A4 أو US Letter.'
+                      : 'Turning photos of receipts, IDs, or whiteboards into US Letter / A4 PDFs.',
+                    inputs: '.jpg, .png, .webp',
+                    output: isAr ? 'ملف .pdf متعدد الصفحات' : 'Multi-page .pdf',
+                    mechanics: isAr
+                      ? 'توحيد أبعاد الصور عبر HTML5 Canvas وإخراجها في صفحات PDF نظيفة.'
+                      : 'Off-screen HTML5 canvas buffer normalization into clean PDF pages.',
+                    constraints: isAr
+                      ? 'تراعي حدود ذاكرة الجهاز التكيفية عبر الصور المجمعة.'
+                      : 'Device-aware cumulative memory cap across queued photos.',
+                  },
+                  {
+                    to: '/pdf-to-images',
+                    accent: 'text-[#B45309]',
+                    name: isAr ? 'PDF إلى صور' : 'PDF to Images',
+                    useCase: isAr
+                      ? 'تصدير صفحات PDF أو الشرائح كصور PNG أو JPEG عالية الوضوح.'
+                      : 'Rendering PDF pages or slides as high-DPI PNG or JPEG pictures.',
+                    inputs: isAr ? '.pdf (فردي / دفعة)' : '.pdf (Single / Batch)',
+                    output: '.png / .jpg / .zip',
+                    mechanics: isAr
+                      ? 'تصيير صفحات PDF.js داخل Web Worker إلى Canvas (1.5x–3.0x).'
+                      : 'PDF.js Web Worker rasterization onto HTML5 Canvas (1.5x–3.0x).',
+                    constraints: isAr
+                      ? 'تحرر ذاكرة التصيير فوراً بعد كل صفحة للحفاظ على ثبات الجهاز.'
+                      : 'High-DPI rendering buffers are released immediately per page.',
+                  },
+                  {
+                    to: '/ocr-pdf',
+                    accent: 'text-[#B45309]',
+                    name: isAr ? 'التعرف الضوئي على النص OCR' : 'OCR PDF',
+                    useCase: isAr
+                      ? 'استخراج النصوص من ملفات PDF المصورة وإضافة طبقة نص قابلة للبحث.'
+                      : 'Recognizing text in scanned PDFs and embedding searchable layers.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf قابل للبحث / .txt' : 'Searchable .pdf / .txt',
+                    mechanics: isAr
+                      ? 'محرك Tesseract.js WASM محمّل كسولاً مع فحص هجين لطبقات النص.'
+                      : 'Lazy single-worker Tesseract.js LSTM WASM + hybrid text-layer check.',
+                    constraints: isAr
+                      ? 'تُخزن حزم بيانات اللغة محلياً في IndexedDB بعد التشغيل الأول.'
+                      : 'Language traineddata cached locally in IndexedDB on first run.',
+                  },
+                  {
+                    to: '/edit-pdf-metadata',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'تعديل البيانات الوصفية' : 'Edit PDF Metadata',
+                    useCase: isAr
+                      ? 'تحديث أو مسح العنوان والمؤلف وتاريخ الإنشاء وخصائص الملف.'
+                      : 'Updating or clearing Title, Author, Creation Date, and document properties.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf محدث' : 'Updated .pdf',
+                    mechanics: isAr
+                      ? 'إعادة كتابة قاموس Info في pdf-lib مع خيار إزالة حزمة XMP.'
+                      : 'pdf-lib Info dictionary rewriting + optional XMP catalog removal.',
+                    constraints: isAr
+                      ? 'يحفظ النصوص المتجهة بالكامل ويرفض الملفات المشفرة.'
+                      : 'Preserves vector pages & layout losslessly; rejects encrypted PDFs.',
+                  },
+                  {
+                    to: '/unlock-pdf',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'فتح قفل PDF' : 'Unlock PDF',
+                    useCase: isAr
+                      ? 'إزالة كلمة مرور الفتح أو قيود الطباعة والنسخ من ملفاتك المصرح بها محلياً.'
+                      : 'Removing open passwords and owner printing/copying restrictions locally.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf مفتوح' : 'Unlocked .pdf',
+                    mechanics: isAr
+                      ? 'فك تشفير qpdf عبر WebAssembly داخل Web Worker معزول في المتصفح.'
+                      : 'WebAssembly qpdf decryption inside isolated browser Web Worker.',
+                    constraints: isAr
+                      ? 'يتطلب كلمة المرور الصحيحة إذا كان مقفلاً للفتح؛ يدعم AES-256 وRC4.'
+                      : 'Requires valid user/owner password if open-locked; supports AES-256/128 & RC4.',
+                  },
+                  {
+                    to: '/banking/financial-pdf-form-filler',
+                    accent: 'text-[#047857]',
+                    name: isAr ? 'تعبئة النماذج المالية PDF' : 'Financial PDF Form Filler',
+                    useCase: isAr
+                      ? 'توليد أوراق الوضع المالي والميزانية والدخل والأعمال والمستفيدين للطباعة.'
+                      : 'Generating print-ready Personal Financial, Budget, Income, Business, and Beneficiary PDFs.',
+                    inputs: isAr ? '5 قوالب منظمة' : '5 Structured Schemas',
+                    output: isAr ? '.pdf بمقاس Letter / A4' : 'US Letter / A4 .pdf',
+                    mechanics: isAr
+                      ? 'توليد PDF محلي عبر pdf-lib مع معاينة حية ومجاميع مساعدة بالدولار.'
+                      : 'Local pdf-lib form synthesis with live browser preview and USD helper totals.',
+                    constraints: isAr
+                      ? 'أوراق عمل مساعدة للتنظيم فقط وليست نماذج بنكية أو ضريبية رسمية.'
+                      : 'Helper preparation worksheets only; not official bank or IRS forms.',
+                  },
+                  {
+                    to: '/banking/financial-document-privacy',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'حجب بيانات PDF الحساسة' : 'Financial Document Privacy & Redaction',
+                    useCase: isAr
+                      ? 'طمس أرقام الحسابات والبيانات الشخصية نهائياً ومسح Metadata وXMP.'
+                      : 'Permanently blacking out account numbers, SSNs, or addresses and scrubbing Metadata/XMP.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf محجوب مسطح' : 'Flattened Redacted .pdf',
+                    mechanics: isAr
+                      ? 'دمج حرق البكسلات عبر Canvas + مسح Info/XMP مع تحقق من خلو النص.'
+                      : 'Destructive pixel-flattened canvas burn-in + Info/XMP scrubbing with text verification.',
+                    constraints: isAr
+                      ? 'تصبح الصفحات المحجوبة صوراً مسطحة لإزالة أي نص مخفي تحتها نهائياً.'
+                      : 'Redacted pages become flattened raster images to eliminate hidden text layers.',
+                  },
+                ].map((row) => (
+                  <tr key={row.to} className="hover:bg-[#F8FAFC] transition-colors">
+                    <td className="py-3.5 px-3.5 font-semibold text-[#0F172A]">
+                      <Link to={row.to} className={`${row.accent} hover:underline`}>
+                        {row.name}
+                      </Link>
+                    </td>
+                    <td className="py-3.5 px-3.5">{row.useCase}</td>
+                    <td className="py-3.5 px-3.5 font-mono text-[11px]">{row.inputs}</td>
+                    <td className="py-3.5 px-3.5 font-mono text-[11px]">{row.output}</td>
+                    <td className="py-3.5 px-3.5">{row.mechanics}</td>
+                    <td className="py-3.5 px-3.5">{row.constraints}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -762,69 +800,93 @@ export const AllToolsPage: React.FC = () => {
         {/* Practical Workflow & Decision Guides */}
         <section className="pq-card p-6 sm:p-8 my-10 text-start">
           <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-5">
-            Practical PDF Workflows for US, UK, Canada &amp; Australia Teams
+            {isAr
+              ? 'مسارات عمل عملية لمستندات A4 وUS Letter محلياً'
+              : 'Practical PDF Workflows for US, UK, Canada & Australia Teams'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs sm:text-sm text-[#64748B] leading-relaxed">
             <div className="p-5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
               <h3 className="font-bold text-[#0F172A] text-sm mb-2">
-                US Letter, A4 &amp; Court Packet Assembly
+                {isAr ? 'تجميع الملفات بمقاس A4 وLetter' : 'US Letter, A4 & Court Packet Assembly'}
               </h3>
               <p>
-                Assemble loose scans with{' '}
-                <Link to="/merge-pdf" className="font-bold text-[#2563EB] hover:underline">
-                  Merge PDF
-                </Link>
-                , fix sideways forms with{' '}
-                <Link to="/rotate-pdf" className="font-bold text-[#2563EB] hover:underline">
-                  Rotate PDF
-                </Link>
-                , strip blank separator sheets via{' '}
-                <Link to="/delete-pdf-pages" className="font-bold text-[#2563EB] hover:underline">
-                  Delete PDF Pages
-                </Link>
-                , and apply court-ready headers or footers with{' '}
-                <Link to="/add-page-numbers" className="font-bold text-[#7C3AED] hover:underline">
-                  Add Page Numbers
-                </Link>{' '}
-                before filing.
+                {isAr ? (
+                  <>
+                    ادمج الأوراق الممسوحة عبر{' '}
+                    <Link to="/merge-pdf" className="font-bold text-[#2563EB] hover:underline">{t('nav.merge')}</Link>،
+                    أصلح الصفحات المائلة عبر{' '}
+                    <Link to="/rotate-pdf" className="font-bold text-[#2563EB] hover:underline">{t('nav.rotate')}</Link>،
+                    احذف الصفحات الفارغة عبر{' '}
+                    <Link to="/delete-pdf-pages" className="font-bold text-[#2563EB] hover:underline">{t('nav.deletePages')}</Link>،
+                    ثم أضف الترقيم عبر{' '}
+                    <Link to="/add-page-numbers" className="font-bold text-[#7C3AED] hover:underline">{t('nav.pageNumbers')}</Link>.
+                  </>
+                ) : (
+                  <>
+                    Assemble loose scans with{' '}
+                    <Link to="/merge-pdf" className="font-bold text-[#2563EB] hover:underline">Merge PDF</Link>,
+                    fix sideways forms with{' '}
+                    <Link to="/rotate-pdf" className="font-bold text-[#2563EB] hover:underline">Rotate PDF</Link>,
+                    strip blank separator sheets via{' '}
+                    <Link to="/delete-pdf-pages" className="font-bold text-[#2563EB] hover:underline">Delete PDF Pages</Link>,
+                    and apply court-ready headers or footers with{' '}
+                    <Link to="/add-page-numbers" className="font-bold text-[#7C3AED] hover:underline">Add Page Numbers</Link>{' '}
+                    before filing.
+                  </>
+                )}
               </p>
             </div>
 
             <div className="p-5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
               <h3 className="font-bold text-[#0F172A] text-sm mb-2">
-                Draft Review &amp; Confidentiality Stamping
+                {isAr ? 'حماية المسودات وحجب البيانات السرية' : 'Draft Review & Confidentiality Stamping'}
               </h3>
               <p>
-                Before circulating contracts, financial statements, or board decks externally, apply a{' '}
-                <Link to="/watermark-pdf" className="font-bold text-[#7C3AED] hover:underline">
-                  Watermark PDF
-                </Link>{' '}
-                overlay (&ldquo;CONFIDENTIAL&rdquo; or &ldquo;DRAFT&rdquo;) or black out private account numbers via{' '}
-                <Link to="/banking/financial-document-privacy" className="font-bold text-[#7C3AED] hover:underline">
-                  PDF Redaction
-                </Link>{' '}
-                so sensitive copies never pass through remote servers.
+                {isAr ? (
+                  <>
+                    قبل مشاركة العقود أو كشوف الحسابات، أضف{' '}
+                    <Link to="/watermark-pdf" className="font-bold text-[#7C3AED] hover:underline">{t('nav.watermark')}</Link>{' '}
+                    أو اطمس أرقام الحسابات نهائياً عبر{' '}
+                    <Link to="/redact-pdf" className="font-bold text-[#7C3AED] hover:underline">{t('nav.redactPdf')}</Link>{' '}
+                    دون مرور ملفاتك بأي خادم.
+                  </>
+                ) : (
+                  <>
+                    Before circulating contracts, financial statements, or board decks externally, apply a{' '}
+                    <Link to="/watermark-pdf" className="font-bold text-[#7C3AED] hover:underline">Watermark PDF</Link>{' '}
+                    overlay (&ldquo;CONFIDENTIAL&rdquo; or &ldquo;DRAFT&rdquo;) or black out private account numbers via{' '}
+                    <Link to="/redact-pdf" className="font-bold text-[#7C3AED] hover:underline">PDF Redaction</Link>{' '}
+                    so sensitive copies never pass through remote servers.
+                  </>
+                )}
               </p>
             </div>
 
             <div className="p-5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
               <h3 className="font-bold text-[#0F172A] text-sm mb-2">
-                Scanner Cleanup &amp; Size Optimization
+                {isAr ? 'معالجة المسوحات وتصغير الأحجام' : 'Scanner Cleanup & Size Optimization'}
               </h3>
               <p>
-                Fix backward batch-feeder scans with one-click reversal in{' '}
-                <Link to="/reorder-pdf-pages" className="font-bold text-[#2563EB] hover:underline">
-                  Reorder PDF Pages
-                </Link>
-                , make scanned text searchable with{' '}
-                <Link to="/ocr-pdf" className="font-bold text-[#D97706] hover:underline">
-                  OCR PDF
-                </Link>
-                , then shrink scanned images with{' '}
-                <Link to="/compress-pdf" className="font-bold text-[#059669] hover:underline">
-                  Compress PDF
-                </Link>{' '}
-                to fit email limits and government portal upload caps.
+                {isAr ? (
+                  <>
+                    أصلح تسلسل الصفحات المقلوب عبر{' '}
+                    <Link to="/reorder-pdf-pages" className="font-bold text-[#2563EB] hover:underline">{t('nav.reorderPages')}</Link>،
+                    اجعل النصوص المصورة قابلة للبحث عبر{' '}
+                    <Link to="/ocr-pdf" className="font-bold text-[#B45309] hover:underline">{t('nav.ocrPdf')}</Link>،
+                    ثم صغّر حجم الملف عبر{' '}
+                    <Link to="/compress-pdf" className="font-bold text-[#047857] hover:underline">{t('nav.compress')}</Link>.
+                  </>
+                ) : (
+                  <>
+                    Fix backward batch-feeder scans with one-click reversal in{' '}
+                    <Link to="/reorder-pdf-pages" className="font-bold text-[#2563EB] hover:underline">Reorder PDF Pages</Link>,
+                    make scanned text searchable with{' '}
+                    <Link to="/ocr-pdf" className="font-bold text-[#B45309] hover:underline">OCR PDF</Link>,
+                    then shrink scanned images with{' '}
+                    <Link to="/compress-pdf" className="font-bold text-[#047857] hover:underline">Compress PDF</Link>{' '}
+                    to fit email limits and government portal upload caps.
+                  </>
+                )}
               </p>
             </div>
           </div>

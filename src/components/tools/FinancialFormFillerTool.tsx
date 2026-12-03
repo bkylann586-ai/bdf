@@ -100,6 +100,7 @@ const SAMPLE_VALUES: Record<FinancialTemplateId, Record<string, string>> = {
 
 export const FinancialFormFillerTool: React.FC = () => {
   const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { startRun, finishRun } = usePerformanceMonitor();
 
   const initialTemplateId = useMemo<FinancialTemplateId>(() => {
@@ -263,7 +264,9 @@ export const FinancialFormFillerTool: React.FC = () => {
       });
     } catch (err: any) {
       finishRun();
-      const msg = err?.message || 'Failed to generate helper PDF worksheet.';
+      const msg =
+        err?.message ||
+        (isAr ? 'فشل إنشاء ملف PDF المساعد.' : 'Failed to generate helper PDF worksheet.');
       setErrorMsg(msg);
       trackToolError('financial-pdf-form-filler', err?.name || 'FormPdfError');
     } finally {
@@ -311,9 +314,13 @@ export const FinancialFormFillerTool: React.FC = () => {
       <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
         <div className="text-xs sm:text-sm text-amber-950 leading-relaxed space-y-1">
-          <p className="font-semibold">{HELPER_TEMPLATE_DISCLAIMER}</p>
+          <p className="font-semibold">
+            {isAr ? ARABIC_HELPER_DISCLAIMER : HELPER_TEMPLATE_DISCLAIMER}
+          </p>
           <p className="text-xs text-amber-900">
-            Never enter Social Security Numbers (SSNs), debit/credit card numbers, PINs, or online banking passwords. All inputs live purely in volatile browser tab RAM and clear automatically when you close or reset this page.
+            {isAr
+              ? 'لا تدخل أبدًا رقم الضمان الاجتماعي (SSN) أو أرقام البطاقات البنكية أو رموز PIN أو كلمات مرور الخدمات المصرفية. تبقى جميع المدخلات في ذاكرة المتصفح المؤقتة وتُمحى تلقائيًا عند إغلاق الصفحة أو إعادة تعيينها.'
+              : 'Never enter Social Security Numbers (SSNs), debit/credit card numbers, PINs, or online banking passwords. All inputs live purely in volatile browser tab RAM and clear automatically when you close or reset this page.'}
           </p>
         </div>
       </div>
@@ -323,7 +330,7 @@ export const FinancialFormFillerTool: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
           <h2 className="text-sm font-bold text-[#102A56] flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4 text-[#2563EB]" />
-            <span>1. Choose Financial Helper Worksheet</span>
+            <span>{isAr ? '1. اختر ورقة العمل المالية المساعدة' : '1. Choose Financial Helper Worksheet'}</span>
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -332,7 +339,7 @@ export const FinancialFormFillerTool: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#2563EB]/25 rounded-xl transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Fill Sample Data</span>
+              <span>{isAr ? 'تعبئة بيانات تجريبية' : 'Fill Sample Data'}</span>
             </button>
             <button
               type="button"
@@ -340,7 +347,7 @@ export const FinancialFormFillerTool: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#17243A] bg-[#F4F7FB] hover:bg-[#E2E8F0]/60 border border-[#E2E8F0] rounded-xl transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Form</span>
+              <span>{isAr ? 'إعادة تعيين النموذج' : 'Reset Form'}</span>
             </button>
           </div>
         </div>
@@ -348,6 +355,8 @@ export const FinancialFormFillerTool: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           {FINANCIAL_TEMPLATES.map((tpl) => {
             const active = tpl.id === activeTemplate.id;
+            const arTpl = FINANCIAL_TEMPLATES_AR[tpl.id];
+            const fieldCount = tpl.sections.reduce((acc, s) => acc + s.fields.length, 0);
             return (
               <button
                 key={tpl.id}
@@ -359,9 +368,11 @@ export const FinancialFormFillerTool: React.FC = () => {
                     : 'bg-[#F4F7FB] text-[#17243A] border-[#E2E8F0] hover:border-[#2563EB] hover:bg-white'
                 }`}
               >
-                <div className="text-xs font-bold leading-snug mb-1">{tpl.name}</div>
+                <div className="text-xs font-bold leading-snug mb-1">
+                  {isAr && arTpl ? arTpl.name : tpl.name}
+                </div>
                 <div className={`text-[11px] ${active ? 'text-[#38BDF8]' : 'text-[#64748B]'}`}>
-                  {tpl.sections.reduce((acc, s) => acc + s.fields.length, 0)} fields · USD
+                  {isAr ? `${fieldCount} حقول · USD` : `${fieldCount} fields · USD`}
                 </div>
               </button>
             );
@@ -372,16 +383,16 @@ export const FinancialFormFillerTool: React.FC = () => {
       {/* Main Split Workspace: Interactive Fields + Live Preview & PDF Export */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Interactive Form Fields */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 min-w-0 space-y-5">
           {/* Paper Standard & Output Settings */}
           <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-[#102A56]">
-                2. Paper Size &amp; Print Settings
+                {isAr ? '2. حجم الورق وإعدادات الطباعة' : '2. Paper Size & Print Settings'}
               </h2>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
                 <ShieldCheck className="w-3 h-3" />
-                Zero Cloud Storage
+                {isAr ? 'دون تخزين سحابي' : 'Zero Cloud Storage'}
               </span>
             </div>
 
@@ -399,7 +410,9 @@ export const FinancialFormFillerTool: React.FC = () => {
                 }`}
               >
                 <div className="text-xs font-bold">{t('banking.paperLetter')}</div>
-                <div className="text-[11px] text-[#64748B]">Default US Banking &amp; Mortgage Print Size</div>
+                <div className="text-[11px] text-[#64748B]">
+                  {isAr ? 'مقاس الطباعة الافتراضي للبنوك والتمويل العقاري في أمريكا' : 'Default US Banking & Mortgage Print Size'}
+                </div>
               </button>
 
               <button
@@ -415,7 +428,9 @@ export const FinancialFormFillerTool: React.FC = () => {
                 }`}
               >
                 <div className="text-xs font-bold">{t('banking.paperA4')}</div>
-                <div className="text-[11px] text-[#64748B]">International UK / EU / Global Print Size</div>
+                <div className="text-[11px] text-[#64748B]">
+                  {isAr ? 'المقاس القياسي الدولي وبريطانيا وأوروبا والمنطقة العربية' : 'International UK / EU / Global Print Size'}
+                </div>
               </button>
             </div>
 
@@ -464,33 +479,45 @@ export const FinancialFormFillerTool: React.FC = () => {
                 }}
                 className="rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
               />
-              <span>Include blank optional fields cleanly in exported PDF</span>
+              <span>
+                {isAr
+                  ? 'تضمين الحقول الاختيارية الفارغة بشكل منسق في ملف PDF المصدّر'
+                  : 'Include blank optional fields cleanly in exported PDF'}
+              </span>
             </label>
           </div>
 
           {/* Form Sections */}
-          {activeTemplate.sections.map((section) => (
+          {activeTemplate.sections.map((section) => {
+            const arSection = FINANCIAL_TEMPLATES_AR[activeTemplate.id]?.sections[section.id];
+            return (
             <div key={section.id} className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-4">
               <div className="border-b border-[#E2E8F0] pb-2.5">
-                <h3 className="text-sm font-bold text-[#102A56]">{section.title}</h3>
-                <p className="text-xs text-[#64748B] mt-0.5">{section.description}</p>
+                <h3 className="text-sm font-bold text-[#102A56]">
+                  {isAr && arSection ? arSection.title : section.title}
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  {isAr && arSection ? arSection.description : section.description}
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {section.fields.map((field) => {
                   const val = values[field.key] ?? '';
                   const isWide = field.type === 'textarea' || field.key.toLowerCase().includes('address');
+                  const arField = FINANCIAL_TEMPLATES_AR[activeTemplate.id]?.fields[field.key];
+                  const fieldLabel = isAr && arField ? arField.label : field.label;
                   return (
                     <div key={field.key} className={isWide ? 'sm:col-span-2' : ''}>
                       <label
                         htmlFor={`fld-${field.key}`}
                         className="block text-xs font-semibold text-[#17243A] mb-1.5"
                       >
-                        {field.label}
+                        {fieldLabel}
                         {field.required && <span className="text-red-600 ms-0.5">*</span>}
                         {field.sensitivity === 'pii-caution' && (
                           <span className="ms-1.5 text-[10px] font-normal text-amber-700">
-                            (RAM-only)
+                            {isAr ? '(داخل الذاكرة المؤقتة فقط)' : '(RAM-only)'}
                           </span>
                         )}
                       </label>
@@ -502,10 +529,12 @@ export const FinancialFormFillerTool: React.FC = () => {
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           className="w-full min-h-[42px] px-3 py-2 text-xs sm:text-sm bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                         >
-                          <option value="">Select {field.label}...</option>
+                          <option value="">
+                            {isAr ? `اختر ${fieldLabel}...` : `Select ${field.label}...`}
+                          </option>
                           {field.options.map((opt) => (
                             <option key={opt} value={opt}>
-                              {opt}
+                              {isAr && arField?.options?.[opt] ? arField.options[opt] : opt}
                             </option>
                           ))}
                         </select>
@@ -564,7 +593,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                         />
                       )}
 
-                      {field.validationNote && (
+                      {!isAr && field.validationNote && (
                         <p className="text-[11px] text-[#64748B] mt-1">{field.validationNote}</p>
                       )}
                     </div>
@@ -572,12 +601,15 @@ export const FinancialFormFillerTool: React.FC = () => {
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
 
           {/* Optional Notes Box */}
           <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)]">
             <label htmlFor="preparer-notes" className="block text-xs font-bold text-[#102A56] mb-1.5">
-              Optional Preparer Notes (Printed at bottom of worksheet)
+              {isAr
+                ? 'ملاحظات إضافية اختيارية (تُطبع أسفل ورقة العمل)'
+                : 'Optional Preparer Notes (Printed at bottom of worksheet)'}
             </label>
             <textarea
               id="preparer-notes"
@@ -587,18 +619,22 @@ export const FinancialFormFillerTool: React.FC = () => {
                 setCustomNotes(e.target.value);
                 setGeneratedResult(null);
               }}
-              placeholder="Optional clarifications for your personal records or CPA review..."
+              placeholder={
+                isAr
+                  ? 'توضيحات اختيارية لسجلاتك الشخصية أو لمراجعة المحاسب...'
+                  : 'Optional clarifications for your personal records or CPA review...'
+              }
               className="w-full px-3 py-2 text-xs sm:text-sm bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
             />
           </div>
         </div>
 
         {/* Right: Live USD Calculation Summary, Live Preview & Export */}
-        <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+        <div className="lg:col-span-5 min-w-0 space-y-5 lg:sticky lg:top-20">
           {/* Computed USD Totals Card */}
           <div className="bg-[#102A56] text-white rounded-2xl p-5 shadow-sm">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#38BDF8] mb-3">
-              Live Worksheet Summary (USD)
+              {isAr ? 'ملخص ورقة العمل الفوري (USD)' : 'Live Worksheet Summary (USD)'}
             </h3>
             <div className="space-y-2.5">
               {summaryMetrics.map((metric) => (
@@ -606,7 +642,9 @@ export const FinancialFormFillerTool: React.FC = () => {
                   key={metric.label}
                   className="flex items-center justify-between py-2 border-b border-white/15 last:border-0 last:pb-0 text-xs"
                 >
-                  <span className="text-slate-200">{metric.label}</span>
+                  <span className="text-slate-200">
+                    {isAr ? translateSummaryLabelAr(metric.label) : metric.label}
+                  </span>
                   <span
                     className={`font-mono font-bold text-sm tabular-nums ${
                       metric.tone === 'positive'
@@ -618,7 +656,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                             : 'text-white'
                     }`}
                   >
-                    {metric.value}
+                    {isAr && metric.value === 'Not specified' ? 'غير محدد' : metric.value}
                   </span>
                 </div>
               ))}
@@ -653,7 +691,13 @@ export const FinancialFormFillerTool: React.FC = () => {
               className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] disabled:opacity-60 rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               <Eye className="w-4 h-4" />
-              <span>{isGenerating ? 'Generating PDF...' : t('banking.formFillerButton')}</span>
+              <span>
+                {isGenerating
+                  ? isAr
+                    ? 'جارٍ إنشاء ملف PDF...'
+                    : 'Generating PDF...'
+                  : t('banking.formFillerButton')}
+              </span>
             </button>
 
             {generatedResult && (
@@ -661,9 +705,15 @@ export const FinancialFormFillerTool: React.FC = () => {
                 <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4" />
-                    Print-Ready PDF Built ({formatBytes(generatedResult.fileSize)})
+                    {isAr
+                      ? `تم تجهيز PDF للطباعة (${formatBytes(generatedResult.fileSize)})`
+                      : `Print-Ready PDF Built (${formatBytes(generatedResult.fileSize)})`}
                   </span>
-                  <span className="font-mono">{generatedResult.pageCount} page(s)</span>
+                  <span className="font-mono">
+                    {isAr
+                      ? `${generatedResult.pageCount} ${generatedResult.pageCount === 1 ? 'صفحة' : 'صفحات'}`
+                      : `${generatedResult.pageCount} page(s)`}
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -673,7 +723,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                     className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl cursor-pointer transition-colors"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download PDF</span>
+                    <span>{isAr ? 'تنزيل PDF' : 'Download PDF'}</span>
                   </button>
                   <button
                     type="button"
@@ -681,7 +731,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                     className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#17243A] bg-[#F4F7FB] hover:bg-[#E2E8F0]/70 border border-[#E2E8F0] rounded-xl cursor-pointer transition-colors"
                   >
                     <Printer className="w-4 h-4 text-[#2563EB]" />
-                    <span>Print Worksheet</span>
+                    <span>{isAr ? 'طباعة ورقة العمل' : 'Print Worksheet'}</span>
                   </button>
                 </div>
 
@@ -691,7 +741,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                   className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#102A56] py-1 cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
-                  <span>Keep Editing Fields</span>
+                  <span>{isAr ? 'متابعة تعديل الحقول' : 'Keep Editing Fields'}</span>
                 </button>
 
                 <PerformanceMonitor variant="summary" outputBytes={generatedResult.fileSize} />
@@ -703,7 +753,13 @@ export const FinancialFormFillerTool: React.FC = () => {
           <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-[0_1px_3px_rgba(16,42,86,0.06)]">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5 mb-3">
               <span className="text-xs font-bold text-[#102A56]">
-                {generatedResult ? 'Rendered PDF Page Preview' : 'Live Worksheet Layout Preview'}
+                {generatedResult
+                  ? isAr
+                    ? 'معاينة صفحة PDF المُنشأة'
+                    : 'Rendered PDF Page Preview'
+                  : isAr
+                    ? 'معاينة فورية لتخطيط ورقة العمل'
+                    : 'Live Worksheet Layout Preview'}
               </span>
               <span className="text-[11px] font-mono text-[#64748B]">
                 {paperSize === 'a4' ? 'A4' : 'US Letter'}
@@ -728,11 +784,13 @@ export const FinancialFormFillerTool: React.FC = () => {
                       onClick={() => setPreviewPage((p) => Math.max(1, p - 1))}
                       className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E2E8F0] rounded-lg bg-white text-[#17243A] hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
                     >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                      Prev
+                      <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                      {isAr ? 'السابق' : 'Prev'}
                     </button>
                     <span className="font-mono text-[#64748B]">
-                      Page {previewPage} of {previewTotalPages}
+                      {isAr
+                        ? `صفحة ${previewPage} من ${previewTotalPages}`
+                        : `Page ${previewPage} of ${previewTotalPages}`}
                     </span>
                     <button
                       type="button"
@@ -740,8 +798,8 @@ export const FinancialFormFillerTool: React.FC = () => {
                       onClick={() => setPreviewPage((p) => Math.min(previewTotalPages, p + 1))}
                       className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E2E8F0] rounded-lg bg-white text-[#17243A] hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
                     >
-                      Next
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      {isAr ? 'التالي' : 'Next'}
+                      <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
                   </div>
                 )}

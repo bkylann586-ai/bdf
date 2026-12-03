@@ -1,25 +1,114 @@
-export const MAX_SAFE_BROWSER_BYTES = 250 * 1024 * 1024; // 250 MB
+export const MAX_SAFE_BROWSER_BYTES = 250 * 1024 * 1024; // Desktop ceiling: 250 MB
 
 export type DetectedMagicFormat = 'pdf' | 'jpeg' | 'png' | 'webp' | 'empty' | 'unknown';
+
+export type DeviceMemoryTier =
+  | 'mobile-low'
+  | 'mobile-standard'
+  | 'desktop-low'
+  | 'desktop-standard';
+
+export interface DeviceMemoryLimitProfile {
+  hardLimitBytes: number;
+  softWarningBytes: number;
+  hardLimitMb: number;
+  softWarningMb: number;
+  tier: DeviceMemoryTier;
+  deviceMemoryGb: number | null;
+  isMobileDevice: boolean;
+}
 
 export interface FileValidationOptions {
   accept: string;
   multiple: boolean;
   existingTotalBytes?: number;
   maxTotalBytes?: number;
+  language?: string;
 }
 
 export interface FileValidationResult {
   validFiles: File[];
   errorMessage: string | null;
+  warningMessage?: string | null;
+  appliedLimitMb?: number;
+}
+
+const MB = 1024 * 1024;
+
+export function getDeviceAwareBrowserLimit(): DeviceMemoryLimitProfile {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return {
+      hardLimitBytes: 250 * MB,
+      softWarningBytes: 150 * MB,
+      hardLimitMb: 250,
+      softWarningMb: 150,
+      tier: 'desktop-standard',
+      deviceMemoryGb: null,
+      isMobileDevice: false,
+    };
+  }
+
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const ua = nav.userAgent || '';
+  const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  const isCoarsePointer =
+    typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  const isMobileDevice = isMobileUa || (isCoarsePointer && window.innerWidth <= 1024);
+
+  const rawMem = nav.deviceMemory;
+  const deviceMemoryGb =
+    typeof rawMem === 'number' && Number.isFinite(rawMem) && rawMem > 0 ? rawMem : null;
+
+  const perfMem = (
+    performance as Performance & { memory?: { jsHeapSizeLimit?: number } }
+  )?.memory;
+  const heapLimitBytes =
+    typeof perfMem?.jsHeapSizeLimit === 'number' && perfMem.jsHeapSizeLimit > 0
+      ? perfMem.jsHeapSizeLimit
+      : null;
+
+  let tier: DeviceMemoryTier = 'desktop-standard';
+  let hardLimitMb = 250;
+  let softWarningMb = 150;
+
+  if (isMobileDevice) {
+    if (deviceMemoryGb !== null && deviceMemoryGb <= 2) {
+      tier = 'mobile-low';
+      hardLimitMb = 75;
+      softWarningMb = 45;
+    } else {
+      tier = 'mobile-standard';
+      hardLimitMb = 100;
+      softWarningMb = 60;
+    }
+  } else if (deviceMemoryGb !== null && deviceMemoryGb <= 4) {
+    tier = 'desktop-low';
+    hardLimitMb = 150;
+    softWarningMb = 95;
+  }
+
+  if (heapLimitBytes !== null && heapLimitBytes < 600 * MB && hardLimitMb > 100) {
+    hardLimitMb = 100;
+    softWarningMb = 60;
+  }
+
+  return {
+    hardLimitBytes: hardLimitMb * MB,
+    softWarningBytes: softWarningMb * MB,
+    hardLimitMb,
+    softWarningMb,
+    tier,
+    deviceMemoryGb,
+    isMobileDevice,
+  };
 }
 
 function formatLimitMb(bytes: number): string {
-  return `${Math.round(bytes / (1024 * 1024))} MB`;
+  return `${Math.round(bytes / MB)} MB`;
 }
 
 function formatSizeMb(bytes: number): string {
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / MB).toFixed(1)} MB`;
 }
 
 async function readHeaderBytes(blob: Blob, maxBytes: number = 1024): Promise<Uint8Array> {
@@ -47,7 +136,6 @@ async function readHeaderBytes(blob: Blob, maxBytes: number = 1024): Promise<Uin
 }
 
 function startsWithPdfMagic(bytes: Uint8Array): boolean {
-  // Check %PDF- (0x25 0x50 0x44 0x46 0x2D) at byte 0 or after optional UTF-8 BOM / leading ASCII whitespace only
   let offset = 0;
   if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
     offset = 3;
@@ -60,11 +148,11 @@ function startsWithPdfMagic(bytes: Uint8Array): boolean {
   }
   if (offset + 5 > bytes.length) return false;
   return (
-    bytes[offset] === 0x25 && // %
-    bytes[offset + 1] === 0x50 && // P
-    bytes[offset + 2] === 0x44 && // D
-    bytes[offset + 3] === 0x46 && // F
-    bytes[offset + 4] === 0x2d // -
+    bytes[offset] === 0x25 &&
+    bytes[offset + 1] === 0x50 &&
+    bytes[offset + 2] === 0x44 &&
+    bytes[offset + 3] === 0x46 &&
+    bytes[offset + 4] === 0x2d
   );
 }
 
@@ -89,20 +177,17 @@ function startsWithPngMagic(bytes: Uint8Array): boolean {
 function startsWithWebpMagic(bytes: Uint8Array): boolean {
   return (
     bytes.length >= 12 &&
-    bytes[0] === 0x52 && // R
-    bytes[1] === 0x49 && // I
-    bytes[2] === 0x46 && // F
-    bytes[3] === 0x46 && // F
-    bytes[8] === 0x57 && // W
-    bytes[9] === 0x45 && // E
-    bytes[10] === 0x42 && // B
-    bytes[11] === 0x50 // P
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
   );
 }
 
-/**
- * Inspect actual binary file signature (Magic Bytes) from the beginning of the Blob/File.
- */
 export async function detectFileSignature(file: Blob): Promise<DetectedMagicFormat> {
   if (!file || file.size === 0) {
     return 'empty';
@@ -198,18 +283,23 @@ export function isFileAccepted(file: File, accept: string): boolean {
 
 /**
  * Shared file validation enforcing Magic-Byte content signatures (%PDF-, JPEG, PNG, WebP),
- * accepted file types, 250 MB per-file cap, and 250 MB cumulative queue cap across all upload
- * inputs, Add More buttons, and drag-and-drop handlers.
+ * accepted file types, device-aware browser memory caps, and cumulative queue limits.
  */
 export async function validateSelectedFiles(
   incomingFiles: File[] | FileList | null,
   options: FileValidationOptions
 ): Promise<FileValidationResult> {
   if (!incomingFiles || incomingFiles.length === 0) {
-    return { validFiles: [], errorMessage: null };
+    return { validFiles: [], errorMessage: null, warningMessage: null };
   }
 
-  const maxBytes = options.maxTotalBytes ?? MAX_SAFE_BROWSER_BYTES;
+  const isAr = options.language === 'ar';
+  const profile = getDeviceAwareBrowserLimit();
+  const maxBytes = options.maxTotalBytes ?? profile.hardLimitBytes;
+  const softWarningBytes =
+    options.maxTotalBytes !== undefined
+      ? Math.round(options.maxTotalBytes * 0.65)
+      : profile.softWarningBytes;
   const existingBytes = Math.max(0, options.existingTotalBytes ?? 0);
   const filesArray = Array.from(incomingFiles);
   const candidates = options.multiple ? filesArray : [filesArray[0]];
@@ -224,7 +314,7 @@ export async function validateSelectedFiles(
   let runningTotalBytes = existingBytes;
 
   for (const file of candidates) {
-    const fileLabel = file.name || 'Unnamed file';
+    const fileLabel = file.name || (isAr ? 'ملف غير مسمى' : 'Unnamed file');
 
     if (file.size === 0) {
       emptyFileNames.push(fileLabel);
@@ -240,7 +330,6 @@ export async function validateSelectedFiles(
     const declaredExtFormat = inferFormatFromExtension(file.name);
     const hasSpecificAllowedCheck = isFileAccepted(file, options.accept);
 
-    // Inspect binary Magic Bytes even if extension or MIME appears valid
     const actualSignature = await detectFileSignature(file);
 
     if (actualSignature === 'empty') {
@@ -250,29 +339,36 @@ export async function validateSelectedFiles(
 
     if (actualSignature === 'unknown') {
       invalidSignatureDetails.push(
-        `"${fileLabel}" (unrecognized binary header — expected ${Array.from(allowedSignatures).join('/').toUpperCase()})`
+        isAr
+          ? `"${fileLabel}" (ترويسة ثنائية غير معروفة — المتوقع ${Array.from(allowedSignatures).join('/').toUpperCase()})`
+          : `"${fileLabel}" (unrecognized binary header — expected ${Array.from(allowedSignatures).join('/').toUpperCase()})`
       );
       continue;
     }
 
     if (!allowedSignatures.has(actualSignature)) {
       invalidSignatureDetails.push(
-        `"${fileLabel}" (detected ${actualSignature.toUpperCase()} content; accepted: ${Array.from(allowedSignatures).join(', ').toUpperCase()})`
+        isAr
+          ? `"${fileLabel}" (المحتوى الفعلي ${actualSignature.toUpperCase()}؛ المقبول: ${Array.from(allowedSignatures).join(', ').toUpperCase()})`
+          : `"${fileLabel}" (detected ${actualSignature.toUpperCase()} content; accepted: ${Array.from(allowedSignatures).join(', ').toUpperCase()})`
       );
       continue;
     }
 
-    // Reject spoofed extension or conflicting explicit MIME type
     if (declaredExtFormat && declaredExtFormat !== actualSignature) {
       invalidSignatureDetails.push(
-        `"${fileLabel}" (extension suggests ${declaredExtFormat.toUpperCase()}, but file signature is ${actualSignature.toUpperCase()})`
+        isAr
+          ? `"${fileLabel}" (الامتداد يوحي بـ ${declaredExtFormat.toUpperCase()} لكن البصمة الفعلية هي ${actualSignature.toUpperCase()})`
+          : `"${fileLabel}" (extension suggests ${declaredExtFormat.toUpperCase()}, but file signature is ${actualSignature.toUpperCase()})`
       );
       continue;
     }
 
     if (declaredMimeFormat && declaredMimeFormat !== actualSignature) {
       invalidSignatureDetails.push(
-        `"${fileLabel}" (MIME type "${file.type}" mismatches actual ${actualSignature.toUpperCase()} content)`
+        isAr
+          ? `"${fileLabel}" (نوع MIME "${file.type}" لا يطابق محتوى ${actualSignature.toUpperCase()})`
+          : `"${fileLabel}" (MIME type "${file.type}" mismatches actual ${actualSignature.toUpperCase()} content)`
       );
       continue;
     }
@@ -294,43 +390,71 @@ export async function validateSelectedFiles(
   const errorParts: string[] = [];
 
   if (emptyFileNames.length > 0) {
-    errorParts.push(`Empty file skipped (${emptyFileNames.slice(0, 3).join(', ')}).`);
+    errorParts.push(
+      isAr
+        ? `تم تخطي ملف فارغ (${emptyFileNames.slice(0, 3).join(', ')}).`
+        : `Empty file skipped (${emptyFileNames.slice(0, 3).join(', ')}).`
+    );
   }
 
   if (invalidSignatureDetails.length > 0) {
     const shown = invalidSignatureDetails.slice(0, 2).join('; ');
     const more =
       invalidSignatureDetails.length > 2
-        ? ` (+${invalidSignatureDetails.length - 2} more)`
+        ? isAr
+          ? ` (+${invalidSignatureDetails.length - 2} أخرى)`
+          : ` (+${invalidSignatureDetails.length - 2} more)`
         : '';
     errorParts.push(
-      `Invalid or mismatched file content rejected: ${shown}${more}.`
+      isAr
+        ? `تم رفض محتوى غير صالح أو غير متطابق: ${shown}${more}.`
+        : `Invalid or mismatched file content rejected: ${shown}${more}.`
     );
   }
 
   if (invalidTypeNames.length > 0) {
     const label = invalidTypeNames.slice(0, 3).join(', ');
-    const more = invalidTypeNames.length > 3 ? ` (+${invalidTypeNames.length - 3} more)` : '';
+    const more =
+      invalidTypeNames.length > 3
+        ? isAr
+          ? ` (+${invalidTypeNames.length - 3} أخرى)`
+          : ` (+${invalidTypeNames.length - 3} more)`
+        : '';
     errorParts.push(
-      `Unsupported file type skipped (${label}${more}). Accepted formats: ${options.accept.replace(/\./g, ' ').toUpperCase()}.`
+      isAr
+        ? `تم تخطي صيغة غير مدعومة (${label}${more}). الصيغ المقبولة: ${options.accept.replace(/\./g, ' ').toUpperCase()}.`
+        : `Unsupported file type skipped (${label}${more}). Accepted formats: ${options.accept.replace(/\./g, ' ').toUpperCase()}.`
     );
   }
 
   if (oversizedNames.length > 0) {
     errorParts.push(
-      `Exceeds the ${formatLimitMb(maxBytes)} per-file browser memory limit: ${oversizedNames.slice(0, 2).join(', ')}.`
+      isAr
+        ? `يتجاوز حد ذاكرة هذا الجهاز (${formatLimitMb(maxBytes)} للملف): ${oversizedNames.slice(0, 2).join(', ')}.`
+        : `Exceeds this device's ${formatLimitMb(maxBytes)} per-file browser memory limit: ${oversizedNames.slice(0, 2).join(', ')}.`
     );
   }
 
   if (cumulativeExceeded) {
-    const remainingMb = Math.max(0, (maxBytes - existingBytes) / (1024 * 1024)).toFixed(1);
+    const remainingMb = Math.max(0, (maxBytes - existingBytes) / MB).toFixed(1);
     errorParts.push(
-      `Cumulative queue limit is ${formatLimitMb(maxBytes)} (${remainingMb} MB remaining in current queue).`
+      isAr
+        ? `الحد التراكمي لقائمة هذا الجهاز هو ${formatLimitMb(maxBytes)} (المتبقي حالياً ${remainingMb} MB).`
+        : `Cumulative queue limit for this device is ${formatLimitMb(maxBytes)} (${remainingMb} MB remaining in current queue).`
     );
+  }
+
+  let warningMessage: string | null = null;
+  if (validFiles.length > 0 && runningTotalBytes >= softWarningBytes) {
+    warningMessage = isAr
+      ? `تنبيه الذاكرة: إجمالي الحجم (${formatSizeMb(runningTotalBytes)}) كبير نسبياً على هذا الجهاز (الحد الأقصى ${formatLimitMb(maxBytes)}). يُنصح بإغلاق التبويبات الثقيلة أو تقسيم الدفعات الكبيرة.`
+      : `Memory notice: Total payload (${formatSizeMb(runningTotalBytes)}) approaches this device's ${formatLimitMb(maxBytes)} browser cap. Close unused tabs or split large batches if processing slows down.`;
   }
 
   return {
     validFiles,
     errorMessage: errorParts.length > 0 ? errorParts.join(' ') : null,
+    warningMessage,
+    appliedLimitMb: Math.round(maxBytes / MB),
   };
 }

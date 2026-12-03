@@ -40,7 +40,7 @@ export const WatermarkPdfPage: React.FC = () => {
     {
       step: '1',
       title: 'Load Document',
-      description: 'Select an unencrypted PDF (up to 250 MB) from your device or test immediately with our sample contract.',
+      description: 'Select an unencrypted PDF (within your device RAM cap—up to 250 MB desktop; ~75–100 MB mobile) or test immediately with our sample contract.',
     },
     {
       step: '2',
@@ -98,7 +98,7 @@ export const WatermarkPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single or batch unencrypted .pdf files.',
-    sizeAndMemoryLimit: 'Up to 250 MB; supports custom text up to 80 characters.',
+    sizeAndMemoryLimit: 'Device-aware RAM cap (up to 250 MB desktop; ~75–100 MB mobile); custom text up to 80 characters.',
     privacyGuarantee: 'Zero uploads—unwatermarked originals stay strictly in local RAM.',
   };
 

@@ -98,7 +98,7 @@ export const ImagesToPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Multiple JPG, JPEG, PNG, or WebP images.',
-    sizeAndMemoryLimit: '250 MB cumulative image queue in browser memory.',
+    sizeAndMemoryLimit: 'Device-aware cumulative image queue (up to 250 MB desktop; ~75–100 MB mobile).',
     privacyGuarantee: 'All canvas normalization and PDF assembly occur offline in RAM.',
   };
 
@@ -134,7 +134,7 @@ export const ImagesToPdfPage: React.FC = () => {
       'Embed standard JPEG streams without unnecessary lossy recompression',
     ],
     limitations: [
-      'Cumulative image batch size is capped at 250 MB to protect browser tab memory',
+      'Cumulative image batch size scales safely to device memory (up to 250 MB on desktop) to protect tab RAM',
       'Does not run OCR text extraction directly (run OCR PDF afterward if searchable text is needed)',
       'Animated images or proprietary RAW formats must be saved as JPG, PNG, or WebP first',
     ],

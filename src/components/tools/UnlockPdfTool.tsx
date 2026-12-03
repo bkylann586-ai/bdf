@@ -33,7 +33,8 @@ import {
 } from '../../lib/analytics';
 
 export const UnlockPdfTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
 
   const [file, setFile] = useState<ProcessingFile | null>(null);
@@ -117,7 +118,9 @@ export const UnlockPdfTool: React.FC = () => {
         passwordInputRef.current?.focus();
       }, 60);
     } catch (err: any) {
-      errorParts.push(err?.message || 'Failed to inspect PDF file.');
+      errorParts.push(
+        err?.message || (isAr ? 'فشل فحص ملف PDF.' : 'Failed to inspect PDF file.')
+      );
       setErrorMessage(errorParts.join(' '));
     } finally {
       setIsInspecting(false);
@@ -147,7 +150,11 @@ export const UnlockPdfTool: React.FC = () => {
       await handleFileSelected([sample], true);
     } catch (err: any) {
       setIsInspecting(false);
-      setErrorMessage(`Could not create encrypted sample PDF: ${err?.message || 'Unknown error'}`);
+      setErrorMessage(
+        isAr
+          ? `تعذر إنشاء ملف PDF المشفر التجريبي: ${err?.message || 'خطأ غير معروف'}`
+          : `Could not create encrypted sample PDF: ${err?.message || 'Unknown error'}`
+      );
     }
   };
 
@@ -157,7 +164,11 @@ export const UnlockPdfTool: React.FC = () => {
     if (inspection.status === 'unencrypted') return;
 
     if (inspection.requiresPassword && password.length === 0) {
-      setErrorMessage('Please enter the PDF password to unlock this document.');
+      setErrorMessage(
+        isAr
+          ? 'يرجى إدخال كلمة مرور PDF لفتح قفل هذا المستند.'
+          : 'Please enter the PDF password to unlock this document.'
+      );
       passwordInputRef.current?.focus();
       return;
     }
@@ -184,7 +195,7 @@ export const UnlockPdfTool: React.FC = () => {
       });
     } catch (err: any) {
       setStatus('error');
-      setErrorMessage(err?.message || 'Failed to unlock PDF.');
+      setErrorMessage(err?.message || (isAr ? 'فشل فتح قفل ملف PDF.' : 'Failed to unlock PDF.'));
       trackToolError('unlock-pdf', err?.name || 'UnlockPdfError');
       setTimeout(() => {
         passwordInputRef.current?.focus();
@@ -210,7 +221,7 @@ export const UnlockPdfTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.unlockPdf.successTitle')}
         relatedToolPath="/edit-pdf-metadata"
-        relatedToolName="Edit PDF Metadata"
+        relatedToolName={t('tool.editMetadata.title')}
       />
     );
   }
@@ -236,10 +247,12 @@ export const UnlockPdfTool: React.FC = () => {
         >
           <Loader2 className="w-8 h-8 text-[#2563EB] animate-spin" />
           <p className="text-sm font-semibold text-[#102A56]">
-            Inspecting PDF encryption locally...
+            {isAr ? 'جارٍ فحص تشفير PDF محليًا...' : 'Inspecting PDF encryption locally...'}
           </p>
           <p className="text-xs text-[#64748B]">
-            Loading WebAssembly decryption module in browser memory (zero uploads).
+            {isAr
+              ? 'جارٍ تحميل وحدة فك التشفير WebAssembly داخل ذاكرة المتصفح (دون أي رفع).'
+              : 'Loading WebAssembly decryption module in browser memory (zero uploads).'}
           </p>
         </div>
       ) : !file ? (
@@ -250,8 +263,12 @@ export const UnlockPdfTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={(selected) => handleFileSelected(selected, false)}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Try with a sample AES-256 encrypted PDF"
-            helperText="Select or drop 1 encrypted PDF file (up to 250 MB) to remove password or permission locks inside your browser."
+            sampleLabel={isAr ? 'جرّب ملف PDF تجريبيًا مشفرًا بتقنية AES-256' : 'Try with a sample AES-256 encrypted PDF'}
+            helperText={
+              isAr
+                ? 'اختر أو أسقط ملف PDF مشفرًا واحدًا ضمن سعة ذاكرة المتصفح لإزالة كلمة المرور أو قيود الصلاحيات محليًا.'
+                : 'Select or drop 1 encrypted PDF file within your browser memory budget to remove password or permission locks inside your browser.'
+            }
           />
           {errorMessage && (
             <div
@@ -279,7 +296,9 @@ export const UnlockPdfTool: React.FC = () => {
                     <>
                       <span aria-hidden="true">·</span>
                       <span>
-                        {file.pageCount} {file.pageCount === 1 ? 'page' : 'pages'}
+                        {isAr
+                          ? `${file.pageCount} ${file.pageCount === 1 ? 'صفحة' : 'صفحات'}`
+                          : `${file.pageCount} ${file.pageCount === 1 ? 'page' : 'pages'}`}
                       </span>
                     </>
                   )}
@@ -297,19 +316,19 @@ export const UnlockPdfTool: React.FC = () => {
               {inspection?.status === 'password-required' && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
                   <Lock className="w-3 h-3" />
-                  <span>Password Required</span>
+                  <span>{isAr ? 'مطلوب كلمة مرور' : 'Password Required'}</span>
                 </span>
               )}
               {inspection?.status === 'owner-locked' && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EFF6FF] text-[#102A56] border border-[#2563EB]/30 text-[11px] font-semibold">
                   <KeyRound className="w-3 h-3 text-[#2563EB]" />
-                  <span>Owner Restrictions</span>
+                  <span>{isAr ? 'قيود صلاحيات المالك' : 'Owner Restrictions'}</span>
                 </span>
               )}
               {inspection?.status === 'unencrypted' && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">
                   <CheckCircle2 className="w-3 h-3" />
-                  <span>Already Unlocked</span>
+                  <span>{isAr ? 'مفتوح بالفعل' : 'Already Unlocked'}</span>
                 </span>
               )}
 
@@ -318,7 +337,7 @@ export const UnlockPdfTool: React.FC = () => {
                 onClick={handleReset}
                 className="text-xs font-medium text-[#64748B] hover:text-[#102A56] underline whitespace-nowrap cursor-pointer"
               >
-                Choose different file
+                {isAr ? 'اختر ملفًا آخر' : 'Choose different file'}
               </button>
             </div>
           </div>
@@ -327,7 +346,15 @@ export const UnlockPdfTool: React.FC = () => {
           <div className="flex items-start gap-2.5 p-3.5 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs text-emerald-900">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong>100% Browser-Only Decryption:</strong> Both your PDF and password remain strictly inside local WebAssembly memory on your device and are never transmitted over the network.
+              {isAr ? (
+                <>
+                  <strong>فك تشفير داخل المتصفح بنسبة 100%:</strong> يبقى ملف PDF وكلمة المرور محصورين داخل ذاكرة WebAssembly المحلية على جهازك ولا يُرسلان أبدًا عبر الشبكة.
+                </>
+              ) : (
+                <>
+                  <strong>100% Browser-Only Decryption:</strong> Both your PDF and password remain strictly inside local WebAssembly memory on your device and are never transmitted over the network.
+                </>
+              )}
             </p>
           </div>
 
@@ -338,10 +365,12 @@ export const UnlockPdfTool: React.FC = () => {
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-sm font-bold text-[#102A56]">
-                    This PDF is not password-protected
+                    {isAr ? 'هذا الملف غير محمي بكلمة مرور' : 'This PDF is not password-protected'}
                   </h3>
                   <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
-                    No open password or owner permission restrictions were detected on this document. You can process it immediately with any PDFQuick tool:
+                    {isAr
+                      ? 'لم يتم اكتشاف كلمة مرور للفتح أو قيود صلاحيات مالك على هذا المستند. يمكنك معالجته فورًا بأي أداة من أدوات PDFQuick:'
+                      : 'No open password or owner permission restrictions were detected on this document. You can process it immediately with any PDFQuick tool:'}
                   </p>
                 </div>
               </div>
@@ -350,19 +379,19 @@ export const UnlockPdfTool: React.FC = () => {
                   to="/merge-pdf"
                   className="px-3 py-1.5 text-xs font-semibold bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-[#17243A] hover:text-[#2563EB] rounded-lg transition-colors"
                 >
-                  Merge PDF
+                  {t('tool.merge.title')}
                 </Link>
                 <Link
                   to="/compress-pdf"
                   className="px-3 py-1.5 text-xs font-semibold bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-[#17243A] hover:text-[#2563EB] rounded-lg transition-colors"
                 >
-                  Compress PDF
+                  {t('tool.compress.title')}
                 </Link>
                 <Link
                   to="/edit-pdf-metadata"
                   className="px-3 py-1.5 text-xs font-semibold bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-[#17243A] hover:text-[#2563EB] rounded-lg transition-colors"
                 >
-                  Edit PDF Metadata
+                  {t('tool.editMetadata.title')}
                 </Link>
               </div>
             </div>
@@ -370,14 +399,24 @@ export const UnlockPdfTool: React.FC = () => {
             <div className="space-y-4">
               {inspection?.status === 'owner-locked' && (
                 <div className="p-3.5 bg-[#EFF6FF] border border-[#2563EB]/25 rounded-xl text-xs text-[#102A56] leading-relaxed">
-                  <strong>Permission Restrictions Detected:</strong> This PDF opens without a user password, but has owner restrictions (such as disabled printing, copying, or editing). Click <strong>{t('tool.unlockPdf.button')}</strong> directly to strip those restrictions, or enter an owner password if prompted.
+                  {isAr ? (
+                    <>
+                      <strong>تم اكتشاف قيود الصلاحيات:</strong> يفتح هذا الملف بدون كلمة مرور للمستخدم، لكنه يحتوي على قيود للمالك (مثل تعطيل الطباعة أو النسخ أو التعديل). اضغط على <strong>{t('tool.unlockPdf.button')}</strong> مباشرة لإزالة تلك القيود، أو أدخل كلمة مرور المالك إذا طُلب منك.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Permission Restrictions Detected:</strong> This PDF opens without a user password, but has owner restrictions (such as disabled printing, copying, or editing). Click <strong>{t('tool.unlockPdf.button')}</strong> directly to strip those restrictions, or enter an owner password if prompted.
+                    </>
+                  )}
                 </div>
               )}
 
               {isSampleFile && (
                 <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
                   <div>
-                    <span className="font-semibold">Sample Encrypted PDF Password:</span>{' '}
+                    <span className="font-semibold">
+                      {isAr ? 'كلمة مرور ملف PDF التجريبي المشفر:' : 'Sample Encrypted PDF Password:'}
+                    </span>{' '}
                     <code className="px-1.5 py-0.5 bg-white border border-amber-200 rounded font-mono font-bold text-amber-950">
                       {SAMPLE_ENCRYPTED_PDF_PASSWORD}
                     </code>
@@ -390,7 +429,7 @@ export const UnlockPdfTool: React.FC = () => {
                     }}
                     className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    Fill demo password
+                    {isAr ? 'تعبئة كلمة المرور التجريبية' : 'Fill demo password'}
                   </button>
                 </div>
               )}
@@ -401,8 +440,12 @@ export const UnlockPdfTool: React.FC = () => {
                   className="block text-xs font-semibold text-[#17243A] mb-1.5"
                 >
                   {inspection?.requiresPassword
-                    ? 'Enter PDF Password (Required)'
-                    : 'Owner Password (Optional)'}
+                    ? isAr
+                      ? 'أدخل كلمة مرور PDF (مطلوبة)'
+                      : 'Enter PDF Password (Required)'
+                    : isAr
+                      ? 'كلمة مرور المالك (اختيارية)'
+                      : 'Owner Password (Optional)'}
                 </label>
 
                 <div className="relative">
@@ -419,15 +462,27 @@ export const UnlockPdfTool: React.FC = () => {
                     }}
                     placeholder={
                       inspection?.requiresPassword
-                        ? 'Enter the open or owner password...'
-                        : 'Optional — leave blank to remove owner restrictions'
+                        ? isAr
+                          ? 'أدخل كلمة مرور الفتح أو المالك...'
+                          : 'Enter the open or owner password...'
+                        : isAr
+                          ? 'اختياري — اتركه فارغًا لإزالة قيود الصلاحيات'
+                          : 'Optional — leave blank to remove owner restrictions'
                     }
                     className="w-full min-h-[44px] text-sm ps-3.5 pe-11 py-2.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={
+                      showPassword
+                        ? isAr
+                          ? 'إخفاء كلمة المرور'
+                          : 'Hide password'
+                        : isAr
+                          ? 'إظهار كلمة المرور'
+                          : 'Show password'
+                    }
                     className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#17243A] rounded-lg cursor-pointer"
                   >
                     {showPassword ? (
@@ -438,7 +493,9 @@ export const UnlockPdfTool: React.FC = () => {
                   </button>
                 </div>
                 <p className="text-[11px] text-[#64748B] mt-1.5">
-                  Supports RC4 (40/128-bit), AES-128, and AES-256 encrypted PDFs with either the document open password or owner password.
+                  {isAr
+                    ? 'يدعم ملفات PDF المشفرة بخوارزميات RC4 (40/128 بت) وAES-128 وAES-256 سواء بكلمة مرور فتح المستند أو كلمة مرور المالك.'
+                    : 'Supports RC4 (40/128-bit), AES-128, and AES-256 encrypted PDFs with either the document open password or owner password.'}
                 </p>
               </div>
             </div>

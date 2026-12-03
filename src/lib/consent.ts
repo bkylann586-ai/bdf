@@ -206,7 +206,6 @@ export function initConsentDefaults(): void {
       ad_personalization: 'denied',
       analytics_storage: 'denied',
       wait_for_update: 500,
-      region: [...EEA_UK_CH_REGIONS],
     });
 
     const saved = getSavedConsentState();

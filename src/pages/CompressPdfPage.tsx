@@ -97,8 +97,8 @@ export const CompressPdfPage: React.FC = () => {
   ];
 
   const specsSummary: ToolSpecsSummary = {
-    supportedInputs: 'Single or batch unencrypted .pdf files (up to 250 MB total).',
-    sizeAndMemoryLimit: '250 MB safety cap; sequential multi-PDF processing with ZIP export.',
+    supportedInputs: 'Single or batch unencrypted .pdf files (device-aware queue limit).',
+    sizeAndMemoryLimit: 'Device-aware RAM cap (up to 250 MB desktop; ~75–100 MB mobile) with sequential ZIP export.',
     privacyGuarantee: '100% browser RAM compression—confidential scans stay on your device.',
   };
 

@@ -97,7 +97,7 @@ export const PdfToImagesPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single or batch unencrypted .pdf documents.',
-    sizeAndMemoryLimit: '250 MB safety limit; canvas buffers are released immediately per page.',
+    sizeAndMemoryLimit: 'Device-aware RAM limit (up to 250 MB desktop; ~75–100 MB mobile); canvas buffers free per page.',
     privacyGuarantee: 'Local PDF.js Web Worker + HTML5 Canvas rendering—no server uploads.',
   };
 

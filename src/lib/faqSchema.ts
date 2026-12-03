@@ -108,6 +108,7 @@ export function injectFaqSchema(
 export interface MergePrivacyFaqsOptions {
   subject?: string;
   scope?: 'home' | 'tool' | 'financial';
+  language?: string;
 }
 
 export const PRIVACY_SAFETY_FAQS: {
@@ -138,6 +139,34 @@ export const PRIVACY_SAFETY_FAQS: {
   },
 };
 
+export const PRIVACY_SAFETY_FAQS_AR: {
+  noUpload: FaqSchemaItem;
+  memoryRetention: FaqSchemaItem;
+  originalFileIntegrity: FaqSchemaItem;
+  sensitiveDocuments: FaqSchemaItem;
+} = {
+  noUpload: {
+    question: 'هل يتم رفع ملفات PDF أو تخزينها على أي خادم خارجي؟',
+    answer:
+      'لا. يعمل PDFQuick محلياً بالكامل داخل ذاكرة متصفحك باستخدام JavaScript وpdf-lib وPDF.js وWebAssembly. تبقى ملفات PDF والصور وبياناتك على جهازك ولا تصل إلى أي خادم.',
+  },
+  memoryRetention: {
+    question: 'هل يحتفظ الموقع بنسخة من ملفاتي بعد التنزيل أو إغلاق علامة التبويب؟',
+    answer:
+      'لا. تبقى الملفات حصراً في ذاكرة التبويب المؤقتة أثناء المعالجة فقط ولا تُخزن على خادم أو في localStorage، وتُمسح تلقائياً عند إعادة الضبط أو إغلاق التبويب.',
+  },
+  originalFileIntegrity: {
+    question: 'هل يمكن أن يتلف PDFQuick ملفي الأصلي أو يستبدله؟',
+    answer:
+      'لا. تتم قراءة ملفك الأصلي بوضع القراءة فقط دون تعديل النسخة المخزنة على جهازك، ويُنشأ عند الحفظ ملف جديد مستقل لتنزيله.',
+  },
+  sensitiveDocuments: {
+    question: 'هل PDFQuick آمن لكشوف الحسابات البنكية والإقرارات الضريبية؟',
+    answer:
+      'نعم. لأن المستندات لا تغادر متصفحك مطلقاً، يناسب الموقع الملفات المالية والقانونية الحساسة، كما يمكن طمس البيانات الحساسة نهائياً في أداة حجب بيانات PDF.',
+  },
+};
+
 /**
  * Append core Privacy & PDF File Safety FAQs to a page's FAQ list without duplicating
  * topics that are already explicitly answered by the page's tool-specific questions.
@@ -153,6 +182,36 @@ export function mergePrivacySafetyFaqs(
   const combinedQuestions = existing.map((f) => f.question).join(' \n ');
   const combinedAll = existing.map((f) => `${f.question} ${f.answer}`).join(' \n ');
   const additions: FaqSchemaItem[] = [];
+  const isArabic = options.language === 'ar';
+
+  if (isArabic) {
+    const hasUploadCoverage = /(رفع|خادم|تغادر|جهازك|سحاب)/i.test(combinedAll);
+    if (!hasUploadCoverage) {
+      additions.push({
+        question: options.subject
+          ? `هل يتم رفع ملفاتي إلى خادم عند استخدام ${options.subject}؟`
+          : PRIVACY_SAFETY_FAQS_AR.noUpload.question,
+        answer: PRIVACY_SAFETY_FAQS_AR.noUpload.answer,
+      });
+    }
+
+    const hasRetentionCoverage = /(يحتفظ|تُمسح|إغلاق|مؤقتة|localstorage|تخزين)/i.test(combinedAll);
+    if (!hasRetentionCoverage) {
+      additions.push(PRIVACY_SAFETY_FAQS_AR.memoryRetention);
+    }
+
+    const hasOriginalSafetyCoverage = /(يتلف|ملفي الأصلي|يستبدل|سليماً|نسخة جديدة)/i.test(combinedAll);
+    if (!hasOriginalSafetyCoverage) {
+      additions.push(PRIVACY_SAFETY_FAQS_AR.originalFileIntegrity);
+    }
+
+    const hasSensitiveCoverage = /(بنك|كشوف|ضريب|حساس|سري|مشفرة)/i.test(combinedQuestions);
+    if (!hasSensitiveCoverage && options.scope !== 'financial') {
+      additions.push(PRIVACY_SAFETY_FAQS_AR.sensitiveDocuments);
+    }
+
+    return [...existing, ...additions];
+  }
 
   const hasUploadCoverage =
     /(upload|remote server|cloud|leave your (device|browser)|leave my (device|browser)|sent to)/i.test(

@@ -39,7 +39,7 @@ export const ReorderPdfPagesPage: React.FC = () => {
     {
       step: '1',
       title: 'Select Multi-Page PDF',
-      description: 'Upload or drop your PDF document (up to 250 MB) to list every page sequentially in your browser.',
+      description: 'Upload or drop your PDF document (within your device RAM cap—up to 250 MB desktop; ~75–100 MB mobile) to list every page sequentially in your browser.',
     },
     {
       step: '2',
@@ -97,7 +97,7 @@ export const ReorderPdfPagesPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single unencrypted .pdf document.',
-    sizeAndMemoryLimit: 'Up to 250 MB; lossless copyPages catalog remapping.',
+    sizeAndMemoryLimit: 'Device-aware RAM cap (up to 250 MB desktop; ~75–100 MB mobile); lossless copyPages remapping.',
     privacyGuarantee: '100% browser RAM—no server upload or temporary cloud cache.',
   };
 
@@ -125,7 +125,7 @@ export const ReorderPdfPagesPage: React.FC = () => {
     limitations: [
       'Operates on one unencrypted PDF at a time (use Merge PDF first to combine multiple files)',
       'Requires at least 1 kept page before saving the reordered PDF',
-      'File size is capped at 250 MB in browser RAM to ensure responsive mobile/desktop execution',
+      'File size adapts to device RAM (up to 250 MB desktop; ~75–100 MB mobile) to keep mobile and desktop tabs responsive',
     ],
   };
 

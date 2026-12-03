@@ -18,9 +18,11 @@ export const BatchFileQueue: React.FC<BatchFileQueueProps> = ({
   onAddFiles,
   onRemoveFile,
   onClearAll,
-  addLabel = 'Add more PDFs',
+  addLabel,
 }) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
+  const resolvedAddLabel = addLabel || (isAr ? 'إضافة ملفات PDF' : 'Add more PDFs');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
@@ -31,13 +33,17 @@ export const BatchFileQueue: React.FC<BatchFileQueueProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
         <div className="text-xs sm:text-sm font-medium text-[#64748B] font-mono tabular-nums">
           <span className="font-sans font-bold text-[#0F172A]">
-            {files.length} {files.length === 1 ? 'PDF' : 'PDFs'} queued
+            {isAr
+              ? `${files.length} ${files.length === 1 ? 'ملف PDF في الطابور' : 'ملفات PDF في الطابور'}`
+              : `${files.length} ${files.length === 1 ? 'PDF' : 'PDFs'} queued`}
           </span>
           <span className="mx-1.5 text-[#CBD5E1]">·</span>
           <span>{formatBytes(totalBytes)}</span>
           <span className="mx-1.5 text-[#CBD5E1]">·</span>
           <span>
-            {totalPages} {totalPages === 1 ? 'page' : 'pages'} total
+            {isAr
+              ? `${totalPages} ${totalPages === 1 ? 'صفحة' : 'صفحات'} إجمالاً`
+              : `${totalPages} ${totalPages === 1 ? 'page' : 'pages'} total`}
           </span>
         </div>
 
@@ -62,7 +68,7 @@ export const BatchFileQueue: React.FC<BatchFileQueueProps> = ({
             className="inline-flex items-center gap-1.5 px-3 min-h-[36px] text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] hover:bg-[#EFF6FF] hover:text-[#2563EB] border border-[#E2E8F0] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 text-[#2563EB]" />
-            <span>{addLabel}</span>
+            <span>{resolvedAddLabel}</span>
           </button>
 
           <button
@@ -94,7 +100,13 @@ export const BatchFileQueue: React.FC<BatchFileQueueProps> = ({
                 </p>
                 <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
                   {formatBytes(item.size)} · {item.pageCount ?? 1}{' '}
-                  {(item.pageCount ?? 1) === 1 ? 'page' : 'pages'}
+                  {isAr
+                    ? (item.pageCount ?? 1) === 1
+                      ? 'صفحة'
+                      : 'صفحات'
+                    : (item.pageCount ?? 1) === 1
+                      ? 'page'
+                      : 'pages'}
                 </p>
               </div>
             </div>
@@ -102,7 +114,7 @@ export const BatchFileQueue: React.FC<BatchFileQueueProps> = ({
             <button
               type="button"
               onClick={() => onRemoveFile(item.id)}
-              aria-label={`Remove ${item.name}`}
+              aria-label={isAr ? `إزالة ${item.name}` : `Remove ${item.name}`}
               className="p-2 text-[#64748B] hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors shrink-0 cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
@@ -114,8 +126,16 @@ export const BatchFileQueue: React.FC<BatchFileQueueProps> = ({
       <InlineDropTarget
         accept="application/pdf,.pdf"
         multiple={true}
-        label="Drag and drop more PDFs here or click to append"
-        dragActiveLabel="Release to append PDFs to batch queue"
+        label={
+          isAr
+            ? 'اسحب وأفلت المزيد من ملفات PDF هنا أو انقر للإضافة'
+            : 'Drag and drop more PDFs here or click to append'
+        }
+        dragActiveLabel={
+          isAr
+            ? 'أفلت لإضافة ملفات PDF إلى الطابور'
+            : 'Release to append PDFs to batch queue'
+        }
         onFilesSelected={onAddFiles}
       />
     </div>

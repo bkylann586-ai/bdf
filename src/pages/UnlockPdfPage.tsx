@@ -110,7 +110,7 @@ export const UnlockPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single encrypted .pdf (RC4-40, RC4-128, AES-128, AES-256).',
-    sizeAndMemoryLimit: 'Up to 250 MB; decrypted losslessly inside a qpdf WebAssembly worker.',
+    sizeAndMemoryLimit: 'Device-aware RAM cap (up to 250 MB desktop; ~75–100 MB mobile); decrypted losslessly via qpdf WASM.',
     privacyGuarantee: 'Passwords and PDFs stay 100% in local RAM and are cleared on reset.',
   };
 
@@ -148,7 +148,7 @@ export const UnlockPdfPage: React.FC = () => {
     limitations: [
       'Does not crack or bypass unknown open (user) passwords—you must enter your valid authorized password',
       'Does NOT re-encrypt or add passwords to PDFs (password protection/encryption is not currently offered)',
-      'Single-file browser RAM limit of 250 MB; password is cleared from memory immediately on reset',
+      'Device-aware single-file RAM cap (up to 250 MB desktop; ~75–100 MB mobile); password cleared from memory immediately on reset',
     ],
   };
 

@@ -1,24 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowUp, ArrowDown, Trash2, Plus, FileText, AlertCircle } from 'lucide-react';
+import { ArrowUp, ArrowDown, Trash2, Plus, AlertCircle, GripVertical } from 'lucide-react';
 import { BatchProgressItem, ProcessingFile, ProcessingResult } from '../../types';
 import { DropZone } from '../DropZone';
 import { InlineDropTarget } from '../InlineDropTarget';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
-import { mergePdfFiles } from '../../lib/mergePdf';
+import { PdfPageThumb } from '../PdfPageThumb';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import {
   createBatchProgressItems,
   updateBatchProgressItems,
 } from '../../lib/batchProcessing';
-import { formatBytes, getPdfPageCount } from '../../lib/pdfUtils';
+import { formatBytes } from '../../lib/fileHelpers';
 import { validateSelectedFiles } from '../../lib/fileValidation';
-import { createSamplePdf } from '../../lib/sampleFiles';
 import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
 
 export const MergePdfTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [files, setFiles] = useState<ProcessingFile[]>([]);
   const [outputName, setOutputName] = useState('pdfquick-merged.pdf');
@@ -28,6 +29,8 @@ export const MergePdfTool: React.FC = () => {
   const [currentFileIndex, setCurrentFileIndex] = useState(1);
   const [result, setResult] = useState<ProcessingResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const filesRef = useRef<ProcessingFile[]>([]);
   const statusRef = useRef(status);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -56,11 +59,16 @@ export const MergePdfTool: React.FC = () => {
     }
 
     const mapped: ProcessingFile[] = [];
+    let getPageCountFn: ((f: File) => Promise<number>) | null = null;
 
     for (const file of validation.validFiles) {
       const id = `${file.name}-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       try {
-        const pages = await getPdfPageCount(file);
+        if (!getPageCountFn) {
+          const mod = await import('../../lib/pdfUtils');
+          getPageCountFn = mod.getPdfPageCount;
+        }
+        const pages = await getPageCountFn(file);
         mapped.push({
           id,
           file,
@@ -70,7 +78,9 @@ export const MergePdfTool: React.FC = () => {
           pageCount: pages > 0 ? pages : undefined,
         });
       } catch (e: any) {
-        errorParts.push(`"${file.name}": ${e?.message || 'Failed to read PDF.'}`);
+        errorParts.push(
+          `"${file.name}": ${e?.message || (isAr ? 'تعذّرت قراءة ملف PDF.' : 'Failed to read PDF.')}`
+        );
       }
     }
 
@@ -106,25 +116,41 @@ export const MergePdfTool: React.FC = () => {
     setErrorMessage(null);
     trackSampleUse('merge-pdf');
     try {
+      const { createSamplePdf } = await import('../../lib/sampleFiles');
       const sample1 = await createSamplePdf('Contract Part A', 2);
       const sample2 = await createSamplePdf('Appendix Part B', 2);
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample files: ${err.message}`);
+      setErrorMessage(
+        isAr
+          ? `تعذّر إنشاء ملفات العينة: ${err.message}`
+          : `Could not create sample files: ${err.message}`
+      );
     }
+  };
+
+  const reorderItem = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= files.length ||
+      toIndex >= files.length
+    ) {
+      return;
+    }
+    setFiles((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
   };
 
   const moveItem = (index: number, direction: 'up' | 'down') => {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= files.length) return;
-
-    setFiles((prev) => {
-      const copy = [...prev];
-      const item = copy[index];
-      copy[index] = copy[targetIndex];
-      copy[targetIndex] = item;
-      return copy;
-    });
+    reorderItem(index, targetIndex);
   };
 
   const removeItem = (id: string) => {
@@ -161,6 +187,7 @@ export const MergePdfTool: React.FC = () => {
     abortControllerRef.current = controller;
 
     try {
+      const { mergePdfFiles } = await import('../../lib/mergePdf');
       const mergeRes = await mergePdfFiles(
         files,
         outputName,
@@ -189,11 +216,17 @@ export const MergePdfTool: React.FC = () => {
       if (err?.name === 'AbortError') {
         setStatus('idle');
         setBatchProgressItems([]);
-        setErrorMessage('Merge batch was cancelled. Your queued PDFs remain ready.');
+        setErrorMessage(
+          isAr
+            ? 'تم إلغاء دمج الدفعة. لا تزال ملفات PDF في القائمة جاهزة.'
+            : 'Merge batch was cancelled. Your queued PDFs remain ready.'
+        );
         return;
       }
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to merge documents.');
+      setErrorMessage(
+        err.message || (isAr ? 'تعذّر دمج المستندات.' : 'Failed to merge documents.')
+      );
       trackToolError('merge-pdf', err.name || 'MergeError');
     }
   };
@@ -215,7 +248,7 @@ export const MergePdfTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.merge.successTitle')}
         relatedToolPath="/split-pdf"
-        relatedToolName="Split PDF"
+        relatedToolName={t('tool.split.title')}
       />
     );
   }
@@ -230,7 +263,7 @@ export const MergePdfTool: React.FC = () => {
         batchItems={batchProgressItems}
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
-        itemLabel="PDF"
+        itemLabel={isAr ? 'ملف PDF' : 'PDF'}
         onCancel={handleCancelMerge}
       />
     );
@@ -253,12 +286,7 @@ export const MergePdfTool: React.FC = () => {
             sampleLabel={t('dropzone.sample')}
             helperText={t('dropzone.helper')}
           />
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -266,10 +294,14 @@ export const MergePdfTool: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
             <div>
               <h3 className="text-base font-bold text-[#102A56]">
-                {files.length} {files.length === 1 ? 'Document' : 'Documents'} Queued
+                {isAr
+                  ? `${files.length} ${files.length === 1 ? 'مستند في القائمة' : 'مستندات في القائمة'}`
+                  : `${files.length} ${files.length === 1 ? 'Document' : 'Documents'} Queued`}
               </h3>
               <p className="text-xs text-[#64748B] font-mono tabular-nums mt-0.5">
-                Total size: {formatBytes(totalBytes)} · Total pages: {totalPages}
+                {isAr
+                  ? `الحجم الإجمالي: ${formatBytes(totalBytes)} · إجمالي الصفحات: ${totalPages}`
+                  : `Total size: ${formatBytes(totalBytes)} · Total pages: ${totalPages}`}
               </p>
             </div>
 
@@ -301,26 +333,81 @@ export const MergePdfTool: React.FC = () => {
           </div>
 
           {/* Files List */}
-          <div className="space-y-2.5 max-h-96 overflow-y-auto pe-1">
-            {files.map((file, idx) => (
+          <div className="space-y-2.5 max-h-96 overflow-y-auto pe-1" role="list" aria-label={isAr ? 'قائمة ملفات PDF للدمج' : 'Queued PDF files to merge'}>
+            {files.map((file, idx) => {
+              const isDragging = draggedIndex === idx;
+              const isDropTarget = dragOverIndex === idx && draggedIndex !== null && draggedIndex !== idx;
+              return (
               <div
                 key={file.id}
-                className="flex items-center justify-between p-3.5 bg-[#F4F7FB] hover:bg-[#EFF6FF]/60 border border-[#E2E8F0] rounded-xl transition-colors gap-3"
+                role="listitem"
+                draggable={files.length > 1}
+                data-merge-index={idx}
+                onDragStart={(e) => {
+                  setDraggedIndex(idx);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', String(idx));
+                }}
+                onDragOver={(e) => {
+                  if (draggedIndex === null) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (dragOverIndex !== idx) {
+                    setDragOverIndex(idx);
+                  }
+                }}
+                onDragLeave={() => {
+                  if (dragOverIndex === idx) setDragOverIndex(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const parsed = Number(e.dataTransfer.getData('text/plain'));
+                  const fromIdx = draggedIndex !== null ? draggedIndex : Number.isFinite(parsed) ? parsed : -1;
+                  if (fromIdx >= 0 && fromIdx !== idx) {
+                    reorderItem(fromIdx, idx);
+                  }
+                  setDraggedIndex(null);
+                  setDragOverIndex(null);
+                }}
+                onDragEnd={() => {
+                  setDraggedIndex(null);
+                  setDragOverIndex(null);
+                }}
+                className={`flex items-center justify-between p-3.5 border rounded-xl transition-all gap-3 ${
+                  files.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+                } ${
+                  isDropTarget
+                    ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/30'
+                    : isDragging
+                      ? 'bg-[#F8FAFC] border-[#2563EB]/60 opacity-60'
+                      : 'bg-[#F4F7FB] hover:bg-[#EFF6FF]/60 border-[#E2E8F0]'
+                }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
+                  {files.length > 1 && (
+                    <span
+                      className="text-[#94A3B8] hover:text-[#102A56] shrink-0"
+                      title={isAr ? 'اسحب لإعادة الترتيب' : 'Drag to reorder'}
+                      aria-hidden="true"
+                    >
+                      <GripVertical className="w-4 h-4" />
+                    </span>
+                  )}
                   <span className="w-7 h-7 rounded-lg bg-[#102A56] text-[#38BDF8] text-xs font-bold flex items-center justify-center shrink-0 font-mono">
                     {idx + 1}
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#2563EB] shrink-0">
-                    <FileText className="w-4 h-4" />
-                  </div>
+                  <PdfPageThumb
+                    file={file.file}
+                    alt={isAr ? `معاينة الصفحة الأولى من ${file.name}` : `Page 1 thumbnail of ${file.name}`}
+                  />
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-semibold text-[#17243A] truncate">
                       {file.name}
                     </p>
                     <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
                       {formatBytes(file.size)}
-                      {file.pageCount && ` · ${file.pageCount} pages`}
+                      {file.pageCount &&
+                        (isAr ? ` · ${file.pageCount} صفحة` : ` · ${file.pageCount} pages`)}
                     </p>
                   </div>
                 </div>
@@ -331,8 +418,8 @@ export const MergePdfTool: React.FC = () => {
                     onClick={() => moveItem(idx, 'up')}
                     disabled={idx === 0}
                     className="p-1.5 text-[#64748B] hover:text-[#102A56] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-white cursor-pointer"
-                    title="Move up in merge sequence"
-                    aria-label={`Move ${file.name} up`}
+                    title={isAr ? 'تحريك للأعلى في ترتيب الدمج' : 'Move up in merge sequence'}
+                    aria-label={isAr ? `تحريك ${file.name} للأعلى` : `Move ${file.name} up`}
                   >
                     <ArrowUp className="w-4 h-4" />
                   </button>
@@ -341,8 +428,8 @@ export const MergePdfTool: React.FC = () => {
                     onClick={() => moveItem(idx, 'down')}
                     disabled={idx === files.length - 1}
                     className="p-1.5 text-[#64748B] hover:text-[#102A56] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-white cursor-pointer"
-                    title="Move down in merge sequence"
-                    aria-label={`Move ${file.name} down`}
+                    title={isAr ? 'تحريك للأسفل في ترتيب الدمج' : 'Move down in merge sequence'}
+                    aria-label={isAr ? `تحريك ${file.name} للأسفل` : `Move ${file.name} down`}
                   >
                     <ArrowDown className="w-4 h-4" />
                   </button>
@@ -350,21 +437,30 @@ export const MergePdfTool: React.FC = () => {
                     type="button"
                     onClick={() => removeItem(file.id)}
                     className="p-1.5 text-[#64748B] hover:text-red-600 rounded-lg hover:bg-red-50 ms-1 cursor-pointer"
-                    title="Remove document from queue"
-                    aria-label={`Remove ${file.name}`}
+                    title={isAr ? 'إزالة المستند من القائمة' : 'Remove document from queue'}
+                    aria-label={isAr ? `إزالة ${file.name}` : `Remove ${file.name}`}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           <InlineDropTarget
             accept="application/pdf,.pdf"
             multiple={true}
-            label="Drag and drop more PDFs here or click to add"
-            dragActiveLabel="Release to append PDFs to merge queue"
+            label={
+              isAr
+                ? 'اسحب وأفلت المزيد من ملفات PDF هنا أو انقر للإضافة'
+                : 'Drag and drop more PDFs here or click to add'
+            }
+            dragActiveLabel={
+              isAr
+                ? 'أفلت لإضافة ملفات PDF إلى قائمة الدمج'
+                : 'Release to append PDFs to merge queue'
+            }
             onFilesSelected={handleFilesSelected}
           />
 
@@ -372,7 +468,7 @@ export const MergePdfTool: React.FC = () => {
           <div className="pt-4 border-t border-[#E2E8F0]">
             <div className="max-w-md">
               <label htmlFor="outputName" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Output File Name
+                {isAr ? 'اسم الملف الناتج' : 'Output File Name'}
               </label>
               <input
                 id="outputName"
@@ -385,17 +481,14 @@ export const MergePdfTool: React.FC = () => {
             </div>
           </div>
 
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           {/* Action Row */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
             <span className="text-xs text-[#64748B]">
-              Files are processed in the order shown above.
+              {isAr
+                ? 'تُعالج الملفات وفق الترتيب المعروض أعلاه.'
+                : 'Files are processed in the order shown above.'}
             </span>
 
             <button

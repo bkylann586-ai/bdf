@@ -12,6 +12,7 @@ import {
   Columns2,
   Eye,
   Grid2x2,
+  GripVertical,
   Loader2,
   Maximize2,
   Minus,
@@ -19,6 +20,7 @@ import {
   RotateCw,
   Trash2,
 } from 'lucide-react';
+import { useTranslation } from '../lib/i18n';
 import '../lib/reactPdfSetup';
 
 export type PdfPreviewSource = File | Blob | string | null | undefined;
@@ -44,6 +46,8 @@ export interface PdfPreviewProps {
   getPageExtraRotation?: (pageNumber: number) => number;
   /** Interactive page click handler (e.g. click thumbnail to toggle page selection) */
   onPageClick?: (pageNumber: number, sequenceIndex: number) => void;
+  /** Optional drag-and-drop reorder callback in grid view */
+  onReorderSequence?: (fromIndex: number, toIndex: number) => void;
   /** Optional action buttons rendered below each thumbnail card in grid view */
   renderPageActions?: (
     pageNumber: number,
@@ -110,18 +114,25 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
   unmarkedBadgeText,
   getPageExtraRotation,
   onPageClick,
+  onReorderSequence,
   renderPageActions,
   getPageLabel,
-  title = 'PDF Page Preview',
+  title,
   subtitle,
-  beforeLabel = 'Before (Original)',
-  afterLabel = 'After Changes',
+  beforeLabel,
+  afterLabel,
   defaultViewMode = 'grid',
   collapsible = false,
   defaultOpen = true,
   headerActions,
   className = '',
 }) => {
+  const { language } = useTranslation();
+  const isAr = language === 'ar';
+  const resolvedTitle = title ?? (isAr ? 'معاينة صفحات PDF' : 'PDF Page Preview');
+  const resolvedBeforeLabel = beforeLabel ?? (isAr ? 'قبل (الأصل)' : 'Before (Original)');
+  const resolvedAfterLabel = afterLabel ?? (isAr ? 'بعد التعديل' : 'After Changes');
+
   const hasCompare = Boolean(compareFile);
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [viewMode, setViewMode] = useState<PdfPreviewViewMode>(defaultViewMode);
@@ -133,6 +144,8 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
   const [primaryNumPages, setPrimaryNumPages] = useState(0);
   const [primaryBaseRotations, setPrimaryBaseRotations] = useState<Record<number, number>>({});
   const [primaryError, setPrimaryError] = useState<string | null>(null);
+  const [dragSeqFrom, setDragSeqFrom] = useState<number | null>(null);
+  const [dragSeqOver, setDragSeqOver] = useState<number | null>(null);
 
   const [compareNumPages, setCompareNumPages] = useState(0);
   const [compareError, setCompareError] = useState<string | null>(null);
@@ -269,7 +282,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
 
   return (
     <section
-      aria-label={title}
+      aria-label={resolvedTitle}
       className={`w-full border border-[#E2E8F0] rounded-2xl bg-[#F4F7FB] overflow-hidden text-start ${className}`}
     >
       {/* Top Bar */}
@@ -279,12 +292,16 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
             <Eye className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h4 className="text-xs sm:text-sm font-bold text-[#102A56] truncate">{title}</h4>
+            <h4 className="text-xs sm:text-sm font-bold text-[#102A56] truncate">{resolvedTitle}</h4>
             <p className="text-[11px] text-[#64748B] font-mono tabular-nums truncate">
               {subtitle ||
                 (effectiveNumPages > 0
-                  ? `${totalSeqPages} ${totalSeqPages === 1 ? 'page' : 'pages'}`
-                  : 'Loading pages...')}
+                  ? isAr
+                    ? `${totalSeqPages} ${totalSeqPages === 1 ? 'صفحة' : 'صفحات'}`
+                    : `${totalSeqPages} ${totalSeqPages === 1 ? 'page' : 'pages'}`
+                  : isAr
+                    ? 'جارٍ تحميل الصفحات...'
+                    : 'Loading pages...')}
             </p>
           </div>
         </div>
@@ -296,7 +313,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
           {isOpen && hasCompare && (
             <div
               role="group"
-              aria-label="Compare before and after"
+              aria-label={isAr ? 'المقارنة قبل وبعد' : 'Compare before and after'}
               className="inline-flex items-center p-0.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-lg text-[11px] font-medium"
             >
               <button
@@ -308,7 +325,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     : 'text-[#64748B] hover:text-[#102A56]'
                 }`}
               >
-                {afterLabel}
+                {resolvedAfterLabel}
               </button>
               <button
                 type="button"
@@ -319,7 +336,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {beforeLabel}
+                {resolvedBeforeLabel}
               </button>
               <button
                 type="button"
@@ -334,7 +351,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 }`}
               >
                 <Columns2 className="w-3 h-3" />
-                <span>Side-by-Side</span>
+                <span>{isAr ? 'جنباً إلى جنب' : 'Side-by-Side'}</span>
               </button>
             </div>
           )}
@@ -343,7 +360,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
           {isOpen && compareMode !== 'split' && (
             <div
               role="group"
-              aria-label="Preview layout"
+              aria-label={isAr ? 'نمط العرض' : 'Preview layout'}
               className="inline-flex items-center p-0.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-lg text-[11px] font-medium"
             >
               <button
@@ -356,7 +373,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 }`}
               >
                 <Grid2x2 className="w-3 h-3" />
-                <span>Grid</span>
+                <span>{isAr ? 'شبكة' : 'Grid'}</span>
               </button>
               <button
                 type="button"
@@ -368,7 +385,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 }`}
               >
                 <Maximize2 className="w-3 h-3" />
-                <span>Single</span>
+                <span>{isAr ? 'صفحة واحدة' : 'Single'}</span>
               </button>
             </div>
           )}
@@ -377,15 +394,15 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
           {isOpen && (
             <div
               role="group"
-              aria-label="Zoom controls"
+              aria-label={isAr ? 'أدوات التكبير' : 'Zoom controls'}
               className="inline-flex items-center p-0.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-lg text-[11px] font-medium"
             >
               <button
                 type="button"
                 disabled={zoomPct <= ZOOM_STEPS[0]}
                 onClick={handleZoomOut}
-                aria-label="Zoom out"
-                title="Zoom out"
+                aria-label={isAr ? 'تصغير' : 'Zoom out'}
+                title={isAr ? 'تصغير' : 'Zoom out'}
                 className="p-1.5 rounded-md text-[#17243A] hover:bg-white hover:text-[#2563EB] disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
                 <Minus className="w-3.5 h-3.5" />
@@ -394,8 +411,20 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 type="button"
                 onClick={handleZoomReset}
                 disabled={zoomPct === 100}
-                aria-label={`Zoom ${zoomPct}%, click to reset to 100%`}
-                title={zoomPct === 100 ? 'Zoom level' : 'Reset zoom to 100%'}
+                aria-label={
+                  isAr
+                    ? `التكبير ${zoomPct}%، انقر لإعادة الضبط إلى 100%`
+                    : `Zoom ${zoomPct}%, click to reset to 100%`
+                }
+                title={
+                  zoomPct === 100
+                    ? isAr
+                      ? 'مستوى التكبير'
+                      : 'Zoom level'
+                    : isAr
+                      ? 'إعادة التكبير إلى 100%'
+                      : 'Reset zoom to 100%'
+                }
                 className="px-1.5 py-0.5 font-mono tabular-nums text-[11px] text-[#102A56] font-semibold min-w-[42px] text-center rounded-md hover:bg-white disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-default"
               >
                 {zoomPct}%
@@ -404,8 +433,8 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 type="button"
                 disabled={zoomPct >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
                 onClick={handleZoomIn}
-                aria-label="Zoom in"
-                title="Zoom in"
+                aria-label={isAr ? 'تكبير' : 'Zoom in'}
+                title={isAr ? 'تكبير' : 'Zoom in'}
                 className="p-1.5 rounded-md text-[#17243A] hover:bg-white hover:text-[#2563EB] disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -424,12 +453,12 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
               {isOpen ? (
                 <>
                   <ChevronUp className="w-3.5 h-3.5" />
-                  <span>Hide Preview</span>
+                  <span>{isAr ? 'إخفاء المعاينة' : 'Hide Preview'}</span>
                 </>
               ) : (
                 <>
                   <ChevronDown className="w-3.5 h-3.5" />
-                  <span>Show Preview</span>
+                  <span>{isAr ? 'عرض المعاينة' : 'Show Preview'}</span>
                 </>
               )}
             </button>
@@ -450,13 +479,13 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     type="button"
                     disabled={splitPageNum <= 1}
                     onClick={() => setSingleSeqIndex((i) => Math.max(0, i - 1))}
-                    aria-label="Previous comparison page"
+                    aria-label={isAr ? 'صفحة المقارنة السابقة' : 'Previous comparison page'}
                     className="p-1 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
                   >
-                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                   </button>
                   <span className="font-mono tabular-nums text-[#17243A] px-1.5">
-                    Page {splitPageNum} / {splitMaxPages}
+                    {isAr ? `صفحة ${splitPageNum} / ${splitMaxPages}` : `Page ${splitPageNum} / ${splitMaxPages}`}
                   </span>
                   <button
                     type="button"
@@ -464,14 +493,14 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     onClick={() =>
                       setSingleSeqIndex((i) => Math.min(splitMaxPages - 1, i + 1))
                     }
-                    aria-label="Next comparison page"
+                    aria-label={isAr ? 'صفحة المقارنة التالية' : 'Next comparison page'}
                     className="p-1 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
                   >
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </button>
                 </div>
                 <span className="text-[11px] font-mono tabular-nums text-[#64748B]">
-                  Zoom {zoomPct}%
+                  {isAr ? `التكبير ${zoomPct}%` : `Zoom ${zoomPct}%`}
                 </span>
               </div>
 
@@ -479,9 +508,13 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 {/* Before (Original) */}
                 <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 flex flex-col items-center">
                   <div className="w-full flex items-center justify-between text-xs pb-2 mb-2 border-b border-[#E2E8F0]">
-                    <span className="font-semibold text-[#17243A]">{beforeLabel}</span>
+                    <span className="font-semibold text-[#17243A]">{resolvedBeforeLabel}</span>
                     <span className="font-mono tabular-nums text-[11px] text-[#64748B]">
-                      {compareNumPages > 0 ? `${compareNumPages} pages` : '...'}
+                      {compareNumPages > 0
+                        ? isAr
+                          ? `${compareNumPages} صفحة`
+                          : `${compareNumPages} pages`
+                        : '...'}
                     </span>
                   </div>
                   <div
@@ -501,13 +534,13 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                         loading={
                           <div className="flex items-center gap-2 py-12 text-xs text-slate-500">
                             <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                            <span>Loading original PDF...</span>
+                            <span>{isAr ? 'جارٍ تحميل ملف PDF الأصلي...' : 'Loading original PDF...'}</span>
                           </div>
                         }
                         error={
                           <div className="flex items-center gap-2 py-8 px-3 text-xs text-red-700">
                             <AlertCircle className="w-4 h-4 shrink-0" />
-                            <span>{compareError || 'Could not load original PDF.'}</span>
+                            <span>{compareError || (isAr ? 'تعذّر تحميل ملف PDF الأصلي.' : 'Could not load original PDF.')}</span>
                           </div>
                         }
                       >
@@ -519,12 +552,16 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                             renderAnnotationLayer={false}
                             suspense={false}
                             loading={
-                              <div className="py-12 text-xs text-slate-400">Rendering page...</div>
+                              <div className="py-12 text-xs text-slate-400">
+                                {isAr ? 'جارٍ عرض الصفحة...' : 'Rendering page...'}
+                              </div>
                             }
                           />
                         ) : (
                           <div className="py-16 px-4 text-center text-xs text-slate-500">
-                            No page {splitPageNum} in original document.
+                            {isAr
+                              ? `لا توجد صفحة رقم ${splitPageNum} في المستند الأصلي.`
+                              : `No page ${splitPageNum} in original document.`}
                           </div>
                         )}
                       </Document>
@@ -535,9 +572,13 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 {/* After Changes */}
                 <div className="bg-white border border-[#2563EB]/40 rounded-xl p-3 flex flex-col items-center">
                   <div className="w-full flex items-center justify-between text-xs pb-2 mb-2 border-b border-[#E2E8F0]">
-                    <span className="font-semibold text-[#102A56]">{afterLabel}</span>
+                    <span className="font-semibold text-[#102A56]">{resolvedAfterLabel}</span>
                     <span className="font-mono tabular-nums text-[11px] text-[#64748B]">
-                      {primaryNumPages > 0 ? `${primaryNumPages} pages` : '...'}
+                      {primaryNumPages > 0
+                        ? isAr
+                          ? `${primaryNumPages} صفحة`
+                          : `${primaryNumPages} pages`
+                        : '...'}
                     </span>
                   </div>
                   <div
@@ -554,13 +595,13 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                       loading={
                         <div className="flex items-center gap-2 py-12 text-xs text-slate-500">
                           <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                          <span>Loading processed PDF...</span>
+                          <span>{isAr ? 'جارٍ تحميل ملف PDF المعالَج...' : 'Loading processed PDF...'}</span>
                         </div>
                       }
                       error={
                         <div className="flex items-center gap-2 py-8 px-3 text-xs text-red-700">
                           <AlertCircle className="w-4 h-4 shrink-0" />
-                          <span>{primaryError || 'Could not load processed PDF.'}</span>
+                          <span>{primaryError || (isAr ? 'تعذّر تحميل ملف PDF المعالَج.' : 'Could not load processed PDF.')}</span>
                         </div>
                       }
                     >
@@ -572,13 +613,18 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                           renderAnnotationLayer={false}
                           suspense={false}
                           loading={
-                            <div className="py-12 text-xs text-slate-400">Rendering page...</div>
+                            <div className="py-12 text-xs text-slate-400">
+                              {isAr ? 'جارٍ عرض الصفحة...' : 'Rendering page...'}
+                            </div>
                           }
                         />
                       ) : (
                         <div className="py-16 px-4 text-center text-xs text-slate-500">
-                          Page {splitPageNum} removed in output ({primaryNumPages} page
-                          {primaryNumPages === 1 ? '' : 's'} total).
+                          {isAr
+                            ? `تمت إزالة الصفحة ${splitPageNum} من الناتج (${primaryNumPages} صفحة إجمالاً).`
+                            : `Page ${splitPageNum} removed in output (${primaryNumPages} page${
+                                primaryNumPages === 1 ? '' : 's'
+                              } total).`}
                         </div>
                       )}
                     </Document>
@@ -611,7 +657,11 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 loading={
                   <div className="flex items-center justify-center gap-2 py-10 text-xs text-slate-500">
                     <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                    <span>Rendering PDF preview in browser memory...</span>
+                    <span>
+                      {isAr
+                        ? 'جارٍ عرض معاينة PDF في ذاكرة المتصفح...'
+                        : 'Rendering PDF preview in browser memory...'}
+                    </span>
                   </div>
                 }
                 error={
@@ -620,7 +670,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     className="p-3 bg-red-50 border border-red-200 rounded-md flex items-center gap-2 text-xs text-red-700"
                   >
                     <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-                    <span>{effectiveError || 'Unable to render PDF preview.'}</span>
+                    <span>{effectiveError || (isAr ? 'تعذّر عرض معاينة PDF.' : 'Unable to render PDF preview.')}</span>
                   </div>
                 }
               >
@@ -649,12 +699,62 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
 
                         const label = getPageLabel
                           ? getPageLabel(pageNum, seqIndex)
-                          : `Page ${pageNum}`;
+                          : isAr
+                            ? `صفحة ${pageNum}`
+                            : `Page ${pageNum}`;
+
+                        const canDragReorder = Boolean(onReorderSequence && compareMode !== 'before' && totalSeqPages > 1);
+                        const isDraggingCard = dragSeqFrom === seqIndex;
+                        const isDropTargetCard =
+                          dragSeqOver === seqIndex && dragSeqFrom !== null && dragSeqFrom !== seqIndex;
 
                         return (
                           <div
                             key={`${pageNum}-${seqIndex}`}
-                            className={`rounded-xl border p-2.5 flex flex-col justify-between transition-all ${borderClass}`}
+                            draggable={canDragReorder}
+                            data-preview-seq={seqIndex}
+                            onDragStart={(e) => {
+                              if (!canDragReorder) return;
+                              setDragSeqFrom(seqIndex);
+                              e.dataTransfer.effectAllowed = 'move';
+                              e.dataTransfer.setData('text/plain', String(seqIndex));
+                            }}
+                            onDragOver={(e) => {
+                              if (!canDragReorder || dragSeqFrom === null) return;
+                              e.preventDefault();
+                              e.dataTransfer.dropEffect = 'move';
+                              if (dragSeqOver !== seqIndex) {
+                                setDragSeqOver(seqIndex);
+                              }
+                            }}
+                            onDragLeave={() => {
+                              if (dragSeqOver === seqIndex) setDragSeqOver(null);
+                            }}
+                            onDrop={(e) => {
+                              if (!canDragReorder || !onReorderSequence) return;
+                              e.preventDefault();
+                              const parsed = Number(e.dataTransfer.getData('text/plain'));
+                              const fromIdx =
+                                dragSeqFrom !== null ? dragSeqFrom : Number.isFinite(parsed) ? parsed : -1;
+                              if (fromIdx >= 0 && fromIdx !== seqIndex) {
+                                onReorderSequence(fromIdx, seqIndex);
+                              }
+                              setDragSeqFrom(null);
+                              setDragSeqOver(null);
+                            }}
+                            onDragEnd={() => {
+                              setDragSeqFrom(null);
+                              setDragSeqOver(null);
+                            }}
+                            className={`rounded-xl border p-2.5 flex flex-col justify-between transition-all ${
+                              canDragReorder ? 'cursor-grab active:cursor-grabbing' : ''
+                            } ${
+                              isDropTargetCard
+                                ? 'border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]/40'
+                                : isDraggingCard
+                                  ? `${borderClass} opacity-60`
+                                  : borderClass
+                            }`}
                           >
                             {/* Interactive Thumbnail Surface */}
                             <div className="relative group">
@@ -677,8 +777,12 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                                   }}
                                   aria-label={
                                     onPageClick && compareMode !== 'before'
-                                      ? `${label} (${isMarked ? 'selected' : 'unselected'})`
-                                      : `Inspect ${label}`
+                                      ? isAr
+                                        ? `${label} (${isMarked ? 'محددة' : 'غير محددة'})`
+                                        : `${label} (${isMarked ? 'selected' : 'unselected'})`
+                                      : isAr
+                                        ? `فحص ${label}`
+                                        : `Inspect ${label}`
                                   }
                                   className={`cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600 ${
                                     zoomPct <= 100
@@ -698,7 +802,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                                     }
                                     error={
                                       <span className="text-[10px] text-red-600 px-1 text-center">
-                                        Render error
+                                        {isAr ? 'خطأ في العرض' : 'Render error'}
                                       </span>
                                     }
                                   />
@@ -708,7 +812,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                               {/* Subtle visual status tag when marked or rotated */}
                               {isMarked && markBadgeText && (
                                 <span
-                                  className={`pointer-events-none absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold shadow-xs ${
+                                  className={`pointer-events-none absolute top-1.5 start-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold shadow-xs ${
                                     markVariant === 'delete'
                                       ? 'bg-red-600 text-white'
                                       : 'bg-blue-600 text-white'
@@ -726,13 +830,13 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                               )}
 
                               {!isMarked && unmarkedBadgeText && (
-                                <span className="pointer-events-none absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-800/75 text-white">
+                                <span className="pointer-events-none absolute top-1.5 start-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-800/75 text-white">
                                   {unmarkedBadgeText}
                                 </span>
                               )}
 
                               {extraRot > 0 && !(isMarked && markBadgeText) && (
-                                <span className="pointer-events-none absolute top-1.5 left-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold font-mono bg-blue-600 text-white shadow-xs">
+                                <span className="pointer-events-none absolute top-1.5 start-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold font-mono bg-blue-600 text-white shadow-xs">
                                   <RotateCw className="w-2.5 h-2.5" />
                                   +{extraRot}°
                                 </span>
@@ -747,9 +851,9 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                                     setSingleSeqIndex(seqIndex);
                                     setViewMode('single');
                                   }}
-                                  aria-label={`Zoom inspect ${label}`}
-                                  title="Inspect full page"
-                                  className="absolute top-1.5 right-1.5 p-1 rounded bg-white/95 border border-slate-300 text-slate-600 hover:text-blue-700 opacity-85 hover:opacity-100 shadow-xs cursor-pointer"
+                                  aria-label={isAr ? `تكبير وفحص ${label}` : `Zoom inspect ${label}`}
+                                  title={isAr ? 'فحص الصفحة بالكامل' : 'Inspect full page'}
+                                  className="absolute top-1.5 end-1.5 p-1 rounded bg-white/95 border border-slate-300 text-slate-600 hover:text-blue-700 opacity-85 hover:opacity-100 shadow-xs cursor-pointer"
                                 >
                                   <Maximize2 className="w-3 h-3" />
                                 </button>
@@ -759,8 +863,11 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                             {/* Footer Caption & Optional Per-Page Controls */}
                             <div className="pt-2 space-y-1.5">
                               <div className="flex items-center justify-between gap-1 text-[11px] font-mono tabular-nums">
-                                <span className="font-semibold text-slate-800 truncate">
-                                  {label}
+                                <span className="inline-flex items-center gap-1 font-semibold text-slate-800 truncate">
+                                  {canDragReorder && (
+                                    <GripVertical className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
+                                  )}
+                                  <span className="truncate">{label}</span>
                                 </span>
                                 <span className="text-slate-400 shrink-0">
                                   #{seqIndex + 1}
@@ -779,8 +886,9 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     {totalChunks > 1 && (
                       <div className="flex items-center justify-between pt-2.5 border-t border-[#E2E8F0] text-xs">
                         <span className="text-[#64748B] font-mono tabular-nums">
-                          Showing {chunkStart + 1}–
-                          {Math.min(chunkStart + GRID_PAGE_SIZE, totalSeqPages)} of {totalSeqPages}
+                          {isAr
+                            ? `عرض ${chunkStart + 1}–${Math.min(chunkStart + GRID_PAGE_SIZE, totalSeqPages)} من ${totalSeqPages}`
+                            : `Showing ${chunkStart + 1}–${Math.min(chunkStart + GRID_PAGE_SIZE, totalSeqPages)} of ${totalSeqPages}`}
                         </span>
                         <div className="flex items-center gap-1.5">
                           <button
@@ -789,8 +897,8 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                             onClick={() => setGridChunk((c) => Math.max(0, c - 1))}
                             className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
                           >
-                            <ChevronLeft className="w-3.5 h-3.5" />
-                            <span>Prev</span>
+                            <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                            <span>{isAr ? 'السابق' : 'Prev'}</span>
                           </button>
                           <button
                             type="button"
@@ -798,8 +906,8 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                             onClick={() => setGridChunk((c) => Math.min(totalChunks - 1, c + 1))}
                             className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
                           >
-                            <span>Next</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span>{isAr ? 'التالي' : 'Next'}</span>
+                            <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                           </button>
                         </div>
                       </div>
@@ -816,15 +924,17 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                           type="button"
                           disabled={safeSingleIdx <= 0}
                           onClick={() => setSingleSeqIndex((i) => Math.max(0, i - 1))}
-                          aria-label="Previous page"
+                          aria-label={isAr ? 'الصفحة السابقة' : 'Previous page'}
                           className="p-1 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
                         >
-                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                         </button>
                         <span className="font-mono tabular-nums text-[#17243A] px-1.5">
                           {getPageLabel
                             ? getPageLabel(singlePageNum, safeSingleIdx)
-                            : `Page ${singlePageNum}`}{' '}
+                            : isAr
+                              ? `صفحة ${singlePageNum}`
+                              : `Page ${singlePageNum}`}{' '}
                           ({safeSingleIdx + 1} / {totalSeqPages})
                         </span>
                         <button
@@ -833,10 +943,10 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                           onClick={() =>
                             setSingleSeqIndex((i) => Math.min(totalSeqPages - 1, i + 1))
                           }
-                          aria-label="Next page"
+                          aria-label={isAr ? 'الصفحة التالية' : 'Next page'}
                           className="p-1 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] disabled:opacity-40 cursor-pointer"
                         >
-                          <ChevronRight className="w-3.5 h-3.5" />
+                          <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                         </button>
                       </div>
 
@@ -854,10 +964,14 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                             }`}
                           >
                             {markedSet.has(singlePageNum)
-                              ? markBadgeText || 'Selected'
+                              ? markBadgeText || (isAr ? 'محددة' : 'Selected')
                               : markVariant === 'delete'
-                                ? 'Mark to Delete'
-                                : 'Select Page'}
+                                ? isAr
+                                  ? 'تحديد للحذف'
+                                  : 'Mark to Delete'
+                                : isAr
+                                  ? 'تحديد الصفحة'
+                                  : 'Select Page'}
                           </button>
                         )}
                       </div>
@@ -889,7 +1003,11 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                           loading={
                             <div className="py-16 flex items-center gap-2 text-xs text-slate-500">
                               <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                              <span>Rendering page {singlePageNum}...</span>
+                              <span>
+                                {isAr
+                                  ? `جارٍ عرض الصفحة ${singlePageNum}...`
+                                  : `Rendering page ${singlePageNum}...`}
+                              </span>
                             </div>
                           }
                         />

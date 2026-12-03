@@ -1,12 +1,14 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { TOOLS } from '../lib/toolsCatalog';
+import { SITE_COUNTS } from '../lib/siteCounts';
 import { Link } from './Link';
 import { BrandMark } from './BrandMark';
 import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
 
 export const Footer: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
 
   return (
     <footer className="bg-gradient-to-b from-[#0F172A] to-[#102A56] text-slate-300 text-sm mt-auto border-t border-slate-800">
@@ -32,7 +34,7 @@ export const Footer: React.FC = () => {
           {/* Tools Links */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
-              {t('footer.pdfTools')}
+              {t('footer.pdfTools')} ({SITE_COUNTS.coreTools})
             </h4>
             <ul className="space-y-2">
               {TOOLS.map((tool) => {
@@ -53,7 +55,7 @@ export const Footer: React.FC = () => {
                   to="/tools"
                   className="hover:text-white transition-colors text-xs font-semibold text-[#60A5FA]"
                 >
-                  {t('footer.viewAll')}
+                  {t('footer.viewAll')} ({SITE_COUNTS.totalTools})
                 </Link>
               </li>
               <li className="pt-2.5 border-t border-white/10">
@@ -61,7 +63,7 @@ export const Footer: React.FC = () => {
                   to="/banking-finance"
                   className="hover:text-white transition-colors text-xs font-semibold text-[#34D399]"
                 >
-                  {t('nav.bankingFinance')}
+                  {t('tools.cat.bankingTab')}
                 </Link>
               </li>
               <li>
@@ -69,7 +71,7 @@ export const Footer: React.FC = () => {
                   to="/banking/us-banks"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
-                  US Bank Statement Guides
+                  {isAr ? 'أدلة كشوف البنوك الأمريكية' : 'US Bank Statement Guides'}
                 </Link>
               </li>
               <li>
@@ -78,6 +80,14 @@ export const Footer: React.FC = () => {
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
                   {t('banking.formFillerTitle')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/redact-pdf"
+                  className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
+                >
+                  {t('nav.redactPdf')}
                 </Link>
               </li>
               <li>
@@ -93,7 +103,7 @@ export const Footer: React.FC = () => {
                   to="/banking/financial-templates"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
-                  Financial Helper Templates
+                  {isAr ? 'نماذج مالية مساعدة' : 'Financial Helper Templates'}
                 </Link>
               </li>
             </ul>
@@ -167,23 +177,23 @@ export const Footer: React.FC = () => {
           <p>© {new Date().getFullYear()} PDFQuick. {t('footer.allRights')}</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link to="/privacy" className="hover:text-white transition-colors">
-              Privacy
+              {t('footer.privacy')}
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/privacy#consent-settings" className="hover:text-white transition-colors">
-              Consent Settings
+              {isAr ? 'إعدادات الموافقة' : 'Consent Settings'}
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/terms" className="hover:text-white transition-colors">
-              Terms
+              {t('footer.terms')}
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/dmca" className="hover:text-white transition-colors">
-              DMCA
+              {t('footer.dmca')}
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/contact" className="hover:text-white transition-colors">
-              Contact
+              {t('footer.contact')}
             </Link>
           </div>
         </div>

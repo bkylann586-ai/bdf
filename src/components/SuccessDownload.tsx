@@ -29,7 +29,8 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
   originalFile,
   previewDefaultOpen = true,
 }) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
 
   const handleDownload = () => {
     downloadBlob(result.blob, result.downloadName);
@@ -133,7 +134,11 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
                 <div className="mt-2 pt-2 border-t border-[#E2E8F0] flex items-center justify-between font-semibold">
                   <span className="text-[#059669]">{t('success.sizeReduction')}</span>
                   <span className="text-[#059669] font-mono tabular-nums">
-                    -{percentSaved}% ({formatBytes(result.originalSize! - result.fileSize)} saved)
+                    -{percentSaved}% (
+                    {isAr
+                      ? `وفر ${formatBytes(result.originalSize! - result.fileSize)}`
+                      : `${formatBytes(result.originalSize! - result.fileSize)} saved`}
+                    )
                   </span>
                 </div>
               )}
@@ -143,11 +148,14 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
                   <div className="flex items-center justify-between font-semibold mb-1">
                     <span>{t('success.sizeDifference')}</span>
                     <span className="font-mono tabular-nums">
-                      +{percentIncreased}% (+{formatBytes(result.fileSize - result.originalSize!)} larger)
+                      +{percentIncreased}% (+{formatBytes(result.fileSize - result.originalSize!)}{' '}
+                      {isAr ? 'أكبر' : 'larger'})
                     </span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-amber-900/85">
-                    The original document was already compactly compressed or structured. Processing did not yield a smaller file. Your original file is recommended.
+                    {isAr
+                      ? 'المستند الأصلي مضغوط بالفعل أو مهيكل بكفاءة، ولم تحقق المعالجة حجماً أصغر. يُنصح بالاحتفاظ بالملف الأصلي.'
+                      : 'The original document was already compactly compressed or structured. Processing did not yield a smaller file. Your original file is recommended.'}
                   </p>
                 </div>
               )}
@@ -155,7 +163,9 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
               {isIdentical && (
                 <div className="mt-2 pt-2 border-t border-[#E2E8F0] flex items-center justify-between font-medium text-[#64748B]">
                   <span>{t('success.sizeDifference')}</span>
-                  <span>Identical size (0% change)</span>
+                  <span>
+                    {isAr ? 'حجم مطابق (تغيير 0%)' : 'Identical size (0% change)'}
+                  </span>
                 </div>
               )}
             </div>
@@ -210,16 +220,16 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
           <Suspense
             fallback={
               <div className="border border-[#E2E8F0] rounded-xl p-6 text-center text-xs text-[#64748B] bg-[#F4F7FB]">
-                Loading PDF preview...
+                {isAr ? 'جاري تحميل معاينة PDF...' : 'Loading PDF preview...'}
               </div>
             }
           >
             <LazyPdfPreview
               file={result.blob}
               compareFile={originalFile ?? undefined}
-              title="Processed PDF Preview"
-              beforeLabel="Original (Before)"
-              afterLabel="Result (After)"
+              title={isAr ? 'معاينة ملف PDF الناتج' : 'Processed PDF Preview'}
+              beforeLabel={isAr ? 'الأصل (قبل)' : 'Original (Before)'}
+              afterLabel={isAr ? 'النتيجة (بعد)' : 'Result (After)'}
               defaultViewMode="single"
               collapsible={true}
               defaultOpen={previewDefaultOpen}

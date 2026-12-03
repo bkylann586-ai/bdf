@@ -1,7 +1,5 @@
-import JSZip from 'jszip';
 import { BatchProgressItem, ProcessingFile, ProcessingResult } from '../types';
 import { validateSelectedFiles } from './fileValidation';
-import { getPdfPageCount } from './pdfUtils';
 import type { PdfToImagesResult } from './pdfToImages';
 
 export function createBatchProgressItems(files: ProcessingFile[]): BatchProgressItem[] {
@@ -63,7 +61,7 @@ export interface BatchImagesZipSummary {
 }
 
 /**
- * Validate newly selected/dropped PDFs against the 250 MB cumulative queue limit
+ * Validate newly selected/dropped PDFs against the device-aware cumulative queue limit
  * and inspect each file's page count (rejecting encrypted/corrupted PDFs individually).
  */
 export async function validateAndInspectPdfQueue(
@@ -83,11 +81,16 @@ export async function validateAndInspectPdfQueue(
   }
 
   const validItems: ProcessingFile[] = [];
+  let getPageCountFn: ((f: File) => Promise<number>) | null = null;
 
   for (const file of validation.validFiles) {
     const id = `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     try {
-      const pageCount = await getPdfPageCount(file);
+      if (!getPageCountFn) {
+        const mod = await import('./pdfUtils');
+        getPageCountFn = mod.getPdfPageCount;
+      }
+      const pageCount = await getPageCountFn(file);
       validItems.push({
         id,
         file,
@@ -229,6 +232,7 @@ export async function packageBatchPdfsToZip(
   items: BatchItemOutcome<ProcessingResult>[],
   zipFilename: string
 ): Promise<BatchPdfZipSummary> {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const usedNames = new Set<string>();
   let totalOriginalSize = 0;
@@ -268,6 +272,7 @@ export async function packageBatchImagesToZip(
   items: BatchItemOutcome<PdfToImagesResult>[],
   zipFilename: string
 ): Promise<BatchImagesZipSummary> {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const usedFolderNames = new Set<string>();
   let totalImages = 0;

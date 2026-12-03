@@ -25,7 +25,8 @@ import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
 
 export const ImagesToPdfTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [images, setImages] = useState<ProcessingFile[]>([]);
   const [pageSize, setPageSize] = useState<PageSizeOption>('a4');
@@ -126,7 +127,11 @@ export const ImagesToPdfTool: React.FC = () => {
       const sample2 = await createSampleImage('Mobile UI Screenshot', 600, 800, 'image/png');
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
-      setErrorMessage(`Failed to create sample images: ${err.message}`);
+      setErrorMessage(
+        isAr
+          ? `فشل إنشاء الصور التجريبية: ${err.message}`
+          : `Failed to create sample images: ${err.message}`
+      );
     }
   };
 
@@ -168,7 +173,7 @@ export const ImagesToPdfTool: React.FC = () => {
 
   const handleConvert = async () => {
     if (images.length === 0) {
-      setErrorMessage('Please add at least 1 image.');
+      setErrorMessage(isAr ? 'يرجى إضافة صورة واحدة على الأقل.' : 'Please add at least 1 image.');
       return;
     }
 
@@ -220,11 +225,17 @@ export const ImagesToPdfTool: React.FC = () => {
       if (err?.name === 'AbortError') {
         setStatus('idle');
         setBatchProgressItems([]);
-        setErrorMessage('Image batch conversion was cancelled. Your queued images remain ready.');
+        setErrorMessage(
+          isAr
+            ? 'تم إلغاء تحويل دفعة الصور. الصور المضافة ما زالت جاهزة في القائمة.'
+            : 'Image batch conversion was cancelled. Your queued images remain ready.'
+        );
         return;
       }
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to convert images to PDF.');
+      setErrorMessage(
+        err.message || (isAr ? 'تعذر تحويل الصور إلى ملف PDF.' : 'Failed to convert images to PDF.')
+      );
       trackToolError('images-to-pdf', err.name || 'ConvertError');
     }
   };
@@ -245,7 +256,7 @@ export const ImagesToPdfTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.imagesToPdf.successTitle')}
         relatedToolPath="/pdf-to-images"
-        relatedToolName="PDF to Images"
+        relatedToolName={t('tool.pdfToImages.title')}
       />
     );
   }
@@ -260,7 +271,7 @@ export const ImagesToPdfTool: React.FC = () => {
         batchItems={batchProgressItems}
         currentFileIndex={currentFileIndex}
         totalFiles={images.length}
-        itemLabel="Image"
+        itemLabel={isAr ? 'صورة' : 'Image'}
         onCancel={images.length > 1 ? handleCancelBatch : undefined}
       />
     );
@@ -279,8 +290,12 @@ export const ImagesToPdfTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFilesSelected}
             onSampleRequested={handleLoadSamples}
-            sampleLabel="Load 2 sample test images"
-            helperText="Upload JPG, PNG, or WebP pictures (up to 250 MB total). Use the arrow buttons to arrange pages, choose page sizes, and convert."
+            sampleLabel={isAr ? 'تحميل صورتين تجريبيتين للاختبار' : 'Load 2 sample test images'}
+            helperText={
+              isAr
+                ? 'ارفع صور JPG أو PNG أو WebP ضمن سعة ذاكرة المتصفح المتاحة. استخدم أزرار الأسهم لترتيب الصفحات، واختر حجم الصفحة، ثم حوّلها.'
+                : 'Upload JPG, PNG, or WebP pictures within your browser memory budget. Use the arrow buttons to arrange pages, choose page sizes, and convert.'
+            }
           />
           {errorMessage && (
             <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
@@ -294,22 +309,22 @@ export const ImagesToPdfTool: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
             <div>
               <h3 className="text-base font-bold text-[#102A56]">
-                Selected Images ({images.length})
+                {isAr ? `الصور المحددة (${images.length})` : `Selected Images (${images.length})`}
               </h3>
               <p className="text-xs text-[#64748B] font-mono tabular-nums">
-                Total size: {formatBytes(totalBytes)}
+                {isAr ? `الحجم الإجمالي: ${formatBytes(totalBytes)}` : `Total size: ${formatBytes(totalBytes)}`}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
               <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] rounded-xl transition-colors focus-within:ring-2 focus-within:ring-[#2563EB] focus-within:ring-offset-2">
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Add more images</span>
+                <span>{isAr ? 'إضافة المزيد من الصور' : 'Add more images'}</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                   multiple
-                  aria-label="Add more images"
+                  aria-label={isAr ? 'إضافة المزيد من الصور' : 'Add more images'}
                   className="sr-only"
                   onChange={(e) => {
                     if (e.target.files) handleFilesSelected(Array.from(e.target.files));
@@ -323,7 +338,7 @@ export const ImagesToPdfTool: React.FC = () => {
                 onClick={clearAll}
                 className="px-3.5 py-2 min-h-[36px] text-xs font-semibold text-[#64748B] hover:text-red-700 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
               >
-                Clear all
+                {isAr ? 'مسح الكل' : 'Clear all'}
               </button>
             </div>
           </div>
@@ -343,7 +358,7 @@ export const ImagesToPdfTool: React.FC = () => {
                     className="w-full h-full object-contain"
                   />
                   <span className="absolute top-1.5 start-1.5 bg-[#102A56]/90 text-white text-[10px] font-mono px-1.5 py-0.5 rounded-md">
-                    Page {idx + 1}
+                    {isAr ? `صفحة ${idx + 1}` : `Page ${idx + 1}`}
                   </span>
                 </div>
 
@@ -357,27 +372,27 @@ export const ImagesToPdfTool: React.FC = () => {
                       onClick={() => moveImage(idx, 'prev')}
                       disabled={idx === 0}
                       className="p-1 text-[#64748B] hover:text-[#102A56] disabled:opacity-20 cursor-pointer"
-                      title="Move left"
-                      aria-label="Move image earlier"
+                      title={isAr ? 'تحريك للسابق' : 'Move left'}
+                      aria-label={isAr ? 'تحريك الصورة للترتيب السابق' : 'Move image earlier'}
                     >
-                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
                     <button
                       type="button"
                       onClick={() => moveImage(idx, 'next')}
                       disabled={idx === images.length - 1}
                       className="p-1 text-[#64748B] hover:text-[#102A56] disabled:opacity-20 cursor-pointer"
-                      title="Move right"
-                      aria-label="Move image later"
+                      title={isAr ? 'تحريك للتالي' : 'Move right'}
+                      aria-label={isAr ? 'تحريك الصورة للترتيب التالي' : 'Move image later'}
                     >
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                     </button>
                     <button
                       type="button"
                       onClick={() => removeImage(img.id)}
                       className="p-1 text-[#64748B] hover:text-red-600 cursor-pointer"
-                      title="Remove image"
-                      aria-label="Remove image"
+                      title={isAr ? 'إزالة الصورة' : 'Remove image'}
+                      aria-label={isAr ? 'إزالة الصورة' : 'Remove image'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -390,8 +405,14 @@ export const ImagesToPdfTool: React.FC = () => {
           <InlineDropTarget
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             multiple={true}
-            label="Drag and drop more JPG, PNG, or WebP images here or click to add"
-            dragActiveLabel="Release to add images to conversion grid"
+            label={
+              isAr
+                ? 'اسحب وأفلت المزيد من صور JPG أو PNG أو WebP هنا أو انقر للإضافة'
+                : 'Drag and drop more JPG, PNG, or WebP images here or click to add'
+            }
+            dragActiveLabel={
+              isAr ? 'أفلت لإضافة الصور إلى شبكة التحويل' : 'Release to add images to conversion grid'
+            }
             onFilesSelected={handleFilesSelected}
           />
 
@@ -399,7 +420,7 @@ export const ImagesToPdfTool: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#E2E8F0]">
             <div>
               <label htmlFor="pageSizeSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Page Size
+                {isAr ? 'حجم الصفحة' : 'Page Size'}
               </label>
               <select
                 id="pageSizeSelect"
@@ -407,15 +428,15 @@ export const ImagesToPdfTool: React.FC = () => {
                 onChange={(e) => setPageSize(e.target.value as PageSizeOption)}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
-                <option value="a4">A4 (Standard 210 × 297 mm)</option>
-                <option value="letter">US Letter (8.5 × 11 in)</option>
-                <option value="fit">Fit to Image (Native Dimensions)</option>
+                <option value="a4">{isAr ? 'A4 (القياسي 210 × 297 مم)' : 'A4 (Standard 210 × 297 mm)'}</option>
+                <option value="letter">{isAr ? 'US Letter (8.5 × 11 بوصة)' : 'US Letter (8.5 × 11 in)'}</option>
+                <option value="fit">{isAr ? 'ملائمة للصورة (الأبعاد الأصلية)' : 'Fit to Image (Native Dimensions)'}</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="orientationSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Page Orientation
+                {isAr ? 'اتجاه الصفحة' : 'Page Orientation'}
               </label>
               <select
                 id="orientationSelect"
@@ -424,15 +445,15 @@ export const ImagesToPdfTool: React.FC = () => {
                 disabled={pageSize === 'fit'}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none disabled:opacity-50"
               >
-                <option value="auto">Auto (Match Image Orientation)</option>
-                <option value="portrait">Portrait</option>
-                <option value="landscape">Landscape</option>
+                <option value="auto">{isAr ? 'تلقائي (يطابق اتجاه الصورة)' : 'Auto (Match Image Orientation)'}</option>
+                <option value="portrait">{isAr ? 'عمودي (Portrait)' : 'Portrait'}</option>
+                <option value="landscape">{isAr ? 'أفقي (Landscape)' : 'Landscape'}</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="marginSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Page Margins
+                {isAr ? 'هوامش الصفحة' : 'Page Margins'}
               </label>
               <select
                 id="marginSelect"
@@ -440,9 +461,9 @@ export const ImagesToPdfTool: React.FC = () => {
                 onChange={(e) => setMargin(e.target.value as MarginOption)}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
-                <option value="none">No Margin (Full Bleed)</option>
-                <option value="small">Small Margin (0.25 inch)</option>
-                <option value="large">Large Margin (0.50 inch)</option>
+                <option value="none">{isAr ? 'بدون هوامش (ملء الصفحة)' : 'No Margin (Full Bleed)'}</option>
+                <option value="small">{isAr ? 'هامش صغير (0.25 بوصة)' : 'Small Margin (0.25 inch)'}</option>
+                <option value="large">{isAr ? 'هامش كبير (0.50 بوصة)' : 'Large Margin (0.50 inch)'}</option>
               </select>
             </div>
           </div>
@@ -450,7 +471,7 @@ export const ImagesToPdfTool: React.FC = () => {
           <div className="pt-2">
             <div className="max-w-md">
               <label htmlFor="imageOutputName" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Output File Name
+                {isAr ? 'اسم الملف الناتج' : 'Output File Name'}
               </label>
               <input
                 id="imageOutputName"
@@ -472,7 +493,9 @@ export const ImagesToPdfTool: React.FC = () => {
           {/* Action Row */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
             <span className="text-xs text-[#64748B]">
-              {images.length} {images.length === 1 ? 'image' : 'images'} will become a {images.length}-page PDF.
+              {isAr
+                ? `ستصبح ${images.length} ${images.length === 1 ? 'صورة' : 'صور'} ملف PDF من ${images.length} ${images.length === 1 ? 'صفحة' : 'صفحات'}.`
+                : `${images.length} ${images.length === 1 ? 'image' : 'images'} will become a ${images.length}-page PDF.`}
             </span>
 
             <button
@@ -481,7 +504,7 @@ export const ImagesToPdfTool: React.FC = () => {
               className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
             >
               <ImageIcon className="w-4 h-4" />
-              <span>Convert Images to PDF</span>
+              <span>{t('tool.imagesToPdf.button')}</span>
             </button>
           </div>
         </div>

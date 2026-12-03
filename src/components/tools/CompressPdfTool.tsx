@@ -6,8 +6,7 @@ import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { BatchSuccessDownload } from '../BatchSuccessDownload';
-import { compressPdfFile } from '../../lib/compressPdf';
-import { createSamplePdf } from '../../lib/sampleFiles';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
@@ -22,7 +21,8 @@ import {
 } from '../../lib/batchProcessing';
 
 export const CompressPdfTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [files, setFiles] = useState<ProcessingFile[]>([]);
   const [level, setLevel] = useState<CompressLevel>('recommended');
@@ -90,6 +90,7 @@ export const CompressPdfTool: React.FC = () => {
     setErrorMessage(null);
     trackSampleUse('compress-pdf');
     try {
+      const { createSamplePdf } = await import('../../lib/sampleFiles');
       const [sample1, sample2] = await Promise.all([
         createSamplePdf('Scanned Receipt Packet', 3),
         createSamplePdf('Quarterly Field Report', 2),
@@ -98,7 +99,11 @@ export const CompressPdfTool: React.FC = () => {
       setFiles([]);
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample PDFs: ${err.message}`);
+      setErrorMessage(
+        isAr
+          ? `تعذّر إنشاء ملفات PDF التجريبية: ${err.message}`
+          : `Could not create sample PDFs: ${err.message}`
+      );
     }
   };
 
@@ -119,6 +124,7 @@ export const CompressPdfTool: React.FC = () => {
     abortControllerRef.current = controller;
 
     try {
+      const { compressPdfFile } = await import('../../lib/compressPdf');
       const summary = await runSequentialBatch(
         files,
         (fileItem, onItemProgress) => compressPdfFile(fileItem, { level }, onItemProgress),
@@ -140,14 +146,21 @@ export const CompressPdfTool: React.FC = () => {
 
       if (summary.cancelled) {
         setStatus('idle');
-        setErrorMessage('Batch processing was cancelled. Your queued files remain ready.');
+        setErrorMessage(
+          isAr
+            ? 'تم إلغاء معالجة الدفعة. لا تزال ملفاتك في القائمة جاهزة.'
+            : 'Batch processing was cancelled. Your queued files remain ready.'
+        );
         return;
       }
 
       if (summary.successCount === 0) {
         const firstError = summary.items.find((item) => item.error)?.error;
         setStatus('error');
-        setErrorMessage(firstError || 'Failed to compress selected PDF documents.');
+        setErrorMessage(
+          firstError ||
+            (isAr ? 'تعذّر ضغط مستندات PDF المحددة.' : 'Failed to compress selected PDF documents.')
+        );
         trackToolError('compress-pdf', 'BatchCompressFailed');
         return;
       }
@@ -166,7 +179,9 @@ export const CompressPdfTool: React.FC = () => {
         setProgress({
           current: files.length * 100,
           total: files.length * 100,
-          message: 'Packaging compressed PDFs into ZIP archive...',
+          message: isAr
+            ? 'جارٍ تجميع ملفات PDF المضغوطة في أرشيف ZIP...'
+            : 'Packaging compressed PDFs into ZIP archive...',
         });
         const zipSummary = await packageBatchPdfsToZip(summary.items, 'compressed-pdfs-batch.zip');
         setResult(null);
@@ -182,7 +197,7 @@ export const CompressPdfTool: React.FC = () => {
     } catch (err: any) {
       abortControllerRef.current = null;
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to compress document.');
+      setErrorMessage(err.message || (isAr ? 'تعذّر ضغط المستند.' : 'Failed to compress document.'));
       trackToolError('compress-pdf', err.name || 'CompressError');
     }
   };
@@ -207,7 +222,7 @@ export const CompressPdfTool: React.FC = () => {
         onReset={handleReset}
         title={isSmaller ? t('tool.compress.successTitle') : t('tool.compress.reportTitle')}
         relatedToolPath="/split-pdf"
-        relatedToolName="Split PDF"
+        relatedToolName={t('tool.split.title')}
       />
     );
   }
@@ -215,13 +230,13 @@ export const CompressPdfTool: React.FC = () => {
   if (status === 'success' && batchItems) {
     return (
       <BatchSuccessDownload
-        title="Batch Compression Complete"
+        title={isAr ? 'اكتمل ضغط الدفعة' : 'Batch Compression Complete'}
         items={batchItems}
         zipSummary={batchZip}
         onReset={handleReset}
         showSizeComparison={true}
         relatedToolPath="/split-pdf"
-        relatedToolName="Split PDF"
+        relatedToolName={t('tool.split.title')}
       />
     );
   }
@@ -236,7 +251,7 @@ export const CompressPdfTool: React.FC = () => {
         batchItems={batchProgressItems}
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
-        itemLabel="PDF"
+        itemLabel={isAr ? 'ملف PDF' : 'PDF'}
         onCancel={files.length > 1 ? handleCancelBatch : undefined}
       />
     );
@@ -252,15 +267,18 @@ export const CompressPdfTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFilesSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Load 2 sample PDFs for batch compression"
-            helperText="Select 1 or more PDF files (up to 250 MB total). Multiple PDFs compress sequentially inside your browser."
+            sampleLabel={
+              isAr
+                ? 'تحميل ملفي PDF تجريبيين لاختبار الضغط الدفعي'
+                : 'Load 2 sample PDFs for batch compression'
+            }
+            helperText={
+              isAr
+                ? 'اختر ملف PDF واحداً أو أكثر لضغطها تباعاً داخل المتصفح دون رفع أي ملفات.'
+                : 'Select 1 or more PDF files to compress sequentially inside your browser.'
+            }
           />
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -275,15 +293,24 @@ export const CompressPdfTool: React.FC = () => {
           <div className="p-4 bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl flex items-start gap-2.5 text-xs text-[#17243A]">
             <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
             <div className="leading-relaxed">
-              <strong className="text-[#102A56]">How browser compression works: </strong>
-              Scanned documents and PDFs containing high-resolution images benefit the most from optimization. Plain vector and text-only documents are often already compact; lossless re-encoding removes orphaned data and stream redundancies.
+              <strong className="text-[#102A56]">
+                {isAr ? 'كيف يعمل الضغط داخل المتصفح: ' : 'How browser compression works: '}
+              </strong>
+              {isAr
+                ? 'المستندات الممسوحة ضوئياً وملفات PDF التي تحتوي على صور عالية الدقة تستفيد أكثر من التحسين. أما المستندات النصية أو المتجهة البسيطة فتكون غالباً مضغوطة أصلاً؛ وتعمل إعادة الترميز دون فقدان على إزالة البيانات غير المستخدمة.'
+                : 'Scanned documents and PDFs containing high-resolution images benefit the most from optimization. Plain vector and text-only documents are often already compact; lossless re-encoding removes orphaned data and stream redundancies.'}
             </div>
           </div>
 
           {/* Optimization Options */}
           <div>
             <label className="block text-xs font-semibold text-[#17243A] mb-2">
-              Compression Level {files.length > 1 ? '(applied to all queued PDFs)' : ''}
+              {isAr ? 'مستوى الضغط' : 'Compression Level'}{' '}
+              {files.length > 1
+                ? isAr
+                  ? '(يُطبّق على جميع ملفات PDF في القائمة)'
+                  : '(applied to all queued PDFs)'
+                : ''}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
@@ -296,10 +323,14 @@ export const CompressPdfTool: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-bold text-[#17243A]">Balanced (Recommended)</span>
+                  <span className="text-xs font-bold text-[#17243A]">
+                    {isAr ? 'متوازن (موصى به)' : 'Balanced (Recommended)'}
+                  </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  Best balance of visual clarity and file size reduction. Ideal for standard business documents and scans.
+                  {isAr
+                    ? 'أفضل توازن بين وضوح العرض وتقليل الحجم. مثالي لمستندات العمل والمستندات الممسوحة.'
+                    : 'Best balance of visual clarity and file size reduction. Ideal for standard business documents and scans.'}
                 </p>
               </button>
 
@@ -313,10 +344,14 @@ export const CompressPdfTool: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-bold text-[#17243A]">Maximum Reduction</span>
+                  <span className="text-xs font-bold text-[#17243A]">
+                    {isAr ? 'أقصى تقليل للحجم' : 'Maximum Reduction'}
+                  </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  Aggressive downsampling for small email attachments and fast mobile web sharing.
+                  {isAr
+                    ? 'تقليل دقة الصور بشكل أكبر لتصغير مرفقات البريد والمشاركة السريعة على الهاتف.'
+                    : 'Aggressive downsampling for small email attachments and fast mobile web sharing.'}
                 </p>
               </button>
 
@@ -330,21 +365,20 @@ export const CompressPdfTool: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-bold text-[#17243A]">Lossless Re-encode</span>
+                  <span className="text-xs font-bold text-[#17243A]">
+                    {isAr ? 'إعادة ترميز دون فقدان' : 'Lossless Re-encode'}
+                  </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  Preserves original vector clarity 100%. Re-encodes object streams and strips obsolete catalog objects.
+                  {isAr
+                    ? 'يحافظ على وضوح المتجهات بنسبة 100% مع إعادة ضغط التدفقات وإزالة العناصر الزائدة.'
+                    : 'Preserves original vector clarity 100%. Re-encodes object streams and strips obsolete catalog objects.'}
                 </p>
               </button>
             </div>
           </div>
 
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           {/* Action Button */}
           <div className="flex items-center justify-end pt-2">
@@ -355,7 +389,13 @@ export const CompressPdfTool: React.FC = () => {
             >
               <Minimize2 className="w-4 h-4" />
               <span>
-                {files.length > 1 ? `Compress ${files.length} PDFs Sequentially` : 'Compress PDF Now'}
+                {files.length > 1
+                  ? isAr
+                    ? `ضغط ${files.length} ملفات PDF تباعاً`
+                    : `Compress ${files.length} PDFs Sequentially`
+                  : isAr
+                    ? 'ضغط ملف PDF الآن'
+                    : 'Compress PDF Now'}
               </span>
             </button>
           </div>

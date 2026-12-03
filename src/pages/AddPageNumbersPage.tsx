@@ -40,7 +40,7 @@ export const AddPageNumbersPage: React.FC = () => {
     {
       step: '1',
       title: 'Upload Your PDF',
-      description: 'Select any unencrypted PDF document (up to 250 MB), whether formatted for US Letter, Legal, or A4 printing.',
+      description: 'Select any unencrypted PDF document (within your device RAM cap—up to 250 MB desktop; ~75–100 MB mobile), formatted for US Letter, Legal, or A4 printing.',
     },
     {
       step: '2',
@@ -98,7 +98,7 @@ export const AddPageNumbersPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single or batch unencrypted .pdf files.',
-    sizeAndMemoryLimit: 'Up to 250 MB total; embeds compact Helvetica Type-1 metrics.',
+    sizeAndMemoryLimit: 'Device-aware RAM cap (up to 250 MB desktop; ~75–100 MB mobile); embeds compact Helvetica Type-1 metrics.',
     privacyGuarantee: '100% client-side vector stamping with zero cloud uploads.',
   };
 

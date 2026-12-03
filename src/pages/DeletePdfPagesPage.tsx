@@ -40,7 +40,7 @@ export const DeletePdfPagesPage: React.FC = () => {
     {
       step: '1',
       title: 'Load Your PDF File',
-      description: 'Drop any multi-page PDF document (up to 250 MB) to inspect its total page count inside browser memory.',
+      description: 'Drop any multi-page PDF document (within your device RAM cap—up to 250 MB desktop; ~75–100 MB mobile) to inspect its total page count inside browser memory.',
     },
     {
       step: '2',
@@ -68,7 +68,7 @@ export const DeletePdfPagesPage: React.FC = () => {
       content: 'Retains original vector paths, searchable text layers, and embedded images on all kept pages.',
     },
     {
-      title: '250 MB Safety Ceiling',
+      title: 'Device-Aware Memory Ceiling',
       content: 'Enforces browser memory guardrails cleanly and rejects password-locked PDFs with clear unlocking instructions.',
     },
   ];
@@ -98,7 +98,7 @@ export const DeletePdfPagesPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single unencrypted .pdf document (2+ pages).',
-    sizeAndMemoryLimit: 'Up to 250 MB; at least 1 page must remain in the final PDF.',
+    sizeAndMemoryLimit: 'Device-aware RAM cap (up to 250 MB desktop; ~75–100 MB mobile); at least 1 page must remain.',
     privacyGuarantee: 'Omitted pages are never copied into the output catalog or sent online.',
   };
 

@@ -1,0 +1,136 @@
+import { type ConsentState } from '../consent';
+import { stripLocalePrefix } from '../router';
+import { getSiteConfig } from '../siteConfig';
+
+export const ADSENSE_PUBLISHER_ID = 'pub-1175958520157388';
+export const ADSENSE_CLIENT_ID = 'ca-pub-1175958520157388';
+
+export const TOOL_WORKSPACE_ROUTES = new Set<string>([
+  '/merge-pdf',
+  '/split-pdf',
+  '/compress-pdf',
+  '/images-to-pdf',
+  '/pdf-to-images',
+  '/rotate-pdf',
+  '/delete-pdf-pages',
+  '/reorder-pdf-pages',
+  '/add-page-numbers',
+  '/watermark-pdf',
+  '/ocr-pdf',
+  '/edit-pdf-metadata',
+  '/unlock-pdf',
+  '/redact-pdf',
+  '/banking/financial-pdf-form-filler',
+  '/banking/financial-document-privacy',
+]);
+
+export function isToolWorkspaceRoute(pathname: string): boolean {
+  const base = stripLocalePrefix(pathname);
+  return TOOL_WORKSPACE_ROUTES.has(base);
+}
+
+export function hasResolvedAdConsent(consent: ConsentState): boolean {
+  return Boolean(consent.updatedAt !== null && consent.ad_storage === 'granted');
+}
+
+function removeInjectedAdTags(): void {
+  if (typeof document === 'undefined') return;
+  document
+    .querySelectorAll('script[data-pdfquick-adsense="true"], script[src*="pagead2.googlesyndication.com"]')
+    .forEach((el) => el.remove());
+  document
+    .querySelectorAll('meta[name="google-adsense-account"][data-pdfquick-adsense="true"]')
+    .forEach((el) => el.remove());
+}
+
+function removeInjectedCmpTags(): void {
+  if (typeof document === 'undefined') return;
+  document
+    .querySelectorAll('script[data-pdfquick-cmp="true"], script[src*="fundingchoicesmessages.google.com"]')
+    .forEach((el) => el.remove());
+  document.querySelectorAll('iframe[name="googlefcPresent"]').forEach((el) => el.remove());
+}
+
+function ensureGoogleFcPresent(): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  if (window.frames && (window.frames as unknown as Record<string, unknown>)['googlefcPresent']) {
+    return;
+  }
+  if (document.querySelector('iframe[name="googlefcPresent"]')) return;
+  if (!document.body) return;
+  const iframe = document.createElement('iframe');
+  iframe.style.cssText =
+    'width:0;height:0;border:none;z-index:-1000;left:-1000px;top:-1000px;display:none;position:fixed;';
+  iframe.name = 'googlefcPresent';
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.title = 'CMP Communication Frame';
+  document.body.appendChild(iframe);
+}
+
+/**
+ * Synchronize Google AdSense & CMP script presence with the active route and consent state.
+ * - Tool workspace routes (EN & AR): ZERO ad or CMP scripts load (both before and after consent).
+ * - Content routes: CMP may load for EEA/UK/CH consent resolution; AdSense loads strictly after consent is granted.
+ */
+export function syncAdSenseAndCmpForRoute(pathname: string, consent: ConsentState): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  if (isToolWorkspaceRoute(pathname)) {
+    removeInjectedAdTags();
+    removeInjectedCmpTags();
+    return;
+  }
+
+  const { adsense, cmp } = getSiteConfig();
+
+  // Do not fire external ad/CMP network requests while offline
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
+
+  // Load Google-certified CMP script on eligible content routes if configured
+  if (cmp.isConfigured && cmp.scriptUrl) {
+    if (cmp.provider === 'funding-choices') {
+      ensureGoogleFcPresent();
+    }
+    const existingCmp = document.querySelector(
+      `script[data-pdfquick-cmp="true"], script[src="${cmp.scriptUrl}"]`
+    );
+    if (!existingCmp) {
+      const cmpScript = document.createElement('script');
+      cmpScript.async = true;
+      cmpScript.src = cmp.scriptUrl;
+      cmpScript.setAttribute('data-pdfquick-cmp', 'true');
+      document.head.appendChild(cmpScript);
+    }
+  }
+
+  // Never load AdSense before consent is resolved & ad_storage is granted
+  if (!adsense.isConfigured || !adsense.clientId || !hasResolvedAdConsent(consent)) {
+    removeInjectedAdTags();
+    return;
+  }
+
+  if (!document.querySelector('meta[name="google-adsense-account"]')) {
+    const meta = document.createElement('meta');
+    meta.name = 'google-adsense-account';
+    meta.content = adsense.clientId;
+    meta.setAttribute('data-pdfquick-adsense', 'true');
+    document.head.appendChild(meta);
+  }
+
+  const adsSrc = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
+    adsense.clientId
+  )}`;
+  const existingAdScript = document.querySelector(
+    'script[data-pdfquick-adsense="true"], script[src*="pagead2.googlesyndication.com"]'
+  );
+  if (!existingAdScript) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = adsSrc;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-pdfquick-adsense', 'true');
+    document.head.appendChild(script);
+  }
+}

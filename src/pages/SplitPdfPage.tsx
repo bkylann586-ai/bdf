@@ -98,7 +98,7 @@ export const SplitPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single unencrypted .pdf document (multi-page).',
-    sizeAndMemoryLimit: 'Up to 250 MB per file; multi-output exports bundle via in-browser JSZip.',
+    sizeAndMemoryLimit: 'Device-aware browser RAM cap (up to 250 MB desktop; ~75–100 MB mobile); ZIP exports via JSZip.',
     privacyGuarantee: '100% browser RAM execution with zero remote storage.',
   };
 
@@ -134,7 +134,7 @@ export const SplitPdfPage: React.FC = () => {
       'Split large files into equal multi-page chunks (every 2, 5, or N pages)',
     ],
     limitations: [
-      'Processes one unencrypted PDF at a time inside local RAM (up to 250 MB)',
+      'Processes one unencrypted PDF at a time within device-aware RAM limits (up to 250 MB on desktop)',
       'Out-of-range page numbers above the detected document length are blocked',
       'Internal bookmarks pointing to excluded pages are safely removed during export',
     ],
@@ -152,7 +152,7 @@ export const SplitPdfPage: React.FC = () => {
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
       directAnswerHeading="How Do You Split a PDF or Extract Specific Pages Free?"
-      directAnswer="Open PDFQuick Split PDF, load an unencrypted PDF (up to 250 MB), pick Custom Page Range (such as 1-3, 5), Equal Groups, or Every Page to ZIP, and download immediately. All page slicing runs strictly in browser RAM without uploading confidential contracts, tax forms, or statements."
+      directAnswer="Open PDFQuick Split PDF, load an unencrypted PDF (within your device RAM cap—up to 250 MB on desktop), pick Custom Page Range (such as 1-3, 5), Equal Groups, or Every Page to ZIP, and download immediately. All page slicing runs strictly in browser RAM without uploading confidential contracts, tax forms, or statements."
       technicalIntro="PDFQuick splits PDF documents by traversing the document page tree hierarchy, copying required page dictionaries, and synthesizing clean standalone PDF structures in memory:"
     >
       <SplitPdfTool />

@@ -14,6 +14,7 @@ import { BatchItemOutcome, BatchPdfZipSummary } from '../lib/batchProcessing';
 import { downloadBlob, formatBytes } from '../lib/fileHelpers';
 import { Link } from './Link';
 import { PerformanceMonitor } from './PerformanceMonitor';
+import { useTranslation } from '../lib/i18n';
 
 interface BatchSuccessDownloadProps {
   title: string;
@@ -34,6 +35,8 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
   relatedToolPath,
   relatedToolName,
 }) => {
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const successItems = items.filter((item) => item.status === 'success' && item.result);
   const errorItems = items.filter((item) => item.status === 'error');
   const hasErrors = errorItems.length > 0;
@@ -65,16 +68,26 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
           <div>
             <h3 className="text-lg sm:text-xl font-bold text-[#0F172A]">{title}</h3>
             <p className="text-xs text-[#64748B] font-mono tabular-nums mt-0.5">
-              {successItems.length} of {items.length} files succeeded
-              {errorItems.length > 0 ? ` · ${errorItems.length} failed` : ''}
-              {zipSummary ? ` · ZIP archive ${formatBytes(zipSummary.zipBlob.size)}` : ''}
+              {isAr
+                ? `نجح ${successItems.length} من أصل ${items.length} ملفات`
+                : `${successItems.length} of ${items.length} files succeeded`}
+              {errorItems.length > 0
+                ? isAr
+                  ? ` · فشل ${errorItems.length}`
+                  : ` · ${errorItems.length} failed`
+                : ''}
+              {zipSummary
+                ? isAr
+                  ? ` · أرشيف ZIP بحجم ${formatBytes(zipSummary.zipBlob.size)}`
+                  : ` · ZIP archive ${formatBytes(zipSummary.zipBlob.size)}`
+                : ''}
             </p>
             {showSizeComparison && totalOrig > 0 && (
               <p className="text-xs text-[#0F172A] font-mono tabular-nums mt-1">
-                Total: {formatBytes(totalOrig)} → {formatBytes(totalProc)}
+                {isAr ? 'الإجمالي:' : 'Total:'} {formatBytes(totalOrig)} → {formatBytes(totalProc)}
                 {isSmaller && (
                   <span className="text-[#059669] font-semibold ms-1.5">
-                    (-{percentSaved}% saved)
+                    ({isAr ? `-${percentSaved}% وفر` : `-${percentSaved}% saved`})
                   </span>
                 )}
               </p>
@@ -90,7 +103,7 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
               className="inline-flex items-center gap-2 px-5 min-h-[44px] text-sm font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#7C3AED] rounded-xl shadow-sm transition-all whitespace-nowrap cursor-pointer"
             >
               <Archive className="w-4 h-4" />
-              <span>Download All as ZIP</span>
+              <span>{t('success.downloadZip')}</span>
             </button>
           )}
           <button
@@ -99,7 +112,7 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
             className="inline-flex items-center gap-1.5 px-4 min-h-[44px] text-sm font-medium text-[#0F172A] hover:text-[#2563EB] bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 text-[#64748B]" />
-            <span>Process More Files</span>
+            <span>{t('success.processAnother')}</span>
           </button>
         </div>
       </div>
@@ -146,7 +159,7 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
                   </p>
                   {item.status === 'success' && res ? (
                     <p className="text-[11px] text-[#64748B] font-mono tabular-nums mt-0.5">
-                      {res.pageCount ? `${res.pageCount} pages · ` : ''}
+                      {res.pageCount ? `${res.pageCount} ${t('success.pages')} · ` : ''}
                       {showSizeComparison
                         ? `${formatBytes(fileOrig)} → ${formatBytes(res.fileSize)}${
                             fileSmaller ? ` (-${filePct}%)` : ''
@@ -155,7 +168,8 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
                     </p>
                   ) : (
                     <p className="text-[11px] text-red-700 mt-0.5">
-                      {item.error || 'Could not process this file.'}
+                      {item.error ||
+                        (isAr ? 'تعذّرت معالجة هذا الملف.' : 'Could not process this file.')}
                     </p>
                   )}
                 </div>
@@ -168,7 +182,7 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
                   className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[36px] text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Download PDF</span>
+                  <span>{t('success.downloadPdf')}</span>
                 </button>
               )}
             </div>
@@ -178,12 +192,12 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
 
       {relatedToolPath && relatedToolName && (
         <div className="mt-6 pt-4 border-t border-[#E2E8F0] text-xs text-[#64748B] text-center">
-          <span>Need to do more? </span>
+          <span>{t('success.needMore')} </span>
           <Link
             to={relatedToolPath}
             className="text-[#2563EB] hover:underline inline-flex items-center gap-1 font-semibold"
           >
-            <span>Try {relatedToolName} next</span>
+            <span>{t('success.tryNext', { tool: relatedToolName })}</span>
             <ArrowRight className="w-3 h-3 rtl:rotate-180" />
           </Link>
         </div>

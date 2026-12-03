@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Sparkles } from 'lucide-react';
 import { useTranslation } from '../lib/i18n';
-import { validateSelectedFiles } from '../lib/fileValidation';
+import {
+  getDeviceAwareBrowserLimit,
+  validateSelectedFiles,
+  type DeviceMemoryLimitProfile,
+} from '../lib/fileValidation';
 import { extractNativeFiles, hasNativeFilesInDragEvent } from '../lib/dragDropUtils';
 import { Upload3DIllustration } from './illustrations/PdfIllustrations';
 
@@ -28,9 +32,20 @@ export const DropZone: React.FC<DropZoneProps> = ({
   existingTotalBytes = 0,
   delegateValidation = false,
 }) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const [isDragOver, setIsDragOver] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [warningMessage, setWarningMessage] = useState<string | null>(null);
+  const [memoryLimit, setMemoryLimit] = useState<DeviceMemoryLimitProfile>({
+    hardLimitBytes: 250 * 1024 * 1024,
+    softWarningBytes: 150 * 1024 * 1024,
+    hardLimitMb: 250,
+    softWarningMb: 150,
+    tier: 'desktop-standard',
+    deviceMemoryGb: null,
+    isMobileDevice: false,
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragCounterRef = useRef(0);
 
@@ -57,8 +72,13 @@ export const DropZone: React.FC<DropZoneProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    setMemoryLimit(getDeviceAwareBrowserLimit());
+  }, []);
+
   const processFiles = async (incomingFiles: File[]) => {
     setErrorMessage(null);
+    setWarningMessage(null);
     if (!incomingFiles || incomingFiles.length === 0) return;
 
     if (delegateValidation) {
@@ -70,10 +90,14 @@ export const DropZone: React.FC<DropZoneProps> = ({
       accept,
       multiple,
       existingTotalBytes,
+      language,
     });
 
     if (result.errorMessage) {
       setErrorMessage(result.errorMessage);
+    }
+    if (result.warningMessage) {
+      setWarningMessage(result.warningMessage);
     }
 
     if (result.validFiles.length > 0) {
@@ -150,7 +174,9 @@ export const DropZone: React.FC<DropZoneProps> = ({
         role="button"
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled}
-        aria-label={`${t('dropzone.clickToSelect')}. ${displayHelperText} Accepted formats: ${acceptedDisplay}`}
+        aria-label={`${t('dropzone.clickToSelect')}. ${displayHelperText} ${
+          isAr ? 'الصيغ المقبولة:' : 'Accepted formats:'
+        } ${acceptedDisplay}`}
         data-dropzone="true"
         data-drag-over={isDragOver ? 'true' : 'false'}
         onDragEnter={handleDragEnter}
@@ -213,7 +239,11 @@ export const DropZone: React.FC<DropZoneProps> = ({
             <span aria-hidden="true">·</span>
             <span>{multiple ? t('dropzone.batchFiles') : t('dropzone.singleFile')}</span>
             <span aria-hidden="true">·</span>
-            <span>{t('dropzone.maxSize')}</span>
+            <span>
+              {isAr
+                ? `حتى ${memoryLimit.hardLimitMb} MB (${memoryLimit.isMobileDevice ? 'وضع الهاتف' : 'حد الجهاز'})`
+                : `Up to ${memoryLimit.hardLimitMb} MB (${memoryLimit.isMobileDevice ? 'Mobile RAM' : 'Device RAM'})`}
+            </span>
           </div>
 
           <p className="text-[11px] text-[#64748B] mt-1 max-w-md leading-relaxed">
@@ -221,6 +251,18 @@ export const DropZone: React.FC<DropZoneProps> = ({
           </p>
         </div>
       </div>
+
+      {/* Soft device-memory warning banner */}
+      {warningMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2.5 text-xs text-amber-900"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+          <span>{warningMessage}</span>
+        </div>
+      )}
 
       {/* Error notification banner */}
       {errorMessage && (

@@ -13,16 +13,15 @@ import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
-import { reorderPdfPages } from '../../lib/reorderPagesPdf';
-import { formatBytes, getPdfPageCount } from '../../lib/pdfUtils';
+import { formatBytes } from '../../lib/fileHelpers';
 import { validateSelectedFiles } from '../../lib/fileValidation';
-import { createSamplePdf } from '../../lib/sampleFiles';
 import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
 
 export const ReorderPagesTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [file, setFile] = useState<ProcessingFile | null>(null);
   const [pageOrder, setPageOrder] = useState<number[]>([]);
@@ -61,6 +60,7 @@ export const ReorderPagesTool: React.FC = () => {
 
     let pageCount = 1;
     try {
+      const { getPdfPageCount } = await import('../../lib/pdfUtils');
       pageCount = await getPdfPageCount(selected);
     } catch (e: any) {
       errorParts.push(`${e?.message || 'Failed to read PDF.'}`);
@@ -100,23 +100,40 @@ export const ReorderPagesTool: React.FC = () => {
     setErrorMessage(null);
     trackSampleUse('reorder-pdf-pages');
     try {
+      const { createSamplePdf } = await import('../../lib/sampleFiles');
       const sample = await createSamplePdf('Board Meeting Exhibits', 5);
       await handleFileSelected([sample]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample PDF: ${err.message}`);
+      setErrorMessage(
+        isAr
+          ? `تعذر إنشاء ملف PDF التجريبي: ${err.message}`
+          : `Could not create sample PDF: ${err.message}`
+      );
     }
+  };
+
+  const reorderPageByIndex = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= pageOrder.length ||
+      toIndex >= pageOrder.length
+    ) {
+      return;
+    }
+    setPageOrder((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
   };
 
   const movePage = (index: number, direction: -1 | 1) => {
     const target = index + direction;
     if (target < 0 || target >= pageOrder.length) return;
-    setPageOrder((prev) => {
-      const next = [...prev];
-      const temp = next[index];
-      next[index] = next[target];
-      next[target] = temp;
-      return next;
-    });
+    reorderPageByIndex(index, target);
   };
 
   const handleReverseOrder = () => {
@@ -142,6 +159,7 @@ export const ReorderPagesTool: React.FC = () => {
     const startTime = Date.now();
 
     try {
+      const { reorderPdfPages } = await import('../../lib/reorderPagesPdf');
       const res = await reorderPdfPages(
         file,
         { pageOrder },
@@ -157,7 +175,7 @@ export const ReorderPagesTool: React.FC = () => {
       });
     } catch (err: any) {
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to reorder PDF pages.');
+      setErrorMessage(err.message || (isAr ? 'فشل إعادة ترتيب صفحات PDF.' : 'Failed to reorder PDF pages.'));
       trackToolError('reorder-pdf-pages', err.name || 'ReorderError');
     }
   };
@@ -178,7 +196,7 @@ export const ReorderPagesTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.reorderPages.successTitle')}
         relatedToolPath="/add-page-numbers"
-        relatedToolName="Add Page Numbers"
+        relatedToolName={t('tool.pageNumbers.title')}
       />
     );
   }
@@ -204,8 +222,12 @@ export const ReorderPagesTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFileSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Load a 5-page sample PDF to rearrange"
-            helperText="Select 1 PDF file (up to 250 MB) to swap, sort, or reverse page sequence."
+            sampleLabel={isAr ? 'تحميل ملف PDF تجريبي من 5 صفحات لإعادة ترتيبه' : 'Load a 5-page sample PDF to rearrange'}
+            helperText={
+              isAr
+                ? 'اختر ملف PDF واحدًا ضمن سعة ذاكرة المتصفح المتاحة لتبديل ترتيب الصفحات أو فرزها أو عكسها.'
+                : 'Select 1 PDF file within your browser memory budget to swap, sort, or reverse page sequence.'
+            }
           />
           {errorMessage && (
             <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
@@ -225,7 +247,9 @@ export const ReorderPagesTool: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-[#17243A] truncate">{file.name}</p>
                 <p className="text-xs text-[#64748B] font-mono tabular-nums">
-                  {formatBytes(file.size)} · Keeping {pageOrder.length} of {file.pageCount} page(s)
+                  {isAr
+                    ? `${formatBytes(file.size)} · الإبقاء على ${pageOrder.length} من أصل ${file.pageCount} صفحة`
+                    : `${formatBytes(file.size)} · Keeping ${pageOrder.length} of ${file.pageCount} page(s)`}
                 </p>
               </div>
             </div>
@@ -234,14 +258,16 @@ export const ReorderPagesTool: React.FC = () => {
               onClick={handleReset}
               className="px-3 py-1.5 min-h-[36px] text-xs font-semibold text-[#64748B] hover:text-[#102A56] bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-lg shrink-0 cursor-pointer transition-colors"
             >
-              Choose different file
+              {isAr ? 'اختر ملفًا آخر' : 'Choose different file'}
             </button>
           </div>
 
           {/* Bulk Order Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-[#64748B]">
-              Arrange pages visually using the controls below each thumbnail, or switch between New Order and Original.
+              {isAr
+                ? 'اسحب وأفلت البطاقات لإعادة ترتيب الصفحات بصرياً أو استخدم أزرار التقديم والتأخير أسفل كل صورة مصغرة.'
+                : 'Drag and drop page thumbnails to reorder visually, or use the controls below each thumbnail.'}
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -250,7 +276,7 @@ export const ReorderPagesTool: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] text-xs font-semibold text-[#17243A] bg-[#F4F7FB] border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-xl transition-colors cursor-pointer"
               >
                 <ArrowUpDown className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>Reverse Order</span>
+                <span>{isAr ? 'عكس الترتيب' : 'Reverse Order'}</span>
               </button>
               <button
                 type="button"
@@ -258,7 +284,7 @@ export const ReorderPagesTool: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] text-xs font-semibold text-[#17243A] bg-[#F4F7FB] border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-xl transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-[#64748B]" />
-                <span>Reset</span>
+                <span>{isAr ? 'إعادة تعيين' : 'Reset'}</span>
               </button>
             </div>
           </div>
@@ -266,18 +292,23 @@ export const ReorderPagesTool: React.FC = () => {
           {/* Visual Reorder & Before/After Sequence Preview */}
           <LazyPdfPreview
             file={file.file}
-            title="Visual Page Sequence"
+            title={isAr ? 'الترتيب البصري للصفحات' : 'Visual Page Sequence'}
             subtitle={
               previewTab === 'new'
-                ? `Output order: ${pageOrder.length} of ${file.pageCount} page(s)`
-                : `Original order: ${file.pageCount} page(s)`
+                ? isAr
+                  ? `ترتيب الإخراج: ${pageOrder.length} من أصل ${file.pageCount} صفحة`
+                  : `Output order: ${pageOrder.length} of ${file.pageCount} page(s)`
+                : isAr
+                  ? `الترتيب الأصلي: ${file.pageCount} صفحة`
+                  : `Original order: ${file.pageCount} page(s)`
             }
             pageOrder={previewTab === 'new' ? pageOrder : undefined}
-            getPageLabel={(origPage) => `Orig p.${origPage}`}
+            onReorderSequence={previewTab === 'new' ? reorderPageByIndex : undefined}
+            getPageLabel={(origPage) => (isAr ? `الأصلية ${origPage}` : `Orig p.${origPage}`)}
             headerActions={
               <div
                 role="group"
-                aria-label="Page sequence preview"
+                aria-label={isAr ? 'معاينة تسلسل الصفحات' : 'Page sequence preview'}
                 className="inline-flex items-center p-0.5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-lg text-[11px] font-medium"
               >
                 <button
@@ -289,7 +320,7 @@ export const ReorderPagesTool: React.FC = () => {
                       : 'text-[#64748B] hover:text-[#102A56]'
                   }`}
                 >
-                  New Order ({pageOrder.length})
+                  {isAr ? `الترتيب الجديد (${pageOrder.length})` : `New Order (${pageOrder.length})`}
                 </button>
                 <button
                   type="button"
@@ -300,7 +331,7 @@ export const ReorderPagesTool: React.FC = () => {
                       : 'text-[#64748B] hover:text-[#102A56]'
                   }`}
                 >
-                  Before ({file.pageCount})
+                  {isAr ? `قبل (${file.pageCount})` : `Before (${file.pageCount})`}
                 </button>
               </div>
             }
@@ -313,29 +344,41 @@ export const ReorderPagesTool: React.FC = () => {
                           type="button"
                           disabled={seqIdx === 0}
                           onClick={() => movePage(seqIdx, -1)}
-                          aria-label={`Move original page ${origPage} earlier`}
-                          title="Move earlier"
+                          aria-label={
+                            isAr
+                              ? `نقل الصفحة الأصلية ${origPage} إلى الترتيب السابق`
+                              : `Move original page ${origPage} earlier`
+                          }
+                          title={isAr ? 'تقديم' : 'Move earlier'}
                           className="p-1 text-[#64748B] hover:text-[#2563EB] hover:bg-[#F4F7FB] rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                         >
-                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                         </button>
                         <button
                           type="button"
                           disabled={seqIdx === totalInSeq - 1}
                           onClick={() => movePage(seqIdx, 1)}
-                          aria-label={`Move original page ${origPage} later`}
-                          title="Move later"
+                          aria-label={
+                            isAr
+                              ? `نقل الصفحة الأصلية ${origPage} إلى الترتيب التالي`
+                              : `Move original page ${origPage} later`
+                          }
+                          title={isAr ? 'تأخير' : 'Move later'}
                           className="p-1 text-[#64748B] hover:text-[#2563EB] hover:bg-[#F4F7FB] rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                         >
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                         </button>
                       </div>
                       <button
                         type="button"
                         disabled={totalInSeq <= 1}
                         onClick={() => handleRemovePage(seqIdx)}
-                        aria-label={`Remove original page ${origPage} from sequence`}
-                        title="Remove page"
+                        aria-label={
+                          isAr
+                            ? `إزالة الصفحة الأصلية ${origPage} من التسلسل`
+                            : `Remove original page ${origPage} from sequence`
+                        }
+                        title={isAr ? 'إزالة الصفحة' : 'Remove page'}
                         className="p-1 text-[#64748B] hover:text-red-600 hover:bg-red-50 rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

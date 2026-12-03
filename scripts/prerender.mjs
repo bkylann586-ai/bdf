@@ -1,3 +1,4 @@
+process.env.NODE_ENV = 'production';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -45,60 +46,28 @@ function resolveProductionBaseUrl() {
 }
 
 function resolveAdSenseIds() {
-  const rawPub = cleanEnvValue(process.env.VITE_ADSENSE_PUBLISHER_ID);
+  const rawPub = cleanEnvValue(process.env.VITE_ADSENSE_PUBLISHER_ID) || 'ca-pub-1175958520157388';
   const match = rawPub.match(/^(?:ca-)?(pub-\d{16})$/i);
   if (!match) return { enabled: false, clientId: null, publisherId: null };
   const publisherId = match[1].toLowerCase();
+  const rawEnabled = cleanEnvValue(process.env.VITE_ADSENSE_ENABLED);
   return {
-    enabled: process.env.VITE_ADSENSE_ENABLED === 'true',
+    enabled: rawEnabled ? rawEnabled === 'true' : true,
     clientId: `ca-${publisherId}`,
     publisherId,
   };
 }
 
-function resolveCmpScriptUrl(adsense) {
-  const explicit = cleanEnvValue(process.env.VITE_CMP_SCRIPT_URL);
-  if (explicit) {
-    try {
-      const parsed = new URL(explicit);
-      if (parsed.protocol === 'https:') return parsed.toString();
-    } catch {
-      return null;
-    }
-  }
-  const provider = cleanEnvValue(process.env.VITE_CMP_PROVIDER).toLowerCase();
-  if (provider === 'funding-choices' && adsense.clientId && adsense.enabled) {
-    return `https://fundingchoicesmessages.google.com/i/${adsense.clientId}?ers=1`;
-  }
-  return null;
-}
-
-const EEA_UK_CH_REGIONS = [
-  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
-  'DE', 'GR', 'HU', 'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU',
-  'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
-  'GB', 'CH',
-];
-
 function buildConsentHeadScript() {
-  const regionsJson = JSON.stringify(EEA_UK_CH_REGIONS);
-  const inlineJs = `(function(){window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}if(typeof window.gtag!=='function'){window.gtag=gtag;}if(!window.__pdfquickConsentDefaultSet){window.__pdfquickConsentDefaultSet=true;window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500,region:${regionsJson}});try{var raw=localStorage.getItem('pdfquick_consent_v1');if(raw){var p=JSON.parse(raw);if(p&&p.updatedAt&&(p.ad_storage==='granted'||p.ad_storage==='denied')){window.gtag('consent','update',{ad_storage:p.ad_storage,ad_user_data:p.ad_user_data||'denied',ad_personalization:p.ad_personalization||'denied',analytics_storage:p.analytics_storage||'denied'});}}}catch(e){}}})();`;
+  const inlineJs = `(function(){window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}if(typeof window.gtag!=='function'){window.gtag=gtag;}if(!window.__pdfquickConsentDefaultSet){window.__pdfquickConsentDefaultSet=true;window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{var raw=localStorage.getItem('pdfquick_consent_v1');if(raw){var p=JSON.parse(raw);if(p&&p.updatedAt&&(p.ad_storage==='granted'||p.ad_storage==='denied')){window.gtag('consent','update',{ad_storage:p.ad_storage,ad_user_data:p.ad_user_data||'denied',ad_personalization:p.ad_personalization||'denied',analytics_storage:p.analytics_storage||'denied'});}}}catch(e){}}})();`;
   return `<script id="pdfquick-consent-default">${inlineJs}</script>`;
 }
 
-function buildFundingChoicesPresentScript() {
-  return `<script id="pdfquick-googlefc-present">(function(){function signalGooglefcPresent(){if(!window.frames['googlefcPresent']){if(document.body){var iframe=document.createElement('iframe');iframe.style.cssText='width:0;height:0;border:none;z-index:-1000;left:-1000px;top:-1000px;display:none;';iframe.name='googlefcPresent';document.body.appendChild(iframe);}else{setTimeout(signalGooglefcPresent,0);}}}signalGooglefcPresent();})();</script>`;
-}
-
 /**
- * Safely merge new authorized seller entries into existing ads.txt content
- * without deleting Monetag or other ad network records and without duplicating lines.
+ * Safely merge Google AdSense authorized seller record into ads.txt without duplicating lines.
  */
-function mergeAdsTxtContent(existingContent, googlePublisherId, extraPartnerLines = []) {
-  const rawLines = [
-    ...String(existingContent || '').split(/\r?\n/),
-    ...extraPartnerLines,
-  ];
+function mergeAdsTxtContent(existingContent, googlePublisherId) {
+  const rawLines = String(existingContent || '').split(/\r?\n/);
   const outputLines = [];
   const seenRecords = new Set();
   const seenDirectives = new Set();
@@ -155,15 +124,6 @@ function mergeAdsTxtContent(existingContent, googlePublisherId, extraPartnerLine
     outputLines.pop();
   }
   return outputLines.join('\n') + '\n';
-}
-
-function resolveMonetagExtraAdsTxtLines() {
-  const raw = cleanEnvValue(process.env.VITE_MONETAG_ADS_TXT);
-  if (!raw) return [];
-  return raw
-    .split(/\r?\n|;/)
-    .map((line) => line.trim())
-    .filter(Boolean);
 }
 
 function escapeHtmlText(str) {
@@ -224,15 +184,21 @@ function ssrBrowserLibStubPlugin() {
   };
 }
 
-function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options) {
-  const { baseUrl, adsense, cmpScriptUrl, monetagVerificationToken } = options;
+function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
   const canonical = head.canonicalHref;
-  const ogImageUrl = `${baseUrl}/og-image.png`;
+  const isArabic = head.locale === 'ar' || routePath === '/ar' || routePath.startsWith('/ar/');
+  const ogImageUrl = `${head.canonicalHref ? new URL(head.canonicalHref).origin : DEFAULT_PRODUCTION_URL}/og-image.png`;
   const escapedTitle = escapeHtmlText(head.title);
   const escapedTitleAttr = escapeHtmlAttr(head.title);
   const escapedDescAttr = escapeHtmlAttr(head.description);
 
   let html = templateHtml;
+
+  // Set <html lang="ar" dir="rtl"> for Arabic routes, <html lang="en" dir="ltr"> for English routes
+  html = html.replace(
+    /<html[^>]*>/i,
+    () => (isArabic ? '<html lang="ar" dir="rtl">' : '<html lang="en" dir="ltr">')
+  );
 
   // Replace <title>
   html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapedTitle}</title>`);
@@ -261,12 +227,13 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
     html = html.replace(/<link\s+rel="canonical"[^>]*\/?>\s*/gi, '');
   }
 
-  // Replace existing hreflang tags cleanly (ONLY valid en + x-default)
+  // Replace existing hreflang tags cleanly (en, ar, and x-default)
   html = html.replace(/<link[^>]*rel="alternate"[^>]*hreflang="[^"]*"[^>]*\/?>\s*/gi, '');
-  if (canonical && !head.noindex) {
+  if (canonical && !head.noindex && head.enHref && head.arHref) {
     const hreflangTags = [
-      `<link id="pdfquick-hreflang-en" rel="alternate" hreflang="en" href="${escapeHtmlAttr(canonical)}" />`,
-      `<link id="pdfquick-hreflang-x-default" rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(canonical)}" />`,
+      `<link id="pdfquick-hreflang-en" rel="alternate" hreflang="en" href="${escapeHtmlAttr(head.enHref)}" />`,
+      `<link id="pdfquick-hreflang-ar" rel="alternate" hreflang="ar" href="${escapeHtmlAttr(head.arHref)}" />`,
+      `<link id="pdfquick-hreflang-x-default" rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(head.enHref)}" />`,
     ].join('\n    ');
     html = html.replace(
       /(<link\s+rel="canonical"[^>]*\/?>)/i,
@@ -274,7 +241,11 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
     );
   }
 
-  // Replace OpenGraph & Twitter Card tags (including 1200x630 social image bound to baseUrl)
+  // Replace OpenGraph & Twitter Card tags (including 1200x630 social image & og:locale)
+  html = html.replace(
+    /<meta\s+property="og:locale"[^>]*\/?>/i,
+    () => `<meta property="og:locale" content="${isArabic ? 'ar_SA' : 'en_US'}" />`
+  );
   html = html.replace(
     /<meta\s+property="og:title"[^>]*\/?>/i,
     () => `<meta property="og:title" content="${escapedTitleAttr}" />`
@@ -309,12 +280,13 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
     () => `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
   );
 
-  // Inject Consent Mode v2 default at the top of <head> BEFORE any CMP/AdSense script
-  // (in-memory dataLayer push only; zero network calls, zero cookies, zero ads)
-  html = html.replace(
-    /<meta\s+charset="UTF-8"\s*\/?>/i,
-    (match) => `${match}\n    ${buildConsentHeadScript()}`
-  );
+  // Inject Consent Mode v2 default once cleanly before </head> if not already present in template
+  if (!html.includes('id="pdfquick-consent-default"')) {
+    html = html.replace(
+      /<meta\s+charset="UTF-8"\s*\/?>/i,
+      (match) => `${match}\n    ${buildConsentHeadScript()}`
+    );
+  }
 
   const headInjections = [];
 
@@ -328,31 +300,6 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, options)
     const toolAttr = routePath === '/' ? 'home' : routePath.replace(/^\//, '');
     headInjections.push(
       `<script id="pdfquick-faq-jsonld" type="application/ld+json" data-tool="${escapeHtmlAttr(toolAttr)}">${safeJsonLd(head.faqSchema)}</script>`
-    );
-  }
-
-  // Only inject external CMP / extra AdSense tags when explicitly enabled & configured by the site owner
-  if (cmpScriptUrl) {
-    headInjections.push(`<script async src="${escapeHtmlAttr(cmpScriptUrl)}"></script>`);
-    if (cmpScriptUrl.includes('fundingchoicesmessages.google.com')) {
-      headInjections.push(buildFundingChoicesPresentScript());
-    }
-  }
-  if (adsense.enabled && adsense.clientId) {
-    if (!html.includes('name="google-adsense-account"')) {
-      headInjections.push(
-        `<meta name="google-adsense-account" content="${escapeHtmlAttr(adsense.clientId)}" />`
-      );
-    }
-    if (!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) {
-      headInjections.push(
-        `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsense.clientId)}" crossorigin="anonymous"></script>`
-      );
-    }
-  }
-  if (monetagVerificationToken) {
-    headInjections.push(
-      `<meta name="monetag" content="${escapeHtmlAttr(monetagVerificationToken)}" />`
     );
   }
 
@@ -407,7 +354,7 @@ async function emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense
   const updatedSitemap = sitemapTemplateXml.replaceAll(DEFAULT_PRODUCTION_URL, baseUrl);
   await fs.writeFile(path.join(DIST_DIR, 'sitemap.xml'), updatedSitemap, 'utf8');
 
-  // 3. Safely merge public/ads.txt with optional Monetag & Google publisher records without deleting or duplicating lines
+  // 3. Emit Google AdSense-only ads.txt without duplicating lines
   const publicAdsPath = path.join(ROOT_DIR, 'public', 'ads.txt');
   let existingAdsTxt = '';
   try {
@@ -415,16 +362,13 @@ async function emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense
   } catch {
     existingAdsTxt = '';
   }
-  const monetagLines = resolveMonetagExtraAdsTxtLines();
-  const mergedAdsTxt = mergeAdsTxtContent(existingAdsTxt, adsense.publisherId, monetagLines);
+  const mergedAdsTxt = mergeAdsTxtContent(existingAdsTxt, adsense.publisherId);
   await fs.writeFile(path.join(DIST_DIR, 'ads.txt'), mergedAdsTxt, 'utf8');
 }
 
 async function run() {
   const baseUrl = resolveProductionBaseUrl();
   const adsense = resolveAdSenseIds();
-  const cmpScriptUrl = resolveCmpScriptUrl(adsense);
-  const monetagVerificationToken = cleanEnvValue(process.env.VITE_MONETAG_VERIFICATION_TOKEN);
 
   const templatePath = path.join(DIST_DIR, 'index.html');
   const templateHtml = await fs.readFile(templatePath, 'utf8');
@@ -489,12 +433,7 @@ async function run() {
       seenTitles.set(head.title, routePath);
       seenDescs.set(head.description, routePath);
 
-      const finalHtml = buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, {
-        baseUrl,
-        adsense,
-        cmpScriptUrl,
-        monetagVerificationToken,
-      });
+      const finalHtml = buildRouteHtmlDocument(templateHtml, routePath, appHtml, head);
 
       const outFile =
         routePath === '/'
@@ -535,7 +474,6 @@ async function run() {
       globIgnores: [
         'tesseract/**',
         'fonts/**',
-        'monetag/**',
         '404.html',
         'og-image.png',
         'google*.html',

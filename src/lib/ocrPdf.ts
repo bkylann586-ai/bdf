@@ -47,20 +47,8 @@ export interface RunPdfOcrExtraOptions {
   customRecognizePage?: CustomOcrPageRecognizer;
 }
 
-export const OCR_LANGUAGE_OPTIONS: {
-  code: OcrLanguageCode;
-  label: string;
-  nativeHint: string;
-}[] = [
-  { code: 'eng', label: 'English', nativeHint: 'eng' },
-  { code: 'ara', label: 'Arabic (العربية)', nativeHint: 'ara' },
-  { code: 'spa', label: 'Spanish (Español)', nativeHint: 'spa' },
-  { code: 'fra', label: 'French (Français)', nativeHint: 'fra' },
-  { code: 'deu', label: 'German (Deutsch)', nativeHint: 'deu' },
-  { code: 'eng+ara', label: 'English + Arabic', nativeHint: 'eng+ara' },
-  { code: 'eng+spa', label: 'English + Spanish', nativeHint: 'eng+spa' },
-  { code: 'eng+fra', label: 'English + French', nativeHint: 'eng+fra' },
-];
+import { OCR_LANGUAGE_OPTIONS } from './ocrLanguages';
+export { OCR_LANGUAGE_OPTIONS };
 
 const MIN_EMBEDDED_TEXT_CHARS = 20;
 const MAX_OCR_CANVAS_PIXELS = 10_000_000; // ~10 MP safety ceiling per page

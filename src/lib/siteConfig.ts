@@ -34,18 +34,6 @@ export interface SiteCmpConfig {
   isConfigured: boolean;
 }
 
-export interface SiteMonetagConfig {
-  enabled: boolean;
-  domain: string;
-  zoneId: number;
-  scriptUrl: string | null;
-  swPath: string;
-  swScope: string;
-  verificationToken: string | null;
-  requireConsent: boolean;
-  isConfigured: boolean;
-}
-
 export interface SiteConfig {
   brandName: string;
   defaultProductionUrl: string;
@@ -54,7 +42,6 @@ export interface SiteConfig {
   operator: SiteOperatorConfig;
   adsense: SiteAdSenseConfig;
   cmp: SiteCmpConfig;
-  monetag: SiteMonetagConfig;
 }
 
 function readEnv(key: string): string | undefined {
@@ -178,15 +165,15 @@ export function getSiteConfig(): SiteConfig {
   const dmcaEmail = cleanEmail(readEnv('VITE_DMCA_EMAIL')) || supportEmail;
   const address = cleanText(readEnv('VITE_OPERATOR_ADDRESS'));
   const jurisdiction = cleanText(readEnv('VITE_OPERATOR_JURISDICTION'));
-  const effectiveDate = cleanText(readEnv('VITE_EFFECTIVE_DATE')) || 'November 2026';
+  const effectiveDate = cleanText(readEnv('VITE_EFFECTIVE_DATE')) || 'December 2026';
 
-  const adsEnabledFlag = readEnv('VITE_ADSENSE_ENABLED') === 'true';
-  const { clientId, publisherId } = normalizeAdSensePublisherIds(
-    readEnv('VITE_ADSENSE_PUBLISHER_ID')
-  );
+  const rawAdsEnabled = cleanText(readEnv('VITE_ADSENSE_ENABLED'));
+  const adsEnabledFlag = rawAdsEnabled ? rawAdsEnabled === 'true' : true;
+  const rawPubId = cleanText(readEnv('VITE_ADSENSE_PUBLISHER_ID')) || 'ca-pub-1175958520157388';
+  const { clientId, publisherId } = normalizeAdSensePublisherIds(rawPubId);
   const adsenseConfigured = Boolean(adsEnabledFlag && clientId && publisherId);
 
-  const rawCmpProvider = (cleanText(readEnv('VITE_CMP_PROVIDER')) || 'none').toLowerCase();
+  const rawCmpProvider = (cleanText(readEnv('VITE_CMP_PROVIDER')) || 'funding-choices').toLowerCase();
   const cmpProvider: CmpProviderId =
     rawCmpProvider === 'funding-choices'
       ? 'funding-choices'
@@ -197,59 +184,6 @@ export function getSiteConfig(): SiteConfig {
     readEnv('VITE_CMP_SCRIPT_URL'),
     cmpProvider,
     clientId
-  );
-
-  const rawMonetagEnabled = cleanText(readEnv('VITE_MONETAG_ENABLED'));
-  const monetagEnabled = rawMonetagEnabled ? rawMonetagEnabled === 'true' : true;
-
-  let monetagScriptUrl = 'https://quge5.com/88/tag.min.js';
-  const rawMonetagScriptUrl = cleanText(readEnv('VITE_MONETAG_SCRIPT_URL'));
-  if (rawMonetagScriptUrl) {
-    try {
-      const parsed = new URL(rawMonetagScriptUrl);
-      if (parsed.protocol === 'https:') {
-        monetagScriptUrl = parsed.toString();
-      }
-    } catch {
-      monetagScriptUrl = 'https://quge5.com/88/tag.min.js';
-    }
-  }
-
-  let derivedHost = 'quge5.com';
-  try {
-    derivedHost = new URL(monetagScriptUrl).hostname.toLowerCase();
-  } catch {
-    derivedHost = 'quge5.com';
-  }
-
-  const rawMonetagDomain = cleanText(readEnv('VITE_MONETAG_DOMAIN')) || derivedHost;
-  const monetagDomain = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(rawMonetagDomain)
-    ? rawMonetagDomain.toLowerCase()
-    : derivedHost;
-  const parsedZoneId = Number.parseInt(
-    cleanText(readEnv('VITE_MONETAG_ZONE_ID')) || '316384',
-    10
-  );
-  const monetagZoneId =
-    Number.isFinite(parsedZoneId) && parsedZoneId > 0 ? parsedZoneId : 316384;
-
-  const rawSwScope = cleanText(readEnv('VITE_MONETAG_SW_SCOPE')) || '/monetag/';
-  const monetagSwScope =
-    rawSwScope.startsWith('/') && rawSwScope !== '/'
-      ? rawSwScope.endsWith('/')
-        ? rawSwScope
-        : `${rawSwScope}/`
-      : '/monetag/';
-  const rawSwPath = cleanText(readEnv('VITE_MONETAG_SW_PATH')) || '/monetag/sw.js';
-  const monetagSwPath =
-    rawSwPath.startsWith(monetagSwScope) && rawSwPath !== '/sw.js'
-      ? rawSwPath
-      : `${monetagSwScope}sw.js`;
-
-  const monetagVerificationToken = cleanText(readEnv('VITE_MONETAG_VERIFICATION_TOKEN'));
-  const monetagRequireConsent = readEnv('VITE_MONETAG_REQUIRE_CONSENT') === 'true';
-  const monetagConfigured = Boolean(
-    monetagEnabled && monetagDomain && monetagZoneId > 0 && (monetagScriptUrl || monetagSwPath)
   );
 
   return {
@@ -277,17 +211,6 @@ export function getSiteConfig(): SiteConfig {
       provider: cmpProvider,
       scriptUrl: cmpScriptUrl,
       isConfigured: Boolean(cmpScriptUrl),
-    },
-    monetag: {
-      enabled: monetagEnabled,
-      domain: monetagDomain,
-      zoneId: monetagZoneId,
-      scriptUrl: monetagScriptUrl,
-      swPath: monetagSwPath,
-      swScope: monetagSwScope,
-      verificationToken: monetagVerificationToken,
-      requireConsent: monetagRequireConsent,
-      isConfigured: monetagConfigured,
     },
   };
 }

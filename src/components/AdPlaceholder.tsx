@@ -1,10 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { getSiteConfig } from '../lib/siteConfig';
+import { usePathname } from '../lib/router';
+import { getSavedConsentState, type ConsentState } from '../lib/consent';
+import { hasResolvedAdConsent, isToolWorkspaceRoute } from '../lib/ads/adsense';
 
 export type AdPlacement =
-  | 'home-top'
   | 'home-between-groups'
-  | 'tool-below-workspace'
   | 'pre-footer'
   | 'inline';
 
@@ -27,23 +28,46 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
   adSlot,
   placement = 'inline',
 }) => {
+  const pathname = usePathname();
   const { adsense } = getSiteConfig();
   const pushedRef = useRef(false);
+  const [consented, setConsented] = useState(false);
+
+  const inToolWorkspace = isToolWorkspaceRoute(pathname);
 
   useEffect(() => {
-    if (!adsense.isConfigured || !adsense.clientId || !adSlot || pushedRef.current) {
+    setConsented(hasResolvedAdConsent(getSavedConsentState()));
+    const handleConsentUpdate = (ev: Event) => {
+      const detail = (ev as CustomEvent<ConsentState>).detail || getSavedConsentState();
+      setConsented(hasResolvedAdConsent(detail));
+    };
+    window.addEventListener('pdfquick:consent-updated', handleConsentUpdate);
+    return () => {
+      window.removeEventListener('pdfquick:consent-updated', handleConsentUpdate);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      inToolWorkspace ||
+      !consented ||
+      !adsense.isConfigured ||
+      !adsense.clientId ||
+      !adSlot ||
+      pushedRef.current
+    ) {
       return;
     }
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
       pushedRef.current = true;
     } catch {
-      // Ignore AdSense initialization errors if blocked or deferred by CMP
+      // Ignore AdSense initialization errors if blocked or deferred
     }
-  }, [adsense.isConfigured, adsense.clientId, adSlot]);
+  }, [inToolWorkspace, consented, adsense.isConfigured, adsense.clientId, adSlot]);
 
-  // Do not render empty placeholder boxes before AdSense is approved and enabled by the owner
-  if (!adsense.isConfigured || !adsense.clientId) {
+  // Never render ad containers inside tool workspaces, before consent, or without explicit slot ID
+  if (inToolWorkspace || !consented || !adsense.isConfigured || !adsense.clientId || !adSlot) {
     return null;
   }
 
@@ -58,15 +82,13 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
       <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-2">
         Advertisement
       </span>
-      {adSlot ? (
-        <ins
-          className="adsbygoogle block w-full"
-          data-ad-client={adsense.clientId}
-          data-ad-slot={adSlot}
-          data-ad-format={format === 'horizontal' ? 'horizontal' : 'rectangle'}
-          data-full-width-responsive="true"
-        />
-      ) : null}
+      <ins
+        className="adsbygoogle block w-full"
+        data-ad-client={adsense.clientId}
+        data-ad-slot={adSlot}
+        data-ad-format={format === 'horizontal' ? 'horizontal' : 'rectangle'}
+        data-full-width-responsive="true"
+      />
     </aside>
   );
 };

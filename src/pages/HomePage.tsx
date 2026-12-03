@@ -19,7 +19,8 @@ import {
   Image as ImageIcon,
 } from 'lucide-react';
 import { TOOLS, searchTools } from '../lib/toolsCatalog';
-import { BANKING_SERVICES, US_BANK_GUIDES, searchBankingServices } from '../lib/bankingCatalog';
+import { US_BANK_GUIDES, searchBankingServices } from '../lib/bankingCatalog';
+import { SITE_COUNTS } from '../lib/siteCounts';
 import { ToolCategory, ToolMeta } from '../types';
 import { AdPlaceholder } from '../components/AdPlaceholder';
 import {
@@ -32,6 +33,7 @@ import { navigate } from '../lib/router';
 import { useGlobalDrop } from '../lib/globalDrop';
 import { extractNativeFiles, hasNativeFilesInDragEvent } from '../lib/dragDropUtils';
 import { formatBytes } from '../lib/fileHelpers';
+import { getDeviceAwareBrowserLimit } from '../lib/fileValidation';
 import {
   HeroPdfIllustration,
   Upload3DIllustration,
@@ -45,46 +47,50 @@ import {
   ToolAccentTone,
 } from '../components/illustrations/PdfIllustrations';
 import { useTranslation, getLocalizedToolMeta } from '../lib/i18n';
-import { FaqSchemaItem, mergePrivacySafetyFaqs } from '../lib/faqSchema';
 import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions';
-
-const HOME_FAQS: FaqSchemaItem[] = mergePrivacySafetyFaqs(
-  [
-    {
-      question: 'Are my PDFs and bank statements uploaded to PDFQuick servers?',
-      answer:
-        'No. All PDFQuick tools run 100% locally inside your web browser using JavaScript, pdf-lib, PDF.js, and HTML5 Canvas. Your documents, financial statements, and images never leave your device or get transmitted to remote servers.',
-    },
-    {
-      question: 'Are all 15 PDFQuick tools free to use without registration?',
-      answer:
-        'Yes. All 15 specialized browser tools—13 Core PDF Tools and 2 Financial PDF Workflows (Form Filler and Privacy Redaction)—are free to use with no account registration, no email sign-up, and no forced PDFQuick watermarks added to your downloaded files.',
-    },
-    {
-      question: 'Which PDF operations can I perform with PDFQuick?',
-      answer:
-        'You can merge PDFs, split page ranges, compress PDF size, convert JPG/PNG/WebP images to PDF, export PDF pages to PNG or JPEG images, rotate pages, delete or reorder pages, add page numbers, apply text watermarks, run in-browser OCR to build searchable PDFs, edit PDF metadata, and unlock password-protected PDFs.',
-    },
-    {
-      question: 'Can I edit PDF metadata or run OCR on scanned PDFs offline?',
-      answer:
-        'Yes. Once loaded, PDFQuick supports Progressive Web App (PWA) offline caching so core tools work without an active internet connection. Edit PDF Metadata runs purely locally, and OCR PDF uses a lazy-loaded Tesseract.js WebAssembly worker with language dictionaries cached locally in your browser.',
-    },
-    {
-      question: 'Does PDFQuick support US Letter, ISO A4, and Arabic or multilingual documents?',
-      answer:
-        'Yes. PDFQuick supports US Letter, Legal, and ISO A4 paper sizes, offers an interface in English, Spanish, French, and Arabic, and embeds Noto Sans and Noto Sans Arabic fonts for accurate bilingual and right-to-left PDF text output.',
-    },
-    {
-      question: 'What are the file size limits and can PDFQuick process encrypted PDFs?',
-      answer:
-        'To protect browser tab memory, PDFQuick enforces a 250 MB safety limit per file and per multi-file queue. For password-protected or encrypted PDFs, use our Unlock PDF tool locally with your valid password before running other PDFQuick operations.',
-    },
-  ],
-  { scope: 'home' }
-);
-
-const MAX_BYTES = 250 * 1024 * 1024;
+import { FaqSchemaItem } from '../lib/faqSchema';
+const HOME_FAQS: FaqSchemaItem[] = [
+  {
+    question: 'Are my PDFs and bank statements uploaded to PDFQuick servers?',
+    answer:
+      'No. All PDFQuick tools run locally inside your browser using JavaScript, pdf-lib, PDF.js, and WebAssembly workers. Your PDFs, bank statements, and images never leave your device.',
+  },
+  {
+    question: 'Is PDFQuick free without registration or watermarks?',
+    answer:
+      `Yes. All ${SITE_COUNTS.totalTools} tools (${SITE_COUNTS.coreTools} core tools and ${SITE_COUNTS.financialWorkflows} financial workflows) are free to use with no account registration, no email sign-up, and no promotional watermarks added to your downloaded files.`,
+  },
+  {
+    question: 'Which PDF operations can I perform with PDFQuick?',
+    answer:
+      'You can merge, split, compress, rotate, delete, and reorder pages, add page numbers and watermarks, redact sensitive areas, edit metadata, run OCR, unlock PDFs, fill financial worksheets, and convert between images and PDF.',
+  },
+  {
+    question: 'Can I edit PDF metadata or run OCR on scanned PDFs offline?',
+    answer:
+      "Yes. Once visited, PDFQuick caches core tools—including Edit PDF Metadata, Unlock PDF, and OCR PDF with English and Arabic language data—so they keep working offline in your browser.",
+  },
+  {
+    question: 'Does PDFQuick support US Letter, ISO A4, and Arabic documents?',
+    answer:
+      'Yes. Tools support US Letter, Legal, ISO A4, and custom image dimensions, with a full Arabic (RTL) interface and embedded Noto Sans Arabic fonts for readable multilingual PDFs.',
+  },
+  {
+    question: 'What are the file size limits and can PDFQuick process encrypted PDFs?',
+    answer:
+      'File limits scale safely to your device memory (conservative caps on mobile browsers to prevent crashes). Password-protected PDFs are blocked in standard tools until unlocked locally via Unlock PDF using your valid password.',
+  },
+  {
+    question: 'Does PDFQuick keep a copy of my PDF files or data after I close the tab?',
+    answer:
+      'No. Files stay strictly in temporary browser memory during processing—never sent to servers or stored in localStorage—and clear immediately when you reset or close the tab.',
+  },
+  {
+    question: 'Can PDFQuick damage or overwrite my original PDF file?',
+    answer:
+      'No. Your source file is read in read-only browser memory and never overwritten on your device. Saving always downloads a separate new copy.',
+  },
+];
 
 function isPdfFile(file: File): boolean {
   return file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
@@ -112,20 +118,21 @@ const TONE_STYLES: Record<
   },
   emerald: {
     borderHover: 'hover:border-[#10B981]',
-    linkText: 'text-[#059669]',
+    linkText: 'text-[#047857]',
     topStripe: 'bg-[#10B981]',
-    categoryText: 'text-[#059669]',
+    categoryText: 'text-[#047857]',
   },
   amber: {
     borderHover: 'hover:border-[#F59E0B]',
-    linkText: 'text-[#D97706]',
+    linkText: 'text-[#B45309]',
     topStripe: 'bg-[#F59E0B]',
-    categoryText: 'text-[#D97706]',
+    categoryText: 'text-[#B45309]',
   },
 };
 
 export const HomePage: React.FC = () => {
   const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { setPendingDropFiles, clearPendingDropFiles } = useGlobalDrop();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -143,9 +150,14 @@ export const HomePage: React.FC = () => {
       setQuickDropError(t('dropzone.invalidType'));
       return;
     }
+    const limit = getDeviceAwareBrowserLimit();
     const totalSize = valid.reduce((acc, f) => acc + f.size, 0);
-    if (totalSize > MAX_BYTES || valid.some((f) => f.size > MAX_BYTES)) {
-      setQuickDropError(t('dropzone.sizeLimit'));
+    if (totalSize > limit.hardLimitBytes || valid.some((f) => f.size > limit.hardLimitBytes)) {
+      setQuickDropError(
+        isAr
+          ? `يتجاوز الحجم حد ذاكرة هذا الجهاز (${limit.hardLimitMb} MB).`
+          : `File selection exceeds this device's ${limit.hardLimitMb} MB browser memory limit.`
+      );
       return;
     }
     setQueuedFiles(valid);
@@ -239,8 +251,8 @@ export const HomePage: React.FC = () => {
         ? searchBankingServices(searchQuery)
         : [];
 
-  const categoryTabs: { id: ToolCategory | 'all' | 'banking'; label: string; count: number }[] = [
-    { id: 'all', label: t('tools.cat.core'), count: TOOLS.length },
+  const categoryTabs: { id: ToolCategory | 'all' | 'banking'; label: string; count?: number }[] = [
+    { id: 'all', label: t('tools.cat.core'), count: SITE_COUNTS.coreTools },
     {
       id: 'organize',
       label: t('tools.cat.organize'),
@@ -261,10 +273,10 @@ export const HomePage: React.FC = () => {
       label: t('tools.cat.convert'),
       count: TOOLS.filter((i) => i.category === 'convert').length,
     },
-    { id: 'banking', label: t('tools.cat.banking'), count: BANKING_SERVICES.length },
+    { id: 'banking', label: t('tools.cat.bankingTab') },
   ];
 
-  const displayFaqs =
+  const displayFaqs: FaqSchemaItem[] =
     language === 'en'
       ? HOME_FAQS
       : [
@@ -274,10 +286,12 @@ export const HomePage: React.FC = () => {
           { question: t('home.faq4Q'), answer: t('home.faq4A') },
           { question: t('home.faq5Q'), answer: t('home.faq5A') },
           { question: t('home.faq6Q'), answer: t('home.faq6A') },
+          { question: t('home.faq7Q'), answer: t('home.faq7A') },
+          { question: t('home.faq8Q'), answer: t('home.faq8A') },
         ];
 
   const baseUrl = getProductionBaseUrl();
-  const homeUrl = `${baseUrl}/`;
+  const homeUrl = isAr ? `${baseUrl}/ar` : `${baseUrl}/`;
 
   const schema = {
     '@context': 'https://schema.org',
@@ -289,7 +303,7 @@ export const HomePage: React.FC = () => {
         name: 'PDFQuick',
         url: homeUrl,
         publisher: { '@id': `${baseUrl}/#organization` },
-        inLanguage: ['en-US', 'en-GB', 'en-CA', 'en-AU', 'ar', 'es', 'fr'],
+        inLanguage: isAr ? ['ar'] : ['en-US', 'en-GB', 'en-CA', 'en-AU', 'ar', 'es', 'fr'],
       },
       {
         '@type': 'WebApplication',
@@ -297,8 +311,9 @@ export const HomePage: React.FC = () => {
         name: 'PDFQuick',
         url: homeUrl,
         publisher: { '@id': `${baseUrl}/#organization` },
-        description:
-          'Free browser PDF tools for US, UK, Canada, and Australia users. Merge, split, compress, OCR scanned PDFs, redact sensitive information, edit metadata, unlock, rotate, number pages, watermark, and convert PDFs locally.',
+        description: isAr
+          ? 'أدوات PDF مجانية تعمل داخل متصفحك بالكامل دون رفع الملفات: دمج وتقسيم وضغط وOCR العربية والإنجليزية وحجب البيانات وتعديل البيانات الوصفية وفتح القفل.'
+          : 'Free browser PDF tools for US, UK, Canada, and Australia users. Merge, split, compress, OCR scanned PDFs, redact sensitive information, edit metadata, unlock, rotate, number pages, watermark, and convert PDFs locally.',
         applicationCategory: 'UtilityApplication',
         operatingSystem: 'All web browsers',
         offers: {
@@ -315,17 +330,20 @@ export const HomePage: React.FC = () => {
   return (
     <div className="flex-1 bg-white">
       <SeoMeta
-        title="PDFQuick – Free Private PDF Tools Online (No Uploads)"
-        description="Use 15 free browser PDF tools with zero uploads: Merge, Split, Compress, OCR, Unlock, Convert, and Redact PDFs locally on US Letter & A4 pages."
+        title={
+          isAr
+            ? 'PDFQuick – أدوات PDF مجانية وخاصة أونلاين (بدون رفع للملفات)'
+            : 'PDFQuick – Free Private PDF Tools Online (No Uploads)'
+        }
+        description={
+          isAr
+            ? `استخدم ${SITE_COUNTS.totalTools} أداة PDF مجانية في متصفحك (${SITE_COUNTS.coreTools} أداة أساسية + مسارا عمل ماليان) لدمج وتقسيم وضغط وتحويل وOCR العربية دون رفع أي ملف.`
+            : `Use ${SITE_COUNTS.totalTools} free browser PDF tools (${SITE_COUNTS.coreTools} Core Tools + ${SITE_COUNTS.financialWorkflows} Financial Workflows) with zero uploads on US Letter & A4 pages.`
+        }
         path="/"
         schema={schema}
-        faqs={HOME_FAQS}
+        faqs={displayFaqs}
       />
-
-      {/* Optional Top Advertising Area (Below Header, Before Main Content) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AdPlaceholder placement="home-top" className="my-4" />
-      </div>
 
       {/* Flagship Studio Hero with Interactive Quick-Drop Workspace */}
       <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-pq-hero">
@@ -371,14 +389,18 @@ export const HomePage: React.FC = () => {
 
               {/* Clean unboxed typographic specification bar */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono tabular-nums text-[#64748B] mb-8 lg:mb-0">
-                <span className="font-semibold text-[#0F172A]">15 Tools (13 Core + 2 Financial)</span>
+                <span className="font-semibold text-[#0F172A]">
+                  {isAr
+                    ? `${SITE_COUNTS.totalTools} أداة (${SITE_COUNTS.coreTools} أساسية + ${SITE_COUNTS.financialWorkflows} مالية)`
+                    : `${SITE_COUNTS.totalTools} Tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial)`}
+                </span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span>100% Local RAM</span>
+                <span>{isAr ? 'ذاكرة محلية 100%' : '100% Local RAM'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span>Up to 250 MB</span>
+                <span>{isAr ? 'يعمل دون إنترنت' : 'Offline Ready PWA'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
                 <Link to="/privacy" className="font-sans font-semibold text-[#2563EB] hover:underline">
-                  How We Protect Privacy
+                  {isAr ? 'كيف نحمي خصوصيتك' : 'How We Protect Privacy'}
                 </Link>
               </div>
             </div>
@@ -570,24 +592,28 @@ export const HomePage: React.FC = () => {
         <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 text-start flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="max-w-3xl">
             <h2 className="text-sm sm:text-base font-bold text-[#0F172A] mb-1">
-              What Is PDFQuick &amp; How Does Browser-Only PDF Processing Work?
+              {isAr
+                ? 'ما هو PDFQuick وكيف يعالج ملفات PDF محلياً داخل المتصفح؟'
+                : 'What Is PDFQuick & How Does Browser-Only PDF Processing Work?'}
             </h2>
             <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-              PDFQuick provides 15 free client-side PDF tools (13 Core PDF Tools plus 2 Financial Workflows) that run directly inside your browser using JavaScript, pdf-lib, PDF.js, Tesseract.js WASM, and qpdf WASM—so tax returns, bank statements, and legal filings stay in local device RAM up to 250 MB per file without server uploads.
+              {isAr
+                ? `يوفّر PDFQuick ${SITE_COUNTS.totalTools} أداة PDF مجانية تعمل مباشرة في متصفحك (${SITE_COUNTS.coreTools} أداة أساسية + مسارا عمل ماليان) عبر JavaScript وpdf-lib وPDF.js وTesseract.js WASM وqpdf WASM؛ لتبقى كشوفك البنكية وملفاتك الضريبية والعقود داخل ذاكرة جهازك دون رفع لأي خادم.`
+                : `PDFQuick provides ${SITE_COUNTS.totalTools} free client-side PDF tools (${SITE_COUNTS.coreTools} Core PDF Tools plus ${SITE_COUNTS.financialWorkflows} Financial Workflows) that run directly inside your browser using JavaScript, pdf-lib, PDF.js, Tesseract.js WASM, and qpdf WASM—so tax returns, bank statements, and legal filings stay in local device RAM safely without server uploads.`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold shrink-0">
             <Link to="/compress-pdf" className="text-[#2563EB] hover:underline">
-              Compress PDF →
+              {isAr ? `${t('nav.compress')} ←` : 'Compress PDF →'}
             </Link>
             <Link to="/ocr-pdf" className="text-[#2563EB] hover:underline">
-              OCR PDF →
+              {isAr ? `${t('nav.ocrPdf')} ←` : 'OCR PDF →'}
             </Link>
             <Link to="/unlock-pdf" className="text-[#2563EB] hover:underline">
-              Unlock PDF →
+              {isAr ? `${t('nav.unlockPdf')} ←` : 'Unlock PDF →'}
             </Link>
-            <Link to="/banking/financial-document-privacy" className="text-[#7C3AED] hover:underline">
-              Redact PDF →
+            <Link to="/redact-pdf" className="text-[#7C3AED] hover:underline">
+              {isAr ? `${t('nav.redactPdf')} ←` : 'Redact PDF →'}
             </Link>
           </div>
         </div>
@@ -647,7 +673,7 @@ export const HomePage: React.FC = () => {
                     : 'bg-white text-[#64748B] border-[#E2E8F0] hover:border-[#2563EB] hover:text-[#0F172A]'
                 }`}
               >
-                {cat.label} ({cat.count})
+                {typeof cat.count === 'number' ? `${cat.label} (${cat.count})` : cat.label}
               </button>
             );
           })}
@@ -746,7 +772,7 @@ export const HomePage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <Landmark className="w-4 h-4 text-[#10B981]" />
                     <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
-                      {t('tools.cat.banking')} ({matchedBankingServices.length})
+                      {t('tools.cat.bankingTab')}
                     </h3>
                   </div>
                   <Link
@@ -760,6 +786,7 @@ export const HomePage: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {matchedBankingServices.map((service) => {
                     const isPlanned = service.status === 'planned';
+                    const isGuide = service.linkedToolIds.length > 0;
                     return (
                       <Link
                         key={service.id}
@@ -775,7 +802,9 @@ export const HomePage: React.FC = () => {
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
                                 isPlanned
                                   ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                  : isGuide
+                                    ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                               }`}
                             >
                               {isPlanned ? (
@@ -783,7 +812,11 @@ export const HomePage: React.FC = () => {
                               ) : (
                                 <CheckCircle2 className="w-3 h-3" />
                               )}
-                              {isPlanned ? t('banking.statusPlanned') : t('banking.statusActive')}
+                              {isPlanned
+                                ? t('banking.statusPlanned')
+                                : isGuide
+                                  ? t('banking.guideBadge')
+                                  : t('banking.statusActive')}
                             </span>
                           </div>
                           <p className="text-xs text-[#64748B] leading-relaxed">
@@ -876,7 +909,7 @@ export const HomePage: React.FC = () => {
               </div>
               <Link
                 to="/compress-pdf"
-                className="mt-4 pt-3 border-t border-[#E2E8F0] inline-flex items-center justify-between text-xs font-semibold text-[#059669] hover:underline"
+                className="mt-4 pt-3 border-t border-[#E2E8F0] inline-flex items-center justify-between text-xs font-semibold text-[#047857] hover:underline"
               >
                 <span>{t('nav.compress')}</span>
                 <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
@@ -897,7 +930,7 @@ export const HomePage: React.FC = () => {
               </div>
               <Link
                 to="/images-to-pdf"
-                className="mt-4 pt-3 border-t border-[#E2E8F0] inline-flex items-center justify-between text-xs font-semibold text-[#D97706] hover:underline"
+                className="mt-4 pt-3 border-t border-[#E2E8F0] inline-flex items-center justify-between text-xs font-semibold text-[#B45309] hover:underline"
               >
                 <span>{t('nav.imagesToPdf')}</span>
                 <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
@@ -906,11 +939,6 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
-
-      {/* Ad Placement (Between Tool Groups, Outside Clickable Cards) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <AdPlaceholder placement="home-between-groups" />
-      </div>
 
       {/* Banking & Finance Expansion Showcase */}
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -941,7 +969,7 @@ export const HomePage: React.FC = () => {
                 to="/banking/us-banks"
                 className="inline-flex items-center gap-2 px-4 min-h-[42px] text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 text-white border border-white/15 rounded-xl transition-colors"
               >
-                <span>US Bank Guides</span>
+                <span>{isAr ? 'أدلة البنوك الأمريكية' : 'US Bank Guides'}</span>
               </Link>
             </div>
           </div>
@@ -950,16 +978,26 @@ export const HomePage: React.FC = () => {
             <div className="bg-white/5 border border-white/10 rounded-xl p-5">
               <div className="flex items-center gap-2 text-[#34D399] font-bold mb-2">
                 <CheckCircle2 className="w-4 h-4" />
-                <span>2 Dedicated Financial Workflows + 8 Core Guides</span>
+                <span>
+                  {isAr
+                    ? `مسارا عمل ماليان + ${SITE_COUNTS.bankingGuides} أدلة إرشادية`
+                    : `${SITE_COUNTS.financialWorkflows} Financial Workflows + ${SITE_COUNTS.bankingGuides} Guides`}
+                </span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
-                Merge 60-day mortgage statements, split annual PDFs, compress check scans, remove blank disclosures, number binders, rotate 1099s, and watermark lender copies locally.
+                {isAr
+                  ? 'ادمج كشوف الحسابات الشهرية، قسّم الملفات السنوية، اضغط صور الشيكات، احذف الصفحات الفارغة، ورقّم أو اختم نسخ الجهات التمويلية محلياً.'
+                  : 'Merge 60-day mortgage statements, split annual PDFs, compress check scans, remove blank disclosures, number binders, rotate 1099s, and watermark lender copies locally.'}
               </p>
               <Link
                 to="/banking-finance"
                 className="text-[#38BDF8] hover:text-white font-semibold inline-flex items-center gap-1"
               >
-                <span>Explore all 10 banking guides</span>
+                <span>
+                  {isAr
+                    ? `استعرض مسارَي العمل والأدلة الإرشادية الـ ${SITE_COUNTS.bankingGuides}`
+                    : `Explore ${SITE_COUNTS.financialWorkflows} financial tools & ${SITE_COUNTS.bankingGuides} guides`}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
               </Link>
             </div>
@@ -967,11 +1005,14 @@ export const HomePage: React.FC = () => {
             <div className="bg-white/5 border border-white/10 rounded-xl p-5">
               <div className="flex items-center gap-2 text-[#38BDF8] font-bold mb-2">
                 <Landmark className="w-4 h-4" />
-                <span>5 US Bank Statement Guides</span>
+                <span>
+                  {isAr ? '5 أدلة لكشوف البنوك الأمريكية' : '5 US Bank Statement Guides'}
+                </span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
-                Independent user instructions for PDFs downloaded from{' '}
-                {US_BANK_GUIDES.map((b) => b.bankName).join(', ')}—with zero logins or official affiliation.
+                {isAr
+                  ? `إرشادات مستقلة للملفات المحمّلة من ${US_BANK_GUIDES.map((b) => b.bankName).join(' و')} — دون أي تسجيل دخول أو تبعية رسمية.`
+                  : `Independent user instructions for PDFs downloaded from ${US_BANK_GUIDES.map((b) => b.bankName).join(', ')}—with zero logins or official affiliation.`}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {US_BANK_GUIDES.map((bank) => (
@@ -989,24 +1030,28 @@ export const HomePage: React.FC = () => {
             <div className="bg-white/5 border border-white/10 rounded-xl p-5">
               <div className="flex items-center gap-2 text-[#34D399] font-bold mb-2">
                 <FileSpreadsheet className="w-4 h-4" />
-                <span>Form Filler &amp; True Redaction</span>
+                <span>
+                  {isAr ? 'تعبئة النماذج والحجب الفعلي' : 'Form Filler & True Redaction'}
+                </span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
-                Fill 5 helper financial worksheets into print-ready US Letter/A4 PDFs, or permanently redact sensitive boxes and scrub Metadata/XMP offline.
+                {isAr
+                  ? 'أنشئ 5 نماذج مالية جاهزة للطباعة بمقاس US Letter وA4، أو احجب الحقول الحساسة وامسح البيانات الوصفية وXMP دون إنترنت.'
+                  : 'Fill 5 helper financial worksheets into print-ready US Letter/A4 PDFs, or permanently redact sensitive boxes and scrub Metadata/XMP offline.'}
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
                   to="/banking/financial-pdf-form-filler"
                   className="text-[#38BDF8] hover:text-white font-semibold inline-flex items-center gap-1"
                 >
-                  <span>Form Filler</span>
+                  <span>{isAr ? 'تعبئة النماذج' : 'Form Filler'}</span>
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
                 <Link
                   to="/banking/financial-document-privacy"
                   className="text-[#38BDF8] hover:text-white font-semibold inline-flex items-center gap-1"
                 >
-                  <span>Privacy Redaction</span>
+                  <span>{isAr ? 'حجب البيانات' : 'Privacy Redaction'}</span>
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
               </div>
@@ -1021,7 +1066,7 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-12">
             <div className="lg:col-span-6 text-start">
               <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1.5">
-                Browser-Native Architecture
+                {isAr ? 'بنية أصلية داخل المتصفح' : 'Browser-Native Architecture'}
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mb-3">
                 {t('home.whyTitle')}
@@ -1042,9 +1087,13 @@ export const HomePage: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center mb-4">
                 <HardDrive className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[#0F172A] mb-2">Zero Cloud Uploads</h3>
+              <h3 className="text-base font-bold text-[#0F172A] mb-2">
+                {isAr ? 'دون أي رفع سحابي' : 'Zero Cloud Uploads'}
+              </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                Most web PDF editors upload your sensitive documents to remote third-party cloud servers. PDFQuick processes all files right inside your device browser memory.
+                {isAr
+                  ? 'بينما ترفع أغلب مواقع PDF مستنداتك الحساسة إلى خوادم خارجية، يعالج PDFQuick كل بايت مباشرة في ذاكرة متصفحك.'
+                  : 'Most web PDF editors upload your sensitive documents to remote third-party cloud servers. PDFQuick processes all files right inside your device browser memory.'}
               </p>
             </div>
 
@@ -1053,10 +1102,12 @@ export const HomePage: React.FC = () => {
                 <Zap className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold text-[#0F172A] mb-2">
-                Fast In-Browser Execution
+                {isAr ? 'تنفيذ فوري داخل المتصفح' : 'Fast In-Browser Execution'}
               </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                Skip file upload delays and server queue bottlenecks. With modern JavaScript and HTML5 Canvas execution, operations finish directly on your device without network transit.
+                {isAr
+                  ? 'تجاوز انتظار الرفع وطوابير الخوادم. عبر JavaScript وWebAssembly ولوحة الرسم تنتهي المهام مباشرة على جهازك دون إنترنت.'
+                  : 'Skip file upload delays and server queue bottlenecks. With modern JavaScript and HTML5 Canvas execution, operations finish directly on your device without network transit.'}
               </p>
             </div>
 
@@ -1064,9 +1115,13 @@ export const HomePage: React.FC = () => {
               <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-[#D1FAE5] text-[#10B981] flex items-center justify-center mb-4">
                 <Cpu className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-[#0F172A] mb-2">Honest, Real Results</h3>
+              <h3 className="text-base font-bold text-[#0F172A] mb-2">
+                {isAr ? 'نتائج صادقة وشفافة' : 'Honest, Real Results'}
+              </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                No fake user counts, no marketing hyperbole, and no bogus claims of guaranteed compression. We provide accurate byte breakdowns and transparent limitations.
+                {isAr
+                  ? 'بلا أرقام مستخدمين وهمية ولا وعود مبالغ فيها للضغط؛ نعرض مقارنة البايتات الحقيقية والحدود بكل وضوح.'
+                  : 'No fake user counts, no marketing hyperbole, and no bogus claims of guaranteed compression. We provide accurate byte breakdowns and transparent limitations.'}
               </p>
             </div>
           </div>
@@ -1076,17 +1131,23 @@ export const HomePage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <div>
                 <h3 className="text-lg font-bold text-[#0F172A]">
-                  Built for US, UK, Canada &amp; Australia Paper &amp; Portal Standards
+                  {isAr
+                    ? 'متوافق مع مقاسات A4 وUS Letter ومعايير البوابات العالمية'
+                    : 'Built for US, UK, Canada & Australia Paper & Portal Standards'}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#64748B]">
-                  Process US Letter (8.5 × 11 in), Legal, and UK/Canada/Australia ISO A4 documents locally without uploading sensitive tax, immigration, or banking records.
+                  {isAr
+                    ? 'عالج مستندات ISO A4 وUS Letter وLegal محلياً دون رفع السجلات الضريبية أو البنكية أو ملفات التأشيرات.'
+                    : 'Process US Letter (8.5 × 11 in), Legal, and UK/Canada/Australia ISO A4 documents locally without uploading sensitive tax, immigration, or banking records.'}
                 </p>
               </div>
               <Link
-                to="/banking/financial-document-privacy"
+                to="/redact-pdf"
                 className="text-xs font-semibold text-[#7C3AED] hover:underline shrink-0 inline-flex items-center gap-1"
               >
-                <span>Redact Sensitive Information in PDF</span>
+                <span>
+                  {isAr ? 'حجب المعلومات الحساسة في PDF' : 'Redact Sensitive Information in PDF'}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
               </Link>
             </div>
@@ -1094,41 +1155,57 @@ export const HomePage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
                 <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] mb-2">
-                  United States
+                  {isAr ? 'الولايات المتحدة' : 'United States'}
                 </span>
-                <p className="font-bold text-[#0F172A] mb-1">US Letter, IRS &amp; Mortgage Packets</p>
+                <p className="font-bold text-[#0F172A] mb-1">
+                  {isAr ? 'ملفات US Letter والضرائب والتمويل' : 'US Letter, IRS & Mortgage Packets'}
+                </p>
                 <p className="text-[#64748B] leading-relaxed">
-                  Combine 60-day checking statements, convert smartphone receipts to 8.5 × 11 in PDFs, and redact SSNs offline before lender review.
+                  {isAr
+                    ? 'دمج كشوف 60 يوماً، تحويل إيصالات الهاتف إلى 8.5 × 11 إنش، وطمس أرقام SSN محلياً قبل المراجعة.'
+                    : 'Combine 60-day checking statements, convert smartphone receipts to 8.5 × 11 in PDFs, and redact SSNs offline before lender review.'}
                 </p>
               </div>
 
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
                 <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] mb-2">
-                  United Kingdom
+                  {isAr ? 'المملكة المتحدة' : 'United Kingdom'}
                 </span>
-                <p className="font-bold text-[#0F172A] mb-1">UK A4, HMRC &amp; Solicitor Bundles</p>
+                <p className="font-bold text-[#0F172A] mb-1">
+                  {isAr ? 'مقاس UK A4 والمستندات القانونية' : 'UK A4, HMRC & Solicitor Bundles'}
+                </p>
                 <p className="text-[#64748B] leading-relaxed">
-                  Paginate A4 court bundles, stamp &ldquo;CONFIDENTIAL&rdquo; watermarks on drafts, and shrink PDFs for UK e-filing upload limits.
+                  {isAr
+                    ? 'ترقيم حزم A4 القانونية، ختم المسودات بعبارة سري، وتصغير الملفات لتناسب قيود الرفع الرسمية.'
+                    : 'Paginate A4 court bundles, stamp "CONFIDENTIAL" watermarks on drafts, and shrink PDFs for UK e-filing upload limits.'}
                 </p>
               </div>
 
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
                 <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] mb-2">
-                  Canada
+                  {isAr ? 'كندا' : 'Canada'}
                 </span>
-                <p className="font-bold text-[#0F172A] mb-1">CRA, IRCC &amp; Bilingual Docs</p>
+                <p className="font-bold text-[#0F172A] mb-1">
+                  {isAr ? 'بوابات الضرائب والهجرة (IRCC)' : 'CRA, IRCC & Bilingual Docs'}
+                </p>
                 <p className="text-[#64748B] leading-relaxed">
-                  Compress multi-page scans for IRCC Secure Accounts (4 MB per file) or IRCC Web Forms (2 MB), unlock password-protected tax slips, and use English or French UI.
+                  {isAr
+                    ? 'ضغط المسوحات لتناسب حدود 4 ميغابايت (حسابات IRCC) أو 2 ميغابايت (نماذج الويب) وفك تشفير الإشعارات الضريبية.'
+                    : 'Compress multi-page scans for IRCC Secure Accounts (4 MB per file) or IRCC Web Forms (2 MB), unlock password-protected tax slips, and use English or French UI.'}
                 </p>
               </div>
 
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
                 <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] mb-2">
-                  Australia
+                  {isAr ? 'أستراليا' : 'Australia'}
                 </span>
-                <p className="font-bold text-[#0F172A] mb-1">ATO, myGov &amp; Visa Applications</p>
+                <p className="font-bold text-[#0F172A] mb-1">
+                  {isAr ? 'ملفات ATO والتأشيرات بصيغة A4' : 'ATO, myGov & Visa Applications'}
+                </p>
                 <p className="text-[#64748B] leading-relaxed">
-                  Merge A4 certified IDs with proof-of-address PDFs, OCR scanned invoices into searchable text, and strip metadata locally.
+                  {isAr
+                    ? 'دمج الهويات وإثبات العنوان بمقاس A4، واستخراج النصوص عبر OCR ومسح البيانات الوصفية محلياً.'
+                    : 'Merge A4 certified IDs with proof-of-address PDFs, OCR scanned invoices into searchable text, and strip metadata locally.'}
                 </p>
               </div>
             </div>
@@ -1143,34 +1220,56 @@ export const HomePage: React.FC = () => {
             {t('home.limitsTitle')}
           </h2>
           <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-4">
-            Because PDFQuick operates purely inside your web browser sandbox (without server processing), performance scales with your device CPU and available RAM:
+            {isAr
+              ? 'بما أن PDFQuick يعمل بالكامل داخل بيئة المتصفح دون خوادم معالجة، يعتمد الأداء على معالج جهازك وسعة الذاكرة (RAM):'
+              : 'Because PDFQuick operates purely inside your web browser sandbox (without server processing), performance scales with your device CPU and available RAM:'}
           </p>
           <ul className="space-y-3 text-xs sm:text-sm text-[#64748B]">
             <li className="flex items-start gap-2.5">
               <CheckCircle className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
               <span>
-                <strong className="text-[#0F172A]">Supported file sizes:</strong> Standard documents execute smoothly on modern computers. PDFQuick enforces a 250 MB safety limit per file and per multi-file queue to protect browser tab memory.
+                <strong className="text-[#0F172A]">
+                  {isAr ? 'حدود حجم ذكية حسب الجهاز:' : 'Device-aware file size limits:'}
+                </strong>{' '}
+                {isAr
+                  ? 'تتكيّف الحدود تلقائياً مع ذاكرة جهازك (مع سقوف أكثر تحفظاً وتنبيهات واضحة على الهواتف لحماية استقرار التبويب).'
+                  : 'Standard documents run smoothly on modern browsers, while safety caps adapt automatically to your device memory with conservative mobile safeguards.'}
               </span>
             </li>
             <li className="flex items-start gap-2.5">
               <CheckCircle className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
               <span>
-                <strong className="text-[#0F172A]">Standard formats:</strong> Works with standard PDF specifications (1.3 through 2.0), JPG, PNG, and WebP raster imagery across US Letter, Legal, and ISO A4 paper geometries.
+                <strong className="text-[#0F172A]">
+                  {isAr ? 'الصيغ المدعومة:' : 'Standard formats:'}
+                </strong>{' '}
+                {isAr
+                  ? 'يعمل مع مستندات PDF القياسية (1.3 إلى 2.0) وصور JPG وPNG وWebP بمقاسات ISO A4 وUS Letter وLegal.'
+                  : 'Works with standard PDF specifications (1.3 through 2.0), JPG, PNG, and WebP raster imagery across US Letter, Legal, and ISO A4 paper geometries.'}
               </span>
             </li>
             <li className="flex items-start gap-2.5">
               <CheckCircle className="w-4 h-4 text-[#7C3AED] shrink-0 mt-0.5" />
               <span>
-                <strong className="text-[#0F172A]">Encrypted files:</strong> Password-locked PDFs can be decrypted locally in your browser using{' '}
+                <strong className="text-[#0F172A]">
+                  {isAr ? 'الملفات المشفرة:' : 'Encrypted files:'}
+                </strong>{' '}
+                {isAr ? 'يمكن فك تشفير ملفات PDF المحمية محلياً عبر ' : 'Password-locked PDFs can be decrypted locally in your browser using '}
                 <Link to="/unlock-pdf" className="text-[#2563EB] hover:underline font-semibold">
                   {t('nav.unlockPdf')}
-                </Link>{' '}
-                with your valid password before processing.
+                </Link>
+                {isAr
+                  ? ' بإدخال كلمة المرور الصحيحة قبل المعالجة.'
+                  : ' with your valid password before processing.'}
               </span>
             </li>
           </ul>
         </div>
       </section>
+
+      {/* Content-only Ad Placement (Separated from Tool Cards & Interactive Dropzones) */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <AdPlaceholder placement="home-between-groups" />
+      </div>
 
       {/* Landing Page Frequently Asked Questions */}
       <FrequentlyAskedQuestions

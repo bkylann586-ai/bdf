@@ -190,13 +190,16 @@ export const ToolIcon: React.FC<ToolIconProps> = ({
             </text>
           </g>
         );
-      case 'Hash': // Add Page Numbers — Purple 3D pagination badge
+      case 'Hash': // Add Page Numbers — Purple 3D pagination vector icon (no text)
         return (
           <g>
             <rect x="27" y="27" width="21" height="21" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
-            <text x="37.5" y="41.5" textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">
-              #1
-            </text>
+            <path
+              d="M34.5 32.5L33.3 42.5M41.7 32.5L40.5 42.5M31.5 35.5H43.5M30.8 39.5H42.8"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </g>
         );
       case 'Stamp': // Watermark PDF — Purple 3D stamp seal

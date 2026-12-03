@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,8 +18,10 @@
     />
     <link rel="canonical" href="https://bdf-mufv.vercel.app/" />
     <link rel="alternate" hreflang="en" href="https://bdf-mufv.vercel.app/" />
+    <link rel="alternate" hreflang="ar" href="https://bdf-mufv.vercel.app/ar" />
     <link rel="alternate" hreflang="x-default" href="https://bdf-mufv.vercel.app/" />
     <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ar_SA" />
     <meta property="og:locale:alternate" content="en_GB" />
     <meta property="og:locale:alternate" content="en_CA" />
     <meta property="og:locale:alternate" content="en_AU" />
@@ -44,15 +46,41 @@
     />
     <meta name="twitter:image" content="https://bdf-mufv.vercel.app/og-image.png" />
     <meta name="twitter:image:alt" content="PDFQuick – Free, Private Online PDF and Financial Document Tools" />
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1175958520157388"
-         crossorigin="anonymous"></script>
+    <script id="pdfquick-consent-default">
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      window.__pdfquickConsentDefaultSet = true;
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500,
+      });
+      try {
+        var rawConsent = localStorage.getItem('pdfquick_consent_v1');
+        if (rawConsent) {
+          var parsedConsent = JSON.parse(rawConsent);
+          if (
+            parsedConsent &&
+            parsedConsent.updatedAt &&
+            (parsedConsent.ad_storage === 'granted' || parsedConsent.ad_storage === 'denied') &&
+            (parsedConsent.analytics_storage === 'granted' || parsedConsent.analytics_storage === 'denied')
+          ) {
+            gtag('consent', 'update', {
+              ad_storage: parsedConsent.ad_storage,
+              ad_user_data: parsedConsent.ad_user_data || 'denied',
+              ad_personalization: parsedConsent.ad_personalization || 'denied',
+              analytics_storage: parsedConsent.analytics_storage,
+            });
+          }
+        }
+      } catch (e) {
+        // ignore storage errors
+      }
+    </script>
   </head>
   <body class="bg-white text-slate-900 antialiased font-sans selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
     <div id="root" class="flex-1 flex flex-col"></div>

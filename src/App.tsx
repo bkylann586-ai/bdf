@@ -7,14 +7,17 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { SwUpdatePrompt } from './components/SwUpdatePrompt';
 import { ConsentBanner } from './components/ConsentBanner';
 import { AdPlaceholder } from './components/AdPlaceholder';
-import { SsrRouterProvider, normalizePath, usePathname } from './lib/router';
+import { SsrRouterProvider, stripLocalePrefix, usePathname } from './lib/router';
 import { SeoCollectorProvider, SeoHeadCollector } from './components/SeoMeta';
-import { LanguageProvider } from './lib/i18n';
+import { LanguageProvider, useTranslation } from './lib/i18n';
 import { trackPageView } from './lib/analytics';
 import { GlobalDropProvider } from './lib/globalDrop';
 import { PerformanceMonitorProvider, usePerformanceMonitor } from './lib/performanceMonitor';
-import { initConsentDefaults } from './lib/consent';
-import { initMonetag } from './lib/ads/monetag';
+import { getSavedConsentState, initConsentDefaults, type ConsentState } from './lib/consent';
+import {
+  isToolWorkspaceRoute,
+  syncAdSenseAndCmpForRoute,
+} from './lib/ads/adsense';
 
 // Eagerly loaded homepage & 404 page
 import { HomePage } from './pages/HomePage';
@@ -66,6 +69,10 @@ const routeLoaders = {
     import('./pages/FinancialFormFillerPage').then((m) => ({
       default: m.FinancialFormFillerPage,
     })),
+  '/redact-pdf': () =>
+    import('./pages/RedactPdfPage').then((m) => ({
+      default: m.RedactPdfPage,
+    })),
   '/banking/financial-document-privacy': () =>
     import('./pages/FinancialPrivacyRedactionPage').then((m) => ({
       default: m.FinancialPrivacyRedactionPage,
@@ -76,7 +83,7 @@ type LoadedPageComponent = React.ComponentType<any>;
 const preloadedComponents: Partial<Record<keyof typeof routeLoaders, LoadedPageComponent>> = {};
 
 export async function preloadRouteComponent(path: string): Promise<void> {
-  const normalized = normalizePath(path) as keyof typeof routeLoaders;
+  const normalized = stripLocalePrefix(path) as keyof typeof routeLoaders;
   const loader = routeLoaders[normalized];
   if (loader) {
     const mod = await loader();
@@ -109,18 +116,31 @@ const UsBanksIndexPage = lazy(routeLoaders['/banking/us-banks']);
 const UsBankDetailPage = lazy(routeLoaders['/banking/us-banks/chase']);
 const FinancialTemplatesPage = lazy(routeLoaders['/banking/financial-templates']);
 const FinancialFormFillerPage = lazy(routeLoaders['/banking/financial-pdf-form-filler']);
+const RedactPdfPage = lazy(routeLoaders['/redact-pdf']);
 const FinancialPrivacyRedactionPage = lazy(routeLoaders['/banking/financial-document-privacy']);
 
-const ToolPageFallback: React.FC = () => (
-  <div
-    role="status"
-    aria-live="polite"
-    className="flex-1 flex flex-col items-center justify-center py-24 px-4 bg-[#F8FAFC]"
-  >
-    <Loader2 className="w-8 h-8 text-[#2563EB] animate-spin mb-3" />
-    <p className="text-sm font-medium text-[#64748B]">Loading PDF tool...</p>
-  </div>
-);
+const LOADING_TOOL_LABEL: Record<string, string> = {
+  en: 'Loading PDF tool...',
+  es: 'Cargando herramienta PDF...',
+  fr: 'Chargement de l’outil PDF...',
+  ar: 'جارٍ تحميل الأداة...',
+};
+
+const ToolPageFallback: React.FC = () => {
+  const { language } = useTranslation();
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex-1 flex flex-col items-center justify-center py-24 px-4 bg-[#F8FAFC]"
+    >
+      <Loader2 className="w-8 h-8 text-[#2563EB] animate-spin mb-3" />
+      <p className="text-sm font-medium text-[#64748B]">
+        {LOADING_TOOL_LABEL[language] || LOADING_TOOL_LABEL.en}
+      </p>
+    </div>
+  );
+};
 
 interface AppContentProps {
   ssrPageElement?: React.ReactNode;
@@ -132,24 +152,39 @@ function AppContent({ ssrPageElement }: AppContentProps) {
 
   useEffect(() => {
     initConsentDefaults();
-    return initMonetag();
   }, []);
 
   useEffect(() => {
-    // Canonicalize /home -> / cleanly if reached via client router
-    if (currentPath === '/home' && typeof window !== 'undefined') {
-      window.history.replaceState(null, '', '/');
+    // Canonicalize /home -> / and /ar/home -> /ar cleanly if reached via client router
+    const stripped = stripLocalePrefix(currentPath);
+    if (stripped === '/home' && typeof window !== 'undefined') {
+      const target = currentPath.startsWith('/ar') ? '/ar' : '/';
+      window.history.replaceState(null, '', target);
     }
     trackPageView(currentPath);
     resetRun();
+    syncAdSenseAndCmpForRoute(currentPath, getSavedConsentState());
   }, [currentPath, resetRun]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleConsentUpdate = (ev: Event) => {
+      const detail = (ev as CustomEvent<ConsentState>).detail || getSavedConsentState();
+      syncAdSenseAndCmpForRoute(currentPath, detail);
+    };
+    window.addEventListener('pdfquick:consent-updated', handleConsentUpdate);
+    return () => {
+      window.removeEventListener('pdfquick:consent-updated', handleConsentUpdate);
+    };
+  }, [currentPath]);
 
   const renderCurrentPage = () => {
     if (ssrPageElement) {
       return ssrPageElement;
     }
 
-    const normalized = normalizePath(currentPath) as keyof typeof routeLoaders;
+    const baseRoutePath = stripLocalePrefix(currentPath);
+    const normalized = baseRoutePath as keyof typeof routeLoaders;
     const PreloadedPage = preloadedComponents[normalized];
     if (PreloadedPage) {
       if (normalized.startsWith('/banking/us-banks/')) {
@@ -159,7 +194,7 @@ function AppContent({ ssrPageElement }: AppContentProps) {
       return <PreloadedPage />;
     }
 
-    switch (currentPath) {
+    switch (baseRoutePath) {
       case '/':
       case '/home':
         return <HomePage />;
@@ -209,6 +244,8 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         return <FinancialTemplatesPage />;
       case '/banking/financial-pdf-form-filler':
         return <FinancialFormFillerPage />;
+      case '/redact-pdf':
+        return <RedactPdfPage />;
       case '/banking/financial-document-privacy':
         return <FinancialPrivacyRedactionPage />;
       case '/about':
@@ -236,9 +273,11 @@ function AppContent({ ssrPageElement }: AppContentProps) {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <AdPlaceholder placement="pre-footer" className="my-6" />
-      </div>
+      {!isToolWorkspaceRoute(currentPath) && (
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+          <AdPlaceholder placement="pre-footer" className="my-6" />
+        </div>
+      )}
       <Footer />
       <OfflineIndicator />
       <SwUpdatePrompt />

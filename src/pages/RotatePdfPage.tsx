@@ -39,7 +39,7 @@ export const RotatePdfPage: React.FC = () => {
     {
       step: '1',
       title: 'Load Your PDF Document',
-      description: 'Select or drop an unencrypted PDF file (up to 250 MB). Page count is read locally in your browser without network upload.',
+      description: 'Select or drop an unencrypted PDF file (within your device RAM cap—up to 250 MB desktop; ~75–100 MB mobile). Page count is read locally in your browser without network upload.',
     },
     {
       step: '2',
@@ -97,7 +97,7 @@ export const RotatePdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single or batch unencrypted .pdf files.',
-    sizeAndMemoryLimit: 'Up to 250 MB total; lossless /Rotate dictionary updates in milliseconds.',
+    sizeAndMemoryLimit: 'Device-aware browser RAM cap (up to 250 MB desktop; ~75–100 MB mobile); lossless /Rotate updates in milliseconds.',
     privacyGuarantee: 'Zero cloud processing—confidential forms remain inside local RAM.',
   };
 
@@ -125,7 +125,7 @@ export const RotatePdfPage: React.FC = () => {
     limitations: [
       'Rotates in strict 90-degree orthogonal increments (does not auto-deskew 2° crooked scans)',
       'Password-protected PDFs must be decrypted locally using Unlock PDF first',
-      'Cumulative single-file or batch queue size is capped at 250 MB in browser RAM',
+      'Cumulative single-file or batch queue scales to device RAM (up to 250 MB desktop; ~75–100 MB mobile)',
     ],
   };
 

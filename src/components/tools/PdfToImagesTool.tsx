@@ -38,7 +38,8 @@ import {
 } from '../../lib/batchProcessing';
 
 export const PdfToImagesTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [files, setFiles] = useState<ProcessingFile[]>([]);
   const [format, setFormat] = useState<ImageFormatOption>('image/png');
@@ -140,7 +141,11 @@ export const PdfToImagesTool: React.FC = () => {
       setFiles([]);
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample PDFs: ${err.message}`);
+      setErrorMessage(
+        isAr
+          ? `تعذر إنشاء ملفات PDF التجريبية: ${err.message}`
+          : `Could not create sample PDFs: ${err.message}`
+      );
     }
   };
 
@@ -190,14 +195,20 @@ export const PdfToImagesTool: React.FC = () => {
 
       if (summary.cancelled) {
         setStatus('idle');
-        setErrorMessage('Batch rendering was cancelled. Your queued files remain ready.');
+        setErrorMessage(
+          isAr
+            ? 'تم إلغاء المعالجة الدفعية. ملفاتك المضافة ما زالت جاهزة.'
+            : 'Batch rendering was cancelled. Your queued files remain ready.'
+        );
         return;
       }
 
       if (summary.successCount === 0) {
         const firstError = summary.items.find((item) => item.error)?.error;
         setStatus('error');
-        setErrorMessage(firstError || 'Failed to render PDF pages into images.');
+        setErrorMessage(
+          firstError || (isAr ? 'فشل تحويل صفحات PDF إلى صور.' : 'Failed to render PDF pages into images.')
+        );
         trackToolError('pdf-to-images', 'BatchRenderFailed');
         return;
       }
@@ -234,7 +245,9 @@ export const PdfToImagesTool: React.FC = () => {
         setProgress({
           current: files.length * 100,
           total: files.length * 100,
-          message: 'Packaging all rendered images into organized ZIP folders...',
+          message: isAr
+            ? 'جارٍ تجميع جميع الصور المستخرجة في ملف ZIP منظم...'
+            : 'Packaging all rendered images into organized ZIP folders...',
         });
         const zipSummary = await packageBatchImagesToZip(summary.items, 'pdf-to-images-batch.zip');
         registerPreviewUrls();
@@ -253,7 +266,9 @@ export const PdfToImagesTool: React.FC = () => {
     } catch (err: any) {
       abortControllerRef.current = null;
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to render PDF pages into images.');
+      setErrorMessage(
+        err.message || (isAr ? 'فشل تحويل صفحات PDF إلى صور.' : 'Failed to render PDF pages into images.')
+      );
       trackToolError('pdf-to-images', err.name || 'RenderError');
     }
   };
@@ -309,10 +324,14 @@ export const PdfToImagesTool: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E2E8F0]">
           <div>
             <h3 className="text-xl font-bold text-[#102A56]">
-              Rendered {result.totalRendered} {result.format.toUpperCase()} {result.totalRendered === 1 ? 'Image' : 'Images'}
+              {isAr
+                ? `تم استخراج ${result.totalRendered} ${result.totalRendered === 1 ? 'صورة' : 'صور'} بصيغة ${result.format.toUpperCase()}`
+                : `Rendered ${result.totalRendered} ${result.format.toUpperCase()} ${result.totalRendered === 1 ? 'Image' : 'Images'}`}
             </h3>
             <p className="text-xs text-[#64748B] font-mono tabular-nums mt-0.5">
-              Archive size: {formatBytes(result.zipBlob.size)} · Ready for immediate download
+              {isAr
+                ? `حجم الأرشيف: ${formatBytes(result.zipBlob.size)} · جاهز للتنزيل الفوري`
+                : `Archive size: ${formatBytes(result.zipBlob.size)} · Ready for immediate download`}
             </p>
           </div>
 
@@ -323,7 +342,7 @@ export const PdfToImagesTool: React.FC = () => {
               className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
             >
               <Archive className="w-4 h-4" />
-              <span>Download All as ZIP</span>
+              <span>{isAr ? 'تنزيل الكل بصيغة ZIP' : 'Download All as ZIP'}</span>
             </button>
 
             <button
@@ -331,7 +350,7 @@ export const PdfToImagesTool: React.FC = () => {
               onClick={handleReset}
               className="min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[#17243A] hover:text-[#102A56] bg-white hover:bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
-              Convert another PDF
+              {isAr ? 'تحويل ملف PDF آخر' : 'Convert another PDF'}
             </button>
           </div>
         </div>
@@ -364,7 +383,7 @@ export const PdfToImagesTool: React.FC = () => {
               <div className="aspect-[3/4] bg-white rounded-xl border border-[#E2E8F0] overflow-hidden flex items-center justify-center p-2 mb-3">
                 <img
                   src={previewUrls[`${singleFileId}:${img.pageNumber}`]}
-                  alt={`Page ${img.pageNumber}`}
+                  alt={isAr ? `صفحة ${img.pageNumber}` : `Page ${img.pageNumber}`}
                   decoding="async"
                   className="max-w-full max-h-full object-contain"
                 />
@@ -372,7 +391,9 @@ export const PdfToImagesTool: React.FC = () => {
 
               <div>
                 <div className="flex items-center justify-between text-xs mb-3">
-                  <span className="font-bold text-[#17243A]">Page {img.pageNumber}</span>
+                  <span className="font-bold text-[#17243A]">
+                    {isAr ? `صفحة ${img.pageNumber}` : `Page ${img.pageNumber}`}
+                  </span>
                   <span className="text-[11px] text-[#64748B] font-mono tabular-nums">
                     {img.width} × {img.height}px ({formatBytes(img.size)})
                   </span>
@@ -384,7 +405,7 @@ export const PdfToImagesTool: React.FC = () => {
                   className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-[#17243A] hover:text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-xl transition-colors cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Download Page {img.pageNumber}</span>
+                  <span>{isAr ? `تنزيل صفحة ${img.pageNumber}` : `Download Page ${img.pageNumber}`}</span>
                 </button>
               </div>
             </div>
@@ -416,11 +437,12 @@ export const PdfToImagesTool: React.FC = () => {
             </div>
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-[#102A56]">
-                Batch Image Export Complete
+                {isAr ? 'اكتمل تصدير دفعة الصور' : 'Batch Image Export Complete'}
               </h3>
               <p className="text-xs text-[#64748B] font-mono tabular-nums mt-0.5">
-                {successCount} of {batchItems.length} PDFs converted · {batchZip.totalImages} total images · ZIP archive{' '}
-                {formatBytes(batchZip.zipBlob.size)}
+                {isAr
+                  ? `تم تحويل ${successCount} من أصل ${batchItems.length} ملفات PDF · إجمالي ${batchZip.totalImages} صورة · أرشيف ZIP بحجم ${formatBytes(batchZip.zipBlob.size)}`
+                  : `${successCount} of ${batchItems.length} PDFs converted · ${batchZip.totalImages} total images · ZIP archive ${formatBytes(batchZip.zipBlob.size)}`}
               </p>
             </div>
           </div>
@@ -432,7 +454,7 @@ export const PdfToImagesTool: React.FC = () => {
               className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
             >
               <Archive className="w-4 h-4" />
-              <span>Download All Images as ZIP</span>
+              <span>{isAr ? 'تنزيل جميع الصور بصيغة ZIP' : 'Download All Images as ZIP'}</span>
             </button>
 
             <button
@@ -441,7 +463,7 @@ export const PdfToImagesTool: React.FC = () => {
               className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-[#17243A] hover:text-[#102A56] bg-white hover:bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 text-[#64748B]" />
-              <span>Process More Files</span>
+              <span>{t('batch.processMore')}</span>
             </button>
           </div>
         </div>
@@ -499,12 +521,13 @@ export const PdfToImagesTool: React.FC = () => {
                       </p>
                       {item.status === 'success' && res ? (
                         <p className="text-[11px] text-[#64748B] font-mono tabular-nums mt-0.5">
-                          {res.totalRendered} {res.format.toUpperCase()}{' '}
-                          {res.totalRendered === 1 ? 'image' : 'images'} · ZIP {formatBytes(res.zipBlob.size)}
+                          {isAr
+                            ? `${res.totalRendered} ${res.totalRendered === 1 ? 'صورة' : 'صور'} ${res.format.toUpperCase()} · ZIP ${formatBytes(res.zipBlob.size)}`
+                            : `${res.totalRendered} ${res.format.toUpperCase()} ${res.totalRendered === 1 ? 'image' : 'images'} · ZIP ${formatBytes(res.zipBlob.size)}`}
                         </p>
                       ) : (
                         <p className="text-[11px] text-red-700 mt-0.5">
-                          {item.error || 'Could not render this PDF.'}
+                          {item.error || (isAr ? 'تعذر تحويل هذا الملف.' : 'Could not render this PDF.')}
                         </p>
                       )}
                     </div>
@@ -520,12 +543,12 @@ export const PdfToImagesTool: React.FC = () => {
                         {isExpanded ? (
                           <>
                             <ChevronUp className="w-3.5 h-3.5" />
-                            <span>Hide Previews</span>
+                            <span>{isAr ? 'إخفاء المعاينة' : 'Hide Previews'}</span>
                           </>
                         ) : (
                           <>
                             <ChevronDown className="w-3.5 h-3.5" />
-                            <span>Show Previews ({res.totalRendered})</span>
+                            <span>{isAr ? `عرض المعاينة (${res.totalRendered})` : `Show Previews (${res.totalRendered})`}</span>
                           </>
                         )}
                       </button>
@@ -536,7 +559,7 @@ export const PdfToImagesTool: React.FC = () => {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
-                        <span>Download ZIP</span>
+                        <span>{isAr ? 'تنزيل ZIP' : 'Download ZIP'}</span>
                       </button>
                     </div>
                   )}
@@ -552,12 +575,14 @@ export const PdfToImagesTool: React.FC = () => {
                         <div className="aspect-[3/4] bg-white rounded-lg border border-[#E2E8F0] overflow-hidden flex items-center justify-center p-1.5 mb-2">
                           <img
                             src={previewUrls[`${item.fileItem.id}:${img.pageNumber}`]}
-                            alt={`${item.fileItem.name} page ${img.pageNumber}`}
+                            alt={isAr ? `${item.fileItem.name} صفحة ${img.pageNumber}` : `${item.fileItem.name} page ${img.pageNumber}`}
                             className="max-w-full max-h-full object-contain"
                           />
                         </div>
                         <div className="flex items-center justify-between text-[11px] mb-2">
-                          <span className="font-bold text-[#17243A]">Page {img.pageNumber}</span>
+                          <span className="font-bold text-[#17243A]">
+                            {isAr ? `صفحة ${img.pageNumber}` : `Page ${img.pageNumber}`}
+                          </span>
                           <span className="text-[#64748B] font-mono tabular-nums">{formatBytes(img.size)}</span>
                         </div>
                         <button
@@ -566,7 +591,7 @@ export const PdfToImagesTool: React.FC = () => {
                           className="w-full inline-flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-[#17243A] hover:text-[#2563EB] bg-white hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-lg transition-colors cursor-pointer"
                         >
                           <Download className="w-3 h-3" />
-                          <span>Download</span>
+                          <span>{isAr ? 'تنزيل' : 'Download'}</span>
                         </button>
                       </div>
                     ))}
@@ -590,8 +615,12 @@ export const PdfToImagesTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFilesSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Load 2 sample PDFs for batch conversion"
-            helperText="Upload 1 or more PDF files (up to 250 MB total). High-resolution canvas rendering converts each document sequentially into crisp PNG or JPEG images."
+            sampleLabel={isAr ? 'تحميل ملفي PDF تجريبيين للتحويل الدفعي' : 'Load 2 sample PDFs for batch conversion'}
+            helperText={
+              isAr
+                ? 'ارفع ملف PDF واحدًا أو أكثر ضمن سعة ذاكرة المتصفح المتاحة. يتم تصيير الصفحات بدقة عالية إلى صور PNG أو JPEG واضحة بالتسلسل.'
+                : 'Upload 1 or more PDF files within your browser memory budget. High-resolution canvas rendering converts each document sequentially into crisp PNG or JPEG images.'
+            }
           />
           {errorMessage && (
             <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
@@ -613,7 +642,7 @@ export const PdfToImagesTool: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="formatSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Image Format
+                {isAr ? 'صيغة الصورة' : 'Image Format'}
               </label>
               <select
                 id="formatSelect"
@@ -621,14 +650,18 @@ export const PdfToImagesTool: React.FC = () => {
                 onChange={(e) => setFormat(e.target.value as ImageFormatOption)}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
-                <option value="image/png">PNG (Lossless, sharpest text)</option>
-                <option value="image/jpeg">JPEG (Compact file size)</option>
+                <option value="image/png">
+                  {isAr ? 'PNG (بدون فقدان جودة، أدق للنصوص)' : 'PNG (Lossless, sharpest text)'}
+                </option>
+                <option value="image/jpeg">
+                  {isAr ? 'JPEG (حجم ملف أصغر)' : 'JPEG (Compact file size)'}
+                </option>
               </select>
             </div>
 
             <div>
               <label htmlFor="resolutionSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Resolution &amp; Scale
+                {isAr ? 'الدقة ومقياس التصيير' : 'Resolution & Scale'}
               </label>
               <select
                 id="resolutionSelect"
@@ -636,15 +669,15 @@ export const PdfToImagesTool: React.FC = () => {
                 onChange={(e) => setScale(parseFloat(e.target.value))}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
-                <option value={1.5}>Standard Quality (1.5× scale / ~110 DPI)</option>
-                <option value={2.0}>High Quality (2.0× scale / ~150 DPI)</option>
-                <option value={3.0}>Ultra Crisp (3.0× scale / ~220 DPI)</option>
+                <option value={1.5}>{isAr ? 'جودة قياسية (1.5× / ~110 DPI)' : 'Standard Quality (1.5× scale / ~110 DPI)'}</option>
+                <option value={2.0}>{isAr ? 'جودة عالية (2.0× / ~150 DPI)' : 'High Quality (2.0× scale / ~150 DPI)'}</option>
+                <option value={3.0}>{isAr ? 'دقة فائقة (3.0× / ~220 DPI)' : 'Ultra Crisp (3.0× scale / ~220 DPI)'}</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="pageSelectionSelect" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                Pages to Render
+                {isAr ? 'الصفحات المطلوب تحويلها' : 'Pages to Render'}
               </label>
               <select
                 id="pageSelectionSelect"
@@ -654,10 +687,14 @@ export const PdfToImagesTool: React.FC = () => {
               >
                 <option value="all">
                   {files.length === 1
-                    ? `All Pages (1 to ${files[0].pageCount ?? 1})`
-                    : 'All Pages in Each PDF'}
+                    ? isAr
+                      ? `جميع الصفحات (1 إلى ${files[0].pageCount ?? 1})`
+                      : `All Pages (1 to ${files[0].pageCount ?? 1})`
+                    : isAr
+                      ? 'جميع الصفحات في كل ملف'
+                      : 'All Pages in Each PDF'}
                 </option>
-                <option value="range">Specific Page Range</option>
+                <option value="range">{isAr ? 'نطاق صفحات محدد' : 'Specific Page Range'}</option>
               </select>
             </div>
           </div>
@@ -666,8 +703,12 @@ export const PdfToImagesTool: React.FC = () => {
             <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4">
               <label htmlFor="targetRangeInput" className="block text-xs font-semibold text-[#17243A] mb-1.5">
                 {files.length > 1
-                  ? 'Specify Pages for Each PDF (e.g. 1-2, 3)'
-                  : 'Specify Pages (e.g. 1-2, 3)'}
+                  ? isAr
+                    ? 'حدد الصفحات لكل ملف PDF (مثال: 1-2, 3)'
+                    : 'Specify Pages for Each PDF (e.g. 1-2, 3)'
+                  : isAr
+                    ? 'حدد الصفحات (مثال: 1-2, 3)'
+                    : 'Specify Pages (e.g. 1-2, 3)'}
               </label>
               <input
                 id="targetRangeInput"
@@ -675,7 +716,7 @@ export const PdfToImagesTool: React.FC = () => {
                 value={pageRange}
                 onChange={(e) => setPageRange(e.target.value)}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
-                placeholder="e.g. 1-3"
+                placeholder={isAr ? 'مثال: 1-3' : 'e.g. 1-3'}
               />
             </div>
           )}
@@ -697,8 +738,10 @@ export const PdfToImagesTool: React.FC = () => {
               <FileImage className="w-4 h-4" />
               <span>
                 {files.length > 1
-                  ? `Convert ${files.length} PDFs Sequentially`
-                  : 'Convert PDF to Images Now'}
+                  ? isAr
+                    ? `تحويل ${files.length} ملفات PDF بالتسلسل`
+                    : `Convert ${files.length} PDFs Sequentially`
+                  : t('tool.pdfToImages.button')}
               </span>
             </button>
           </div>

@@ -29,7 +29,8 @@ import {
 } from '../../lib/batchProcessing';
 
 export const AddPageNumbersTool: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [files, setFiles] = useState<ProcessingFile[]>([]);
   const [position, setPosition] = useState<PageNumberPosition>('bottom-center');
@@ -108,7 +109,11 @@ export const AddPageNumbersTool: React.FC = () => {
       setFiles([]);
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
-      setErrorMessage(`Could not create sample PDFs: ${err.message}`);
+      setErrorMessage(
+        isAr
+          ? `تعذر إنشاء ملفات PDF التجريبية: ${err.message}`
+          : `Could not create sample PDFs: ${err.message}`
+      );
     }
   };
 
@@ -161,14 +166,20 @@ export const AddPageNumbersTool: React.FC = () => {
 
       if (summary.cancelled) {
         setStatus('idle');
-        setErrorMessage('Batch processing was cancelled. Your queued files remain ready.');
+        setErrorMessage(
+          isAr
+            ? 'تم إلغاء المعالجة الدفعية. ملفاتك المضافة ما زالت جاهزة.'
+            : 'Batch processing was cancelled. Your queued files remain ready.'
+        );
         return;
       }
 
       if (summary.successCount === 0) {
         const firstError = summary.items.find((item) => item.error)?.error;
         setStatus('error');
-        setErrorMessage(firstError || 'Failed to add page numbers.');
+        setErrorMessage(
+          firstError || (isAr ? 'فشل ترقيم صفحات ملف PDF.' : 'Failed to add page numbers.')
+        );
         trackToolError('add-page-numbers', 'BatchPageNumbersFailed');
         return;
       }
@@ -187,7 +198,9 @@ export const AddPageNumbersTool: React.FC = () => {
         setProgress({
           current: files.length * 100,
           total: files.length * 100,
-          message: 'Packaging numbered PDFs into ZIP archive...',
+          message: isAr
+            ? 'جارٍ تجميع ملفات PDF المرقّمة في أرشيف ZIP...'
+            : 'Packaging numbered PDFs into ZIP archive...',
         });
         const zipSummary = await packageBatchPdfsToZip(summary.items, 'numbered-pdfs-batch.zip');
         setResult(null);
@@ -203,7 +216,9 @@ export const AddPageNumbersTool: React.FC = () => {
     } catch (err: any) {
       abortControllerRef.current = null;
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to add page numbers.');
+      setErrorMessage(
+        err.message || (isAr ? 'فشل ترقيم صفحات ملف PDF.' : 'Failed to add page numbers.')
+      );
       trackToolError('add-page-numbers', err.name || 'PageNumbersError');
     }
   };
@@ -227,7 +242,7 @@ export const AddPageNumbersTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.pageNumbers.successTitle')}
         relatedToolPath="/watermark-pdf"
-        relatedToolName="Watermark PDF"
+        relatedToolName={t('tool.watermark.title')}
       />
     );
   }
@@ -235,12 +250,12 @@ export const AddPageNumbersTool: React.FC = () => {
   if (status === 'success' && batchItems) {
     return (
       <BatchSuccessDownload
-        title="Batch Pagination Complete"
+        title={isAr ? 'اكتمل ترقيم الدفعة' : 'Batch Pagination Complete'}
         items={batchItems}
         zipSummary={batchZip}
         onReset={handleReset}
         relatedToolPath="/watermark-pdf"
-        relatedToolName="Watermark PDF"
+        relatedToolName={t('tool.watermark.title')}
       />
     );
   }
@@ -261,19 +276,37 @@ export const AddPageNumbersTool: React.FC = () => {
     );
   }
 
-  const positions: { value: PageNumberPosition; label: string }[] = [
-    { value: 'bottom-center', label: 'Bottom Center' },
-    { value: 'bottom-right', label: 'Bottom Right' },
-    { value: 'bottom-left', label: 'Bottom Left' },
-    { value: 'top-center', label: 'Top Center' },
-    { value: 'top-right', label: 'Top Right' },
-  ];
+  const positions: { value: PageNumberPosition; label: string }[] = isAr
+    ? [
+        { value: 'bottom-center', label: 'أسفل المنتصف' },
+        { value: 'bottom-right', label: 'أسفل اليمين' },
+        { value: 'bottom-left', label: 'أسفل اليسار' },
+        { value: 'top-center', label: 'أعلى المنتصف' },
+        { value: 'top-right', label: 'أعلى اليمين' },
+      ]
+    : [
+        { value: 'bottom-center', label: 'Bottom Center' },
+        { value: 'bottom-right', label: 'Bottom Right' },
+        { value: 'bottom-left', label: 'Bottom Left' },
+        { value: 'top-center', label: 'Top Center' },
+        { value: 'top-right', label: 'Top Right' },
+      ];
 
-  const formats: { value: PageNumberFormat; label: string; example: string }[] = [
-    { value: 'page_n_of_total', label: 'Page 1 of N', example: `Page ${startNumber} of ${files[0]?.pageCount || 4}` },
-    { value: 'page_n', label: 'Page 1', example: `Page ${startNumber}` },
-    { value: 'number', label: 'Number Only', example: `${startNumber}` },
-  ];
+  const formats: { value: PageNumberFormat; label: string; example: string }[] = isAr
+    ? [
+        {
+          value: 'page_n_of_total',
+          label: 'صيغة Page 1 of N',
+          example: `Page ${startNumber} of ${files[0]?.pageCount || 4}`,
+        },
+        { value: 'page_n', label: 'صيغة Page 1', example: `Page ${startNumber}` },
+        { value: 'number', label: 'الرقم فقط', example: `${startNumber}` },
+      ]
+    : [
+        { value: 'page_n_of_total', label: 'Page 1 of N', example: `Page ${startNumber} of ${files[0]?.pageCount || 4}` },
+        { value: 'page_n', label: 'Page 1', example: `Page ${startNumber}` },
+        { value: 'number', label: 'Number Only', example: `${startNumber}` },
+      ];
 
   return (
     <div className="w-full bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(16,42,86,0.06)]">
@@ -285,8 +318,12 @@ export const AddPageNumbersTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFilesSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel="Load 2 sample PDFs to number pages"
-            helperText="Select 1 or more PDF files (up to 250 MB total) to add sequential header or footer numbers."
+            sampleLabel={isAr ? 'تحميل ملفي PDF تجريبيين لترقيم الصفحات' : 'Load 2 sample PDFs to number pages'}
+            helperText={
+              isAr
+                ? 'اختر ملف PDF واحدًا أو أكثر ضمن سعة ذاكرة المتصفح المتاحة لإضافة ترقيم متسلسل في الرأس أو التذييل.'
+                : 'Select 1 or more PDF files within your browser memory budget to add sequential header or footer numbers.'
+            }
           />
           {errorMessage && (
             <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
@@ -309,7 +346,7 @@ export const AddPageNumbersTool: React.FC = () => {
             {/* Position */}
             <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4">
               <label htmlFor="numberPosition" className="block text-xs font-semibold text-[#17243A] mb-2">
-                Placement Position
+                {isAr ? 'موضع الترقيم' : 'Placement Position'}
               </label>
               <select
                 id="numberPosition"
@@ -328,7 +365,7 @@ export const AddPageNumbersTool: React.FC = () => {
             {/* Format */}
             <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4">
               <label htmlFor="numberFormat" className="block text-xs font-semibold text-[#17243A] mb-2">
-                Label Format
+                {isAr ? 'تنسيق الترقيم' : 'Label Format'}
               </label>
               <select
                 id="numberFormat"
@@ -347,7 +384,7 @@ export const AddPageNumbersTool: React.FC = () => {
             {/* Start Number */}
             <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4">
               <label htmlFor="startNumberInput" className="block text-xs font-semibold text-[#17243A] mb-2">
-                Starting Page Number
+                {isAr ? 'رقم البداية' : 'Starting Page Number'}
               </label>
               <input
                 id="startNumberInput"
@@ -363,7 +400,7 @@ export const AddPageNumbersTool: React.FC = () => {
             {/* Font Size */}
             <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4">
               <label htmlFor="numberFontSize" className="block text-xs font-semibold text-[#17243A] mb-2">
-                Font Size (pt)
+                {isAr ? 'حجم الخط (pt)' : 'Font Size (pt)'}
               </label>
               <select
                 id="numberFontSize"
@@ -371,10 +408,10 @@ export const AddPageNumbersTool: React.FC = () => {
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
-                <option value={10}>10 pt (Compact)</option>
-                <option value={11}>11 pt (Standard US Letter / A4)</option>
-                <option value={12}>12 pt (Clear Legal)</option>
-                <option value={14}>14 pt (Large Print)</option>
+                <option value={10}>{isAr ? '10 pt (مضغوط)' : '10 pt (Compact)'}</option>
+                <option value={11}>{isAr ? '11 pt (قياسي US Letter / A4)' : '11 pt (Standard US Letter / A4)'}</option>
+                <option value={12}>{isAr ? '12 pt (واضح للمستندات الرسمية)' : '12 pt (Clear Legal)'}</option>
+                <option value={14}>{isAr ? '14 pt (خط كبير)' : '14 pt (Large Print)'}</option>
               </select>
             </div>
           </div>
@@ -388,15 +425,21 @@ export const AddPageNumbersTool: React.FC = () => {
               className="w-4 h-4 accent-[#2563EB] rounded border-[#E2E8F0]"
             />
             <span className="text-xs font-semibold text-[#17243A]">
-              Skip cover page (leave Page 1 unnumbered and begin numbering on Page 2)
+              {isAr
+                ? 'تخطي صفحة الغلاف (ترك الصفحة الأولى دون ترقيم والبدء من الصفحة 2)'
+                : 'Skip cover page (leave Page 1 unnumbered and begin numbering on Page 2)'}
             </span>
           </label>
 
           {files[0] && (
             <LazyPdfPreview
               file={files[0].file}
-              title="Inspect PDF Pages"
-              subtitle={`Previewing ${files[0].name} (${files[0].pageCount ?? 1} page(s))`}
+              title={isAr ? 'معاينة صفحات PDF' : 'Inspect PDF Pages'}
+              subtitle={
+                isAr
+                  ? `معاينة ${files[0].name} (${files[0].pageCount ?? 1} صفحة)`
+                  : `Previewing ${files[0].name} (${files[0].pageCount ?? 1} page(s))`
+              }
               collapsible={true}
               defaultOpen={false}
             />
@@ -418,7 +461,9 @@ export const AddPageNumbersTool: React.FC = () => {
               <Hash className="w-4 h-4" />
               <span>
                 {files.length > 1
-                  ? `Number ${files.length} PDFs Sequentially`
+                  ? isAr
+                    ? `ترقيم ${files.length} ملفات PDF بالتسلسل`
+                    : `Number ${files.length} PDFs Sequentially`
                   : t('tool.pageNumbers.button')}
               </span>
             </button>

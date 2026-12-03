@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, UploadCloud } from 'lucide-react';
 import { extractNativeFiles, hasNativeFilesInDragEvent } from '../lib/dragDropUtils';
+import { useTranslation } from '../lib/i18n';
 
 interface InlineDropTargetProps {
   accept: string;
@@ -19,10 +20,16 @@ export const InlineDropTarget: React.FC<InlineDropTargetProps> = ({
   accept,
   multiple = true,
   label,
-  dragActiveLabel = 'Drop files here to add to queue',
+  dragActiveLabel,
   onFilesSelected,
   disabled = false,
 }) => {
+  const { language } = useTranslation();
+  const resolvedDragActiveLabel =
+    dragActiveLabel ??
+    (language === 'ar'
+      ? 'أفلت الملفات هنا لإضافتها إلى القائمة'
+      : 'Drop files here to add to queue');
   const [isDragOver, setIsDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dragCounterRef = useRef(0);
@@ -133,7 +140,7 @@ export const InlineDropTarget: React.FC<InlineDropTargetProps> = ({
         ) : (
           <UploadCloud className="w-4 h-4 text-[#2563EB] shrink-0" />
         )}
-        <span>{isDragOver ? dragActiveLabel : label}</span>
+        <span>{isDragOver ? resolvedDragActiveLabel : label}</span>
       </span>
     </div>
   );
