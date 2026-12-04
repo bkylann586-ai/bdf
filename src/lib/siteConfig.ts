@@ -5,6 +5,8 @@
  */
 
 export const DEFAULT_PRODUCTION_URL = 'https://bdf-mufv.vercel.app';
+export const DEFAULT_OPERATOR_NAME = 'PDFQuick Support';
+export const DEFAULT_SUPPORT_EMAIL = 'pdfquicksupport@gmail.com';
 
 export type CmpProviderId = 'none' | 'funding-choices' | 'iab-tcf';
 
@@ -159,8 +161,8 @@ function resolveCmpScriptUrl(
 
 export function getSiteConfig(): SiteConfig {
   const baseUrl = getSiteBaseUrl();
-  const legalName = cleanText(readEnv('VITE_OPERATOR_NAME'));
-  const supportEmail = cleanEmail(readEnv('VITE_SUPPORT_EMAIL'));
+  const legalName = cleanText(readEnv('VITE_OPERATOR_NAME')) || DEFAULT_OPERATOR_NAME;
+  const supportEmail = cleanEmail(readEnv('VITE_SUPPORT_EMAIL')) || DEFAULT_SUPPORT_EMAIL;
   const privacyEmail = cleanEmail(readEnv('VITE_PRIVACY_EMAIL')) || supportEmail;
   const dmcaEmail = cleanEmail(readEnv('VITE_DMCA_EMAIL')) || supportEmail;
   const address = cleanText(readEnv('VITE_OPERATOR_ADDRESS'));

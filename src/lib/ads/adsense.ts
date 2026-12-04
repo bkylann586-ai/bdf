@@ -67,6 +67,17 @@ function ensureGoogleFcPresent(): void {
   document.body.appendChild(iframe);
 }
 
+function isEmbeddedCrossOriginFrame(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.self === window.top) return false;
+    void window.top?.document;
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Synchronize Google AdSense & CMP script presence with the active route and consent state.
  * - Tool workspace routes (EN & AR): ZERO ad or CMP scripts load (both before and after consent).
@@ -76,6 +87,14 @@ export function syncAdSenseAndCmpForRoute(pathname: string, consent: ConsentStat
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   if (isToolWorkspaceRoute(pathname)) {
+    removeInjectedAdTags();
+    removeInjectedCmpTags();
+    return;
+  }
+
+  // Funding Choices CMP walks window.parent/window.top.document and throws an uncaught
+  // cross-origin SecurityError ("Script error.") inside sandboxed/cross-origin preview iframes.
+  if (isEmbeddedCrossOriginFrame()) {
     removeInjectedAdTags();
     removeInjectedCmpTags();
     return;

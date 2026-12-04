@@ -5,10 +5,12 @@ import { SITE_COUNTS } from '../lib/siteCounts';
 import { Link } from './Link';
 import { BrandMark } from './BrandMark';
 import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
+import { getSiteConfig } from '../lib/siteConfig';
 
 export const Footer: React.FC = () => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
+  const { operator } = getSiteConfig();
 
   return (
     <footer className="bg-gradient-to-b from-[#0F172A] to-[#102A56] text-slate-300 text-sm mt-auto border-t border-slate-800">
@@ -155,6 +157,16 @@ export const Footer: React.FC = () => {
                   {t('footer.contact')}
                 </Link>
               </li>
+              {operator.supportEmail && (
+                <li>
+                  <a
+                    href={`mailto:${operator.supportEmail}`}
+                    className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300 break-all"
+                  >
+                    {operator.supportEmail}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -174,7 +186,9 @@ export const Footer: React.FC = () => {
 
         {/* Bottom bar */}
         <div className="pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300/80">
-          <p>© {new Date().getFullYear()} PDFQuick. {t('footer.allRights')}</p>
+          <p>
+            © {new Date().getFullYear()} PDFQuick{operator.legalName ? ` · ${operator.legalName}` : ''}. {t('footer.allRights')}
+          </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link to="/privacy" className="hover:text-white transition-colors">
               {t('footer.privacy')}
