@@ -77,7 +77,7 @@ const COMPANION_LABELS_AR: Record<string, string> = {
   '/add-page-numbers': 'إضافة أرقام الصفحات',
   '/watermark-pdf': 'إضافة علامة مائية',
   '/compress-pdf': 'ضغط ملف PDF',
-  '/banking/financial-document-privacy': 'حجب بيانات PDF الحساسة',
+  '/redact-pdf': 'حجب بيانات PDF الحساسة',
 };
 
 export const FinancialTemplatesPage: React.FC = () => {

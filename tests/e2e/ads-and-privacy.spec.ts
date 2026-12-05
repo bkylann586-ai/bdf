@@ -137,7 +137,7 @@ test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
     }
   });
 
-  test('all 32 EN+AR tool workspace routes emit zero ad/analytics requests and register no foreign SW before & after consent', async ({
+  test('all 30 EN+AR tool workspace routes emit zero ad/analytics requests and register no foreign SW before & after consent', async ({
     page,
   }) => {
     test.setTimeout(180_000);
@@ -163,7 +163,7 @@ test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
       await acceptBtn.click();
     }
 
-    // Navigate directly to all 32 tool routes AFTER consent is stored in localStorage
+    // Navigate directly to all 30 tool routes AFTER consent is stored in localStorage
     for (const route of ALL_TOOL_WORKSPACE_ROUTES) {
       const blocked = await collectBlockedRequestsDuring(
         page,

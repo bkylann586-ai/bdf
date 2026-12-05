@@ -159,7 +159,7 @@ export const FrequentlyAskedQuestions: React.FC<FrequentlyAskedQuestionsProps> =
                 className="group py-3.5 first:pt-1 last:pb-1"
               >
                 <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer w-full flex items-start justify-between gap-4 py-1.5 text-start rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB]">
-                  <h3 className="m-0 flex items-start gap-3">
+                  <span data-faq-question="true" className="flex items-start gap-3">
                     <span
                       className="font-mono tabular-nums text-xs font-semibold text-[#64748B] pt-0.5 shrink-0 select-none"
                       aria-hidden="true"
@@ -169,7 +169,7 @@ export const FrequentlyAskedQuestions: React.FC<FrequentlyAskedQuestionsProps> =
                     <span className="text-sm sm:text-[15px] font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors leading-snug">
                       {faq.question}
                     </span>
-                  </h3>
+                  </span>
                   <ChevronDown
                     aria-hidden="true"
                     className="w-4 h-4 text-[#64748B] group-hover:text-[#2563EB] shrink-0 mt-0.5 transition-transform duration-150 group-open:rotate-180 group-open:text-[#2563EB]"

@@ -161,16 +161,29 @@ export function resetConsentPreference(): ConsentState {
 }
 
 let initialized = false;
+let tcfListenersAttached = false;
+let googleFcCallbackHooked = false;
 let observedTcfCmpId: number | null = null;
 let observedTcfString = false;
 
+export function notifyCmpStatusChanged(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('pdfquick:cmp-status-changed'));
+}
+
 function handleTcfPayload(tcData: TcfData | null, success: boolean): void {
   if (!success || !tcData) return;
-  if (typeof tcData.cmpId === 'number' && tcData.cmpId > 0) {
+  let statusChanged = false;
+  if (typeof tcData.cmpId === 'number' && tcData.cmpId > 0 && observedTcfCmpId !== tcData.cmpId) {
     observedTcfCmpId = tcData.cmpId;
+    statusChanged = true;
   }
-  if (typeof tcData.tcString === 'string' && tcData.tcString.length > 0) {
+  if (typeof tcData.tcString === 'string' && tcData.tcString.length > 0 && !observedTcfString) {
     observedTcfString = true;
+    statusChanged = true;
+  }
+  if (statusChanged) {
+    notifyCmpStatusChanged();
   }
   if (tcData.eventStatus === 'useractioncomplete' || tcData.eventStatus === 'tcloaded') {
     const consents = tcData.purpose?.consents || {};
@@ -186,6 +199,30 @@ function handleTcfPayload(tcData: TcfData | null, success: boolean): void {
       },
       'tcf_cmp'
     );
+  }
+}
+
+export function syncExternalCmpListeners(): void {
+  if (typeof window === 'undefined') return;
+
+  if (typeof window.__tcfapi === 'function' && !tcfListenersAttached) {
+    tcfListenersAttached = true;
+    try {
+      window.__tcfapi('getTCData', 2, handleTcfPayload);
+      window.__tcfapi('addEventListener', 2, handleTcfPayload);
+    } catch {
+      tcfListenersAttached = false;
+    }
+  }
+
+  if (!googleFcCallbackHooked && typeof window.googlefc === 'object' && window.googlefc !== null) {
+    googleFcCallbackHooked = true;
+    if (Array.isArray(window.googlefc.callbackQueue)) {
+      window.googlefc.callbackQueue.push(() => {
+        syncExternalCmpListeners();
+        notifyCmpStatusChanged();
+      });
+    }
   }
 }
 
@@ -215,14 +252,7 @@ export function initConsentDefaults(): void {
   }
 
   // Subscribe to an active external IAB TCF v2.2 CMP using standard TCF v2.2 commands
-  if (typeof window.__tcfapi === 'function') {
-    try {
-      window.__tcfapi('getTCData', 2, handleTcfPayload);
-      window.__tcfapi('addEventListener', 2, handleTcfPayload);
-    } catch {
-      // ignore malformed third-party CMP listener
-    }
-  }
+  syncExternalCmpListeners();
 }
 
 export interface CmpIntegrationStatus {
@@ -244,7 +274,7 @@ export function getCmpIntegrationStatus(): CmpIntegrationStatus {
     typeof window.googlefc === 'object' &&
     window.googlefc !== null;
   const isExternalCmpActive =
-    hasGoogleFundingChoices || (hasLiveTcfApi && observedTcfCmpId !== null && observedTcfCmpId > 0);
+    hasLiveTcfApi && observedTcfCmpId !== null && observedTcfCmpId > 0;
 
   return {
     hasLiveTcfApi,

@@ -42,6 +42,8 @@ export const DropZone: React.FC<DropZoneProps> = ({
     softWarningBytes: 150 * 1024 * 1024,
     hardLimitMb: 250,
     softWarningMb: 150,
+    maxProcessingMemoryBytes: 1000 * 1024 * 1024,
+    maxProcessingMemoryMb: 1000,
     tier: 'desktop-standard',
     deviceMemoryGb: null,
     isMobileDevice: false,

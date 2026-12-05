@@ -134,7 +134,7 @@ export const EditPdfMetadataPage: React.FC = () => {
       id: 'financial-document-privacy',
       name: 'Redact Sensitive PDF Info',
       shortDescription: 'Black out visible sensitive areas + deep scrub Metadata, XMP & annotations.',
-      path: '/banking/financial-document-privacy',
+      path: '/redact-pdf',
       iconName: 'PrivacyRedact',
     },
   ];

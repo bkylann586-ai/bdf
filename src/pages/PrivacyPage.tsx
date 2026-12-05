@@ -717,7 +717,7 @@ export const PrivacyPage: React.FC = () => {
               <p className="text-[#64748B]">
                 {isAr ? (
                   <>
-                    بريد التواصل الرسمي الخاص بالخصوصية بانتظار تأكيد المالك قبل الإطلاق التجاري، ويمكنك مراجعة إرشادات الدعم الحالية عبر{' '}
+                    تُعرض معلومات التواصل الرسمية في{' '}
                     <Link to="/contact" className="text-[#2563EB] font-semibold hover:underline">
                       صفحة التواصل والدعم
                     </Link>
@@ -725,7 +725,7 @@ export const PrivacyPage: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    The operator&apos;s verified privacy contact email is awaiting owner configuration prior to commercial launch. Current operator contact status and guidance are published on our{' '}
+                    Operator contact details and support guidance are published on our{' '}
                     <Link to="/contact" className="text-[#2563EB] font-semibold hover:underline">
                       Contact &amp; Support page
                     </Link>

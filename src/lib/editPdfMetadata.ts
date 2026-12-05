@@ -180,10 +180,11 @@ export async function updatePdfMetadata(
     doc.setTitle(trimmedTitle, { showInWindowTitleBar: options.showTitleInWindowBar });
   } else {
     getInfoDictionary(doc)?.delete(PDFName.of('Title'));
-    if (options.showTitleInWindowBar) {
-      const prefs = doc.catalog.lookupMaybe(PDFName.of('ViewerPreferences'), PDFDict);
-      prefs?.delete(PDFName.of('DisplayDocTitle'));
-    }
+  }
+
+  if (!trimmedTitle || !options.showTitleInWindowBar) {
+    const prefs = doc.catalog.lookupMaybe(PDFName.of('ViewerPreferences'), PDFDict);
+    prefs?.delete(PDFName.of('DisplayDocTitle'));
   }
 
   if (trimmedAuthor) {

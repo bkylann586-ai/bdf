@@ -226,7 +226,7 @@ export const BANKING_SERVICES: BankingServiceMeta[] = [
     shortDescription:
       'True destructive area redaction and Metadata/XMP scrubbing: preview PDF pages, draw sensitive blackout regions, flatten pixels permanently, and verify zero extractable redacted text.',
     status: 'active',
-    primaryPath: '/banking/financial-document-privacy',
+    primaryPath: '/redact-pdf',
     linkedToolIds: [],
     secondaryLinks: [
       { label: 'Delete Whole Pages', path: '/delete-pdf-pages' },
@@ -283,7 +283,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
       {
         title: 'Black Out Account Numbers Before Rental Review',
         description: 'Destructively redact sensitive account identifiers and scrub XMP metadata before sending proof-of-funds to landlords.',
-        toolPath: '/banking/financial-document-privacy',
+        toolPath: '/redact-pdf',
         toolLabel: 'Open Privacy & Redact PDF',
       },
     ],

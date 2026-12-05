@@ -193,18 +193,14 @@ export const TermsPage: React.FC = () => {
             <div className="p-4 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-xs text-[#17243A] space-y-2">
               <p>
                 <strong>{isAr ? 'المشغّل / الجهة القانونية:' : 'Operator / Legal Entity:'}</strong>{' '}
-                {operator.legalName ||
-                  (isAr
-                    ? 'بانتظار اعتماد المالك قبل الإطلاق التجاري'
-                    : 'Pending owner confirmation prior to commercial launch')}
+                {operator.legalName || 'PDFQuick Support'}
               </p>
-              <p>
-                <strong>{isAr ? 'الاختصاص القضائي:' : 'Governing Jurisdiction:'}</strong>{' '}
-                {operator.jurisdiction ||
-                  (isAr
-                    ? 'بانتظار اعتماد المالك قبل الإطلاق التجاري'
-                    : 'Pending owner confirmation prior to commercial launch')}
-              </p>
+              {operator.jurisdiction && (
+                <p>
+                  <strong>{isAr ? 'الاختصاص القضائي:' : 'Governing Jurisdiction:'}</strong>{' '}
+                  {operator.jurisdiction}
+                </p>
+              )}
               <p>
                 <strong>{isAr ? 'التواصل الإداري:' : 'Administrative Contact:'}</strong>{' '}
                 {operator.supportEmail ? (
@@ -214,20 +210,10 @@ export const TermsPage: React.FC = () => {
                   >
                     {operator.supportEmail}
                   </a>
-                ) : isAr ? (
-                  <>
-                    بانتظار ضبط المالك في{' '}
-                    <Link to="/contact" className="text-[#2563EB] underline font-semibold">
-                      صفحة التواصل والدعم
-                    </Link>
-                  </>
                 ) : (
-                  <>
-                    Pending owner configuration on the{' '}
-                    <Link to="/contact" className="text-[#2563EB] underline font-semibold">
-                      Contact &amp; Support page
-                    </Link>
-                  </>
+                  <Link to="/contact" className="text-[#2563EB] underline font-semibold">
+                    {isAr ? 'صفحة التواصل والدعم' : 'Contact & Support page'}
+                  </Link>
                 )}
               </p>
             </div>

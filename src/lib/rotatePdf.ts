@@ -6,18 +6,30 @@ export interface RotateProgressCallback {
   (current: number, total: number, message: string): void;
 }
 
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    const err = new Error('Rotation cancelled.');
+    err.name = 'AbortError';
+    throw err;
+  }
+}
+
 /**
  * Permanently rotate selected PDF pages by 90, 180, or 270 degrees clockwise.
  */
 export async function rotatePdfFile(
   fileItem: ProcessingFile,
   options: RotateOptions,
-  onProgress?: RotateProgressCallback
+  onProgress?: RotateProgressCallback,
+  signal?: AbortSignal
 ): Promise<ProcessingResult> {
+  throwIfAborted(signal);
   const arrayBuffer = await readFileAsArrayBuffer(fileItem.file);
+  throwIfAborted(signal);
   if (onProgress) onProgress(1, 3, 'Loading PDF catalog in browser memory...');
 
   const pdfDoc = await loadUnencryptedPdf(arrayBuffer);
+  throwIfAborted(signal);
   const totalPages = pdfDoc.getPageCount();
 
   if (totalPages === 0) {
@@ -36,6 +48,7 @@ export async function rotatePdfFile(
 
   const pages = pdfDoc.getPages();
   for (let i = 0; i < targetIndices.length; i++) {
+    throwIfAborted(signal);
     const pageIdx = targetIndices[i];
     const page = pages[pageIdx];
     const currentRotation = page.getRotation().angle || 0;
@@ -43,12 +56,14 @@ export async function rotatePdfFile(
     page.setRotation(degrees(nextRotation));
   }
 
+  throwIfAborted(signal);
   if (onProgress) {
     onProgress(2, 3, `Updated orientation on ${targetIndices.length} page(s)...`);
   }
 
   pdfDoc.setProducer('PDFQuick');
   const rotatedBytes = await pdfDoc.save();
+  throwIfAborted(signal);
   const blob = new Blob([rotatedBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
 
   if (onProgress) onProgress(3, 3, 'Finalizing rotated PDF...');

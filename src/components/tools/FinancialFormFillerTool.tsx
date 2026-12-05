@@ -231,7 +231,11 @@ export const FinancialFormFillerTool: React.FC = () => {
 
   const handleGeneratePdf = async () => {
     setErrorMsg(null);
-    const validationErrors = validateFinancialFormValues(activeTemplate, values);
+    const validationErrors = validateFinancialFormValues(
+      activeTemplate,
+      values,
+      isAr ? 'ar' : 'en'
+    );
     if (validationErrors.length > 0) {
       setErrorMsg(validationErrors[0]);
       return;

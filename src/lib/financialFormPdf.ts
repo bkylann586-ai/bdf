@@ -75,11 +75,24 @@ export function sanitizeWinAnsiText(input: string): { text: string; replacedUnsu
 }
 
 /**
+ * Normalize Arabic-Indic (٠-٩), Eastern Arabic-Indic (۰-۹), and Arabic separators into ASCII digits.
+ */
+export function normalizeLocalizedNumberText(raw: string): string {
+  return (raw || '')
+    .replace(/[\u0660-\u0669]/g, (ch) => String(ch.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (ch) => String(ch.charCodeAt(0) - 0x06f0))
+    .replace(/\u066B/g, '.')
+    .replace(/\u066C/g, '')
+    .replace(/\u060C/g, '')
+    .replace(/\u2212/g, '-');
+}
+
+/**
  * Parse a user-entered currency or numeric string into a finite number (defaults to 0).
  */
 export function parseUsdAmount(raw: string | undefined): number {
   if (!raw) return 0;
-  const cleaned = raw.replace(/[$,\s%]/g, '');
+  const cleaned = normalizeLocalizedNumberText(raw).replace(/[$,\s%\u066A]/g, '');
   if (!cleaned || cleaned === '-' || cleaned === '.') return 0;
   const parsed = Number(cleaned);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -245,32 +258,48 @@ export function computeFinancialSummary(
 
 export function validateFinancialFormValues(
   template: FinancialTemplateMeta,
-  values: Record<string, string>
+  values: Record<string, string>,
+  language: WorksheetPdfLanguage = 'en'
 ): string[] {
+  const isAr = language === 'ar';
+  const arTpl = isAr ? FINANCIAL_TEMPLATES_AR[template.id] : undefined;
   const errors: string[] = [];
 
   for (const section of template.sections) {
     for (const field of section.fields) {
+      const displayLabel = isAr ? arTpl?.fields[field.key]?.label || field.label : field.label;
       const raw = (values[field.key] ?? '').trim();
       if (field.required && !raw) {
-        errors.push(`"${field.label}" is required.`);
+        errors.push(isAr ? `الحقل «${displayLabel}» مطلوب.` : `"${field.label}" is required.`);
         continue;
       }
       if (!raw) continue;
 
       if (field.type === 'currency' || field.type === 'number') {
-        const cleaned = raw.replace(/[$,\s]/g, '');
+        const cleaned = normalizeLocalizedNumberText(raw).replace(/[$,\s]/g, '');
         const num = Number(cleaned);
         if (!Number.isFinite(num)) {
-          errors.push(`"${field.label}" must be a valid USD amount.`);
+          errors.push(
+            isAr
+              ? `يجب أن يكون الحقل «${displayLabel}» مبلغًا صحيحًا بالدولار.`
+              : `"${field.label}" must be a valid USD amount.`
+          );
         } else if (num < 0) {
-          errors.push(`"${field.label}" cannot be negative.`);
+          errors.push(
+            isAr
+              ? `لا يمكن أن يكون الحقل «${displayLabel}» قيمة سالبة.`
+              : `"${field.label}" cannot be negative.`
+          );
         }
       } else if (field.type === 'percentage') {
-        const cleaned = raw.replace(/[%\s]/g, '');
+        const cleaned = normalizeLocalizedNumberText(raw).replace(/[%\u066A\s]/g, '');
         const pct = Number(cleaned);
         if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
-          errors.push(`"${field.label}" must be a percentage between 0 and 100.`);
+          errors.push(
+            isAr
+              ? `يجب أن تكون النسبة في «${displayLabel}» بين 0 و 100.`
+              : `"${field.label}" must be a percentage between 0 and 100.`
+          );
         }
       }
     }
@@ -317,7 +346,7 @@ export async function generateFinancialFormPdf(
     customFonts,
   } = options;
 
-  const validationErrors = validateFinancialFormValues(template, values);
+  const validationErrors = validateFinancialFormValues(template, values, worksheetLanguage);
   if (validationErrors.length > 0) {
     throw new Error(validationErrors[0]);
   }

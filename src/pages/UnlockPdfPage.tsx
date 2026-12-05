@@ -134,7 +134,7 @@ export const UnlockPdfPage: React.FC = () => {
       id: 'financial-document-privacy',
       name: 'Redact Sensitive PDF Info',
       shortDescription: 'Black out account numbers & scrub Metadata/XMP after unlocking.',
-      path: '/banking/financial-document-privacy',
+      path: '/redact-pdf',
       iconName: 'PrivacyRedact',
     },
   ];

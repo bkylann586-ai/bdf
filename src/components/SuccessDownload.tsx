@@ -164,7 +164,13 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
                 <div className="mt-2 pt-2 border-t border-[#E2E8F0] flex items-center justify-between font-medium text-[#64748B]">
                   <span>{t('success.sizeDifference')}</span>
                   <span>
-                    {isAr ? 'حجم مطابق (تغيير 0%)' : 'Identical size (0% change)'}
+                    {result.alreadyCompressed
+                      ? isAr
+                        ? 'الملف مضغوط أصلاً (أُعيد الأصل 100%)'
+                        : 'Already compressed (original returned)'
+                      : isAr
+                        ? 'حجم مطابق (تغيير 0%)'
+                        : 'Identical size (0% change)'}
                   </span>
                 </div>
               )}

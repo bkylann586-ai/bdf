@@ -5,7 +5,6 @@ import {
   Search,
   X,
   ArrowRight,
-  Clock,
   CheckCircle2,
   FileSpreadsheet,
   Lock,
@@ -89,7 +88,6 @@ export const BankingFinanceHubPage: React.FC = () => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
   const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'planned'>('all');
   const [optInLog, setOptInLog] = useState<boolean>(() => isAnalyticsEnabled());
   const [opCount, setOpCount] = useState<number>(() => getAnalyticsSummary().totalOperations);
 
@@ -98,8 +96,6 @@ export const BankingFinanceHubPage: React.FC = () => {
 
   const matchedIds = new Set(searchBankingServices(query).map((s) => s.id));
   const matchedServices = localizedServices.filter((svc) => {
-    const filterOk = statusFilter === 'all' ? true : svc.status === statusFilter;
-    if (!filterOk) return false;
     if (!query.trim()) return true;
     const q = query.trim().toLowerCase();
     return (
@@ -218,19 +214,11 @@ export const BankingFinanceHubPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('all')}
-                  className={`px-3.5 py-2 min-h-[38px] text-xs font-semibold rounded-xl border transition-colors cursor-pointer tabular-nums ${
-                    statusFilter === 'all'
-                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                      : 'bg-white text-[#64748B] border-[#E2E8F0] hover:border-[#2563EB]/40 hover:text-[#0F172A]'
-                  }`}
-                >
+                <span className="inline-flex items-center px-3.5 py-2 min-h-[38px] text-xs font-semibold rounded-xl border bg-[#0F172A] text-white border-[#0F172A] tabular-nums">
                   {isAr
                     ? `${SITE_COUNTS.financialWorkflows} أداتان ماليتان + ${SITE_COUNTS.bankingGuides} أدلة إرشادية`
                     : `${SITE_COUNTS.financialWorkflows} Financial Tools + ${SITE_COUNTS.bankingGuides} Banking Guides`}
-                </button>
+                </span>
                 <Link
                   to="/banking/financial-pdf-form-filler"
                   className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] text-xs font-semibold rounded-xl border bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0] hover:border-[#10B981] transition-colors"
@@ -238,7 +226,7 @@ export const BankingFinanceHubPage: React.FC = () => {
                   <span>{t('banking.formFillerTitle')}</span>
                 </Link>
                 <Link
-                  to="/banking/financial-document-privacy"
+                  to="/redact-pdf"
                   className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[38px] text-xs font-semibold rounded-xl bg-gradient-to-r from-[#2563EB] to-[#7C3AED] hover:from-[#1D4ED8] hover:to-[#6D28D9] text-white transition-all"
                 >
                   <span>{t('banking.privacyTitle')}</span>
@@ -318,7 +306,7 @@ export const BankingFinanceHubPage: React.FC = () => {
           </Link>
 
           <Link
-            to="/banking/financial-document-privacy"
+            to="/redact-pdf"
             className="pq-card pq-card-hover hover:border-[#7C3AED] p-6 flex items-center gap-4 group"
           >
             <ToolIcon name="PrivacyRedact" size="lg" />
@@ -367,7 +355,6 @@ export const BankingFinanceHubPage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setQuery('');
-                  setStatusFilter('all');
                 }}
                 className="px-4 py-2 min-h-[40px] text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl cursor-pointer transition-colors"
               >
@@ -377,16 +364,11 @@ export const BankingFinanceHubPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {matchedServices.map((svc) => {
-                const isActive = svc.status === 'active';
                 const isGuide = svc.linkedToolIds.length > 0;
                 return (
                   <div
                     key={svc.id}
-                    className={`bg-white border rounded-2xl p-6 shadow-[0_1px_3px_rgba(16,42,86,0.04)] flex flex-col justify-between transition-all ${
-                      isActive
-                        ? 'border-[#E2E8F0] hover:border-[#2563EB] hover:shadow-sm'
-                        : 'border-amber-200/80 bg-amber-50/20'
-                    }`}
+                    className="bg-white border border-[#E2E8F0] hover:border-[#2563EB] hover:shadow-sm rounded-2xl p-6 shadow-[0_1px_3px_rgba(16,42,86,0.04)] flex flex-col justify-between transition-all"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-3.5">
@@ -400,24 +382,14 @@ export const BankingFinanceHubPage: React.FC = () => {
                         </div>
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0 ${
-                            !isActive
-                              ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                              : isGuide
-                                ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            isGuide
+                              ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           }`}
                         >
-                          {isActive ? (
-                            <CheckCircle2 className="w-3 h-3" />
-                          ) : (
-                            <Clock className="w-3 h-3" />
-                          )}
+                          <CheckCircle2 className="w-3 h-3" />
                           <span>
-                            {!isActive
-                              ? t('banking.statusPlanned')
-                              : isGuide
-                                ? t('banking.guideBadge')
-                                : t('banking.statusActive')}
+                            {isGuide ? t('banking.guideBadge') : t('banking.statusActive')}
                           </span>
                         </span>
                       </div>
@@ -439,20 +411,16 @@ export const BankingFinanceHubPage: React.FC = () => {
                     <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
                       <Link
                         to={svc.primaryPath}
-                        className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                          isActive
-                            ? 'text-[#2563EB] hover:text-[#1D4ED8]'
-                            : 'text-amber-800 hover:text-amber-950'
-                        }`}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
                       >
                         <span>
                           {isAr
-                            ? isActive
-                              ? 'فتح الأداة المفعّلة'
-                              : 'عرض تفاصيل المرحلة'
-                            : isActive
-                              ? 'Open Active Tool'
-                              : 'View Phase 2 Architecture'}
+                            ? isGuide
+                              ? 'فتح الدليل'
+                              : 'فتح الأداة المفعّلة'
+                            : isGuide
+                              ? 'Open Guide'
+                              : 'Open Active Tool'}
                         </span>
                         <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                       </Link>

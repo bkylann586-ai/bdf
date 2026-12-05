@@ -122,7 +122,7 @@ export const SplitPdfPage: React.FC = () => {
       id: 'financial-document-privacy',
       name: 'Redact Sensitive PDF Info',
       shortDescription: 'Black out sensitive details permanently and scrub Metadata/XMP.',
-      path: '/banking/financial-document-privacy',
+      path: '/redact-pdf',
       iconName: 'PrivacyRedact',
     },
   ];

@@ -5,15 +5,19 @@ import { useTranslation } from '../lib/i18n';
 
 interface ToolErrorBannerProps {
   message: string | null;
+  hideUnlockLink?: boolean;
 }
 
-export const ToolErrorBanner: React.FC<ToolErrorBannerProps> = ({ message }) => {
+export const ToolErrorBanner: React.FC<ToolErrorBannerProps> = ({
+  message,
+  hideUnlockLink = false,
+}) => {
   const { language } = useTranslation();
   const isAr = language === 'ar';
 
   if (!message) return null;
 
-  const isEncryptedError = /encrypted|password|مشفّر|مشفر|كلمة مرور/i.test(message);
+  const isEncryptedError = !hideUnlockLink && /encrypted|password|مشفّر|مشفر|كلمة مرور/i.test(message);
 
   return (
     <div

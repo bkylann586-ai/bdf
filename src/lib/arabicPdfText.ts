@@ -1,4 +1,4 @@
-import { PDFDocument, PDFFont, PDFPage, StandardFonts, RGB } from 'pdf-lib';
+import { PDFDocument, PDFFont, PDFPage, StandardFonts, RGB, degrees } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import ArabicReshaper from 'arabic-reshaper';
 import bidiFactory from 'bidi-js';
@@ -384,6 +384,7 @@ export interface DrawVisualLineOptions {
   opacity?: number;
   align?: 'left' | 'right' | 'center' | 'auto';
   dir?: 'rtl' | 'ltr';
+  rotateDeg?: number;
 }
 
 export function drawVisualPdfLine(
@@ -393,7 +394,18 @@ export function drawVisualPdfLine(
   opts: DrawVisualLineOptions
 ): void {
   if (!visualLine) return;
-  const { x, y, maxWidth = 0, size, bold = false, color, opacity, align = 'left', dir = 'ltr' } = opts;
+  const {
+    x,
+    y,
+    maxWidth = 0,
+    size,
+    bold = false,
+    color,
+    opacity,
+    align = 'left',
+    dir = 'ltr',
+    rotateDeg,
+  } = opts;
 
   const runs = splitIntoFontRuns(visualLine, bold, fonts);
   const totalWidth = runs.reduce((acc, r) => acc + r.font.widthOfTextAtSize(r.text, size), 0);
@@ -404,21 +416,30 @@ export function drawVisualPdfLine(
   }
 
   let drawX = x;
-  if (effectiveAlign === 'right' && maxWidth > 0) {
+  if (!rotateDeg && effectiveAlign === 'right' && maxWidth > 0) {
     drawX = x + Math.max(0, maxWidth - totalWidth);
-  } else if (effectiveAlign === 'center' && maxWidth > 0) {
+  } else if (!rotateDeg && effectiveAlign === 'center' && maxWidth > 0) {
     drawX = x + Math.max(0, (maxWidth - totalWidth) / 2);
   }
+
+  const hasRotation = typeof rotateDeg === 'number' && rotateDeg !== 0;
+  const rad = hasRotation ? (rotateDeg * Math.PI) / 180 : 0;
+  const cos = hasRotation ? Math.cos(rad) : 1;
+  const sin = hasRotation ? Math.sin(rad) : 0;
+  let drawY = y;
 
   for (const run of runs) {
     page.drawText(run.text, {
       x: drawX,
-      y,
+      y: drawY,
       size,
       font: run.font,
       color,
       ...(typeof opacity === 'number' ? { opacity } : {}),
+      ...(hasRotation ? { rotate: degrees(rotateDeg) } : {}),
     });
-    drawX += run.font.widthOfTextAtSize(run.text, size);
+    const runWidth = run.font.widthOfTextAtSize(run.text, size);
+    drawX += runWidth * cos;
+    drawY += runWidth * sin;
   }
 }

@@ -60,37 +60,81 @@ export function downloadBlob(blob: Blob, filename: string): void {
   setTimeout(() => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  }, 1000);
+  }, 15_000);
+}
+
+/**
+ * Normalize Arabic-Indic / Eastern Arabic numerals, Arabic comma, and en/em dashes into ASCII form.
+ */
+export function normalizeNumericInput(input: string): string {
+  return (input || '')
+    .replace(/[\u0660-\u0669]/g, (ch) => String(ch.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (ch) => String(ch.charCodeAt(0) - 0x06f0))
+    .replace(/\u060C/g, ',')
+    .replace(/[\u2013\u2014\u2212]/g, '-');
 }
 
 /**
  * Parse page range string like "1-3, 5, 7-9" into an array of 0-based page indices.
- * Validates against maxPages.
+ * Supports Arabic-Indic numerals (١-٣، ٥) and strictly validates bounds against maxPages.
  */
-export function parsePageRange(rangeStr: string, maxPages: number): number[] {
+export function parsePageRange(
+  rangeStr: string,
+  maxPages: number,
+  language?: 'en' | 'ar'
+): number[] {
+  const isAr = language === 'ar';
+  const normalized = normalizeNumericInput(rangeStr);
   const pagesSet = new Set<number>();
-  const parts = rangeStr
+  const parts = normalized
     .split(',')
     .map((p) => p.trim())
     .filter(Boolean);
 
   for (const part of parts) {
     if (part.includes('-')) {
-      const [startStr, endStr] = part.split('-').map((s) => s.trim());
-      const start = parseInt(startStr, 10);
-      const end = parseInt(endStr, 10);
-
-      if (isNaN(start) || isNaN(end) || start < 1 || end < start) {
-        throw new Error(`Invalid page range token: "${part}". Format should be e.g. 1-4`);
+      const segments = part.split('-').map((s) => s.trim());
+      if (
+        segments.length !== 2 ||
+        !/^\d+$/.test(segments[0]) ||
+        !/^\d+$/.test(segments[1])
+      ) {
+        throw new Error(
+          isAr
+            ? `صيغة نطاق الصفحات غير صالحة: "${part}". استخدم صيغة مثل 1-4.`
+            : `Invalid page range token: "${part}". Format should be e.g. 1-4`
+        );
       }
 
-      for (let p = start; p <= Math.min(end, maxPages); p++) {
+      const start = parseInt(segments[0], 10);
+      const end = parseInt(segments[1], 10);
+
+      if (start < 1 || end < start || end > maxPages) {
+        throw new Error(
+          isAr
+            ? `نطاق الصفحات "${part}" خارج الحدود المتاحة (1 إلى ${maxPages}).`
+            : `Page range "${part}" is out of bounds. Valid pages are 1 to ${maxPages}.`
+        );
+      }
+
+      for (let p = start; p <= end; p++) {
         pagesSet.add(p - 1);
       }
     } else {
+      if (!/^\d+$/.test(part)) {
+        throw new Error(
+          isAr
+            ? `رقم الصفحة غير صالح: "${part}". يجب أن يكون بين 1 و ${maxPages}.`
+            : `Invalid page number: "${part}". Must be between 1 and ${maxPages}`
+        );
+      }
       const p = parseInt(part, 10);
-      if (isNaN(p) || p < 1 || p > maxPages) {
-        throw new Error(`Invalid page number: "${part}". Must be between 1 and ${maxPages}`);
+      if (p < 1 || p > maxPages) {
+        throw new Error(
+          isAr
+            ? `رقم الصفحة غير صالح: "${part}". يجب أن يكون بين 1 و ${maxPages}.`
+            : `Invalid page number: "${part}". Must be between 1 and ${maxPages}`
+        );
       }
       pagesSet.add(p - 1);
     }
@@ -98,7 +142,11 @@ export function parsePageRange(rangeStr: string, maxPages: number): number[] {
 
   const sorted = Array.from(pagesSet).sort((a, b) => a - b);
   if (sorted.length === 0) {
-    throw new Error('Please specify at least one valid page number');
+    throw new Error(
+      isAr
+        ? 'يرجى تحديد رقم صفحة صالح واحد على الأقل.'
+        : 'Please specify at least one valid page number'
+    );
   }
   return sorted;
 }
@@ -141,24 +189,26 @@ export function togglePageInRangeString(
   options?: { minRemaining?: number }
 ): string {
   const selected = new Set<number>();
-  const parts = rangeStr
+  const parts = normalizeNumericInput(rangeStr)
     .split(',')
     .map((p) => p.trim())
     .filter(Boolean);
 
   for (const part of parts) {
     if (part.includes('-')) {
-      const [aStr, bStr] = part.split('-').map((s) => s.trim());
-      const a = parseInt(aStr, 10);
-      const b = parseInt(bStr, 10);
-      if (!isNaN(a) && !isNaN(b) && a >= 1 && b >= a) {
-        for (let p = a; p <= Math.min(b, maxPages); p++) {
-          selected.add(p);
+      const segments = part.split('-').map((s) => s.trim());
+      if (segments.length === 2 && /^\d+$/.test(segments[0]) && /^\d+$/.test(segments[1])) {
+        const a = parseInt(segments[0], 10);
+        const b = parseInt(segments[1], 10);
+        if (a >= 1 && b >= a) {
+          for (let p = a; p <= Math.min(b, maxPages); p++) {
+            selected.add(p);
+          }
         }
       }
-    } else {
+    } else if (/^\d+$/.test(part)) {
       const p = parseInt(part, 10);
-      if (!isNaN(p) && p >= 1 && p <= maxPages) {
+      if (p >= 1 && p <= maxPages) {
         selected.add(p);
       }
     }

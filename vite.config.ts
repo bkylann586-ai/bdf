@@ -104,10 +104,10 @@ export default defineConfig(() => {
           ],
         },
         injectManifest: {
-          globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff2}'],
+          globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff2,ttf}'],
           globIgnores: [
             'tesseract/**',
-            'fonts/**',
+            '**/*.wasm',
             '404.html',
             'og-image.png',
             'google*.html',

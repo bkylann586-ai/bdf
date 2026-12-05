@@ -116,7 +116,10 @@ export async function openUnencryptedPdfJsDocument(
   await assertUnencryptedPdfBuffer(buffer);
 
   const { pdfjsLib } = await import('./pdfWorker');
-  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(buffer),
+    enableXfa: false,
+  });
   let doc: any;
   try {
     doc = await loadingTask.promise;

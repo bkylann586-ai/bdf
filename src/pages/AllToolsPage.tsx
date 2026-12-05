@@ -5,7 +5,6 @@ import {
   Search,
   X,
   Landmark,
-  Clock,
   CheckCircle2,
 } from 'lucide-react';
 import { TOOLS, searchTools } from '../lib/toolsCatalog';
@@ -76,7 +75,7 @@ export const AllToolsPage: React.FC = () => {
       shortDescription: t('banking.privacyDesc'),
       tagline: t('banking.privacyDesc'),
       iconName: 'PrivacyRedact',
-      path: '/banking/financial-document-privacy',
+      path: '/redact-pdf',
       category: 'edit',
       acceptTypes: 'application/pdf,.pdf',
       supportsMultiple: false,
@@ -350,7 +349,7 @@ export const AllToolsPage: React.FC = () => {
               </>
             ) : (
               <>
-                PDFQuick organizes {SITE_COUNTS.totalTools} local-only tools ({SITE_COUNTS.coreTools} Core PDF Tools + {SITE_COUNTS.financialWorkflows} Financial Workflows): Organize (<Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">Merge</Link>, <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">Split</Link>, <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">Rotate</Link>, Delete, Reorder), Edit (<Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">Page Numbers</Link>, <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">Watermark</Link>, <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">Metadata</Link>, <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">Unlock</Link>), Optimize (<Link to="/compress-pdf" className="text-[#047857] font-semibold hover:underline">Compress</Link>), Convert &amp; OCR (<Link to="/images-to-pdf" className="text-[#B45309] font-semibold hover:underline">Images to PDF</Link>, <Link to="/pdf-to-images" className="text-[#B45309] font-semibold hover:underline">PDF to Images</Link>, <Link to="/ocr-pdf" className="text-[#B45309] font-semibold hover:underline">OCR PDF</Link>), and {SITE_COUNTS.financialWorkflows} Financial Workflows (<Link to="/banking/financial-pdf-form-filler" className="text-[#047857] font-semibold hover:underline">Form Filler</Link> &amp; <Link to="/banking/financial-document-privacy" className="text-[#7C3AED] font-semibold hover:underline">Privacy Redaction</Link>).
+                PDFQuick organizes {SITE_COUNTS.totalTools} local-only tools ({SITE_COUNTS.coreTools} Core PDF Tools + {SITE_COUNTS.financialWorkflows} Financial Workflows): Organize (<Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">Merge</Link>, <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">Split</Link>, <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">Rotate</Link>, Delete, Reorder), Edit (<Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">Page Numbers</Link>, <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">Watermark</Link>, <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">Metadata</Link>, <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">Unlock</Link>), Optimize (<Link to="/compress-pdf" className="text-[#047857] font-semibold hover:underline">Compress</Link>), Convert &amp; OCR (<Link to="/images-to-pdf" className="text-[#B45309] font-semibold hover:underline">Images to PDF</Link>, <Link to="/pdf-to-images" className="text-[#B45309] font-semibold hover:underline">PDF to Images</Link>, <Link to="/ocr-pdf" className="text-[#B45309] font-semibold hover:underline">OCR PDF</Link>), and {SITE_COUNTS.financialWorkflows} Financial Workflows (<Link to="/banking/financial-pdf-form-filler" className="text-[#047857] font-semibold hover:underline">Form Filler</Link> &amp; <Link to="/redact-pdf" className="text-[#7C3AED] font-semibold hover:underline">Privacy Redaction</Link>).
               </>
             )}
           </p>
@@ -399,16 +398,11 @@ export const AllToolsPage: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {matchedBankingServices.map((service) => {
-                    const isPlanned = service.status === 'planned';
                     const isGuide = service.linkedToolIds.length > 0;
                     return (
                       <div
                         key={service.id}
-                        className={`pq-card p-6 flex flex-col justify-between text-start ${
-                          isPlanned
-                            ? 'border-amber-200/80'
-                            : 'hover:border-[#2563EB] transition-colors'
-                        }`}
+                        className="pq-card p-6 flex flex-col justify-between text-start hover:border-[#2563EB] transition-colors"
                       >
                         <div>
                           <div className="flex items-start justify-between gap-3 mb-3">
@@ -422,23 +416,13 @@ export const AllToolsPage: React.FC = () => {
                             </div>
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0 ${
-                                isPlanned
-                                  ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                  : isGuide
-                                    ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                isGuide
+                                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                               }`}
                             >
-                              {isPlanned ? (
-                                <Clock className="w-3 h-3" />
-                              ) : (
-                                <CheckCircle2 className="w-3 h-3" />
-                              )}
-                              {isPlanned
-                                ? t('banking.statusPlanned')
-                                : isGuide
-                                  ? t('banking.guideBadge')
-                                  : t('banking.statusActive')}
+                              <CheckCircle2 className="w-3 h-3" />
+                              {isGuide ? t('banking.guideBadge') : t('banking.statusActive')}
                             </span>
                           </div>
 
@@ -459,19 +443,9 @@ export const AllToolsPage: React.FC = () => {
                         <div className="mt-4 pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                           <Link
                             to={service.primaryPath}
-                            className={`inline-flex items-center gap-1.5 ${
-                              isPlanned
-                                ? 'text-amber-700 hover:text-amber-800'
-                                : 'text-[#2563EB] hover:underline'
-                            }`}
+                            className="inline-flex items-center gap-1.5 text-[#2563EB] hover:underline"
                           >
-                            <span>
-                              {isPlanned
-                                ? isAr
-                                  ? 'عرض المواصفات'
-                                  : 'View Phase 2 Specification'
-                                : t('toolLayout.openTool')}
-                            </span>
+                            <span>{t('toolLayout.openTool')}</span>
                             <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                           </Link>
 
@@ -758,7 +732,7 @@ export const AllToolsPage: React.FC = () => {
                       : 'Helper preparation worksheets only; not official bank or IRS forms.',
                   },
                   {
-                    to: '/banking/financial-document-privacy',
+                    to: '/redact-pdf',
                     accent: 'text-[#7C3AED]',
                     name: isAr ? 'حجب بيانات PDF الحساسة' : 'Financial Document Privacy & Redaction',
                     useCase: isAr

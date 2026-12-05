@@ -153,7 +153,7 @@ export const DmcaPage: React.FC = () => {
                 <p>
                   {isAr ? (
                     <>
-                      بريد إشعارات حقوق النشر المباشر بانتظار اعتماد المالك قبل الإطلاق التجاري، وتُعرض حالة التواصل الحالية في{' '}
+                      تُعرض بيانات التواصل الرسمية في{' '}
                       <Link to="/contact" className="text-[#2563EB] underline font-semibold">
                         صفحة التواصل والدعم
                       </Link>
@@ -161,7 +161,7 @@ export const DmcaPage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      Direct copyright notice email details are awaiting owner confirmation prior to commercial launch. Current operator contact status and guidance are published on our{' '}
+                      Operator contact details and support guidance are published on our{' '}
                       <Link to="/contact" className="text-[#2563EB] underline font-semibold">
                         Contact &amp; Support page
                       </Link>

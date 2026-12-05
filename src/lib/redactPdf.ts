@@ -240,8 +240,61 @@ export async function inspectPdfForPrivacy(file: File | ArrayBuffer): Promise<Pd
   };
 }
 
+function computeViewportBoundsForTextSpan(
+  pdfjsLib: any,
+  viewport: any,
+  item: any,
+  subStart: number,
+  subEnd: number
+): { minX: number; minY: number; maxX: number; maxY: number } | null {
+  if (!item || typeof item.str !== 'string' || item.str.length === 0) return null;
+  const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+  const baseLen = Math.hypot(tx[0], tx[1]);
+  const ascLen = Math.hypot(tx[2], tx[3]);
+  const itemHeight = Math.max(10, ascLen || item.height || 12);
+  const itemWidth = Math.max(12, item.width || item.str.length * (itemHeight * 0.55));
+
+  const vx = ascLen > 1e-6 ? tx[2] / ascLen : 0;
+  const vy = ascLen > 1e-6 ? tx[3] / ascLen : -1;
+  const ux = baseLen > 1e-6 ? tx[0] / baseLen : -vy;
+  const uy = baseLen > 1e-6 ? tx[1] / baseLen : vx;
+
+  const totalLen = item.str.length;
+  const clampedStart = Math.max(0, Math.min(totalLen, subStart));
+  const clampedEnd = Math.max(clampedStart, Math.min(totalLen, subEnd));
+
+  let s0 = 0;
+  let s1 = itemWidth;
+  if (clampedStart > 0 || clampedEnd < totalLen) {
+    const slack = Math.max(4, itemHeight * 0.55);
+    s0 = Math.max(0, (clampedStart / totalLen) * itemWidth - slack);
+    s1 = Math.min(itemWidth, (clampedEnd / totalLen) * itemWidth + slack);
+  }
+
+  const d0 = -0.2 * itemHeight;
+  const d1 = 1.05 * itemHeight;
+  const pad = 3;
+
+  const corners = [
+    [tx[4] + s0 * ux + d0 * vx, tx[5] + s0 * uy + d0 * vy],
+    [tx[4] + s1 * ux + d0 * vx, tx[5] + s1 * uy + d0 * vy],
+    [tx[4] + s0 * ux + d1 * vx, tx[5] + s0 * uy + d1 * vy],
+    [tx[4] + s1 * ux + d1 * vx, tx[5] + s1 * uy + d1 * vy],
+  ];
+
+  const xs = corners.map((c) => c[0]);
+  const ys = corners.map((c) => c[1]);
+  return {
+    minX: Math.min(...xs) - pad,
+    minY: Math.min(...ys) - pad,
+    maxX: Math.max(...xs) + pad,
+    maxY: Math.max(...ys) + pad,
+  };
+}
+
 /**
- * Search extractable text on a PDF.js page and compute normalized redaction boxes around matches.
+ * Search extractable text on a PDF.js page (including rotated pages and split text runs)
+ * and compute normalized redaction boxes around matches.
  */
 export async function findTextMatchesOnPage(
   pdfJsDoc: any,
@@ -256,36 +309,75 @@ export async function findTextMatchesOnPage(
     const viewport = page.getViewport({ scale: 1 });
     const textContent = await page.getTextContent();
     const matches: RedactionRect[] = [];
-
     const { pdfjsLib } = await import('./pdfWorker');
-    for (let idx = 0; idx < (textContent?.items || []).length; idx++) {
-      const item: any = textContent.items[idx];
+
+    const items: any[] = textContent?.items || [];
+    const spans: Array<{ start: number; end: number; item: any; idx: number }> = [];
+    let joined = '';
+
+    for (let idx = 0; idx < items.length; idx++) {
+      const item = items[idx];
       if (!item || typeof item.str !== 'string') continue;
-      const hay = item.str.toLowerCase();
-      if (!hay.includes(needle)) continue;
+      if (item.str.length > 0) {
+        const start = joined.length;
+        joined += item.str;
+        spans.push({ start, end: joined.length, item, idx });
+      }
+      if (item.hasEOL) {
+        joined += '\n';
+      }
+    }
 
-      const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
-      const itemHeight = Math.max(10, Math.hypot(tx[2], tx[3]) || item.height || 12);
-      const itemWidth = Math.max(12, item.width || needle.length * (itemHeight * 0.55));
-      const padX = 3;
-      const padY = 3;
+    const hayLower = joined.toLowerCase();
+    let searchFrom = 0;
+    let matchIdx = 0;
 
-      const leftPx = tx[4] - padX;
-      const topPx = tx[5] - itemHeight - padY;
-      const widthPx = itemWidth + padX * 2;
-      const heightPx = itemHeight + padY * 2;
+    while (searchFrom < hayLower.length) {
+      const pos = hayLower.indexOf(needle, searchFrom);
+      if (pos === -1) break;
+      const matchEnd = pos + needle.length;
+      searchFrom = Math.max(pos + 1, matchEnd);
 
+      const touched = spans.filter((s) => s.end > pos && s.start < matchEnd);
+      if (touched.length === 0) continue;
+
+      let unionMinX = Infinity;
+      let unionMinY = Infinity;
+      let unionMaxX = -Infinity;
+      let unionMaxY = -Infinity;
+
+      for (const span of touched) {
+        const subStart = Math.max(0, pos - span.start);
+        const subEnd = Math.min(span.item.str.length, matchEnd - span.start);
+        const box = computeViewportBoundsForTextSpan(
+          pdfjsLib,
+          viewport,
+          span.item,
+          subStart,
+          subEnd
+        );
+        if (!box) continue;
+        unionMinX = Math.min(unionMinX, box.minX);
+        unionMinY = Math.min(unionMinY, box.minY);
+        unionMaxX = Math.max(unionMaxX, box.maxX);
+        unionMaxY = Math.max(unionMaxY, box.maxY);
+      }
+
+      if (!Number.isFinite(unionMinX)) continue;
+
+      const labelText = joined.slice(pos, matchEnd).trim().slice(0, 36);
       const normalized = clampNormalizedRect({
-        id: `match-${pageNumber}-${idx}-${Date.now()}`,
+        id: `match-${pageNumber}-${touched[0].idx}-${matchIdx}-${Date.now()}`,
         pageNumber,
-        x: leftPx / viewport.width,
-        y: topPx / viewport.height,
-        width: widthPx / viewport.width,
-        height: heightPx / viewport.height,
-        label: item.str.trim().slice(0, 36),
+        x: unionMinX / viewport.width,
+        y: unionMinY / viewport.height,
+        width: (unionMaxX - unionMinX) / viewport.width,
+        height: (unionMaxY - unionMinY) / viewport.height,
+        label: labelText,
       });
       if (normalized) {
         matches.push(normalized);
+        matchIdx++;
       }
     }
 
@@ -451,8 +543,12 @@ export async function applyPrivacyRedaction(
       }
 
       const cropBox = srcPages[i].getCropBox();
-      const widthPt = Math.max(36, cropBox.width || 612);
-      const heightPt = Math.max(36, cropBox.height || 792);
+      const rot = ((srcPages[i].getRotation().angle || 0) % 360 + 360) % 360;
+      const isQuarterTurn = rot === 90 || rot === 270;
+      const rawW = Math.max(36, cropBox.width || 612);
+      const rawH = Math.max(36, cropBox.height || 792);
+      const widthPt = isQuarterTurn ? rawH : rawW;
+      const heightPt = isQuarterTurn ? rawW : rawH;
 
       if (shouldRasterize) {
         const rasterResult = customRasterizer

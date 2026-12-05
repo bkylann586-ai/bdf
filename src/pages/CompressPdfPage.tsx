@@ -135,7 +135,7 @@ export const CompressPdfPage: React.FC = () => {
       id: 'financial-document-privacy',
       name: 'Redact Sensitive PDF Info',
       shortDescription: 'Remove sensitive details & strip XMP metadata before sending.',
-      path: '/banking/financial-document-privacy',
+      path: '/redact-pdf',
       iconName: 'PrivacyRedact',
     },
   ];

@@ -168,6 +168,20 @@ export async function encryptPdfWithQpdf(
       { stdio: 'pipe' }
     );
     return await fs.readFile(outPath);
+  } catch (err: any) {
+    if (err?.code !== 'ENOENT') throw err;
+    const { createQpdf } = await import('@mssio/qpdf-wasm');
+    const qpdf = await createQpdf({ inline: true });
+    try {
+      const result = await qpdf.encrypt(new Uint8Array(inputBuffer), {
+        userPassword,
+        ownerPassword,
+        bits: 256,
+      });
+      return Buffer.from(result.output);
+    } finally {
+      await qpdf.terminate();
+    }
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
@@ -193,6 +207,30 @@ export async function runPdftotext(pdfBuffer: Buffer): Promise<string> {
   try {
     await fs.writeFile(inPath, pdfBuffer);
     return execFileSync('pdftotext', [inPath, '-'], { encoding: 'utf8' });
+  } catch (err: any) {
+    if (err?.code !== 'ENOENT') throw err;
+    const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const loadingTask = pdfjsLib.getDocument({
+      data: new Uint8Array(pdfBuffer),
+      enableXfa: false,
+    });
+    const pdf = await loadingTask.promise;
+    try {
+      const pageTexts: string[] = [];
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const content = await page.getTextContent();
+        pageTexts.push(
+          content.items
+            .map((item: any) => (typeof item?.str === 'string' ? item.str : ''))
+            .join(' ')
+        );
+      }
+      return pageTexts.join('\n');
+    } finally {
+      await pdf.cleanup?.();
+      await loadingTask.destroy();
+    }
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
@@ -205,6 +243,19 @@ export async function inspectQpdfJson(pdfBuffer: Buffer): Promise<any> {
     await fs.writeFile(inPath, pdfBuffer);
     const raw = execFileSync('qpdf', ['--json', inPath], { encoding: 'utf8' });
     return JSON.parse(raw);
+  } catch (err: any) {
+    if (err?.code !== 'ENOENT') throw err;
+    const { createQpdf } = await import('@mssio/qpdf-wasm');
+    const qpdf = await createQpdf({ inline: true });
+    try {
+      const info = await qpdf.info(new Uint8Array(pdfBuffer));
+      return {
+        encrypt: { encrypted: Boolean(info.encrypted) },
+        ...info,
+      };
+    } finally {
+      await qpdf.terminate();
+    }
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }

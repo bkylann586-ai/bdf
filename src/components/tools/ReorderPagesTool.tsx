@@ -6,13 +6,13 @@ import {
   RotateCcw,
   ArrowUpDown,
   Trash2,
-  AlertCircle,
 } from 'lucide-react';
 import { ProcessingFile, ProcessingResult } from '../../types';
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { formatBytes } from '../../lib/fileHelpers';
 import { validateSelectedFiles } from '../../lib/fileValidation';
 import { useTranslation } from '../../lib/i18n';
@@ -44,6 +44,7 @@ export const ReorderPagesTool: React.FC = () => {
     const validation = await validateSelectedFiles(files, {
       accept: 'application/pdf,.pdf',
       multiple: false,
+      language,
     });
 
     const errorParts: string[] = [];
@@ -63,7 +64,9 @@ export const ReorderPagesTool: React.FC = () => {
       const { getPdfPageCount } = await import('../../lib/pdfUtils');
       pageCount = await getPdfPageCount(selected);
     } catch (e: any) {
-      errorParts.push(`${e?.message || 'Failed to read PDF.'}`);
+      errorParts.push(
+        `${e?.message || (isAr ? 'تعذّرت قراءة ملف PDF.' : 'Failed to read PDF.')}`
+      );
       setErrorMessage(errorParts.join(' '));
       return;
     }
@@ -137,11 +140,13 @@ export const ReorderPagesTool: React.FC = () => {
   };
 
   const handleReverseOrder = () => {
+    setErrorMessage(null);
     setPageOrder((prev) => [...prev].reverse());
   };
 
   const handleResetOrder = () => {
     if (!file?.pageCount) return;
+    setErrorMessage(null);
     setPageOrder(Array.from({ length: file.pageCount }, (_, i) => i + 1));
   };
 
@@ -229,12 +234,7 @@ export const ReorderPagesTool: React.FC = () => {
                 : 'Select 1 PDF file within your browser memory budget to swap, sort, or reverse page sequence.'
             }
           />
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -256,7 +256,7 @@ export const ReorderPagesTool: React.FC = () => {
             <button
               type="button"
               onClick={handleReset}
-              className="px-3 py-1.5 min-h-[36px] text-xs font-semibold text-[#64748B] hover:text-[#102A56] bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-lg shrink-0 cursor-pointer transition-colors"
+              className="px-3.5 py-2 min-h-[44px] inline-flex items-center text-xs font-semibold text-[#64748B] hover:text-[#102A56] bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-lg shrink-0 cursor-pointer transition-colors"
             >
               {isAr ? 'اختر ملفًا آخر' : 'Choose different file'}
             </button>
@@ -273,7 +273,7 @@ export const ReorderPagesTool: React.FC = () => {
               <button
                 type="button"
                 onClick={handleReverseOrder}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] text-xs font-semibold text-[#17243A] bg-[#F4F7FB] border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-semibold text-[#17243A] bg-[#F4F7FB] border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-xl transition-colors cursor-pointer"
               >
                 <ArrowUpDown className="w-3.5 h-3.5 text-[#2563EB]" />
                 <span>{isAr ? 'عكس الترتيب' : 'Reverse Order'}</span>
@@ -281,7 +281,7 @@ export const ReorderPagesTool: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetOrder}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[36px] text-xs font-semibold text-[#17243A] bg-[#F4F7FB] border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-semibold text-[#17243A] bg-[#F4F7FB] border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-xl transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-[#64748B]" />
                 <span>{isAr ? 'إعادة تعيين' : 'Reset'}</span>
@@ -314,7 +314,7 @@ export const ReorderPagesTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPreviewTab('new')}
-                  className={`px-2 py-1 rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 min-h-[44px] inline-flex items-center rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     previewTab === 'new'
                       ? 'bg-white text-[#2563EB] shadow-xs font-semibold'
                       : 'text-[#64748B] hover:text-[#102A56]'
@@ -325,7 +325,7 @@ export const ReorderPagesTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPreviewTab('original')}
-                  className={`px-2 py-1 rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 min-h-[44px] inline-flex items-center rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     previewTab === 'original'
                       ? 'bg-white text-[#102A56] shadow-xs font-semibold'
                       : 'text-[#64748B] hover:text-[#102A56]'
@@ -338,8 +338,8 @@ export const ReorderPagesTool: React.FC = () => {
             renderPageActions={
               previewTab === 'new'
                 ? (origPage, seqIdx, totalInSeq) => (
-                    <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-[#E2E8F0]">
-                      <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-[#E2E8F0]">
+                      <div className="flex items-center gap-0.5">
                         <button
                           type="button"
                           disabled={seqIdx === 0}
@@ -350,9 +350,9 @@ export const ReorderPagesTool: React.FC = () => {
                               : `Move original page ${origPage} earlier`
                           }
                           title={isAr ? 'تقديم' : 'Move earlier'}
-                          className="p-1 text-[#64748B] hover:text-[#2563EB] hover:bg-[#F4F7FB] rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#2563EB] hover:bg-[#F4F7FB] rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                         >
-                          <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+                          <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
                         </button>
                         <button
                           type="button"
@@ -364,9 +364,9 @@ export const ReorderPagesTool: React.FC = () => {
                               : `Move original page ${origPage} later`
                           }
                           title={isAr ? 'تأخير' : 'Move later'}
-                          className="p-1 text-[#64748B] hover:text-[#2563EB] hover:bg-[#F4F7FB] rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#2563EB] hover:bg-[#F4F7FB] rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                         >
-                          <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                          <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                         </button>
                       </div>
                       <button
@@ -379,9 +379,9 @@ export const ReorderPagesTool: React.FC = () => {
                             : `Remove original page ${origPage} from sequence`
                         }
                         title={isAr ? 'إزالة الصفحة' : 'Remove page'}
-                        className="p-1 text-[#64748B] hover:text-red-600 hover:bg-red-50 rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-red-600 hover:bg-red-50 rounded-md disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   )
@@ -389,12 +389,7 @@ export const ReorderPagesTool: React.FC = () => {
             }
           />
 
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           <div className="flex items-center justify-end pt-2">
             <button

@@ -66,13 +66,16 @@ export interface BatchImagesZipSummary {
  */
 export async function validateAndInspectPdfQueue(
   incomingFiles: File[],
-  existingFiles: ProcessingFile[]
+  existingFiles: ProcessingFile[],
+  language?: 'en' | 'ar'
 ): Promise<{ validItems: ProcessingFile[]; errorMessage: string | null }> {
+  const isAr = language === 'ar';
   const existingTotalBytes = existingFiles.reduce((sum, item) => sum + item.size, 0);
   const validation = await validateSelectedFiles(incomingFiles, {
     accept: 'application/pdf,.pdf',
     multiple: true,
     existingTotalBytes,
+    language,
   });
 
   const errorParts: string[] = [];
@@ -100,7 +103,9 @@ export async function validateAndInspectPdfQueue(
         pageCount: pageCount > 0 ? pageCount : 1,
       });
     } catch (err: any) {
-      errorParts.push(`"${file.name}": ${err?.message || 'Failed to read PDF.'}`);
+      errorParts.push(
+        `"${file.name}": ${err?.message || (isAr ? 'تعذّرت قراءة ملف PDF.' : 'Failed to read PDF.')}`
+      );
     }
   }
 
@@ -158,8 +163,10 @@ export async function runSequentialBatch<T>(
       detail?: string
     ) => void;
     signal?: AbortSignal;
+    language?: 'en' | 'ar';
   } = {}
 ): Promise<BatchRunSummary<T>> {
+  const isAr = options.language === 'ar';
   const totalFiles = files.length;
   const stepsPerFile = 100;
   const totalSteps = Math.max(1, totalFiles * stepsPerFile);
@@ -176,13 +183,18 @@ export async function runSequentialBatch<T>(
 
     const fileItem = files[i];
     const baseOffset = i * stepsPerFile;
-    const prefix = totalFiles > 1 ? `File ${i + 1} of ${totalFiles} (${fileItem.name}): ` : '';
+    const prefix =
+      totalFiles > 1
+        ? isAr
+          ? `الملف ${i + 1} من ${totalFiles} (${fileItem.name}): `
+          : `File ${i + 1} of ${totalFiles} (${fileItem.name}): `
+        : '';
 
-    options.onItemStatus?.(i, 'processing', 5, 'Starting...');
+    options.onItemStatus?.(i, 'processing', 5, isAr ? 'جارٍ البدء...' : 'Starting...');
     options.onProgress?.(
       baseOffset + 1,
       totalSteps,
-      `${prefix}Starting processing...`
+      `${prefix}${isAr ? 'جارٍ بدء المعالجة...' : 'Starting processing...'}`
     );
 
     try {
@@ -198,7 +210,7 @@ export async function runSequentialBatch<T>(
         options.onProgress?.(normalizedStep, totalSteps, `${prefix}${msg}`);
       });
 
-      options.onItemStatus?.(i, 'completed', 100, 'Completed');
+      options.onItemStatus?.(i, 'completed', 100, isAr ? 'اكتمل' : 'Completed');
       items.push({ fileItem, status: 'success', result });
       successCount++;
     } catch (err: any) {
@@ -206,7 +218,8 @@ export async function runSequentialBatch<T>(
         cancelled = true;
         break;
       }
-      const errMsg = err?.message || 'Processing failed for this file.';
+      const errMsg =
+        err?.message || (isAr ? 'فشلت معالجة هذا الملف.' : 'Processing failed for this file.');
       options.onItemStatus?.(i, 'error', 100, errMsg);
       items.push({
         fileItem,

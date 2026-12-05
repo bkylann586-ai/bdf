@@ -122,7 +122,7 @@ export const DeletePdfPagesPage: React.FC = () => {
       id: 'financial-document-privacy',
       name: 'Redact Sensitive PDF Info',
       shortDescription: 'Destructively black out text regions on kept pages & scrub Metadata/XMP.',
-      path: '/banking/financial-document-privacy',
+      path: '/redact-pdf',
       iconName: 'PrivacyRedact',
     },
   ];

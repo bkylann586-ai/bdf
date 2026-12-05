@@ -1,6 +1,12 @@
 import { StandardFonts, degrees, rgb } from 'pdf-lib';
 import { ProcessingFile, ProcessingResult, WatermarkColor, WatermarkOptions } from '../types';
 import { loadUnencryptedPdf, parsePageRange, readFileAsArrayBuffer } from './pdfUtils';
+import {
+  drawVisualPdfLine,
+  embedMultilingualPdfFonts,
+  measureVisualLineWidth,
+  shapeLogicalLineForPdf,
+} from './arabicPdfText';
 
 export interface WatermarkProgressCallback {
   (current: number, total: number, message: string): void;
@@ -12,14 +18,34 @@ const COLOR_MAP: Record<WatermarkColor, ReturnType<typeof rgb>> = {
   blue: rgb(0.12, 0.36, 0.72),
 };
 
+function isWinAnsiOnly(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    const valid = (code >= 32 && code <= 126) || (code >= 160 && code <= 255);
+    if (!valid) return false;
+  }
+  return true;
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    const err = new Error('Watermarking cancelled.');
+    err.name = 'AbortError';
+    throw err;
+  }
+}
+
 /**
  * Stamp a customizable diagonal, centered, or tiled text watermark onto PDF pages.
+ * Supports Latin, Arabic (RTL reshaped), and mixed scripts locally in browser memory.
  */
 export async function addWatermarkToPdf(
   fileItem: ProcessingFile,
   options: WatermarkOptions,
-  onProgress?: WatermarkProgressCallback
+  onProgress?: WatermarkProgressCallback,
+  signal?: AbortSignal
 ): Promise<ProcessingResult> {
+  throwIfAborted(signal);
   const watermarkText = options.text.trim();
   if (!watermarkText) {
     throw new Error('Please enter watermark text before applying.');
@@ -29,7 +55,8 @@ export async function addWatermarkToPdf(
   }
 
   const arrayBuffer = await readFileAsArrayBuffer(fileItem.file);
-  if (onProgress) onProgress(1, 3, 'Loading PDF pages and bold typography...');
+  throwIfAborted(signal);
+  if (onProgress) onProgress(1, 3, 'Loading PDF pages and typography...');
 
   const pdfDoc = await loadUnencryptedPdf(arrayBuffer);
   const totalPages = pdfDoc.getPageCount();
@@ -48,7 +75,24 @@ export async function addWatermarkToPdf(
     for (let i = 0; i < totalPages; i++) targetIndices.push(i);
   }
 
-  const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const useMultilingualFonts = !isWinAnsiOnly(watermarkText);
+  const standardFont = useMultilingualFonts
+    ? null
+    : await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const unicodeFonts = useMultilingualFonts
+    ? await embedMultilingualPdfFonts(pdfDoc)
+    : null;
+  const visualWatermark = unicodeFonts
+    ? shapeLogicalLineForPdf(watermarkText, 'auto', unicodeFonts)
+    : watermarkText;
+
+  const measureText = (size: number): number => {
+    if (unicodeFonts) {
+      return measureVisualLineWidth(visualWatermark, size, true, unicodeFonts);
+    }
+    return standardFont!.widthOfTextAtSize(watermarkText, size);
+  };
+
   const opacity = Math.min(0.85, Math.max(0.1, options.opacity ?? 0.28));
   const baseFontSize = Math.min(96, Math.max(16, Math.round(options.fontSize || 48)));
   const color = COLOR_MAP[options.color] || COLOR_MAP.slate;
@@ -59,6 +103,7 @@ export async function addWatermarkToPdf(
   }
 
   for (const pageIdx of targetIndices) {
+    throwIfAborted(signal);
     const page = pages[pageIdx];
     const cropBox = page.getCropBox();
     const boxX = cropBox.x || 0;
@@ -66,9 +111,35 @@ export async function addWatermarkToPdf(
     const boxWidth = cropBox.width;
     const boxHeight = cropBox.height;
 
+    const stampLine = (x: number, y: number, size: number, rotateDeg?: number) => {
+      if (unicodeFonts) {
+        drawVisualPdfLine(page, visualWatermark, unicodeFonts, {
+          x,
+          y,
+          size,
+          bold: true,
+          color,
+          opacity,
+          rotateDeg,
+        });
+      } else {
+        page.drawText(watermarkText, {
+          x,
+          y,
+          size,
+          font: standardFont!,
+          color,
+          opacity,
+          ...(typeof rotateDeg === 'number' && rotateDeg !== 0
+            ? { rotate: degrees(rotateDeg) }
+            : {}),
+        });
+      }
+    };
+
     if (options.position === 'tiled') {
       const tileFontSize = Math.max(14, Math.round(baseFontSize * 0.55));
-      const textWidth = font.widthOfTextAtSize(watermarkText, tileFontSize);
+      const textWidth = measureText(tileFontSize);
       const angleDeg = 35;
       const rad = (angleDeg * Math.PI) / 180;
       const cols = 2;
@@ -81,22 +152,14 @@ export async function addWatermarkToPdf(
           const x = cx - (textWidth / 2) * Math.cos(rad);
           const y = cy - (textWidth / 2) * Math.sin(rad);
 
-          page.drawText(watermarkText, {
-            x,
-            y,
-            size: tileFontSize,
-            font,
-            color,
-            opacity,
-            rotate: degrees(angleDeg),
-          });
+          stampLine(x, y, tileFontSize, angleDeg);
         }
       }
       continue;
     }
 
     // Auto-scale font size slightly if long text would clip outside page width
-    const rawWidth = font.widthOfTextAtSize(watermarkText, baseFontSize);
+    const rawWidth = measureText(baseFontSize);
     const maxAllowedSpan =
       options.position === 'diagonal'
         ? Math.hypot(boxWidth, boxHeight) * 0.72
@@ -106,38 +169,24 @@ export async function addWatermarkToPdf(
         ? Math.max(14, baseFontSize * (maxAllowedSpan / rawWidth))
         : baseFontSize;
 
-    const textWidth = font.widthOfTextAtSize(watermarkText, effectiveFontSize);
+    const textWidth = measureText(effectiveFontSize);
     const textHeight = effectiveFontSize * 0.7;
     const cx = boxX + boxWidth / 2;
     const cy = boxY + boxHeight / 2;
 
     if (options.position === 'center') {
-      page.drawText(watermarkText, {
-        x: cx - textWidth / 2,
-        y: cy - textHeight / 2,
-        size: effectiveFontSize,
-        font,
-        color,
-        opacity,
-      });
+      stampLine(cx - textWidth / 2, cy - textHeight / 2, effectiveFontSize);
     } else {
       const angleDeg = 45;
       const rad = (angleDeg * Math.PI) / 180;
       const x = cx - (textWidth / 2) * Math.cos(rad) + (textHeight / 2) * Math.sin(rad);
       const y = cy - (textWidth / 2) * Math.sin(rad) - (textHeight / 2) * Math.cos(rad);
 
-      page.drawText(watermarkText, {
-        x,
-        y,
-        size: effectiveFontSize,
-        font,
-        color,
-        opacity,
-        rotate: degrees(angleDeg),
-      });
+      stampLine(x, y, effectiveFontSize, angleDeg);
     }
   }
 
+  throwIfAborted(signal);
   pdfDoc.setProducer('PDFQuick');
   const stampedBytes = await pdfDoc.save();
   const blob = new Blob([stampedBytes.buffer as ArrayBuffer], { type: 'application/pdf' });

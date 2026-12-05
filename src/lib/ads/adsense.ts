@@ -1,4 +1,4 @@
-import { type ConsentState } from '../consent';
+import { notifyCmpStatusChanged, syncExternalCmpListeners, type ConsentState } from '../consent';
 import { stripLocalePrefix } from '../router';
 import { getSiteConfig } from '../siteConfig';
 
@@ -59,8 +59,14 @@ function ensureGoogleFcPresent(): void {
   if (document.querySelector('iframe[name="googlefcPresent"]')) return;
   if (!document.body) return;
   const iframe = document.createElement('iframe');
-  iframe.style.cssText =
-    'width:0;height:0;border:none;z-index:-1000;left:-1000px;top:-1000px;display:none;position:fixed;';
+  iframe.style.width = '0px';
+  iframe.style.height = '0px';
+  iframe.style.border = 'none';
+  iframe.style.zIndex = '-1000';
+  iframe.style.left = '-1000px';
+  iframe.style.top = '-1000px';
+  iframe.style.display = 'none';
+  iframe.style.position = 'fixed';
   iframe.name = 'googlefcPresent';
   iframe.setAttribute('aria-hidden', 'true');
   iframe.title = 'CMP Communication Frame';
@@ -120,6 +126,13 @@ export function syncAdSenseAndCmpForRoute(pathname: string, consent: ConsentStat
       cmpScript.async = true;
       cmpScript.src = cmp.scriptUrl;
       cmpScript.setAttribute('data-pdfquick-cmp', 'true');
+      cmpScript.onload = () => {
+        syncExternalCmpListeners();
+        notifyCmpStatusChanged();
+      };
+      cmpScript.onerror = () => {
+        notifyCmpStatusChanged();
+      };
       document.head.appendChild(cmpScript);
     }
   }

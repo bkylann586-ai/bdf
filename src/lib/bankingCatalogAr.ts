@@ -174,7 +174,7 @@ export const US_BANK_GUIDES_AR: Record<UsBankSlug, ArabicUsBankTranslation> = {
       {
         title: 'طمس أرقام الحسابات قبل الإرسال للمؤجر',
         description: 'احجب أرقام الحسابات بشكل مدمّر وامسح بيانات XMP قبل مشاركة إثبات الرصيد.',
-        toolPath: '/banking/financial-document-privacy',
+        toolPath: '/redact-pdf',
         toolLabel: 'فتح أداة الخصوصية والحجب',
       },
     ],

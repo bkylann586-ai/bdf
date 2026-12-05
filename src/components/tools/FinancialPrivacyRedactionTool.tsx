@@ -64,6 +64,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [regions, setRegions] = useState<RedactionRect[]>([]);
   const [dragDraft, setDragDraft] = useState<DragDraft | null>(null);
+  const [canvasInteractionMode, setCanvasInteractionMode] = useState<'draw' | 'scroll'>('draw');
   const [searchTerm, setSearchTerm] = useState('');
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
   const [isSearchingText, setIsSearchingText] = useState(false);
@@ -266,6 +267,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
       const validation = await validateSelectedFiles(incomingFiles, {
         accept: 'application/pdf,.pdf',
         multiple: false,
+        language,
       });
 
       if (validation.errorMessage) {
@@ -336,6 +338,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (canvasInteractionMode === 'scroll') return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const pt = getNormalizedCoords(e.clientX, e.clientY);
@@ -798,7 +801,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="p-1.5 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] text-[#17243A] disabled:opacity-40 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] text-[#17243A] disabled:opacity-40 cursor-pointer"
                   aria-label={isAr ? 'الصفحة السابقة' : 'Previous page'}
                 >
                   <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
@@ -812,7 +815,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                   type="button"
                   disabled={currentPage >= inspection.pageCount}
                   onClick={() => setCurrentPage((p) => Math.min(inspection.pageCount, p + 1))}
-                  className="p-1.5 border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] text-[#17243A] disabled:opacity-40 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center border border-[#E2E8F0] rounded-lg hover:bg-[#F4F7FB] text-[#17243A] disabled:opacity-40 cursor-pointer"
                   aria-label={isAr ? 'الصفحة التالية' : 'Next page'}
                 >
                   <ChevronRight className="w-4 h-4 rtl:rotate-180" />
@@ -833,14 +836,14 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                       ? 'ابحث وحدد النص تلقائيًا في هذه الصفحة (مثال: 4829، عنوان، اسم)...'
                       : 'Find & auto-mark text on this page (e.g. 4829, address, name)...'
                   }
-                  className="w-full min-h-[40px] ps-9 pe-3 py-2 text-xs bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
+                  className="w-full min-h-[44px] ps-9 pe-3 py-2 text-xs bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                 />
               </div>
               <button
                 type="button"
                 disabled={isSearchingText || searchTerm.trim().length < 2}
                 onClick={handleFindTextOnPage}
-                className="min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#2563EB]/25 rounded-xl disabled:opacity-50 cursor-pointer whitespace-nowrap transition-colors"
+                className="min-h-[44px] px-3.5 py-2 text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#2563EB]/25 rounded-xl disabled:opacity-50 cursor-pointer whitespace-nowrap transition-colors"
               >
                 {isSearchingText
                   ? isAr
@@ -858,9 +861,56 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
               </div>
             )}
 
+            {/* Touch Interaction Mode Toggle (Draw Boxes vs Scroll/Pan Page) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl px-3 py-2">
+              <span className="text-[#64748B]">
+                {isAr
+                  ? canvasInteractionMode === 'draw'
+                    ? 'وضع الرسم مفعّل — اسحب فوق النص الحساس'
+                    : 'وضع التمرير مفعّل — مرّر الصفحة بإصبع واحد بحرية'
+                  : canvasInteractionMode === 'draw'
+                    ? 'Draw mode active — drag across sensitive text'
+                    : 'Scroll mode active — pan/scroll freely with one finger'}
+              </span>
+              <div
+                role="group"
+                aria-label={isAr ? 'وضع التفاعل مع المعاينة' : 'Canvas interaction mode'}
+                className="inline-flex items-center p-0.5 bg-white border border-[#E2E8F0] rounded-lg"
+              >
+                <button
+                  type="button"
+                  onClick={() => setCanvasInteractionMode('draw')}
+                  aria-pressed={canvasInteractionMode === 'draw'}
+                  className={`px-3 min-h-[44px] inline-flex items-center rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    canvasInteractionMode === 'draw'
+                      ? 'bg-[#102A56] text-white'
+                      : 'text-[#64748B] hover:text-[#102A56]'
+                  }`}
+                >
+                  {isAr ? 'رسم التعتيم' : 'Draw Redactions'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCanvasInteractionMode('scroll')}
+                  aria-pressed={canvasInteractionMode === 'scroll'}
+                  className={`px-3 min-h-[44px] inline-flex items-center rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    canvasInteractionMode === 'scroll'
+                      ? 'bg-[#102A56] text-white'
+                      : 'text-[#64748B] hover:text-[#102A56]'
+                  }`}
+                >
+                  {isAr ? 'تمرير الصفحة' : 'Scroll / Pan'}
+                </button>
+              </div>
+            </div>
+
             {/* Interactive Canvas + Normalized SVG/Box Redaction Layer */}
             <div className="w-full bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-2 sm:p-3 overflow-auto max-h-[650px]">
-              <div className="relative mx-auto w-fit max-w-full select-none touch-none shadow-md bg-white">
+              <div
+                className={`relative mx-auto w-fit max-w-full select-none shadow-md bg-white ${
+                  canvasInteractionMode === 'draw' ? 'touch-none' : 'touch-pan-x touch-pan-y'
+                }`}
+              >
                 <canvas ref={editorCanvasRef} className="block max-w-full h-auto" />
 
                 <div
@@ -869,7 +919,9 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerUp}
                   onPointerCancel={() => setDragDraft(null)}
-                  className="absolute inset-0 cursor-crosshair"
+                  className={`absolute inset-0 ${
+                    canvasInteractionMode === 'draw' ? 'cursor-crosshair' : 'cursor-grab'
+                  }`}
                   aria-label={isAr ? 'اسحب لرسم مناطق الطمس الحساسة' : 'Drag to draw sensitive redaction regions'}
                 >
                   {currentPageRegions.map((box, idx) => (
@@ -894,7 +946,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                           setRegions((prev) => prev.filter((item) => item.id !== box.id));
                         }}
                         aria-label={isAr ? `إزالة مربع الطمس ${idx + 1}` : `Remove redaction box ${idx + 1}`}
-                        className="absolute -top-2.5 -end-2.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow cursor-pointer"
+                        className="absolute -top-3 -end-3 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow ring-2 ring-white cursor-pointer before:content-[''] before:absolute before:-inset-2.5 before:rounded-full"
                       >
                         ×
                       </button>
@@ -928,7 +980,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="text-[11px] font-medium text-[#64748B] hover:text-red-600 cursor-pointer shrink-0"
+                  className="min-h-[44px] px-2 inline-flex items-center text-[11px] font-medium text-[#64748B] hover:text-red-600 cursor-pointer shrink-0"
                 >
                   {isAr ? 'تغيير الملف' : 'Change File'}
                 </button>
@@ -986,12 +1038,12 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                     ? `مناطق التعتيم المحددة (${regions.length})`
                     : `Marked Blackout Areas (${regions.length})`}
                 </h3>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     disabled={regions.length === 0}
                     onClick={() => setRegions((prev) => prev.slice(0, -1))}
-                    className="inline-flex items-center gap-1 text-[11px] text-[#64748B] hover:text-[#102A56] disabled:opacity-40 cursor-pointer"
+                    className="min-h-[44px] px-2 inline-flex items-center gap-1 text-[11px] text-[#64748B] hover:text-[#102A56] disabled:opacity-40 cursor-pointer"
                   >
                     <Undo2 className="w-3 h-3" />
                     {isAr ? 'تراجع' : 'Undo'}
@@ -1000,7 +1052,7 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                     type="button"
                     disabled={regions.length === 0}
                     onClick={() => setRegions([])}
-                    className="inline-flex items-center gap-1 text-[11px] text-red-600 hover:underline disabled:opacity-40 cursor-pointer"
+                    className="min-h-[44px] px-2 inline-flex items-center gap-1 text-[11px] text-red-600 hover:underline disabled:opacity-40 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                     {isAr ? 'مسح' : 'Clear'}
@@ -1033,10 +1085,10 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setRegions((prev) => prev.filter((it) => it.id !== r.id))}
-                        className="text-[#64748B] hover:text-red-600 ms-2 shrink-0 cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] -my-1.5 -me-1.5 flex items-center justify-center rounded-lg text-[#64748B] hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 cursor-pointer"
                         aria-label={isAr ? `حذف المنطقة ${i + 1}` : `Delete region ${i + 1}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   ))}

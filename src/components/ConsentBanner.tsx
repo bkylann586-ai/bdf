@@ -29,22 +29,6 @@ const BANNER_COPY = {
     decline: 'رفض',
     settings: 'إعدادات الخصوصية',
   },
-  es: {
-    title: 'Privacidad y consentimiento publicitario',
-    body: 'Tus archivos PDF se procesan 100% en tu navegador y nunca salen de tu dispositivo. Elige si deseas permitir Google AdSense en páginas de guías y contenido (nunca en herramientas).',
-    acceptPersonalized: 'Aceptar todo',
-    acceptNonPersonalized: 'No personalizados',
-    decline: 'Rechazar',
-    settings: 'Configuración',
-  },
-  fr: {
-    title: 'Confidentialité et consentement publicitaire',
-    body: 'Vos fichiers PDF sont traités à 100 % localement dans votre navigateur. Choisissez si vous autorisez Google AdSense sur les pages de guides (jamais sur les pages d’outils).',
-    acceptPersonalized: 'Tout accepter',
-    acceptNonPersonalized: 'Non personnalisées',
-    decline: 'Refuser',
-    settings: 'Paramètres',
-  },
 } as const;
 
 export const ConsentBanner: React.FC = () => {
@@ -54,38 +38,44 @@ export const ConsentBanner: React.FC = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (isToolRoute) {
-      setVisible(false);
-      return;
-    }
+    const syncVisibility = (detail?: ConsentState) => {
+      if (isToolRoute) {
+        setVisible(false);
+        return;
+      }
 
-    const { adsense } = getSiteConfig();
-    if (!adsense.isConfigured) {
-      setVisible(false);
-      return;
-    }
+      const { adsense } = getSiteConfig();
+      if (!adsense.isConfigured) {
+        setVisible(false);
+        return;
+      }
 
-    const cmpStatus = getCmpIntegrationStatus();
-    if (cmpStatus.isExternalCmpActive) {
-      setVisible(false);
-      return;
-    }
+      const cmpStatus = getCmpIntegrationStatus();
+      if (cmpStatus.isExternalCmpActive) {
+        setVisible(false);
+        return;
+      }
 
-    const saved = getSavedConsentState();
-    setVisible(saved.updatedAt === null);
+      const state = detail ?? getSavedConsentState();
+      setVisible(state.updatedAt === null);
+    };
+
+    syncVisibility();
 
     const handleConsentUpdate = (ev: Event) => {
-      const detail = (ev as CustomEvent<ConsentState>).detail;
-      if (detail && detail.updatedAt !== null) {
-        setVisible(false);
-      } else {
-        setVisible(true);
-      }
+      const detail = (ev as CustomEvent<ConsentState | undefined>).detail;
+      syncVisibility(detail);
+    };
+
+    const handleCmpStatusChange = () => {
+      syncVisibility();
     };
 
     window.addEventListener('pdfquick:consent-updated', handleConsentUpdate);
+    window.addEventListener('pdfquick:cmp-status-changed', handleCmpStatusChange);
     return () => {
       window.removeEventListener('pdfquick:consent-updated', handleConsentUpdate);
+      window.removeEventListener('pdfquick:cmp-status-changed', handleCmpStatusChange);
     };
   }, [isToolRoute]);
 
@@ -151,9 +141,9 @@ export const ConsentBanner: React.FC = () => {
               type="button"
               onClick={handleDecline}
               aria-label={copy.decline}
-              className="text-[#64748B] hover:text-[#17243A] p-1 rounded-lg hover:bg-[#F4F7FB] cursor-pointer"
+              className="text-[#64748B] hover:text-[#17243A] min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-[#F4F7FB] cursor-pointer -me-2 -mt-2"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
           <p className="mt-1 text-xs text-[#64748B] leading-relaxed">{copy.body}</p>
@@ -161,27 +151,27 @@ export const ConsentBanner: React.FC = () => {
             <button
               type="button"
               onClick={handleAcceptPersonalized}
-              className="px-3 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3.5 py-2.5 min-h-[44px] rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               {copy.acceptPersonalized}
             </button>
             <button
               type="button"
               onClick={handleAcceptNonPersonalized}
-              className="px-3 py-2 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3.5 py-2.5 min-h-[44px] rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] text-xs font-semibold transition-colors cursor-pointer"
             >
               {copy.acceptNonPersonalized}
             </button>
             <button
               type="button"
               onClick={handleDecline}
-              className="px-3 py-2 rounded-lg bg-[#F4F7FB] hover:bg-[#E2E8F0] text-[#17243A] border border-[#E2E8F0] text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3.5 py-2.5 min-h-[44px] rounded-lg bg-[#F4F7FB] hover:bg-[#E2E8F0] text-[#17243A] border border-[#E2E8F0] text-xs font-semibold transition-colors cursor-pointer"
             >
               {copy.decline}
             </button>
             <Link
               to="/privacy#consent-settings"
-              className="text-[11px] font-semibold text-[#2563EB] hover:underline ms-auto"
+              className="inline-flex items-center min-h-[44px] px-1 text-xs font-semibold text-[#2563EB] hover:underline ms-auto"
             >
               {copy.settings}
             </Link>

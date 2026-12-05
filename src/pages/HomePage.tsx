@@ -11,7 +11,6 @@ import {
   X,
   Landmark,
   FileSpreadsheet,
-  Clock,
   CheckCircle2,
   Upload,
   Sparkles,
@@ -296,14 +295,14 @@ export const HomePage: React.FC = () => {
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
-      buildOrganizationSchema(baseUrl),
+      buildOrganizationSchema(baseUrl, isAr),
       {
         '@type': 'WebSite',
         '@id': `${homeUrl}#website`,
         name: 'PDFQuick',
         url: homeUrl,
         publisher: { '@id': `${baseUrl}/#organization` },
-        inLanguage: isAr ? ['ar'] : ['en-US', 'en-GB', 'en-CA', 'en-AU', 'ar', 'es', 'fr'],
+        inLanguage: isAr ? ['ar'] : ['en-US', 'en-GB', 'en-CA', 'en-AU'],
       },
       {
         '@type': 'WebApplication',
@@ -785,7 +784,6 @@ export const HomePage: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {matchedBankingServices.map((service) => {
-                    const isPlanned = service.status === 'planned';
                     const isGuide = service.linkedToolIds.length > 0;
                     return (
                       <Link
@@ -800,23 +798,13 @@ export const HomePage: React.FC = () => {
                             </span>
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
-                                isPlanned
-                                  ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                  : isGuide
-                                    ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                isGuide
+                                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                               }`}
                             >
-                              {isPlanned ? (
-                                <Clock className="w-3 h-3" />
-                              ) : (
-                                <CheckCircle2 className="w-3 h-3" />
-                              )}
-                              {isPlanned
-                                ? t('banking.statusPlanned')
-                                : isGuide
-                                  ? t('banking.guideBadge')
-                                  : t('banking.statusActive')}
+                              <CheckCircle2 className="w-3 h-3" />
+                              {isGuide ? t('banking.guideBadge') : t('banking.statusActive')}
                             </span>
                           </div>
                           <p className="text-xs text-[#64748B] leading-relaxed">
@@ -1048,7 +1036,7 @@ export const HomePage: React.FC = () => {
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
                 <Link
-                  to="/banking/financial-document-privacy"
+                  to="/redact-pdf"
                   className="text-[#38BDF8] hover:text-white font-semibold inline-flex items-center gap-1"
                 >
                   <span>{isAr ? 'حجب البيانات' : 'Privacy Redaction'}</span>
@@ -1191,7 +1179,7 @@ export const HomePage: React.FC = () => {
                 <p className="text-[#64748B] leading-relaxed">
                   {isAr
                     ? 'ضغط المسوحات لتناسب حدود 4 ميغابايت (حسابات IRCC) أو 2 ميغابايت (نماذج الويب) وفك تشفير الإشعارات الضريبية.'
-                    : 'Compress multi-page scans for IRCC Secure Accounts (4 MB per file) or IRCC Web Forms (2 MB), unlock password-protected tax slips, and use English or French UI.'}
+                    : 'Compress multi-page scans for IRCC Secure Accounts (4 MB per file) or IRCC Web Forms (2 MB), unlock password-protected tax slips, and process PDFs in your browser.'}
                 </p>
               </div>
 

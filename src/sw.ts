@@ -49,7 +49,6 @@ const BASE_CANONICAL_ROUTES: string[] = [
   '/banking/financial-templates',
   '/banking/financial-pdf-form-filler',
   '/redact-pdf',
-  '/banking/financial-document-privacy',
   '/about',
   '/contact',
   '/privacy',
@@ -180,36 +179,3 @@ registerRoute(
   'GET'
 );
 
-registerRoute(
-  /^https:\/\/fonts\.googleapis\.com\/.*/i,
-  new CacheFirst({
-    cacheName: 'google-fonts-cache',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 10,
-        maxAgeSeconds: 60 * 60 * 24 * 365,
-      }),
-      new CacheableResponsePlugin({
-        statuses: [0, 200],
-      }),
-    ],
-  }),
-  'GET'
-);
-
-registerRoute(
-  /^https:\/\/fonts\.gstatic\.com\/.*/i,
-  new CacheFirst({
-    cacheName: 'gstatic-fonts-cache',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 10,
-        maxAgeSeconds: 60 * 60 * 24 * 365,
-      }),
-      new CacheableResponsePlugin({
-        statuses: [0, 200],
-      }),
-    ],
-  }),
-  'GET'
-);

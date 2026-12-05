@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Stamp, AlertCircle, Layers } from 'lucide-react';
+import { Stamp, Layers } from 'lucide-react';
 import {
   BatchProgressItem,
   ProcessingFile,
@@ -13,6 +13,7 @@ import { SuccessDownload } from '../SuccessDownload';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { BatchSuccessDownload } from '../BatchSuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { addWatermarkToPdf } from '../../lib/watermarkPdf';
 import { createSamplePdf } from '../../lib/sampleFiles';
 import { useTranslation } from '../../lib/i18n';
@@ -68,7 +69,8 @@ export const WatermarkPdfTool: React.FC = () => {
 
     const { validItems, errorMessage: validationError } = await validateAndInspectPdfQueue(
       incomingFiles,
-      filesRef.current
+      filesRef.current,
+      language
     );
 
     if (validationError) {
@@ -156,7 +158,8 @@ export const WatermarkPdfTool: React.FC = () => {
               pageSelection,
               pageRange,
             },
-            onItemProgress
+            onItemProgress,
+            controller.signal
           ),
         {
           onProgress: (curr, tot, msg) => {
@@ -169,6 +172,7 @@ export const WatermarkPdfTool: React.FC = () => {
             );
           },
           signal: controller.signal,
+          language,
         }
       );
 
@@ -281,12 +285,14 @@ export const WatermarkPdfTool: React.FC = () => {
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
         itemLabel="PDF"
-        onCancel={files.length > 1 ? handleCancelBatch : undefined}
+        onCancel={handleCancelBatch}
       />
     );
   }
 
-  const presets = ['CONFIDENTIAL', 'DRAFT', 'COPY', 'DO NOT DISTRIBUTE'];
+  const presets = isAr
+    ? ['سري للغاية', 'مسودة', 'نسخة', 'CONFIDENTIAL', 'DRAFT']
+    : ['CONFIDENTIAL', 'DRAFT', 'COPY', 'DO NOT DISTRIBUTE'];
 
   return (
     <div className="w-full bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-[0_1px_3px_rgba(16,42,86,0.06)]">
@@ -305,12 +311,7 @@ export const WatermarkPdfTool: React.FC = () => {
                 : 'Select 1 or more PDF files within your browser memory budget to add custom diagonal, centered, or tiled text stamps.'
             }
           />
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -324,7 +325,7 @@ export const WatermarkPdfTool: React.FC = () => {
           {/* Watermark Text + Quick Presets */}
           <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
             <label htmlFor="watermarkTextInput" className="block text-xs font-semibold text-[#17243A]">
-              {isAr ? 'نص العلامة المائية (80 حرفًا كحد أقصى — أحرف لاتينية/إنجليزية)' : 'Watermark Text (max 80 characters)'}
+              {isAr ? 'نص العلامة المائية (80 حرفًا كحد أقصى — يدعم العربية والإنجليزية)' : 'Watermark Text (max 80 characters)'}
             </label>
             <input
               id="watermarkTextInput"
@@ -332,9 +333,9 @@ export const WatermarkPdfTool: React.FC = () => {
               maxLength={80}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              dir="ltr"
+              dir="auto"
               className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-semibold"
-              placeholder="e.g. CONFIDENTIAL"
+              placeholder={isAr ? 'مثال: سري للغاية أو CONFIDENTIAL' : 'e.g. CONFIDENTIAL'}
             />
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <span className="text-[#64748B]">{isAr ? 'نماذج سريعة:' : 'Presets:'}</span>
@@ -504,12 +505,7 @@ export const WatermarkPdfTool: React.FC = () => {
             />
           )}
 
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           <div className="flex items-center justify-end pt-2">
             <button

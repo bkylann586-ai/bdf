@@ -21,6 +21,7 @@ import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { PerformanceMonitor } from '../PerformanceMonitor';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { convertPdfToImages, RenderedPageImage, PdfToImagesResult } from '../../lib/pdfToImages';
 import { formatBytes, downloadBlob } from '../../lib/pdfUtils';
 import { createSamplePdf } from '../../lib/sampleFiles';
@@ -89,7 +90,8 @@ export const PdfToImagesTool: React.FC = () => {
 
     const { validItems, errorMessage: validationError } = await validateAndInspectPdfQueue(
       incomingFiles,
-      filesRef.current
+      filesRef.current,
+      language
     );
 
     if (validationError) {
@@ -176,7 +178,8 @@ export const PdfToImagesTool: React.FC = () => {
 
       const summary = await runSequentialBatch(
         files,
-        (fileItem, onItemProgress) => convertPdfToImages(fileItem, options, onItemProgress),
+        (fileItem, onItemProgress) =>
+          convertPdfToImages(fileItem, options, onItemProgress, controller.signal),
         {
           onProgress: (curr, tot, msg) => {
             setProgress({ current: curr, total: tot, message: msg });
@@ -188,6 +191,7 @@ export const PdfToImagesTool: React.FC = () => {
             );
           },
           signal: controller.signal,
+          language,
         }
       );
 
@@ -311,7 +315,7 @@ export const PdfToImagesTool: React.FC = () => {
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
         itemLabel="PDF"
-        onCancel={files.length > 1 ? handleCancelBatch : undefined}
+        onCancel={handleCancelBatch}
       />
     );
   }
@@ -622,12 +626,7 @@ export const PdfToImagesTool: React.FC = () => {
                 : 'Upload 1 or more PDF files within your browser memory budget. High-resolution canvas rendering converts each document sequentially into crisp PNG or JPEG images.'
             }
           />
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -721,12 +720,7 @@ export const PdfToImagesTool: React.FC = () => {
             </div>
           )}
 
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           {/* Action Row */}
           <div className="flex items-center justify-end pt-2">

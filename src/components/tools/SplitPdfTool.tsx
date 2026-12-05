@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FileText, Scissors, AlertCircle, Layers, FileCheck } from 'lucide-react';
+import { FileText, Scissors, Layers, FileCheck } from 'lucide-react';
 import { ProcessingFile, ProcessingResult, SplitMode } from '../../types';
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
@@ -7,13 +7,14 @@ import { SuccessDownload } from '../SuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
 import { LazyPdfPreview } from '../LazyPdfPreview';
 import { splitPdfFile } from '../../lib/splitPdf';
+import { normalizeNumericInput } from '../../lib/fileHelpers';
 import {
   formatBytes,
   getPdfPageCount,
   parsePageRange,
   togglePageInRangeString,
 } from '../../lib/pdfUtils';
-import { validateSelectedFiles } from '../../lib/fileValidation';
+import { checkProcessingMemoryGuard, validateSelectedFiles } from '../../lib/fileValidation';
 import { createSamplePdf } from '../../lib/sampleFiles';
 import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
@@ -26,16 +27,27 @@ export const SplitPdfTool: React.FC = () => {
   const [file, setFile] = useState<ProcessingFile | null>(null);
   const [mode, setMode] = useState<SplitMode>('range');
   const [pageRange, setPageRange] = useState('1');
-  const [chunkSize, setChunkSize] = useState(2);
+  const [chunkSizeInput, setChunkSizeInput] = useState('2');
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
   const [progress, setProgress] = useState({ current: 0, total: 0, message: '' });
   const [result, setResult] = useState<ProcessingResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const statusRef = useRef(status);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const parsedChunk = parseInt(normalizeNumericInput(chunkSizeInput), 10);
+  const maxChunk = Math.max(1, file?.pageCount || 9999);
+  const chunkSize = Number.isFinite(parsedChunk) ? Math.min(maxChunk, Math.max(1, parsedChunk)) : 2;
 
   useEffect(() => {
     statusRef.current = status;
   }, [status]);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const handleFileSelected = async (files: File[]) => {
     if (statusRef.current === 'processing' || statusRef.current === 'success') return;
@@ -44,6 +56,7 @@ export const SplitPdfTool: React.FC = () => {
     const validation = await validateSelectedFiles(files, {
       accept: 'application/pdf,.pdf',
       multiple: false,
+      language,
     });
 
     const errorParts: string[] = [];
@@ -117,8 +130,22 @@ export const SplitPdfTool: React.FC = () => {
     }
   };
 
+  const handleCancelSplit = () => {
+    abortControllerRef.current?.abort();
+  };
+
   const handleSplit = async () => {
     if (!file) return;
+    const memoryGuard = checkProcessingMemoryGuard([file], language);
+    if (!memoryGuard.allowed) {
+      setErrorMessage(memoryGuard.message);
+      trackToolError('split-pdf', 'MemoryGuardExceeded');
+      return;
+    }
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setErrorMessage(null);
     setStatus('processing');
     setProgress({ current: 0, total: 10, message: t('progress.processing') });
@@ -135,7 +162,8 @@ export const SplitPdfTool: React.FC = () => {
         },
         (curr, tot, msg) => {
           setProgress({ current: curr, total: tot, message: msg });
-        }
+        },
+        controller.signal
       );
       setResult(splitRes);
       setStatus('success');
@@ -144,13 +172,26 @@ export const SplitPdfTool: React.FC = () => {
         pageCount: file.pageCount,
       });
     } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        setStatus('idle');
+        setErrorMessage(
+          isAr
+            ? 'تم إلغاء تقسيم المستند. لا يزال ملفك المحدد جاهزاً.'
+            : 'Document split was cancelled. Your selected PDF remains ready.'
+        );
+        return;
+      }
       setStatus('error');
       setErrorMessage(err.message || (isAr ? 'تعذّر تقسيم المستند.' : 'Failed to split document.'));
       trackToolError('split-pdf', err.name || 'SplitError');
+    } finally {
+      abortControllerRef.current = null;
     }
   };
 
   const handleReset = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setStatus('idle');
     setResult(null);
     setFile(null);
@@ -177,6 +218,7 @@ export const SplitPdfTool: React.FC = () => {
         total={progress.total}
         message={progress.message}
         operationTitle={t('tool.split.title')}
+        onCancel={handleCancelSplit}
       />
     );
   }
@@ -381,8 +423,9 @@ export const SplitPdfTool: React.FC = () => {
                     type="number"
                     min="1"
                     max={file.pageCount || 100}
-                    value={chunkSize}
-                    onChange={(e) => setChunkSize(parseInt(e.target.value, 10) || 1)}
+                    value={chunkSizeInput}
+                    onChange={(e) => setChunkSizeInput(e.target.value)}
+                    onBlur={() => setChunkSizeInput(String(chunkSize))}
                     className="w-32 min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
                   />
                   <span className="text-xs text-[#64748B] font-mono tabular-nums">
@@ -410,7 +453,7 @@ export const SplitPdfTool: React.FC = () => {
             markedPageNumbers={(() => {
               if (mode !== 'range' || !pageRange.trim() || !file.pageCount) return [];
               try {
-                return parsePageRange(pageRange, file.pageCount).map((i) => i + 1);
+                return parsePageRange(pageRange, file.pageCount, language).map((i) => i + 1);
               } catch {
                 return [];
               }

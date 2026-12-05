@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { ALL_62_ROUTES } from './helpers/routes';
+import { ALL_60_ROUTES } from './helpers/routes';
 
 function normalizeText(value: string | null | undefined): string {
   return (value || '').replace(/\s+/g, ' ').trim();
 }
 
-test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 62 Routes', () => {
-  test('all 62 EN + AR routes return 200, valid SEO tags, unique titles/descriptions, >=300 words, matching JSON-LD FAQ, and zero console errors', async ({
+test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 60 Routes', () => {
+  test('all 60 EN + AR routes return 200, valid SEO tags, unique titles/descriptions, >=300 words, matching JSON-LD FAQ, and zero console errors', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -29,7 +29,7 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 62 R
       pageErrors.push(`${page.url()} -> ${err.message}`);
     });
 
-    for (const route of ALL_62_ROUTES) {
+    for (const route of ALL_60_ROUTES) {
       const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
       expect(response?.status(), `HTTP status for ${route}`).toBe(200);
 
@@ -63,8 +63,13 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 62 R
           .split(/\s+/)
           .filter(Boolean).length;
 
+        const headingsInsideSummary = document.querySelectorAll(
+          'summary h1, summary h2, summary h3, summary h4, summary h5, summary h6'
+        ).length;
+
         const detailsFaqs = Array.from(document.querySelectorAll('main details')).map((det) => {
           const questionText =
+            det.querySelector('summary [data-faq-question="true"] span:nth-of-type(2)')?.textContent ||
             det.querySelector('summary h3 span:nth-of-type(2)')?.textContent ||
             det.querySelector('summary h3')?.textContent ||
             det.querySelector('summary')?.textContent ||
@@ -112,6 +117,7 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 62 R
           hreflangs,
           h1Count,
           h1Text,
+          headingsInsideSummary,
           wordCount,
           detailsFaqs,
           faqJsonLd,
@@ -135,10 +141,11 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 62 R
       expect(seoData.hreflangs.map((h) => h.lang).sort()).toEqual(['ar', 'en', 'x-default']);
       expect(seoData.h1Count, `single H1 on ${route}`).toBe(1);
       expect(seoData.h1Text.length, `H1 text on ${route}`).toBeGreaterThan(3);
+      expect(seoData.headingsInsideSummary, `no heading elements inside <summary> on ${route}`).toBe(0);
       expect(seoData.wordCount, `word count on ${route}`).toBeGreaterThanOrEqual(300);
       expect(seoData.hasForbiddenStrings, `forbidden strings on ${route}`).toBe(false);
 
-      // Verify unique titles and descriptions across all 62 routes
+      // Verify unique titles and descriptions across all 60 routes
       expect(
         seenTitles.has(seoData.title),
         `Duplicate title "${seoData.title}" on ${route} and ${seenTitles.get(seoData.title)}`
@@ -175,8 +182,8 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 62 R
       }
     }
 
-    expect(consoleErrors, 'Zero console errors across 62 routes').toEqual([]);
-    expect(pageErrors, 'Zero uncaught page errors across 62 routes').toEqual([]);
+    expect(consoleErrors, 'Zero console errors across 60 routes').toEqual([]);
+    expect(pageErrors, 'Zero uncaught page errors across 60 routes').toEqual([]);
   });
 
   test('consistent 15 tools (13 core + 2 financial) & 8 guides model, no PDF#1 badge, valid /redact-pdf hero link, and live EN<->AR switchers', async ({
@@ -216,5 +223,20 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 62 R
     await expect(page).toHaveURL(/\/tools$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+
+    // 4. Legacy /banking/financial-document-privacy URLs canonicalize to /redact-pdf
+    await page.goto('/banking/financial-document-privacy', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/redact-pdf$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://bdf-mufv.vercel.app/redact-pdf'
+    );
+
+    await page.goto('/ar/banking/financial-document-privacy', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/ar\/redact-pdf$/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://bdf-mufv.vercel.app/ar/redact-pdf'
+    );
   });
 });

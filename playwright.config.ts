@@ -1,4 +1,13 @@
-import { defineConfig, devices } from '@playwright/test';
+import fs from 'node:fs';
+import { chromium, defineConfig, devices } from '@playwright/test';
+
+const defaultExecutable = chromium.executablePath();
+const fallbackExecutable = '/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell';
+const resolvedExecutable = fs.existsSync(defaultExecutable)
+  ? defaultExecutable
+  : fs.existsSync(fallbackExecutable)
+    ? fallbackExecutable
+    : undefined;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -17,6 +26,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     headless: true,
     launchOptions: {
+      ...(resolvedExecutable ? { executablePath: resolvedExecutable } : {}),
       args: ['--no-sandbox', '--disable-dev-shm-usage'],
     },
   },

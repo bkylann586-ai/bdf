@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   FileText,
   FilePenLine,
-  AlertCircle,
   RotateCcw,
   Trash2,
   Calendar,
@@ -13,6 +12,7 @@ import { PdfMetadataValues, ProcessingFile, ProcessingResult } from '../../types
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import {
   formatDateTimeLocalInput,
   readPdfMetadata,
@@ -81,6 +81,7 @@ export const EditPdfMetadataTool: React.FC = () => {
     const validation = await validateSelectedFiles(files, {
       accept: 'application/pdf,.pdf',
       multiple: false,
+      language,
     });
 
     const errorParts: string[] = [];
@@ -263,15 +264,7 @@ export const EditPdfMetadataTool: React.FC = () => {
                 : 'Select 1 PDF file within your browser memory budget to inspect and edit Title, Author, Creation Date, and document properties.'
             }
           />
-          {errorMessage && (
-            <div
-              role="alert"
-              className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <form onSubmit={handleSaveMetadata} className="space-y-6">
@@ -600,15 +593,7 @@ export const EditPdfMetadataTool: React.FC = () => {
             </label>
           </div>
 
-          {errorMessage && (
-            <div
-              role="alert"
-              className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           <div className="flex items-center justify-end pt-2">
             <button

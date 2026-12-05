@@ -3,6 +3,10 @@ import { renderToString } from 'react-dom/server';
 import App from './App';
 import type { SeoHeadCollector, SeoHeadSnapshot } from './components/SeoMeta';
 import { stripLocalePrefix } from './lib/router';
+import { registerLocaleSync } from './lib/i18n';
+import { arTranslations } from './lib/locales/ar';
+
+registerLocaleSync('ar', arTranslations);
 
 import { HomePage } from './pages/HomePage';
 import { AllToolsPage } from './pages/AllToolsPage';
@@ -25,7 +29,6 @@ import { UsBankDetailPage } from './pages/UsBankDetailPage';
 import { FinancialTemplatesPage } from './pages/FinancialTemplatesPage';
 import { FinancialFormFillerPage } from './pages/FinancialFormFillerPage';
 import { RedactPdfPage } from './pages/RedactPdfPage';
-import { FinancialPrivacyRedactionPage } from './pages/FinancialPrivacyRedactionPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -59,7 +62,6 @@ const BASE_PRERENDER_ROUTES: string[] = [
   '/banking/financial-templates',
   '/banking/financial-pdf-form-filler',
   '/redact-pdf',
-  '/banking/financial-document-privacy',
   '/about',
   '/contact',
   '/privacy',
@@ -125,8 +127,6 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <FinancialFormFillerPage />;
     case '/redact-pdf':
       return <RedactPdfPage />;
-    case '/banking/financial-document-privacy':
-      return <FinancialPrivacyRedactionPage />;
     case '/about':
       return <AboutPage />;
     case '/contact':

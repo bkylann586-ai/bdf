@@ -122,7 +122,7 @@ export const MergePdfPage: React.FC = () => {
       id: 'financial-document-privacy',
       name: 'Redact Sensitive PDF Info',
       shortDescription: 'Permanently black out account numbers and scrub Metadata/XMP offline.',
-      path: '/banking/financial-document-privacy',
+      path: '/redact-pdf',
       iconName: 'PrivacyRedact',
     },
     {

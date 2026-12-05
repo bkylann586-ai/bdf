@@ -24,7 +24,6 @@ export const BASE_ROUTES = [
   '/banking/financial-templates',
   '/banking/financial-pdf-form-filler',
   '/redact-pdf',
-  '/banking/financial-document-privacy',
   '/about',
   '/contact',
   '/privacy',
@@ -48,7 +47,6 @@ export const TOOL_WORKSPACE_BASE_ROUTES = [
   '/unlock-pdf',
   '/redact-pdf',
   '/banking/financial-pdf-form-filler',
-  '/banking/financial-document-privacy',
 ] as const;
 
 export const CONTENT_SAMPLE_ROUTES = [
@@ -66,7 +64,7 @@ export function toArRoute(baseRoute: string): string {
   return baseRoute === '/' ? '/ar' : `/ar${baseRoute}`;
 }
 
-export const ALL_62_ROUTES: string[] = [
+export const ALL_60_ROUTES: string[] = [
   ...BASE_ROUTES,
   ...BASE_ROUTES.map(toArRoute),
 ];

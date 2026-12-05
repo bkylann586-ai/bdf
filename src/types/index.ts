@@ -59,6 +59,7 @@ export interface ProcessingResult {
   itemCount?: number;
   previewUrl?: string;
   message?: string;
+  alreadyCompressed?: boolean;
 }
 
 export interface BatchProgressItem {
@@ -78,10 +79,11 @@ export interface SplitOptions {
   chunkSize: number; // e.g. every 2 pages
 }
 
-export type CompressLevel = 'recommended' | 'extreme' | 'lossless';
+export type CompressLevel = 'recommended' | 'extreme' | 'lossless' | 'flatten';
 
 export interface CompressOptions {
   level: CompressLevel;
+  language?: 'en' | 'ar';
 }
 
 export type PageSizeOption = 'a4' | 'letter' | 'fit';
@@ -125,7 +127,8 @@ export type PageNumberPosition =
   | 'bottom-right'
   | 'bottom-left'
   | 'top-center'
-  | 'top-right';
+  | 'top-right'
+  | 'top-left';
 
 export type PageNumberFormat = 'number' | 'page_n' | 'page_n_of_total';
 
@@ -135,6 +138,7 @@ export interface AddPageNumbersOptions {
   startNumber: number;
   skipFirstPage: boolean;
   fontSize: number;
+  language?: 'en' | 'ar';
 }
 
 export type WatermarkPosition = 'diagonal' | 'center' | 'tiled';
@@ -150,7 +154,7 @@ export interface WatermarkOptions {
   pageRange: string;
 }
 
-export type BankingServiceStatus = 'active' | 'planned';
+export type BankingServiceStatus = 'active';
 
 export interface BankingServiceMeta {
   id: string;

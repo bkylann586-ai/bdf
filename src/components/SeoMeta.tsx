@@ -63,7 +63,10 @@ export function buildCanonicalHref(path: string, baseUrl = getProductionBaseUrl(
   return trimmed === '/' ? `${baseUrl}/` : `${baseUrl}${trimmed}`;
 }
 
-export function buildOrganizationSchema(baseUrl = getProductionBaseUrl()): Record<string, any> {
+export function buildOrganizationSchema(
+  baseUrl = getProductionBaseUrl(),
+  isAr = false
+): Record<string, any> {
   const { operator } = getSiteConfig();
   const org: Record<string, any> = {
     '@type': 'Organization',
@@ -74,8 +77,9 @@ export function buildOrganizationSchema(baseUrl = getProductionBaseUrl()): Recor
       '@type': 'ImageObject',
       url: `${baseUrl}/icon.svg`,
     },
-    description:
-      'Independent browser-based PDF tools and financial document privacy utilities processed 100% locally inside browser memory.',
+    description: isAr
+      ? 'أدوات PDF مستقلة وأدوات خصوصية المستندات المالية تعمل 100% محلياً داخل ذاكرة المتصفح.'
+      : 'Independent browser-based PDF tools and financial document privacy utilities processed 100% locally inside browser memory.',
   };
   if (operator.supportEmail) {
     org.email = operator.supportEmail;
@@ -210,7 +214,10 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     upsertMetaByProp('og:image:width', '1200');
     upsertMetaByProp('og:image:height', '630');
     upsertMetaByProp('og:image:type', 'image/png');
-    upsertMetaByProp('og:image:alt', 'PDFQuick – Free, Private Online PDF and Financial Document Tools');
+    const imageAltText = inArabicRoute
+      ? 'PDFQuick – أدوات PDF والمستندات المالية مجاناً وبخصوصية تامة داخل المتصفح'
+      : 'PDFQuick – Free, Private Online PDF and Financial Document Tools';
+    upsertMetaByProp('og:image:alt', imageAltText);
 
     // 5. Canonical URL & OpenGraph URL (removed cleanly on 404/noindex pages)
     const canonicalLink = document.querySelector('link[rel="canonical"]');
@@ -243,7 +250,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     upsertMetaByName('twitter:title', title);
     upsertMetaByName('twitter:description', description);
     upsertMetaByName('twitter:image', ogImageHref);
-    upsertMetaByName('twitter:image:alt', 'PDFQuick – Free, Private Online PDF and Financial Document Tools');
+    upsertMetaByName('twitter:image:alt', imageAltText);
 
     // 7. Hreflang Tags: 'en', 'ar', and 'x-default'
     document

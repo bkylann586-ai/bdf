@@ -59,8 +59,7 @@ function resolveAdSenseIds() {
 }
 
 function buildConsentHeadScript() {
-  const inlineJs = `(function(){window.dataLayer=window.dataLayer||[];function gtag(){window.dataLayer.push(arguments);}if(typeof window.gtag!=='function'){window.gtag=gtag;}if(!window.__pdfquickConsentDefaultSet){window.__pdfquickConsentDefaultSet=true;window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{var raw=localStorage.getItem('pdfquick_consent_v1');if(raw){var p=JSON.parse(raw);if(p&&p.updatedAt&&(p.ad_storage==='granted'||p.ad_storage==='denied')){window.gtag('consent','update',{ad_storage:p.ad_storage,ad_user_data:p.ad_user_data||'denied',ad_personalization:p.ad_personalization||'denied',analytics_storage:p.analytics_storage||'denied'});}}}catch(e){}}})();`;
-  return `<script id="pdfquick-consent-default">${inlineJs}</script>`;
+  return '<script id="pdfquick-consent-default" src="/consent-init.js"></script>';
 }
 
 /**
@@ -254,9 +253,18 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
     /<meta\s+property="og:description"[\s\S]*?\/>/i,
     () => `<meta property="og:description" content="${escapedDescAttr}" />`
   );
+  const imageAltAttr = escapeHtmlAttr(
+    isArabic
+      ? 'PDFQuick – أدوات PDF والمستندات المالية مجاناً وبخصوصية تامة داخل المتصفح'
+      : 'PDFQuick – Free, Private Online PDF and Financial Document Tools'
+  );
   html = html.replace(
     /<meta\s+property="og:image"[^>]*\/?>/i,
     () => `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:image:alt"[^>]*\/?>/i,
+    () => `<meta property="og:image:alt" content="${imageAltAttr}" />`
   );
   if (canonical) {
     html = html.replace(
@@ -279,6 +287,10 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
     /<meta\s+name="twitter:image"[^>]*\/?>/i,
     () => `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
   );
+  html = html.replace(
+    /<meta\s+name="twitter:image:alt"[^>]*\/?>/i,
+    () => `<meta name="twitter:image:alt" content="${imageAltAttr}" />`
+  );
 
   // Inject Consent Mode v2 default once cleanly before </head> if not already present in template
   if (!html.includes('id="pdfquick-consent-default"')) {
@@ -289,6 +301,12 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
   }
 
   const headInjections = [];
+
+  if (isArabic) {
+    headInjections.push(
+      '<link rel="preload" as="font" type="font/woff2" href="/fonts/NotoSansArabic-Regular.woff2" crossorigin />'
+    );
+  }
 
   // Inject JSON-LD structured data cleanly before </head>
   if (!head.noindex && head.schema) {
@@ -470,10 +488,10 @@ async function run() {
       swSrc: swTemplatePath,
       swDest,
       globDirectory: DIST_DIR,
-      globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff2}'],
+      globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff2,ttf}'],
       globIgnores: [
         'tesseract/**',
-        'fonts/**',
+        '**/*.wasm',
         '404.html',
         'og-image.png',
         'google*.html',

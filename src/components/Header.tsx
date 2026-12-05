@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ShieldCheck, Menu, X, ArrowRight, Globe, Check, ChevronDown } from 'lucide-react';
+import { ShieldCheck, Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
 import { Link } from './Link';
 import { BrandMark } from './BrandMark';
 import { ToolIcon } from './illustrations/PdfIllustrations';
 import { PWAInstallButton } from './PWAInstallButton';
-import { useTranslation, LANGUAGES, SupportedLanguage } from '../lib/i18n';
+import { useTranslation, LANGUAGES } from '../lib/i18n';
 import { isArabicPath, stripLocalePrefix } from '../lib/router';
 
 interface HeaderProps {
@@ -14,14 +14,11 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
   const { t, language, setLanguage } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [moreToolsOpen, setMoreToolsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const moreToolsRef = useRef<HTMLDivElement>(null);
 
   const normalizedRoute = stripLocalePrefix(currentPath);
   const isArabicRoute = isArabicPath(currentPath) || language === 'ar';
-  const currentLangOption = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
 
   const navLinks = [
     { label: t('nav.allTools'), href: '/tools' },
@@ -49,9 +46,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setLangDropdownOpen(false);
-      }
       if (moreToolsRef.current && !moreToolsRef.current.contains(event.target as Node)) {
         setMoreToolsOpen(false);
       }
@@ -59,11 +53,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  const handleSelectLanguage = (code: SupportedLanguage) => {
-    setLanguage(code);
-    setLangDropdownOpen(false);
-  };
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
@@ -166,7 +155,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                 locale="en"
                 onClick={() => setLanguage('en')}
                 aria-current={!isArabicRoute ? 'page' : undefined}
-                className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center px-2.5 py-1.5 min-h-[44px] rounded-lg transition-colors whitespace-nowrap ${
                   !isArabicRoute
                     ? 'bg-[#2563EB] text-white shadow-xs'
                     : 'text-[#475569] hover:text-[#0F172A]'
@@ -179,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                 locale="ar"
                 onClick={() => setLanguage('ar')}
                 aria-current={isArabicRoute ? 'page' : undefined}
-                className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center px-2.5 py-1.5 min-h-[44px] rounded-lg transition-colors whitespace-nowrap ${
                   isArabicRoute
                     ? 'bg-[#2563EB] text-white shadow-xs'
                     : 'text-[#475569] hover:text-[#0F172A]'
@@ -189,66 +178,11 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
               </Link>
             </nav>
 
-            {/* Additional UI Language Selector Dropdown */}
-            <div className="relative hidden sm:block" ref={dropdownRef}>
-              <button
-                type="button"
-                onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="inline-flex items-center gap-1 px-2 py-1.5 min-h-[38px] text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
-                aria-expanded={langDropdownOpen}
-                aria-haspopup="true"
-                aria-label={t('header.language')}
-              >
-                <Globe className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span className="font-mono tracking-tight">{currentLangOption.shortLabel}</span>
-                <ChevronDown
-                  className={`w-3 h-3 text-[#64748B] transition-transform duration-150 ${
-                    langDropdownOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-
-              {langDropdownOpen && (
-                <div
-                  className="absolute end-0 mt-1.5 w-44 bg-white border border-[#E2E8F0] rounded-2xl shadow-[0_14px_32px_rgba(15,23,42,0.1)] py-1.5 z-50"
-                  role="menu"
-                >
-                  <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
-                    {t('header.language')}
-                  </div>
-                  {LANGUAGES.map((lang) => {
-                    const isSelected = lang.code === language;
-                    return (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        onClick={() => handleSelectLanguage(lang.code)}
-                        className={`w-full text-start px-3 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#EFF6FF] text-[#2563EB] font-bold'
-                            : 'text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#2563EB]'
-                        }`}
-                        role="menuitem"
-                      >
-                        <span className="flex items-center gap-2">
-                          <span className="inline-flex items-center justify-center w-6 h-5 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-[10px] font-mono font-bold text-[#102A56]">
-                            {lang.shortLabel}
-                          </span>
-                          <span>{lang.name}</span>
-                        </span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
             {/* Privacy Link on xl+ screens */}
             <div className="hidden xl:flex items-center">
               <Link
                 to="/privacy"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] text-xs font-semibold text-[#065F46] hover:text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5]/70 border border-[#A7F3D0] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] text-xs font-semibold text-[#065F46] hover:text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5]/70 border border-[#A7F3D0] rounded-xl transition-colors whitespace-nowrap shrink-0"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>{t('header.privacyBadge')}</span>
@@ -278,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block mb-2">
               {t('header.language')}
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {LANGUAGES.map((lang) => {
                 const isSelected = lang.code === language;
                 return (
@@ -349,14 +283,14 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
             <Link
               to="/about"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center text-sm text-[#64748B] px-3 min-h-[40px] hover:text-[#0F172A]"
+              className="flex items-center text-sm text-[#64748B] px-3 min-h-[44px] hover:text-[#0F172A]"
             >
               {t('nav.about')}
             </Link>
             <Link
               to="/privacy"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center text-sm text-[#64748B] px-3 min-h-[40px] hover:text-[#0F172A]"
+              className="flex items-center text-sm text-[#64748B] px-3 min-h-[44px] hover:text-[#0F172A]"
             >
               {t('nav.privacy')}
             </Link>

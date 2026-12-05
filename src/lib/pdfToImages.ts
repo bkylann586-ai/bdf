@@ -31,18 +31,30 @@ export interface PdfToImagesProgressCallback {
   (current: number, total: number, message: string): void;
 }
 
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    const err = new Error('Image rendering cancelled.');
+    err.name = 'AbortError';
+    throw err;
+  }
+}
+
 /**
  * Render PDF pages into PNG or JPEG images with ZIP archive generation and canvas memory protection
  */
 export async function convertPdfToImages(
   fileItem: ProcessingFile,
   options: PdfToImagesOptions,
-  onProgress?: PdfToImagesProgressCallback
+  onProgress?: PdfToImagesProgressCallback,
+  signal?: AbortSignal
 ): Promise<PdfToImagesResult> {
+  throwIfAborted(signal);
   const arrayBuffer = await readFileAsArrayBuffer(fileItem.file);
+  throwIfAborted(signal);
   const { doc: pdfJsDoc, cleanup } = await openUnencryptedPdfJsDocument(arrayBuffer);
 
   try {
+    throwIfAborted(signal);
     const totalPages = pdfJsDoc.numPages;
 
     if (totalPages === 0) {
@@ -71,6 +83,7 @@ export async function convertPdfToImages(
     const totalToRender = targetIndices.length;
 
     for (let idx = 0; idx < totalToRender; idx++) {
+      throwIfAborted(signal);
       const pageIndex = targetIndices[idx];
       const pageNumber = pageIndex + 1;
 
@@ -93,6 +106,7 @@ export async function convertPdfToImages(
       let blob: Blob;
 
       try {
+        throwIfAborted(signal);
         width = canvas.width;
         height = canvas.height;
         blob = await new Promise<Blob>((resolve, reject) => {
@@ -109,6 +123,7 @@ export async function convertPdfToImages(
         releaseCanvasMemory(canvas);
       }
 
+      throwIfAborted(signal);
       const padNumber = String(pageNumber).padStart(String(totalPages).length, '0');
       const filename = `${baseName}_page_${padNumber}.${extension}`;
 
@@ -124,6 +139,7 @@ export async function convertPdfToImages(
       });
     }
 
+    throwIfAborted(signal);
     if (onProgress) {
       onProgress(totalToRender, totalToRender, 'Packaging images into ZIP archive...');
     }
@@ -133,6 +149,7 @@ export async function convertPdfToImages(
       compression: 'DEFLATE',
       compressionOptions: { level: 5 },
     });
+    throwIfAborted(signal);
 
     const warnings: string[] = [];
     if (clampedPages.length > 0) {

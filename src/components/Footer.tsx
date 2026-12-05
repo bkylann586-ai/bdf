@@ -94,14 +94,6 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/banking/financial-document-privacy"
-                  className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
-                >
-                  {t('banking.privacyTitle')}
-                </Link>
-              </li>
-              <li>
-                <Link
                   to="/banking/financial-templates"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >

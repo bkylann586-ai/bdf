@@ -1,5 +1,7 @@
 export const MAX_SAFE_BROWSER_BYTES = 250 * 1024 * 1024; // Desktop ceiling: 250 MB
 
+export const ESTIMATED_PROCESSING_MEMORY_MULTIPLIER = 4;
+
 export type DetectedMagicFormat = 'pdf' | 'jpeg' | 'png' | 'webp' | 'empty' | 'unknown';
 
 export type DeviceMemoryTier =
@@ -13,6 +15,8 @@ export interface DeviceMemoryLimitProfile {
   softWarningBytes: number;
   hardLimitMb: number;
   softWarningMb: number;
+  maxProcessingMemoryBytes: number;
+  maxProcessingMemoryMb: number;
   tier: DeviceMemoryTier;
   deviceMemoryGb: number | null;
   isMobileDevice: boolean;
@@ -42,6 +46,8 @@ export function getDeviceAwareBrowserLimit(): DeviceMemoryLimitProfile {
       softWarningBytes: 150 * MB,
       hardLimitMb: 250,
       softWarningMb: 150,
+      maxProcessingMemoryBytes: 1000 * MB,
+      maxProcessingMemoryMb: 1000,
       tier: 'desktop-standard',
       deviceMemoryGb: null,
       isMobileDevice: false,
@@ -70,26 +76,35 @@ export function getDeviceAwareBrowserLimit(): DeviceMemoryLimitProfile {
   let tier: DeviceMemoryTier = 'desktop-standard';
   let hardLimitMb = 250;
   let softWarningMb = 150;
+  let maxProcessingMemoryMb = 1000;
 
   if (isMobileDevice) {
     if (deviceMemoryGb !== null && deviceMemoryGb <= 2) {
       tier = 'mobile-low';
       hardLimitMb = 75;
       softWarningMb = 45;
+      maxProcessingMemoryMb = deviceMemoryGb <= 1 ? 160 : 200;
     } else {
       tier = 'mobile-standard';
       hardLimitMb = 100;
       softWarningMb = 60;
+      maxProcessingMemoryMb = 320;
     }
   } else if (deviceMemoryGb !== null && deviceMemoryGb <= 4) {
     tier = 'desktop-low';
     hardLimitMb = 150;
     softWarningMb = 95;
+    maxProcessingMemoryMb = 600;
   }
 
-  if (heapLimitBytes !== null && heapLimitBytes < 600 * MB && hardLimitMb > 100) {
-    hardLimitMb = 100;
-    softWarningMb = 60;
+  if (heapLimitBytes !== null && heapLimitBytes < 600 * MB) {
+    if (hardLimitMb > 100) {
+      hardLimitMb = 100;
+      softWarningMb = 60;
+    }
+    if (maxProcessingMemoryMb > 240) {
+      maxProcessingMemoryMb = 240;
+    }
   }
 
   return {
@@ -97,10 +112,93 @@ export function getDeviceAwareBrowserLimit(): DeviceMemoryLimitProfile {
     softWarningBytes: softWarningMb * MB,
     hardLimitMb,
     softWarningMb,
+    maxProcessingMemoryBytes: maxProcessingMemoryMb * MB,
+    maxProcessingMemoryMb,
     tier,
     deviceMemoryGb,
     isMobileDevice,
   };
+}
+
+export class MemoryGuardError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MemoryGuardError';
+  }
+}
+
+export interface MemoryGuardCheckResult {
+  allowed: boolean;
+  inputBytes: number;
+  estimatedBytes: number;
+  limitBytes: number;
+  profile: DeviceMemoryLimitProfile;
+  message: string | null;
+}
+
+export function estimateProcessingMemoryBytes(totalFileBytes: number): number {
+  if (!Number.isFinite(totalFileBytes) || totalFileBytes <= 0) return 0;
+  return Math.round(totalFileBytes) * ESTIMATED_PROCESSING_MEMORY_MULTIPLIER;
+}
+
+export function checkProcessingMemoryGuard(
+  input: number | ReadonlyArray<{ size: number }>,
+  language?: 'en' | 'ar'
+): MemoryGuardCheckResult {
+  const inputBytes =
+    typeof input === 'number'
+      ? Math.max(0, input)
+      : input.reduce((sum, item) => sum + Math.max(0, item?.size || 0), 0);
+
+  const profile = getDeviceAwareBrowserLimit();
+  const estimatedBytes = estimateProcessingMemoryBytes(inputBytes);
+  const limitBytes = profile.maxProcessingMemoryBytes;
+
+  if (estimatedBytes <= limitBytes) {
+    return {
+      allowed: true,
+      inputBytes,
+      estimatedBytes,
+      limitBytes,
+      profile,
+      message: null,
+    };
+  }
+
+  const isAr = language === 'ar';
+  const inputMb = (inputBytes / MB).toFixed(1);
+  const estMb = Math.round(estimatedBytes / MB);
+  const limitMb = Math.round(limitBytes / MB);
+  const deviceLabel = isAr
+    ? profile.isMobileDevice
+      ? 'الجوال'
+      : 'الجهاز'
+    : profile.isMobileDevice
+      ? 'mobile device'
+      : 'device';
+
+  const message = isAr
+    ? `حماية الذاكرة: يُقدّر استهلاك الذاكرة قبل المعالجة بنحو ${estMb} MB (${inputMb} MB × 4)، وهو يتجاوز الحد الآمن لهذا ${deviceLabel} (${limitMb} MB). يرجى تقسيم الملف أو معالجة دفعة أصغر لتجنب انهيار المتصفح.`
+    : `Memory guard: Processing is estimated to require ~${estMb} MB of browser RAM (${inputMb} MB × 4), exceeding the safe ${limitMb} MB limit for this ${deviceLabel}. Please split the PDF or process fewer files at once to prevent a browser crash.`;
+
+  return {
+    allowed: false,
+    inputBytes,
+    estimatedBytes,
+    limitBytes,
+    profile,
+    message,
+  };
+}
+
+export function assertProcessingMemoryGuard(
+  input: number | ReadonlyArray<{ size: number }>,
+  language?: 'en' | 'ar'
+): void {
+  const guard = checkProcessingMemoryGuard(input, language);
+  if (!guard.allowed && guard.message) {
+    throw new MemoryGuardError(guard.message);
+  }
 }
 
 function formatLimitMb(bytes: number): string {

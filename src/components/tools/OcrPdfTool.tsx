@@ -57,10 +57,17 @@ export const OcrPdfTool: React.FC = () => {
 
   const statusRef = useRef(status);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const hasManualLanguageSelectionRef = useRef(false);
 
   useEffect(() => {
     statusRef.current = status;
   }, [status]);
+
+  useEffect(() => {
+    if (!hasManualLanguageSelectionRef.current && status === 'idle' && !file) {
+      setLanguage(uiLanguage === 'ar' ? 'ara' : 'eng');
+    }
+  }, [uiLanguage, status, file]);
 
   useEffect(() => {
     return () => {
@@ -76,6 +83,7 @@ export const OcrPdfTool: React.FC = () => {
     const validation = await validateSelectedFiles(files, {
       accept: 'application/pdf,.pdf',
       multiple: false,
+      language: uiLanguage,
     });
 
     const errorParts: string[] = [];
@@ -244,6 +252,8 @@ export const OcrPdfTool: React.FC = () => {
 
   const handleReset = () => {
     abortControllerRef.current?.abort();
+    hasManualLanguageSelectionRef.current = false;
+    setLanguage(uiLanguage === 'ar' ? 'ara' : 'eng');
     setFile(null);
     setResult(null);
     setStatus('idle');
@@ -558,7 +568,10 @@ export const OcrPdfTool: React.FC = () => {
               <select
                 id="ocrLanguageSelect"
                 value={language}
-                onChange={(e) => setLanguage(e.target.value as OcrLanguageCode)}
+                onChange={(e) => {
+                  hasManualLanguageSelectionRef.current = true;
+                  setLanguage(e.target.value as OcrLanguageCode);
+                }}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3 py-2 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
               >
                 {OCR_LANGUAGE_OPTIONS.map((opt) => (

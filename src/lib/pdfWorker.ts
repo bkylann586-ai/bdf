@@ -7,7 +7,7 @@ if (typeof (Promise as any).try !== 'function') {
   };
 }
 
-if (typeof window !== 'undefined' && pdfjsLib?.GlobalWorkerOptions) {
+if ((typeof window !== 'undefined' || typeof self !== 'undefined') && pdfjsLib?.GlobalWorkerOptions) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL;
 }
 

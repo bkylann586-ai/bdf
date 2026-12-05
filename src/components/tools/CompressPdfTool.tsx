@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Minimize2, AlertCircle, Info } from 'lucide-react';
+import { Minimize2, AlertTriangle, Info } from 'lucide-react';
 import { BatchProgressItem, ProcessingFile, ProcessingResult, CompressLevel } from '../../types';
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
@@ -19,6 +19,7 @@ import {
   updateBatchProgressItems,
   validateAndInspectPdfQueue,
 } from '../../lib/batchProcessing';
+import { checkProcessingMemoryGuard } from '../../lib/fileValidation';
 
 export const CompressPdfTool: React.FC = () => {
   const { t, language } = useTranslation();
@@ -53,7 +54,8 @@ export const CompressPdfTool: React.FC = () => {
 
     const { validItems, errorMessage: validationError } = await validateAndInspectPdfQueue(
       incomingFiles,
-      filesRef.current
+      filesRef.current,
+      language
     );
 
     if (validationError) {
@@ -113,6 +115,12 @@ export const CompressPdfTool: React.FC = () => {
 
   const handleCompress = async () => {
     if (files.length === 0) return;
+    const memoryGuard = checkProcessingMemoryGuard(files, language);
+    if (!memoryGuard.allowed) {
+      setErrorMessage(memoryGuard.message);
+      trackToolError('compress-pdf', 'MemoryGuardExceeded');
+      return;
+    }
     setErrorMessage(null);
     setStatus('processing');
     setBatchProgressItems(createBatchProgressItems(files));
@@ -127,7 +135,8 @@ export const CompressPdfTool: React.FC = () => {
       const { compressPdfFile } = await import('../../lib/compressPdf');
       const summary = await runSequentialBatch(
         files,
-        (fileItem, onItemProgress) => compressPdfFile(fileItem, { level }, onItemProgress),
+        (fileItem, onItemProgress) =>
+          compressPdfFile(fileItem, { level, language }, onItemProgress, controller.signal),
         {
           onProgress: (curr, tot, msg) => {
             setProgress({ current: curr, total: tot, message: msg });
@@ -139,6 +148,7 @@ export const CompressPdfTool: React.FC = () => {
             );
           },
           signal: controller.signal,
+          language,
         }
       );
 
@@ -215,12 +225,19 @@ export const CompressPdfTool: React.FC = () => {
 
   if (status === 'success' && result) {
     const isSmaller = typeof result.originalSize === 'number' && result.fileSize < result.originalSize;
+    const titleText = result.alreadyCompressed
+      ? isAr
+        ? 'الملف مضغوط أصلاً'
+        : 'File is already compressed'
+      : isSmaller
+        ? t('tool.compress.successTitle')
+        : t('tool.compress.reportTitle');
     return (
       <SuccessDownload
         result={result}
         originalFile={files[0]?.file}
         onReset={handleReset}
-        title={isSmaller ? t('tool.compress.successTitle') : t('tool.compress.reportTitle')}
+        title={titleText}
         relatedToolPath="/split-pdf"
         relatedToolName={t('tool.split.title')}
       />
@@ -252,7 +269,7 @@ export const CompressPdfTool: React.FC = () => {
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
         itemLabel={isAr ? 'ملف PDF' : 'PDF'}
-        onCancel={files.length > 1 ? handleCancelBatch : undefined}
+        onCancel={handleCancelBatch}
       />
     );
   }
@@ -297,14 +314,14 @@ export const CompressPdfTool: React.FC = () => {
                 {isAr ? 'كيف يعمل الضغط داخل المتصفح: ' : 'How browser compression works: '}
               </strong>
               {isAr
-                ? 'المستندات الممسوحة ضوئياً وملفات PDF التي تحتوي على صور عالية الدقة تستفيد أكثر من التحسين. أما المستندات النصية أو المتجهة البسيطة فتكون غالباً مضغوطة أصلاً؛ وتعمل إعادة الترميز دون فقدان على إزالة البيانات غير المستخدمة.'
-                : 'Scanned documents and PDFs containing high-resolution images benefit the most from optimization. Plain vector and text-only documents are often already compact; lossless re-encoding removes orphaned data and stream redundancies.'}
+                ? 'وضعا «متوازن» و«أقصى تقليل للحجم» يعيدان ضغط الصور المضمّنة فقط مع إبقاء النصوص والروابط والخطوط سليمة وقابلة للتحديد. وإذا لم يصغر الحجم، يُعاد ملفك الأصلي تلقائياً دون زيادة. اما التحويل إلى صور مسطّحة فأصبح وضعاً مستقلاً أدناه.'
+                : 'Balanced and Maximum Reduction recompress embedded images only, leaving all selectable text, links, and fonts untouched. If a document cannot be shrunk further, your original file is returned unchanged. Full-page rasterization is kept separate in Flatten mode below.'}
             </div>
           </div>
 
           {/* Optimization Options */}
-          <div>
-            <label className="block text-xs font-semibold text-[#17243A] mb-2">
+          <div className="space-y-3">
+            <label className="block text-xs font-semibold text-[#17243A]">
               {isAr ? 'مستوى الضغط' : 'Compression Level'}{' '}
               {files.length > 1
                 ? isAr
@@ -329,8 +346,8 @@ export const CompressPdfTool: React.FC = () => {
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
                   {isAr
-                    ? 'أفضل توازن بين وضوح العرض وتقليل الحجم. مثالي لمستندات العمل والمستندات الممسوحة.'
-                    : 'Best balance of visual clarity and file size reduction. Ideal for standard business documents and scans.'}
+                    ? 'يعيد ضغط الصور المضمّنة فقط بجودة متوازنة مع الحفاظ التام على النصوص والروابط والخطوط كما هي.'
+                    : 'Recompresses embedded images only with balanced quality while preserving selectable text, links, and fonts intact.'}
                 </p>
               </button>
 
@@ -350,8 +367,8 @@ export const CompressPdfTool: React.FC = () => {
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
                   {isAr
-                    ? 'تقليل دقة الصور بشكل أكبر لتصغير مرفقات البريد والمشاركة السريعة على الهاتف.'
-                    : 'Aggressive downsampling for small email attachments and fast mobile web sharing.'}
+                    ? 'ضغط قوي وتقليص أبعاد للصور المضمّنة فقط؛ تبقى النصوص والروابط والخطوط قابلة للتحديد دون تحويل الصفحات إلى صور.'
+                    : 'Stronger JPEG compression and downscaling on embedded images only; text, links, and fonts remain selectable.'}
                 </p>
               </button>
 
@@ -371,11 +388,42 @@ export const CompressPdfTool: React.FC = () => {
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
                   {isAr
-                    ? 'يحافظ على وضوح المتجهات بنسبة 100% مع إعادة ضغط التدفقات وإزالة العناصر الزائدة.'
-                    : 'Preserves original vector clarity 100%. Re-encodes object streams and strips obsolete catalog objects.'}
+                    ? 'يحافظ على الصور والمتجهات بنسبة 100% مع ضغط تدفقات العناصر وإزالة البيانات الزائدة.'
+                    : 'Preserves images and vectors 100%. Re-encodes object streams and strips obsolete catalog objects.'}
                 </p>
               </button>
             </div>
+
+            {/* Separate Rasterization Mode with Clear Warning */}
+            <button
+              type="button"
+              onClick={() => setLevel('flatten')}
+              className={`w-full p-4 text-start border rounded-xl transition-all cursor-pointer ${
+                level === 'flatten'
+                  ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-500'
+                  : 'border-[#E2E8F0] hover:border-amber-400 bg-[#FFFBEB]/40'
+              }`}
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle
+                  className={`w-4 h-4 shrink-0 mt-0.5 ${
+                    level === 'flatten' ? 'text-amber-700' : 'text-amber-600'
+                  }`}
+                />
+                <div className="space-y-1">
+                  <span className="block text-xs font-bold text-[#17243A]">
+                    {isAr
+                      ? 'Flatten (Max compression, text not selectable) — تسطيح الصفحات كصور'
+                      : 'Flatten (Max compression, text not selectable)'}
+                  </span>
+                  <p className="text-[11px] text-amber-900 leading-relaxed">
+                    {isAr
+                      ? 'تحذير: يحوّل هذا الوضع كل صفحة بالكامل إلى صورة JPEG؛ لن يكون النص قابلاً للتحديد أو النسخ وستفقد الروابط القابلة للنقر. استخدمه فقط للملفات الممسوحة ضوئياً التي لم يتقلص حجمها بالأوضاع الأخرى.'
+                      : 'Warning: Renders every full page into a JPEG image. Text will NOT be selectable or searchable and clickable links will be removed. Use only when embedded-image compression cannot reduce heavy scans.'}
+                  </p>
+                </div>
+              </div>
+            </button>
           </div>
 
           <ToolErrorBanner message={errorMessage} />

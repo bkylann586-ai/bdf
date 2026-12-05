@@ -18,7 +18,7 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] text-xs font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#7C3AED] hover:opacity-95 rounded-xl shadow-xs transition-opacity whitespace-nowrap cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] text-xs font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#7C3AED] hover:opacity-95 rounded-xl shadow-xs transition-opacity whitespace-nowrap cursor-pointer"
         aria-label={t('pwa.install')}
       >
         <Download className="w-3.5 h-3.5" />
@@ -33,7 +33,7 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[44px] text-xs font-semibold text-[#0F172A] bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           aria-label={t('pwa.install')}
         >
           <Download className="w-3.5 h-3.5 text-[#2563EB]" />
@@ -56,7 +56,7 @@ export const PWAInstallButton: React.FC = () => {
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label={isAr ? 'إغلاق تعليمات التثبيت' : 'Close installation instructions'}
-                  className="p-1.5 text-[#64748B] hover:text-[#17243A] rounded-lg hover:bg-[#F4F7FB] cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -me-2 text-[#64748B] hover:text-[#17243A] rounded-lg hover:bg-[#F4F7FB] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -87,7 +87,7 @@ export const PWAInstallButton: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-4 w-full rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] min-h-[42px] text-xs font-semibold text-white transition-colors cursor-pointer"
+                className="mt-4 w-full rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] min-h-[44px] text-xs font-semibold text-white transition-colors cursor-pointer"
               >
                 {isAr ? 'فهمت' : 'Got it'}
               </button>

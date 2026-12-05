@@ -1,7 +1,8 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App, { preloadRouteComponent } from './App.tsx';
-import { getCurrentPath } from './lib/router';
+import { isArabicPath, getCurrentPath } from './lib/router';
+import { preloadLocale } from './lib/i18n';
 import { notifySwUpdateAvailable } from './lib/pwa';
 import './index.css';
 
@@ -36,6 +37,10 @@ async function mountApp() {
 
   const ssrRoute = rootEl.getAttribute('data-ssr-route');
   const currentPath = getCurrentPath();
+
+  if (isArabicPath(currentPath)) {
+    await preloadLocale('ar');
+  }
 
   if (ssrRoute && ssrRoute === currentPath && rootEl.firstElementChild !== null) {
     await preloadRouteComponent(currentPath);

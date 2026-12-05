@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Hash, AlertCircle } from 'lucide-react';
+import { Hash } from 'lucide-react';
 import {
   BatchProgressItem,
   PageNumberFormat,
@@ -13,6 +13,7 @@ import { SuccessDownload } from '../SuccessDownload';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { BatchSuccessDownload } from '../BatchSuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { addPageNumbersToPdf } from '../../lib/addPageNumbersPdf';
 import { createSamplePdf } from '../../lib/sampleFiles';
 import { useTranslation } from '../../lib/i18n';
@@ -35,9 +36,14 @@ export const AddPageNumbersTool: React.FC = () => {
   const [files, setFiles] = useState<ProcessingFile[]>([]);
   const [position, setPosition] = useState<PageNumberPosition>('bottom-center');
   const [format, setFormat] = useState<PageNumberFormat>('page_n_of_total');
-  const [startNumber, setStartNumber] = useState(1);
+  const [startNumberInput, setStartNumberInput] = useState('1');
   const [fontSize, setFontSize] = useState(11);
   const [skipFirstPage, setSkipFirstPage] = useState(false);
+
+  const parsedStartNum = parseInt(startNumberInput, 10);
+  const startNumber = Number.isFinite(parsedStartNum)
+    ? Math.min(9999, Math.max(1, parsedStartNum))
+    : 1;
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
   const [progress, setProgress] = useState({ current: 0, total: 0, message: '' });
   const [batchProgressItems, setBatchProgressItems] = useState<BatchProgressItem[]>([]);
@@ -66,7 +72,8 @@ export const AddPageNumbersTool: React.FC = () => {
 
     const { validItems, errorMessage: validationError } = await validateAndInspectPdfQueue(
       incomingFiles,
-      filesRef.current
+      filesRef.current,
+      language
     );
 
     if (validationError) {
@@ -145,8 +152,10 @@ export const AddPageNumbersTool: React.FC = () => {
               startNumber,
               skipFirstPage,
               fontSize,
+              language: isAr ? 'ar' : 'en',
             },
-            onItemProgress
+            onItemProgress,
+            controller.signal
           ),
         {
           onProgress: (curr, tot, msg) => {
@@ -159,6 +168,7 @@ export const AddPageNumbersTool: React.FC = () => {
             );
           },
           signal: controller.signal,
+          language,
         }
       );
 
@@ -271,7 +281,7 @@ export const AddPageNumbersTool: React.FC = () => {
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
         itemLabel="PDF"
-        onCancel={files.length > 1 ? handleCancelBatch : undefined}
+        onCancel={handleCancelBatch}
       />
     );
   }
@@ -283,6 +293,7 @@ export const AddPageNumbersTool: React.FC = () => {
         { value: 'bottom-left', label: 'أسفل اليسار' },
         { value: 'top-center', label: 'أعلى المنتصف' },
         { value: 'top-right', label: 'أعلى اليمين' },
+        { value: 'top-left', label: 'أعلى اليسار' },
       ]
     : [
         { value: 'bottom-center', label: 'Bottom Center' },
@@ -290,20 +301,26 @@ export const AddPageNumbersTool: React.FC = () => {
         { value: 'bottom-left', label: 'Bottom Left' },
         { value: 'top-center', label: 'Top Center' },
         { value: 'top-right', label: 'Top Right' },
+        { value: 'top-left', label: 'Top Left' },
       ];
 
+  const totalSample = startNumber + (files[0]?.pageCount || 4) - 1;
   const formats: { value: PageNumberFormat; label: string; example: string }[] = isAr
     ? [
         {
           value: 'page_n_of_total',
-          label: 'صيغة Page 1 of N',
-          example: `Page ${startNumber} of ${files[0]?.pageCount || 4}`,
+          label: 'الصفحة 1 من N',
+          example: `الصفحة ${startNumber} من ${totalSample}`,
         },
-        { value: 'page_n', label: 'صيغة Page 1', example: `Page ${startNumber}` },
+        { value: 'page_n', label: 'صفحة 1', example: `صفحة ${startNumber}` },
         { value: 'number', label: 'الرقم فقط', example: `${startNumber}` },
       ]
     : [
-        { value: 'page_n_of_total', label: 'Page 1 of N', example: `Page ${startNumber} of ${files[0]?.pageCount || 4}` },
+        {
+          value: 'page_n_of_total',
+          label: 'Page 1 of N',
+          example: `Page ${startNumber} of ${totalSample}`,
+        },
         { value: 'page_n', label: 'Page 1', example: `Page ${startNumber}` },
         { value: 'number', label: 'Number Only', example: `${startNumber}` },
       ];
@@ -325,12 +342,7 @@ export const AddPageNumbersTool: React.FC = () => {
                 : 'Select 1 or more PDF files within your browser memory budget to add sequential header or footer numbers.'
             }
           />
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -391,8 +403,9 @@ export const AddPageNumbersTool: React.FC = () => {
                 type="number"
                 min={1}
                 max={9999}
-                value={startNumber}
-                onChange={(e) => setStartNumber(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                value={startNumberInput}
+                onChange={(e) => setStartNumberInput(e.target.value)}
+                onBlur={() => setStartNumberInput(String(startNumber))}
                 className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
               />
             </div>
@@ -445,12 +458,7 @@ export const AddPageNumbersTool: React.FC = () => {
             />
           )}
 
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           <div className="flex items-center justify-end pt-2">
             <button

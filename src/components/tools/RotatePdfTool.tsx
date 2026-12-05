@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { RotateCw, AlertCircle, Layers } from 'lucide-react';
+import { RotateCw, Layers } from 'lucide-react';
 import { BatchProgressItem, ProcessingFile, ProcessingResult, RotateAngle } from '../../types';
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { BatchSuccessDownload } from '../BatchSuccessDownload';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { LazyPdfPreview } from '../LazyPdfPreview';
 import { rotatePdfFile } from '../../lib/rotatePdf';
 import { parsePageRange, togglePageInRangeString } from '../../lib/pdfUtils';
@@ -61,7 +62,8 @@ export const RotatePdfTool: React.FC = () => {
 
     const { validItems, errorMessage: validationError } = await validateAndInspectPdfQueue(
       incomingFiles,
-      filesRef.current
+      filesRef.current,
+      language
     );
 
     if (validationError) {
@@ -138,7 +140,7 @@ export const RotatePdfTool: React.FC = () => {
       const summary = await runSequentialBatch(
         files,
         (fileItem, onItemProgress) =>
-          rotatePdfFile(fileItem, { angle, pageSelection, pageRange }, onItemProgress),
+          rotatePdfFile(fileItem, { angle, pageSelection, pageRange }, onItemProgress, controller.signal),
         {
           onProgress: (curr, tot, msg) => {
             setProgress({ current: curr, total: tot, message: msg });
@@ -150,6 +152,7 @@ export const RotatePdfTool: React.FC = () => {
             );
           },
           signal: controller.signal,
+          language,
         }
       );
 
@@ -260,7 +263,7 @@ export const RotatePdfTool: React.FC = () => {
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
         itemLabel="PDF"
-        onCancel={files.length > 1 ? handleCancelBatch : undefined}
+        onCancel={handleCancelBatch}
       />
     );
   }
@@ -274,7 +277,7 @@ export const RotatePdfTool: React.FC = () => {
       targetedPreviewPages = Array.from({ length: previewMaxPages }, (_, i) => i + 1);
     } else if (pageRange.trim()) {
       try {
-        targetedPreviewPages = parsePageRange(pageRange, previewMaxPages).map((i) => i + 1);
+        targetedPreviewPages = parsePageRange(pageRange, previewMaxPages, language).map((i) => i + 1);
       } catch {
         targetedPreviewPages = [];
       }
@@ -323,12 +326,7 @@ export const RotatePdfTool: React.FC = () => {
                 : 'Select 1 or more PDF files within your browser memory budget to fix sideways or upside-down page orientation.'
             }
           />
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -506,12 +504,7 @@ export const RotatePdfTool: React.FC = () => {
             />
           )}
 
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           {/* Action Button */}
           <div className="flex items-center justify-end pt-2">

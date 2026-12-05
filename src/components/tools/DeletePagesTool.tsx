@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FileText, FileMinus, AlertCircle } from 'lucide-react';
+import { FileText, FileMinus } from 'lucide-react';
 import { ProcessingFile, ProcessingResult } from '../../types';
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { deletePagesFromPdf } from '../../lib/deletePagesPdf';
 import {
   formatBytes,
@@ -43,6 +44,7 @@ export const DeletePagesTool: React.FC = () => {
     const validation = await validateSelectedFiles(files, {
       accept: 'application/pdf,.pdf',
       multiple: false,
+      language,
     });
 
     const errorParts: string[] = [];
@@ -61,7 +63,9 @@ export const DeletePagesTool: React.FC = () => {
     try {
       pageCount = await getPdfPageCount(selected);
     } catch (e: any) {
-      errorParts.push(`${e?.message || 'Failed to read PDF.'}`);
+      errorParts.push(
+        `${e?.message || (isAr ? 'تعذّرت قراءة ملف PDF.' : 'Failed to read PDF.')}`
+      );
       setErrorMessage(errorParts.join(' '));
       return;
     }
@@ -115,7 +119,7 @@ export const DeletePagesTool: React.FC = () => {
   let markedDeletePages: number[] = [];
   if (file?.pageCount && pageRange.trim()) {
     try {
-      const indices = parsePageRange(pageRange, file.pageCount);
+      const indices = parsePageRange(pageRange, file.pageCount, language);
       markedDeletePages = indices.map((idx) => idx + 1);
       previewRemoveCount = markedDeletePages.length;
       if (previewRemoveCount >= file.pageCount) {
@@ -212,12 +216,7 @@ export const DeletePagesTool: React.FC = () => {
                 : 'Select 1 PDF file within your browser memory budget to strip blank, duplicate, or unwanted pages.'
             }
           />
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
         </div>
       ) : (
         <div className="space-y-6">
@@ -239,7 +238,7 @@ export const DeletePagesTool: React.FC = () => {
             <button
               type="button"
               onClick={handleReset}
-              className="px-3 py-1.5 min-h-[36px] text-xs font-semibold text-[#64748B] hover:text-[#102A56] bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-lg shrink-0 cursor-pointer transition-colors"
+              className="px-3.5 py-2 min-h-[44px] inline-flex items-center text-xs font-semibold text-[#64748B] hover:text-[#102A56] bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-lg shrink-0 cursor-pointer transition-colors"
             >
               {isAr ? 'اختر ملفًا آخر' : 'Choose different file'}
             </button>
@@ -274,14 +273,14 @@ export const DeletePagesTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPageRange('1')}
-                  className="px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
+                  className="px-3 min-h-[44px] inline-flex items-center bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
                 >
                   {isAr ? 'صفحة الغلاف (1)' : 'Cover Page (1)'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPageRange(String(totalPages))}
-                  className="px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
+                  className="px-3 min-h-[44px] inline-flex items-center bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
                 >
                   {isAr ? `الصفحة الأخيرة (${totalPages})` : `Last Page (${totalPages})`}
                 </button>
@@ -289,7 +288,7 @@ export const DeletePagesTool: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPageRange(`2-${totalPages - 1}`)}
-                    className="px-2.5 py-1 bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
+                    className="px-3 min-h-[44px] inline-flex items-center bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
                   >
                     {isAr
                       ? `الصفحات الوسطى (2–${totalPages - 1})`
@@ -359,7 +358,7 @@ export const DeletePagesTool: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPreviewViewTab('all')}
-                    className={`px-2 py-1 rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`px-3 min-h-[44px] inline-flex items-center rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                       previewViewTab === 'all'
                         ? 'bg-white text-[#102A56] shadow-xs font-semibold'
                         : 'text-[#64748B] hover:text-[#102A56]'
@@ -371,7 +370,7 @@ export const DeletePagesTool: React.FC = () => {
                     type="button"
                     disabled={keptPages.length === 0}
                     onClick={() => setPreviewViewTab('kept')}
-                    className={`px-2 py-1 rounded-md transition-colors whitespace-nowrap disabled:opacity-40 cursor-pointer ${
+                    className={`px-3 min-h-[44px] inline-flex items-center rounded-md transition-colors whitespace-nowrap disabled:opacity-40 cursor-pointer ${
                       previewViewTab === 'kept'
                         ? 'bg-white text-emerald-700 shadow-xs font-semibold'
                         : 'text-[#64748B] hover:text-[#102A56]'
@@ -384,12 +383,7 @@ export const DeletePagesTool: React.FC = () => {
             }
           />
 
-          {errorMessage && (
-            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} />
 
           <div className="flex items-center justify-end pt-2">
             <button

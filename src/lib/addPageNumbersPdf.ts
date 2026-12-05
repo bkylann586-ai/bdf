@@ -1,9 +1,23 @@
 import { StandardFonts, rgb } from 'pdf-lib';
 import { AddPageNumbersOptions, ProcessingFile, ProcessingResult } from '../types';
 import { loadUnencryptedPdf, readFileAsArrayBuffer } from './pdfUtils';
+import {
+  drawVisualPdfLine,
+  embedMultilingualPdfFonts,
+  measureVisualLineWidth,
+  shapeLogicalLineForPdf,
+} from './arabicPdfText';
 
 export interface PageNumbersProgressCallback {
   (current: number, total: number, message: string): void;
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    const err = new Error('Page numbering cancelled.');
+    err.name = 'AbortError';
+    throw err;
+  }
 }
 
 /**
@@ -12,10 +26,13 @@ export interface PageNumbersProgressCallback {
 export async function addPageNumbersToPdf(
   fileItem: ProcessingFile,
   options: AddPageNumbersOptions,
-  onProgress?: PageNumbersProgressCallback
+  onProgress?: PageNumbersProgressCallback,
+  signal?: AbortSignal
 ): Promise<ProcessingResult> {
+  throwIfAborted(signal);
   const arrayBuffer = await readFileAsArrayBuffer(fileItem.file);
-  if (onProgress) onProgress(1, 3, 'Loading PDF pages and embedding Helvetica font...');
+  throwIfAborted(signal);
+  if (onProgress) onProgress(1, 3, 'Loading PDF pages and embedding typography...');
 
   const pdfDoc = await loadUnencryptedPdf(arrayBuffer);
   const totalPages = pdfDoc.getPageCount();
@@ -24,7 +41,11 @@ export async function addPageNumbersToPdf(
     throw new Error('The PDF document contains no pages.');
   }
 
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const isArabic = options.language === 'ar';
+  const useUnicodeFonts = isArabic && options.format !== 'number';
+  const standardFont = useUnicodeFonts ? null : await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const unicodeFonts = useUnicodeFonts ? await embedMultilingualPdfFonts(pdfDoc) : null;
+
   const fontSize = Math.min(24, Math.max(8, Math.round(options.fontSize || 11)));
   const startNumber = Math.max(1, Math.round(options.startNumber || 1));
   const shouldSkipFirst = options.skipFirstPage && totalPages > 1;
@@ -35,6 +56,7 @@ export async function addPageNumbersToPdf(
   if (onProgress) onProgress(2, 3, 'Applying page numbers across document bounds...');
 
   for (let idx = 0; idx < totalPages; idx++) {
+    throwIfAborted(signal);
     if (shouldSkipFirst && idx === 0) {
       continue;
     }
@@ -46,10 +68,16 @@ export async function addPageNumbersToPdf(
 
     let label = String(displayNum);
     if (options.format === 'page_n') {
-      label = `Page ${displayNum}`;
+      label = isArabic ? `صفحة ${displayNum}` : `Page ${displayNum}`;
     } else if (options.format === 'page_n_of_total') {
-      label = `Page ${displayNum} of ${displayTotal}`;
+      label = isArabic
+        ? `الصفحة ${displayNum} من ${displayTotal}`
+        : `Page ${displayNum} of ${displayTotal}`;
     }
+
+    const visualLabel = unicodeFonts
+      ? shapeLogicalLineForPdf(label, 'rtl', unicodeFonts)
+      : label;
 
     const cropBox = page.getCropBox();
     const boxX = cropBox.x || 0;
@@ -57,7 +85,9 @@ export async function addPageNumbersToPdf(
     const boxWidth = cropBox.width;
     const boxHeight = cropBox.height;
 
-    const textWidth = font.widthOfTextAtSize(label, fontSize);
+    const textWidth = unicodeFonts
+      ? measureVisualLineWidth(visualLabel, fontSize, false, unicodeFonts)
+      : standardFont!.widthOfTextAtSize(label, fontSize);
     const horizontalMargin = Math.min(36, boxWidth * 0.08);
     const verticalMargin = Math.min(28, boxHeight * 0.06);
 
@@ -72,6 +102,10 @@ export async function addPageNumbersToPdf(
       case 'bottom-right':
         x = boxX + boxWidth - horizontalMargin - textWidth;
         y = boxY + verticalMargin;
+        break;
+      case 'top-left':
+        x = boxX + horizontalMargin;
+        y = boxY + boxHeight - verticalMargin - fontSize * 0.75;
         break;
       case 'top-center':
         x = boxX + (boxWidth - textWidth) / 2;
@@ -88,15 +122,30 @@ export async function addPageNumbersToPdf(
         break;
     }
 
-    page.drawText(label, {
-      x: Math.max(boxX + 8, x),
-      y: Math.max(boxY + 8, y),
-      size: fontSize,
-      font,
-      color: rgb(0.18, 0.22, 0.28),
-    });
+    const safeX = Math.max(boxX + 8, x);
+    const safeY = Math.max(boxY + 8, y);
+
+    if (unicodeFonts) {
+      drawVisualPdfLine(page, visualLabel, unicodeFonts, {
+        x: safeX,
+        y: safeY,
+        size: fontSize,
+        bold: false,
+        color: rgb(0.18, 0.22, 0.28),
+        dir: 'rtl',
+      });
+    } else {
+      page.drawText(label, {
+        x: safeX,
+        y: safeY,
+        size: fontSize,
+        font: standardFont!,
+        color: rgb(0.18, 0.22, 0.28),
+      });
+    }
   }
 
+  throwIfAborted(signal);
   pdfDoc.setProducer('PDFQuick');
   const numberedBytes = await pdfDoc.save();
   const blob = new Blob([numberedBytes.buffer as ArrayBuffer], { type: 'application/pdf' });

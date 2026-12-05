@@ -4,7 +4,6 @@ import {
   Unlock,
   Lock,
   ShieldCheck,
-  AlertCircle,
   Eye,
   EyeOff,
   Loader2,
@@ -15,6 +14,7 @@ import { ProcessingFile, ProcessingResult, UnlockPdfInspection } from '../../typ
 import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
+import { ToolErrorBanner } from '../ToolErrorBanner';
 import { Link } from '../Link';
 import { inspectPdfEncryption, unlockPdfDocument } from '../../lib/unlockPdf';
 import { formatBytes } from '../../lib/fileHelpers';
@@ -77,6 +77,7 @@ export const UnlockPdfTool: React.FC = () => {
     const validation = await validateSelectedFiles(files, {
       accept: 'application/pdf,.pdf',
       multiple: false,
+      language,
     });
 
     const errorParts: string[] = [];
@@ -270,15 +271,7 @@ export const UnlockPdfTool: React.FC = () => {
                 : 'Select or drop 1 encrypted PDF file within your browser memory budget to remove password or permission locks inside your browser.'
             }
           />
-          {errorMessage && (
-            <div
-              role="alert"
-              className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} hideUnlockLink />
         </div>
       ) : (
         <form onSubmit={handleUnlock} className="space-y-6">
@@ -501,15 +494,7 @@ export const UnlockPdfTool: React.FC = () => {
             </div>
           )}
 
-          {errorMessage && (
-            <div
-              role="alert"
-              className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-700"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          <ToolErrorBanner message={errorMessage} hideUnlockLink />
 
           {inspection?.status !== 'unencrypted' && (
             <div className="flex items-center justify-end pt-2">

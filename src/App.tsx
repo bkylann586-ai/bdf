@@ -73,10 +73,6 @@ const routeLoaders = {
     import('./pages/RedactPdfPage').then((m) => ({
       default: m.RedactPdfPage,
     })),
-  '/banking/financial-document-privacy': () =>
-    import('./pages/FinancialPrivacyRedactionPage').then((m) => ({
-      default: m.FinancialPrivacyRedactionPage,
-    })),
 } as const;
 
 type LoadedPageComponent = React.ComponentType<any>;
@@ -117,12 +113,9 @@ const UsBankDetailPage = lazy(routeLoaders['/banking/us-banks/chase']);
 const FinancialTemplatesPage = lazy(routeLoaders['/banking/financial-templates']);
 const FinancialFormFillerPage = lazy(routeLoaders['/banking/financial-pdf-form-filler']);
 const RedactPdfPage = lazy(routeLoaders['/redact-pdf']);
-const FinancialPrivacyRedactionPage = lazy(routeLoaders['/banking/financial-document-privacy']);
 
 const LOADING_TOOL_LABEL: Record<string, string> = {
   en: 'Loading PDF tool...',
-  es: 'Cargando herramienta PDF...',
-  fr: 'Chargement de l’outil PDF...',
   ar: 'جارٍ تحميل الأداة...',
 };
 
@@ -155,11 +148,16 @@ function AppContent({ ssrPageElement }: AppContentProps) {
   }, []);
 
   useEffect(() => {
-    // Canonicalize /home -> / and /ar/home -> /ar cleanly if reached via client router
+    // Canonicalize /home -> / and /banking/financial-document-privacy -> /redact-pdf (EN & AR)
     const stripped = stripLocalePrefix(currentPath);
-    if (stripped === '/home' && typeof window !== 'undefined') {
-      const target = currentPath.startsWith('/ar') ? '/ar' : '/';
-      window.history.replaceState(null, '', target);
+    if (typeof window !== 'undefined') {
+      if (stripped === '/home') {
+        const target = currentPath.startsWith('/ar') ? '/ar' : '/';
+        window.history.replaceState(null, '', target);
+      } else if (stripped === '/banking/financial-document-privacy') {
+        const target = currentPath.startsWith('/ar') ? '/ar/redact-pdf' : '/redact-pdf';
+        window.history.replaceState(null, '', target);
+      }
     }
     trackPageView(currentPath);
     resetRun();
@@ -245,9 +243,8 @@ function AppContent({ ssrPageElement }: AppContentProps) {
       case '/banking/financial-pdf-form-filler':
         return <FinancialFormFillerPage />;
       case '/redact-pdf':
-        return <RedactPdfPage />;
       case '/banking/financial-document-privacy':
-        return <FinancialPrivacyRedactionPage />;
+        return <RedactPdfPage />;
       case '/about':
         return <AboutPage />;
       case '/contact':

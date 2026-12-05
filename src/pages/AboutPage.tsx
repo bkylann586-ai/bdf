@@ -31,7 +31,7 @@ export const AboutPage: React.FC = () => {
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
-      buildOrganizationSchema(baseUrl),
+      buildOrganizationSchema(baseUrl, isAr),
       {
         '@type': 'AboutPage',
         '@id': `${pageUrl}#webpage`,
@@ -233,13 +233,14 @@ export const AboutPage: React.FC = () => {
                   {isAr ? 'الجهة القانونية / المشغّل:' : 'Legal Entity / Operator:'}
                 </span>
                 <span className="font-semibold text-[#102A56]">
-                  {operator.legalName ||
-                    (isAr
-                      ? 'بانتظار اعتماد المالك قبل الإطلاق التجاري'
-                      : 'Pending owner confirmation prior to commercial launch')}
+                  {operator.legalName || 'PDFQuick Support'}
                 </span>
               </div>
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-[#E2E8F0] pb-2">
+              <div
+                className={`flex flex-col sm:flex-row sm:justify-between gap-1 ${
+                  operator.address ? 'border-b border-[#E2E8F0] pb-2' : ''
+                }`}
+              >
                 <span className="font-semibold text-[#64748B]">
                   {isAr ? 'بريد الدعم والإدارة:' : 'Support & Administrative Email:'}
                 </span>
@@ -251,21 +252,21 @@ export const AboutPage: React.FC = () => {
                     >
                       {operator.supportEmail}
                     </a>
-                  ) : isAr ? (
-                    'بانتظار ضبط المالك (راجع صفحة التواصل والدعم)'
                   ) : (
-                    'Pending owner confirmation (see Contact & Support)'
+                    <Link to="/contact" className="text-[#2563EB] hover:underline font-semibold">
+                      {isAr ? 'صفحة التواصل والدعم' : 'Contact & Support'}
+                    </Link>
                   )}
                 </span>
               </div>
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                <span className="font-semibold text-[#64748B]">
-                  {isAr ? 'عنوان المراسلة:' : 'Correspondence Address:'}
-                </span>
-                <span className="font-medium text-[#17243A]">
-                  {operator.address || (isAr ? 'اختياري / بانتظار إدخال المالك' : 'Optional / pending owner input')}
-                </span>
-              </div>
+              {operator.address && (
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <span className="font-semibold text-[#64748B]">
+                    {isAr ? 'عنوان المراسلة:' : 'Correspondence Address:'}
+                  </span>
+                  <span className="font-medium text-[#17243A]">{operator.address}</span>
+                </div>
+              )}
             </div>
             <p className="mt-3 text-xs text-[#64748B]">
               {isAr ? (

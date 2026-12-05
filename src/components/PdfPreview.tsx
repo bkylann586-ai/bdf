@@ -75,6 +75,7 @@ export interface PdfPreviewProps {
 
 const GRID_PAGE_SIZE = 12;
 const ZOOM_STEPS = [50, 75, 100, 125, 150, 200, 250];
+const PDFJS_DOCUMENT_OPTIONS: DocumentProps['options'] = { enableXfa: false };
 
 function usePdfObjectUrl(source: PdfPreviewSource): string | null {
   const [url, setUrl] = useState<string | null>(() =>
@@ -525,6 +526,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     <div className="min-w-full w-fit flex justify-center">
                       <Document
                         file={compareUrl}
+                        options={PDFJS_DOCUMENT_OPTIONS}
                         suspense={false}
                         onLoadSuccess={(pdf) => {
                           setCompareNumPages(pdf.numPages);
@@ -589,6 +591,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     <div className="min-w-full w-fit flex justify-center">
                     <Document
                       file={primaryUrl}
+                      options={PDFJS_DOCUMENT_OPTIONS}
                       suspense={false}
                       onLoadSuccess={handlePrimaryLoadSuccess}
                       onLoadError={(err) => setPrimaryError(err.message)}
@@ -638,6 +641,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
             effectiveSourceUrl && (
               <Document
                 file={effectiveSourceUrl}
+                options={PDFJS_DOCUMENT_OPTIONS}
                 suspense={false}
                 onLoadSuccess={(pdf) => {
                   if (compareMode === 'before' && hasCompare) {
