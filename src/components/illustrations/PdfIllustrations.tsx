@@ -14,6 +14,8 @@ export type UnifiedToolIconName =
   | 'ScanText'
   | 'FilePenLine'
   | 'Unlock'
+  | 'Lock'
+  | 'SignaturePen'
   | 'FormFiller'
   | 'PrivacyRedact'
   | string;
@@ -32,6 +34,8 @@ export function getToolAccentTone(iconName: UnifiedToolIconName): ToolAccentTone
     case 'Stamp':
     case 'FilePenLine':
     case 'Unlock':
+    case 'Lock':
+    case 'SignaturePen':
     case 'PrivacyRedact':
       return 'purple';
     case 'Minimize2':
@@ -61,7 +65,7 @@ const ACCENT_GRADIENTS: Record<ToolAccentTone, { start: string; end: string; glo
 };
 
 /**
- * 15 distinct, high-craft 3D colorful SVG tool icons modeled after glossy 3D PDF
+ * 17 distinct, high-craft 3D colorful SVG tool icons modeled after glossy 3D PDF
  * sheets with folded corners, red PDF tags, and semantic Blue / Purple / Emerald / Amber emblems.
  * Pure inline SVG (zero network calls, instant offline rendering, unique per-instance defs IDs).
  */
@@ -233,6 +237,38 @@ export const ToolIcon: React.FC<ToolIconProps> = ({
             <rect x="29" y="33.5" width="17" height="14" rx="4" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.4" />
             <circle cx="37.5" cy="39.5" r="2" fill="#FFFFFF" />
             <rect x="36.6" y="40.5" width="1.8" height="3.2" rx="0.9" fill="#FFFFFF" />
+          </g>
+        );
+      case 'Lock': // Protect PDF — Purple/Violet closed security padlock
+        return (
+          <g>
+            <path
+              d="M33 34V30C33 27.5 35 25.5 37.5 25.5C40 25.5 42 27.5 42 30V34"
+              stroke="#6D28D9"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <rect x="29" y="33.5" width="17" height="14.5" rx="4" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.4" />
+            <circle cx="37.5" cy="39.5" r="2" fill="#FFFFFF" />
+            <rect x="36.6" y="40.5" width="1.8" height="3.5" rx="0.9" fill="#FFFFFF" />
+          </g>
+        );
+      case 'SignaturePen': // Sign PDF — Purple 3D fountain pen + signature flourish
+        return (
+          <g>
+            <rect x="26" y="27" width="22" height="21" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <path
+              d="M30 42.5C32.2 40 34 40 35.2 42C36.4 43.8 38.6 41.8 40.5 41.5L43.5 42"
+              stroke="#DDD6FE"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d="M34 38.5L35 35L41.5 28.5C42.1 27.9 43.1 27.9 43.7 28.5L44.3 29.1C44.9 29.7 44.9 30.7 44.3 31.3L37.8 37.8L34 38.5Z"
+              fill="#FFFFFF"
+            />
           </g>
         );
       case 'PrivacyRedact': // Financial Privacy Redaction — Purple shield check

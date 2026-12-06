@@ -552,7 +552,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
       },
       {
         question: 'Is there a subscription or file limit on U.S. Bank PDF workflows?',
-        answer: 'PDFQuick is completely free with no accounts or paywalls. Files are validated against a device-aware browser memory cap (up to 250 MB on desktop; ~75–100 MB on mobile) to keep your browser tab stable.',
+        answer: 'PDFQuick is completely free with no accounts or paywalls. Files are validated against our unified 4× browser memory guard: up to 150–250 MB on desktop (600–1000 MB RAM @ 4×) and 40–80 MB on mobile (160–320 MB RAM @ 4×).',
       },
       {
         question: 'Does PDFQuick alter numbers, dates, or balances inside my U.S. Bank PDF?',

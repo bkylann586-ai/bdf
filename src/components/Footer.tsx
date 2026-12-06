@@ -127,6 +127,14 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
+                  to="/verify"
+                  className="hover:text-[#34D399] transition-colors text-xs font-semibold text-[#34D399]"
+                >
+                  {t('nav.verify')}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/terms"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >

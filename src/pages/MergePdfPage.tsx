@@ -61,7 +61,7 @@ export const MergePdfPage: React.FC = () => {
     },
     {
       title: 'Browser Memory Safeguards',
-      content: 'Documents are processed within your browser sandbox. PDFQuick enforces a device-aware safety limit (up to 250 MB on desktop; conservative mobile RAM limits) per file and combined merge queue.',
+      content: 'Documents are processed within your browser sandbox. PDFQuick enforces a unified 4× safety limit (up to 150–250 MB on desktop for 600–1000 MB RAM @ 4×; 40–80 MB on mobile for 160–320 MB RAM @ 4×) per combined queue.',
     },
     {
       title: 'Form & Font Preservation',
@@ -98,7 +98,7 @@ export const MergePdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: '2 or more unencrypted .pdf files (PDF 1.3–2.0).',
-    sizeAndMemoryLimit: 'Device-aware RAM cap (up to 250 MB on desktop; ~75–100 MB on mobile) per combined queue.',
+    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop / 600–1000 MB RAM; 40–80 MB mobile / 160–320 MB RAM) per queue.',
     privacyGuarantee: 'Zero uploads—files never leave your device memory.',
   };
 
@@ -141,7 +141,7 @@ export const MergePdfPage: React.FC = () => {
       'Preserve embedded vector fonts, hyperlinks, US Letter (8.5 × 11 in) & ISO A4 dimensions',
     ],
     limitations: [
-      'Enforces a device-aware cumulative queue limit (up to 250 MB desktop; mobile scaled) to keep tab RAM responsive',
+      'Enforces a unified 4× cumulative queue limit (up to 150–250 MB desktop; 40–80 MB mobile) to keep tab RAM responsive',
       'Password-protected PDFs must be decrypted locally in Unlock PDF before merging',
       'Merges documents at the file-sequence level rather than re-editing text inside pages',
     ],

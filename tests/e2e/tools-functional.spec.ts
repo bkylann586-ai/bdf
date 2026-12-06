@@ -19,6 +19,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
     const pdfB = await createTextPdfBuffer('BETA', 1);
 
     await page.goto('/merge-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles([
       { name: 'alpha.pdf', mimeType: 'application/pdf', buffer: pdfA },
       { name: 'beta.pdf', mimeType: 'application/pdf', buffer: pdfB },
@@ -63,6 +64,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
 
     // Arabic RTL route check
     await page.goto('/ar/merge-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles([
       { name: 'one.pdf', mimeType: 'application/pdf', buffer: pdfA },
       { name: 'two.pdf', mimeType: 'application/pdf', buffer: pdfB },
@@ -83,6 +85,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
     const locked = await encryptPdfWithQpdf(valid, 'Secret123', 'Owner123');
 
     await page.goto('/merge-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     const fileInput = page.locator('[data-dropzone="true"] input[type="file"]');
 
     // 0-byte PDF
@@ -128,6 +131,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
   }) => {
     const input = await createTextPdfBuffer('SPLITSRC', 4);
     await page.goto('/split-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'four-pages.pdf',
       mimeType: 'application/pdf',
@@ -165,6 +169,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
     );
 
     await page.goto('/compress-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'scan-compress.pdf',
       mimeType: 'application/pdf',
@@ -205,6 +210,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
     const pngBuf = await createRasterImageBuffer(page, 'image/png', 'IMG_PNG_2');
     const webpBuf = await createRasterImageBuffer(page, 'image/webp', 'IMG_WEBP_3');
 
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles([
       { name: 'photo1.jpg', mimeType: 'image/jpeg', buffer: jpgBuf },
       { name: 'photo2.png', mimeType: 'image/png', buffer: pngBuf },
@@ -231,6 +237,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
   }) => {
     const pdf = await createTextPdfBuffer('RENDERIMG', 2);
     await page.goto('/pdf-to-images', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'render-source.pdf',
       mimeType: 'application/pdf',
@@ -256,6 +263,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
   }) => {
     const pdf = await createTextPdfBuffer('ROTATE', 2);
     await page.goto('/rotate-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'rotate-me.pdf',
       mimeType: 'application/pdf',
@@ -277,6 +285,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
   test('8. Delete PDF Pages: delete page 2 of 3 and verify kept pages', async ({ page }) => {
     const pdf = await createTextPdfBuffer('DELPAGE', 3);
     await page.goto('/delete-pdf-pages', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'three-pages.pdf',
       mimeType: 'application/pdf',
@@ -303,6 +312,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
   }) => {
     const pdf = await createTextPdfBuffer('SEQDOC', 3);
     await page.goto('/reorder-pdf-pages', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'reorder-me.pdf',
       mimeType: 'application/pdf',
@@ -330,6 +340,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
 
     // Also verify Arabic RTL Reverse Order
     await page.goto('/ar/reorder-pdf-pages', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'reorder-ar.pdf',
       mimeType: 'application/pdf',
@@ -348,6 +359,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
   test('10. Add Page Numbers: stamp Page 1 of 3 & verify text via pdftotext', async ({ page }) => {
     const pdf = await createTextPdfBuffer('NUMDOC', 3);
     await page.goto('/add-page-numbers', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'number-me.pdf',
       mimeType: 'application/pdf',
@@ -371,6 +383,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
   test('11. Watermark PDF: stamp custom watermark text & verify via pdftotext', async ({ page }) => {
     const pdf = await createTextPdfBuffer('WMDOC', 2);
     await page.goto('/watermark-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'watermark-me.pdf',
       mimeType: 'application/pdf',
@@ -401,6 +414,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
       ['INVOICE RECEIPT TOTAL', 'AMOUNT DUE 450 DOLLARS'],
       'en'
     );
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'scanned-en.pdf',
       mimeType: 'application/pdf',
@@ -434,6 +448,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
       ['كشف حساب بنكي رسمي', 'إجمالي الرصيد المتاح'],
       'ar'
     );
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'scanned-ar.pdf',
       mimeType: 'application/pdf',
@@ -454,6 +469,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
   }) => {
     const pdf = await createTextPdfBuffer('METADATA', 1);
     await page.goto('/edit-pdf-metadata', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'meta-input.pdf',
       mimeType: 'application/pdf',
@@ -486,6 +502,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
 
     // A) User password unlock
     await page.goto('/unlock-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'user-locked.pdf',
       mimeType: 'application/pdf',

@@ -18,7 +18,7 @@ export const NotFoundPage: React.FC = () => {
         description={
           isAr
             ? `الصفحة المطلوبة غير موجودة. عُد إلى الصفحة الرئيسية في PDFQuick أو اختر من بين ${SITE_COUNTS.totalTools} أداة مجانية داخل المتصفح.`
-            : 'The page you requested could not be found. Return to PDFQuick home or select one of our 15 free browser PDF and financial document tools.'
+            : `The page you requested could not be found. Return to PDFQuick home or select one of our ${SITE_COUNTS.totalTools} free browser PDF and financial document tools.`
         }
         path="/404"
         noindex={true}

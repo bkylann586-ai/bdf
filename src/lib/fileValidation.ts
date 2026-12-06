@@ -81,29 +81,29 @@ export function getDeviceAwareBrowserLimit(): DeviceMemoryLimitProfile {
   if (isMobileDevice) {
     if (deviceMemoryGb !== null && deviceMemoryGb <= 2) {
       tier = 'mobile-low';
-      hardLimitMb = 75;
-      softWarningMb = 45;
       maxProcessingMemoryMb = deviceMemoryGb <= 1 ? 160 : 200;
+      hardLimitMb = Math.round(maxProcessingMemoryMb / ESTIMATED_PROCESSING_MEMORY_MULTIPLIER); // 40 MB (<=1GB) or 50 MB (2GB)
+      softWarningMb = deviceMemoryGb <= 1 ? 26 : 32;
     } else {
       tier = 'mobile-standard';
-      hardLimitMb = 100;
-      softWarningMb = 60;
       maxProcessingMemoryMb = 320;
+      hardLimitMb = 80; // 80 MB × 4 = 320 MB RAM
+      softWarningMb = 52;
     }
   } else if (deviceMemoryGb !== null && deviceMemoryGb <= 4) {
     tier = 'desktop-low';
-    hardLimitMb = 150;
-    softWarningMb = 95;
     maxProcessingMemoryMb = 600;
+    hardLimitMb = 150; // 150 MB × 4 = 600 MB RAM
+    softWarningMb = 95;
   }
 
   if (heapLimitBytes !== null && heapLimitBytes < 600 * MB) {
-    if (hardLimitMb > 100) {
-      hardLimitMb = 100;
-      softWarningMb = 60;
-    }
     if (maxProcessingMemoryMb > 240) {
       maxProcessingMemoryMb = 240;
+    }
+    if (hardLimitMb > 60) {
+      hardLimitMb = 60; // 60 MB × 4 = 240 MB RAM
+      softWarningMb = 40;
     }
   }
 
@@ -528,8 +528,8 @@ export async function validateSelectedFiles(
   if (oversizedNames.length > 0) {
     errorParts.push(
       isAr
-        ? `يتجاوز حد ذاكرة هذا الجهاز (${formatLimitMb(maxBytes)} للملف): ${oversizedNames.slice(0, 2).join(', ')}.`
-        : `Exceeds this device's ${formatLimitMb(maxBytes)} per-file browser memory limit: ${oversizedNames.slice(0, 2).join(', ')}.`
+        ? `يتجاوز حد ذاكرة هذا الجهاز (${formatLimitMb(maxBytes)} للملف — حتى ${profile.maxProcessingMemoryMb} MB RAM عند 4×): ${oversizedNames.slice(0, 2).join(', ')}.`
+        : `Exceeds this device's ${formatLimitMb(maxBytes)} per-file browser memory limit (up to ${profile.maxProcessingMemoryMb} MB RAM @ 4×): ${oversizedNames.slice(0, 2).join(', ')}.`
     );
   }
 
@@ -537,16 +537,16 @@ export async function validateSelectedFiles(
     const remainingMb = Math.max(0, (maxBytes - existingBytes) / MB).toFixed(1);
     errorParts.push(
       isAr
-        ? `الحد التراكمي لقائمة هذا الجهاز هو ${formatLimitMb(maxBytes)} (المتبقي حالياً ${remainingMb} MB).`
-        : `Cumulative queue limit for this device is ${formatLimitMb(maxBytes)} (${remainingMb} MB remaining in current queue).`
+        ? `الحد التراكمي لقائمة هذا الجهاز هو ${formatLimitMb(maxBytes)} (حتى ${profile.maxProcessingMemoryMb} MB RAM عند 4× — المتبقي حالياً ${remainingMb} MB).`
+        : `Cumulative queue limit for this device is ${formatLimitMb(maxBytes)} (up to ${profile.maxProcessingMemoryMb} MB RAM @ 4× — ${remainingMb} MB remaining in current queue).`
     );
   }
 
   let warningMessage: string | null = null;
   if (validFiles.length > 0 && runningTotalBytes >= softWarningBytes) {
     warningMessage = isAr
-      ? `تنبيه الذاكرة: إجمالي الحجم (${formatSizeMb(runningTotalBytes)}) كبير نسبياً على هذا الجهاز (الحد الأقصى ${formatLimitMb(maxBytes)}). يُنصح بإغلاق التبويبات الثقيلة أو تقسيم الدفعات الكبيرة.`
-      : `Memory notice: Total payload (${formatSizeMb(runningTotalBytes)}) approaches this device's ${formatLimitMb(maxBytes)} browser cap. Close unused tabs or split large batches if processing slows down.`;
+      ? `تنبيه الذاكرة: إجمالي الحجم (${formatSizeMb(runningTotalBytes)}) كبير نسبياً على هذا الجهاز (الحد الأقصى ${formatLimitMb(maxBytes)} / ${profile.maxProcessingMemoryMb} MB RAM عند 4×). يُنصح بإغلاق التبويبات الثقيلة أو تقسيم الدفعات الكبيرة.`
+      : `Memory notice: Total payload (${formatSizeMb(runningTotalBytes)}) approaches this device's ${formatLimitMb(maxBytes)} browser cap (${profile.maxProcessingMemoryMb} MB RAM @ 4×). Close unused tabs or split large batches if processing slows down.`;
   }
 
   return {

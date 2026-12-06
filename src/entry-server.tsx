@@ -23,6 +23,9 @@ import { WatermarkPdfPage } from './pages/WatermarkPdfPage';
 import { OcrPdfPage } from './pages/OcrPdfPage';
 import { EditPdfMetadataPage } from './pages/EditPdfMetadataPage';
 import { UnlockPdfPage } from './pages/UnlockPdfPage';
+import { ProtectPdfPage } from './pages/ProtectPdfPage';
+import { SignPdfPage } from './pages/SignPdfPage';
+import { VerifyPrivacyPage } from './pages/VerifyPrivacyPage';
 import { BankingFinanceHubPage } from './pages/BankingFinanceHubPage';
 import { UsBanksIndexPage } from './pages/UsBanksIndexPage';
 import { UsBankDetailPage } from './pages/UsBankDetailPage';
@@ -52,6 +55,9 @@ const BASE_PRERENDER_ROUTES: string[] = [
   '/ocr-pdf',
   '/edit-pdf-metadata',
   '/unlock-pdf',
+  '/protect-pdf',
+  '/sign-pdf',
+  '/verify',
   '/banking-finance',
   '/banking/us-banks',
   '/banking/us-banks/chase',
@@ -107,6 +113,12 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <EditPdfMetadataPage />;
     case '/unlock-pdf':
       return <UnlockPdfPage />;
+    case '/protect-pdf':
+      return <ProtectPdfPage />;
+    case '/sign-pdf':
+      return <SignPdfPage />;
+    case '/verify':
+      return <VerifyPrivacyPage />;
     case '/banking-finance':
       return <BankingFinanceHubPage />;
     case '/banking/us-banks':

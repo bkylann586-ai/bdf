@@ -37,6 +37,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const [memoryLimit, setMemoryLimit] = useState<DeviceMemoryLimitProfile>({
     hardLimitBytes: 250 * 1024 * 1024,
     softWarningBytes: 150 * 1024 * 1024,
@@ -75,6 +76,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
   }, []);
 
   useEffect(() => {
+    setHydrated(true);
     setMemoryLimit(getDeviceAwareBrowserLimit());
   }, []);
 
@@ -180,6 +182,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
           isAr ? 'الصيغ المقبولة:' : 'Accepted formats:'
         } ${acceptedDisplay}`}
         data-dropzone="true"
+        data-hydrated={hydrated ? 'true' : 'false'}
         data-drag-over={isDragOver ? 'true' : 'false'}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
@@ -243,8 +246,8 @@ export const DropZone: React.FC<DropZoneProps> = ({
             <span aria-hidden="true">·</span>
             <span>
               {isAr
-                ? `حتى ${memoryLimit.hardLimitMb} MB (${memoryLimit.isMobileDevice ? 'وضع الهاتف' : 'حد الجهاز'})`
-                : `Up to ${memoryLimit.hardLimitMb} MB (${memoryLimit.isMobileDevice ? 'Mobile RAM' : 'Device RAM'})`}
+                ? `حتى ${memoryLimit.hardLimitMb} MB (${memoryLimit.maxProcessingMemoryMb} MB RAM عند 4× · ${memoryLimit.isMobileDevice ? 'هاتف' : 'حاسوب'})`
+                : `Up to ${memoryLimit.hardLimitMb} MB (${memoryLimit.maxProcessingMemoryMb} MB RAM @ 4× · ${memoryLimit.isMobileDevice ? 'Mobile' : 'Desktop'})`}
             </span>
           </div>
 

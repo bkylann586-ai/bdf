@@ -77,7 +77,7 @@ const HOME_FAQS: FaqSchemaItem[] = [
   {
     question: 'What are the file size limits and can PDFQuick process encrypted PDFs?',
     answer:
-      'File limits scale safely to your device memory (conservative caps on mobile browsers to prevent crashes). Password-protected PDFs are blocked in standard tools until unlocked locally via Unlock PDF using your valid password.',
+      'File limits match our 4× browser memory guard: up to 150–250 MB on desktop (600–1000 MB RAM @ 4×) and 40–80 MB on mobile (160–320 MB RAM @ 4×). Open-locked PDFs can be decrypted locally via Unlock PDF using your valid password.',
   },
   {
     question: 'Does PDFQuick keep a copy of my PDF files or data after I close the tab?',
@@ -154,8 +154,8 @@ export const HomePage: React.FC = () => {
     if (totalSize > limit.hardLimitBytes || valid.some((f) => f.size > limit.hardLimitBytes)) {
       setQuickDropError(
         isAr
-          ? `يتجاوز الحجم حد ذاكرة هذا الجهاز (${limit.hardLimitMb} MB).`
-          : `File selection exceeds this device's ${limit.hardLimitMb} MB browser memory limit.`
+          ? `يتجاوز الحجم حد ذاكرة هذا الجهاز (${limit.hardLimitMb} MB للملف — حتى ${limit.maxProcessingMemoryMb} MB RAM عند 4×).`
+          : `File selection exceeds this device's ${limit.hardLimitMb} MB browser memory limit (${limit.maxProcessingMemoryMb} MB RAM @ 4×).`
       );
       return;
     }
@@ -217,6 +217,8 @@ export const HomePage: React.FC = () => {
         'ocr-pdf',
         'edit-pdf-metadata',
         'unlock-pdf',
+        'protect-pdf',
+        'sign-pdf',
         'pdf-to-images',
       ];
       return order
@@ -1217,11 +1219,11 @@ export const HomePage: React.FC = () => {
               <CheckCircle className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
               <span>
                 <strong className="text-[#0F172A]">
-                  {isAr ? 'حدود حجم ذكية حسب الجهاز:' : 'Device-aware file size limits:'}
+                  {isAr ? 'حدود حجم موحدة (حارس الذاكرة 4×):' : 'Device-aware file size limits (4× memory guard):'}
                 </strong>{' '}
                 {isAr
-                  ? 'تتكيّف الحدود تلقائياً مع ذاكرة جهازك (مع سقوف أكثر تحفظاً وتنبيهات واضحة على الهواتف لحماية استقرار التبويب).'
-                  : 'Standard documents run smoothly on modern browsers, while safety caps adapt automatically to your device memory with conservative mobile safeguards.'}
+                  ? 'حتى 150–250 MB على الحاسوب (600–1000 MB RAM عند 4×) و40–80 MB على الهاتف (160–320 MB RAM عند 4×) مطابقة تماماً لما يظهر في منطقة الإفلات لحماية استقرار التبويب.'
+                  : 'Up to 150–250 MB on desktop (600–1000 MB RAM @ 4×) and 40–80 MB on mobile (160–320 MB RAM @ 4×), enforced identically in DropZone validation and pre-processing workers.'}
               </span>
             </li>
             <li className="flex items-start gap-2.5">

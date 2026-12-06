@@ -110,7 +110,7 @@ export const EditPdfMetadataPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single unencrypted .pdf document.',
-    sizeAndMemoryLimit: 'Device-aware RAM cap (up to 250 MB desktop; ~75–100 MB mobile); lossless Info + optional XMP scrub.',
+    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); lossless Info + optional XMP scrub.',
     privacyGuarantee: '100% browser RAM—original metadata and pages stay strictly offline.',
   };
 
@@ -147,7 +147,7 @@ export const EditPdfMetadataPage: React.FC = () => {
     ],
     limitations: [
       'Edits document metadata dictionaries only—does not redact visible text printed inside page bodies',
-      'Processes one unencrypted PDF at a time within device-aware RAM limits (up to 250 MB desktop; ~75–100 MB mobile)',
+      'Processes one unencrypted PDF at a time within unified 4× RAM limits (up to 150–250 MB desktop; 40–80 MB mobile)',
       'Encrypted files must be decrypted locally via Unlock PDF before metadata can be rewritten',
     ],
   };

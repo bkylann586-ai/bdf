@@ -39,6 +39,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
     { label: t('nav.ocrPdf'), href: '/ocr-pdf', iconName: 'ScanText' },
     { label: t('nav.editMetadata'), href: '/edit-pdf-metadata', iconName: 'FilePenLine' },
     { label: t('nav.unlockPdf'), href: '/unlock-pdf', iconName: 'Unlock' },
+    { label: t('nav.protectPdf'), href: '/protect-pdf', iconName: 'Lock' },
+    { label: t('nav.signPdf'), href: '/sign-pdf', iconName: 'SignaturePen' },
     { label: t('nav.redactPdf'), href: '/redact-pdf', iconName: 'PrivacyRedact' },
   ];
 
@@ -293,6 +295,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
               className="flex items-center text-sm text-[#64748B] px-3 min-h-[44px] hover:text-[#0F172A]"
             >
               {t('nav.privacy')}
+            </Link>
+            <Link
+              to="/verify"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center text-sm text-[#047857] font-semibold px-3 min-h-[44px] hover:text-[#065F46]"
+            >
+              {t('nav.verify')}
             </Link>
             <Link
               to="/tools"

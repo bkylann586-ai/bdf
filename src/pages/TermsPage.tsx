@@ -102,8 +102,8 @@ export const TermsPage: React.FC = () => {
             </p>
             <p className="mt-2">
               {isAr
-                ? 'تعمل جميع الأدوات الخمس عشرة (١٣ أداة أساسية وأداتان للنماذج المالية والحجب) محلياً داخل متصفحك دون فرض اشتراكات مدفوعة أو وضع علامات مائية إلزامية، ولا يتدخل الموقع في الملفات المحمية بكلمات مرور إلا عند إدخالك كلمة المرور الصحيحة محلياً داخل أداة فتح قفل PDF.'
-                : 'All 15 browser utilities (13 core PDF utilities plus 2 financial document workflows) run locally inside your browser with no paid subscriptions or forced watermarks, and password-protected documents are decrypted strictly in local memory when you supply the authorized password in Unlock PDF.'}
+                ? 'تعمل جميع الأدوات السبع عشرة (١٥ أداة أساسية وأداتان للنماذج المالية والحجب) محلياً داخل متصفحك دون فرض اشتراكات مدفوعة أو وضع علامات مائية إلزامية، ولا يتدخل الموقع في الملفات المحمية بكلمات مرور إلا عند إدخالك كلمة المرور الصحيحة محلياً داخل أداة فتح قفل PDF.'
+                : 'All 17 browser utilities (15 core PDF utilities plus 2 financial document workflows) run locally inside your browser with no paid subscriptions or forced watermarks, and password-protected documents are decrypted strictly in local memory when you supply the authorized password in Unlock PDF.'}
             </p>
           </section>
 

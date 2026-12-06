@@ -478,18 +478,18 @@ export const AllToolsPage: React.FC = () => {
           </>
         )}
 
-        {/* Feature Comparison & Decision Matrix (All 15 Tools: 13 Core + 2 Financial Workflows) */}
+        {/* Feature Comparison & Decision Matrix (All 17 Tools: 15 Core + 2 Financial Workflows) */}
         <section className="pq-card p-6 sm:p-8 my-10 text-start">
           <div className="mb-6">
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-2">
               {isAr
-                ? 'مقارنة أدوات PDFQuick الـ 15 وقدراتها التقنية'
+                ? `مقارنة أدوات PDFQuick الـ ${SITE_COUNTS.totalTools} وقدراتها التقنية`
                 : 'PDFQuick Tool Comparison & Technical Capabilities'}
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
               {isAr
                 ? `قارن بين جميع الأدوات الـ ${SITE_COUNTS.totalTools} داخل المتصفح (${SITE_COUNTS.coreTools} أداة أساسية + مسارَي العمل الماليين) والمقاسات والصيغ المدعومة:`
-                : 'Compare all 15 client-side tools (13 Core PDF Tools and 2 Financial PDF Workflows), supported US Letter & UK/CA/AU A4 paper geometries, and browser execution modes:'}
+                : `Compare all ${SITE_COUNTS.totalTools} client-side tools (${SITE_COUNTS.coreTools} Core PDF Tools and ${SITE_COUNTS.financialWorkflows} Financial PDF Workflows), supported US Letter & UK/CA/AU A4 paper geometries, and browser execution modes:`}
             </p>
           </div>
 
@@ -714,6 +714,38 @@ export const AllToolsPage: React.FC = () => {
                     constraints: isAr
                       ? 'يتطلب كلمة المرور الصحيحة إذا كان مقفلاً للفتح؛ يدعم AES-256 وRC4.'
                       : 'Requires valid user/owner password if open-locked; supports AES-256/128 & RC4.',
+                  },
+                  {
+                    to: '/protect-pdf',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'حماية PDF بكلمة مرور' : 'Protect PDF',
+                    useCase: isAr
+                      ? 'قفل العقود وكشوف الحسابات بكلمة مرور AES-256 وتقييد الطباعة ونسخ النص.'
+                      : 'Locking sensitive contracts and tax PDFs with AES-256 open passwords and print/copy rules.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf مشفر' : 'Encrypted .pdf',
+                    mechanics: isAr
+                      ? 'تشفير qpdf WebAssembly بمفتاح AES-256 داخل المتصفح.'
+                      : 'qpdf WebAssembly AES-256 encryption inside isolated browser Web Worker.',
+                    constraints: isAr
+                      ? 'لا يمكن استعادة كلمة المرور عند نسيانها؛ يرفض الملفات المشفرة مسبقاً.'
+                      : 'Lost passwords cannot be recovered; source PDF must be unlocked first.',
+                  },
+                  {
+                    to: '/sign-pdf',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'توقيع PDF' : 'Sign PDF',
+                    useCase: isAr
+                      ? 'رسم أو كتابة أو رفع توقيع إلكتروني وسحبه لأي صفحة في المستند.'
+                      : 'Drawing, typing, or uploading an e-signature and placing it on any PDF page.',
+                    inputs: isAr ? '.pdf + صورة توقيع' : '.pdf + PNG/JPG/Canvas',
+                    output: isAr ? '.pdf موقّع' : 'Signed .pdf',
+                    mechanics: isAr
+                      ? 'معاينة PDF.js وتضمين صورة التوقيع بدقة الدوران داخل Web Worker عبر pdf-lib.'
+                      : 'PDF.js preview + CropBox/rotation-aware pdf-lib embedding in Web Worker.',
+                    constraints: isAr
+                      ? 'توقيع رسومي مدمج بدون شهادة PKI؛ يدعم الملفات غير المشفرة.'
+                      : 'Visual signature stamp (non-PKI); unlocked PDF files only.',
                   },
                   {
                     to: '/banking/financial-pdf-form-filler',

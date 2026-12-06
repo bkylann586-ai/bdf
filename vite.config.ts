@@ -27,6 +27,18 @@ function prerenderStaticRoutePreviewPlugin(): Plugin {
           res.end();
           return;
         }
+        if (normalized === '/banking/financial-document-privacy') {
+          res.statusCode = 301;
+          res.setHeader('Location', '/redact-pdf' + (search ? `?${search}` : ''));
+          res.end();
+          return;
+        }
+        if (normalized === '/ar/banking/financial-document-privacy') {
+          res.statusCode = 301;
+          res.setHeader('Location', '/ar/redact-pdf' + (search ? `?${search}` : ''));
+          res.end();
+          return;
+        }
         if (!path.posix.extname(normalized)) {
           const distDir = path.resolve(server.config.root, server.config.build.outDir || 'dist');
           const candidate =

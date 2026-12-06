@@ -98,7 +98,7 @@ export const SplitPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single unencrypted .pdf document (multi-page).',
-    sizeAndMemoryLimit: 'Device-aware browser RAM cap (up to 250 MB desktop; ~75–100 MB mobile); ZIP exports via JSZip.',
+    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); ZIP exports via JSZip.',
     privacyGuarantee: '100% browser RAM execution with zero remote storage.',
   };
 
@@ -134,7 +134,7 @@ export const SplitPdfPage: React.FC = () => {
       'Split large files into equal multi-page chunks (every 2, 5, or N pages)',
     ],
     limitations: [
-      'Processes one unencrypted PDF at a time within device-aware RAM limits (up to 250 MB on desktop)',
+      'Processes one unencrypted PDF at a time within unified 4× RAM limits (up to 150–250 MB desktop; 40–80 MB mobile)',
       'Out-of-range page numbers above the detected document length are blocked',
       'Internal bookmarks pointing to excluded pages are safely removed during export',
     ],
@@ -152,7 +152,7 @@ export const SplitPdfPage: React.FC = () => {
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
       directAnswerHeading="How Do You Split a PDF or Extract Specific Pages Free?"
-      directAnswer="Open PDFQuick Split PDF, load an unencrypted PDF (within your device RAM cap—up to 250 MB on desktop), pick Custom Page Range (such as 1-3, 5), Equal Groups, or Every Page to ZIP, and download immediately. All page slicing runs strictly in browser RAM without uploading confidential contracts, tax forms, or statements."
+      directAnswer="Open PDFQuick Split PDF, load an unencrypted PDF (within your 4× device RAM cap—up to 150–250 MB desktop; 40–80 MB mobile), pick Custom Page Range (such as 1-3, 5), Equal Groups, or Every Page to ZIP, and download immediately. All page slicing runs strictly in browser RAM without uploading confidential contracts, tax forms, or statements."
       technicalIntro="PDFQuick splits PDF documents by traversing the document page tree hierarchy, copying required page dictionaries, and synthesizing clean standalone PDF structures in memory:"
     >
       <SplitPdfTool />

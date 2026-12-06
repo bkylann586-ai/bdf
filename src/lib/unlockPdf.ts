@@ -18,6 +18,21 @@ export async function getQpdfInstance(): Promise<Qpdf> {
   return qpdfPromise;
 }
 
+/**
+ * Immediately terminate any active qpdf WebAssembly worker instance (used for Cancel).
+ */
+export async function terminateQpdfInstance(): Promise<void> {
+  const pending = qpdfPromise;
+  qpdfPromise = null;
+  if (!pending) return;
+  try {
+    const qpdf = await pending;
+    qpdf.terminate();
+  } catch {
+    // Ignore errors from an already failing or terminated worker
+  }
+}
+
 function isInvalidPasswordError(err: unknown): boolean {
   if (err instanceof QpdfError && err.code === 'INVALID_PASSWORD') {
     return true;

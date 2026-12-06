@@ -399,14 +399,14 @@ export const PrivacyPage: React.FC = () => {
             <p className="text-[#64748B]">
               {isAr ? (
                 <>
-                  <strong className="text-[#0F172A]">صفحات أدوات PDF التفاعلية (15 أداة باللغتين العربية والإنجليزية):</strong>{' '}
+                  <strong className="text-[#0F172A]">صفحات أدوات PDF التفاعلية (17 أداة وصفحة التحقق باللغتين العربية والإنجليزية):</strong>{' '}
                   لا تحمّل أي سكربتات إعلانية أو شبكات تتبع أو منصات إدارة موافقة من طرف ثالث إطلاقاً. ولا يُحمّل سوى مشغّل الخدمة المحلي الخاص بـ PDFQuick (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">/sw.js</code>
                   ) للعمل دون اتصال.
                 </>
               ) : (
                 <>
-                  <strong className="text-[#0F172A]">Interactive PDF Tool Pages (all 15 EN &amp; 15 AR tool routes):</strong>{' '}
+                  <strong className="text-[#0F172A]">Interactive PDF Tool &amp; Verify Pages (all 17 tools + /verify in EN &amp; AR):</strong>{' '}
                   Zero third-party advertising networks, CMP scripts, or analytics trackers ever load on tool workspace pages. Only PDFQuick&apos;s own offline PWA Service Worker (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">/sw.js</code>
                   ) is registered.
@@ -532,7 +532,7 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     denied
                   </code>{' '}
-                  قبل تحميل أي سكربت إعلاني. لا يُحقن Google AdSense إطلاقاً قبل الموافقة، ويبقى معزولاً بالكامل عن جميع مساحات أدوات PDF الـ 15 باللغتين العربية والإنجليزية.
+                  قبل تحميل أي سكربت إعلاني. لا يُحقن Google AdSense إطلاقاً قبل الموافقة، ويبقى معزولاً بالكامل عن جميع مساحات أدوات PDF الـ 17 وصفحة التحقق باللغتين العربية والإنجليزية.
                 </>
               ) : (
                 <>
@@ -556,7 +556,7 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     denied
                   </code>
-                  ) before any ad script can run. AdSense never loads prior to consent resolution and is permanently blocked on all 15 EN + 15 AR interactive PDF tool routes.
+                  ) before any ad script can run. AdSense never loads prior to consent resolution and is permanently blocked on all 17 EN + 17 AR interactive PDF tool routes and /verify.
                 </>
               )}
             </p>

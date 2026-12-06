@@ -3,11 +3,13 @@ import {
   ImagesToPdfOptions,
   ProcessingFile,
   ProcessingResult,
+  SignPdfOptions,
   SplitOptions,
 } from '../../types';
 import { runCompressPdfCore } from './compressPdfCore';
 import { runImagesToPdfCore } from './imagesToPdfCore';
 import { runMergePdfCore } from './mergePdfCore';
+import { runSignPdfCore } from './signPdfCore';
 import { runSplitPdfCore } from './splitPdfCore';
 
 export type PdfWorkerTaskRequest =
@@ -35,6 +37,12 @@ export type PdfWorkerTaskRequest =
       files: ProcessingFile[];
       options: ImagesToPdfOptions;
       outputName: string;
+    }
+  | {
+      id: string;
+      action: 'sign';
+      fileItem: ProcessingFile;
+      options: SignPdfOptions;
     };
 
 export interface SerializedWorkerProcessingResult {
@@ -139,6 +147,8 @@ self.addEventListener('message', async (event: MessageEvent<PdfWorkerTaskRequest
       result = await runImagesToPdfCore(req.files, req.options, req.outputName, postProgress, {
         onItemStatus: postItemStatus,
       });
+    } else if (req.action === 'sign') {
+      result = await runSignPdfCore(req.fileItem, req.options, postProgress);
     } else {
       throw new Error('Unknown PDF worker operation.');
     }

@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { ALL_60_ROUTES } from './helpers/routes';
+import { ALL_66_ROUTES } from './helpers/routes';
 
 function normalizeText(value: string | null | undefined): string {
   return (value || '').replace(/\s+/g, ' ').trim();
 }
 
-test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 60 Routes', () => {
-  test('all 60 EN + AR routes return 200, valid SEO tags, unique titles/descriptions, >=300 words, matching JSON-LD FAQ, and zero console errors', async ({
+test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 66 Routes', () => {
+  test('all 66 EN + AR routes return 200, valid SEO tags, unique titles/descriptions, >=300 words, matching JSON-LD FAQ, and zero console errors', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -29,7 +29,7 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 60 R
       pageErrors.push(`${page.url()} -> ${err.message}`);
     });
 
-    for (const route of ALL_60_ROUTES) {
+    for (const route of ALL_66_ROUTES) {
       const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
       expect(response?.status(), `HTTP status for ${route}`).toBe(200);
 
@@ -182,24 +182,24 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 60 R
       }
     }
 
-    expect(consoleErrors, 'Zero console errors across 60 routes').toEqual([]);
-    expect(pageErrors, 'Zero uncaught page errors across 60 routes').toEqual([]);
+    expect(consoleErrors, 'Zero console errors across 66 routes').toEqual([]);
+    expect(pageErrors, 'Zero uncaught page errors across 66 routes').toEqual([]);
   });
 
-  test('consistent 15 tools (13 core + 2 financial) & 8 guides model, no PDF#1 badge, valid /redact-pdf hero link, and live EN<->AR switchers', async ({
+  test('consistent 17 tools (15 core + 2 financial) & 8 guides model, no PDF#1 badge, valid /redact-pdf hero link, and live EN<->AR switchers', async ({
     page,
   }) => {
     // 1. Homepage EN checks
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const homeText = await page.locator('main').innerText();
+    expect(homeText).toContain('17');
     expect(homeText).toContain('15');
-    expect(homeText).toContain('13');
     expect(homeText).toContain('2');
     expect(homeText).not.toContain('PDF#1');
     expect(homeText).not.toContain('Banking & Finance (10)');
     await expect(page.locator('main a[href="/redact-pdf"]').first()).toBeVisible();
 
-    // 2. Tools directory check: 15 tools + 8 guides tab, no PDF#1 badge next to Add Page Numbers
+    // 2. Tools directory check: 17 tools + 8 guides tab, no PDF#1 badge next to Add Page Numbers
     await page.goto('/tools', { waitUntil: 'domcontentloaded' });
     const toolsText = await page.locator('main').innerText();
     expect(toolsText).not.toContain('PDF#1');

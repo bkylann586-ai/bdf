@@ -19,7 +19,10 @@ export const TOOL_WORKSPACE_ROUTES = new Set<string>([
   '/ocr-pdf',
   '/edit-pdf-metadata',
   '/unlock-pdf',
+  '/protect-pdf',
+  '/sign-pdf',
   '/redact-pdf',
+  '/verify',
   '/banking/financial-pdf-form-filler',
   '/banking/financial-document-privacy',
 ]);

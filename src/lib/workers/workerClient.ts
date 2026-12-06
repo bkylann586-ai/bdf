@@ -49,7 +49,9 @@ export function runPdfWorkerTask(
   }
 
   const payloadLang =
-    payload.action === 'compress' ? payload.options?.language : undefined;
+    payload.action === 'compress' || payload.action === 'sign'
+      ? payload.options?.language
+      : undefined;
   assertProcessingMemoryGuard(getPayloadTotalBytes(payload), payloadLang);
 
   return new Promise<ProcessingResult>((resolve, reject) => {

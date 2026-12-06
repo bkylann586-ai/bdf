@@ -11,7 +11,9 @@ export type ToolId =
   | 'watermark-pdf'
   | 'ocr-pdf'
   | 'edit-pdf-metadata'
-  | 'unlock-pdf';
+  | 'unlock-pdf'
+  | 'protect-pdf'
+  | 'sign-pdf';
 
 export type ToolCategory = 'organize' | 'optimize' | 'convert' | 'edit';
 
@@ -320,4 +322,26 @@ export interface UnlockPdfInspection {
   pageCount?: number;
 }
 
+export interface ProtectPdfOptions {
+  userPassword: string;
+  ownerPassword?: string;
+  allowPrint: boolean;
+  allowExtract: boolean;
+  language?: 'en' | 'ar';
+}
+
+export interface SignaturePlacement {
+  id: string;
+  pageNumber: number;
+  xRatio: number;
+  yRatio: number;
+  widthRatio: number;
+  heightRatio: number;
+}
+
+export interface SignPdfOptions {
+  signatureDataUrl: string;
+  placements: SignaturePlacement[];
+  language?: 'en' | 'ar';
+}
 

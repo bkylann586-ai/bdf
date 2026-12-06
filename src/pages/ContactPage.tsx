@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { Link } from '../components/Link';
 import {
   SeoMeta,
   buildBreadcrumbSchema,
@@ -241,6 +242,34 @@ export const ContactPage: React.FC = () => {
                     </div>
                   )}
                 </div>
+
+                <p className="text-xs text-[#17243A] leading-relaxed">
+                  {isAr ? (
+                    <>
+                      للتأكد بنفسك قبل التواصل من عدم إرسال أي مستند عبر الشبكة، تفضل بزيارة{' '}
+                      <Link to="/verify" className="text-[#2563EB] font-semibold underline">
+                        صفحة التحقق الحي من الخصوصية
+                      </Link>{' '}
+                      أو مراجعة{' '}
+                      <Link to="/privacy" className="text-[#2563EB] font-semibold underline">
+                        سياسة الخصوصية المحلية
+                      </Link>
+                      .
+                    </>
+                  ) : (
+                    <>
+                      Want to confirm zero document uploads before reaching out? Inspect live network activity in real time on our{' '}
+                      <Link to="/verify" className="text-[#2563EB] font-semibold underline">
+                        Verify Zero Uploads page
+                      </Link>{' '}
+                      or review our{' '}
+                      <Link to="/privacy" className="text-[#2563EB] font-semibold underline">
+                        Local Privacy Policy
+                      </Link>
+                      .
+                    </>
+                  )}
+                </p>
               </div>
             ) : (
               <div className="bg-amber-50/75 border border-amber-200 rounded-2xl p-6 space-y-4">

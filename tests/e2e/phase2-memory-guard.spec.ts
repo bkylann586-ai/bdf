@@ -47,36 +47,34 @@ test.describe('Phase 2 Item 3: Mobile pre-processing memory guard (fileSize * 4)
     });
 
     try {
-      // 45 MB PDF passes 75 MB upload limit on mobile-low, but 45 * 4 = 180 MB > 160 MB RAM budget
+      // 45 MB PDF exceeds the unified mobile-low (1 GB RAM) cap: 40 MB file limit / 160 MB RAM @ 4×
       const heavyPdf = await createLargeValidPdfBuffer(45);
 
-      // 1) English Compress PDF route
+      // 1) English Compress PDF route — DropZone guard blocks immediately before processing or spawning workers
       await page.goto('/compress-pdf', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-dropzone="true"]')).toContainText(/Up to 40 MB \(160 MB RAM @ 4×/);
       await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
         name: 'heavy-mobile.pdf',
         mimeType: 'application/pdf',
         buffer: heavyPdf,
       });
 
-      await page.getByRole('button', { name: 'Compress PDF Now' }).click();
       const enAlert = page.locator('[role="alert"]').first();
       await expect(enAlert).toBeVisible();
-      await expect(enAlert).toContainText(/180 MB.*45\.0 MB × 4/);
-      await expect(enAlert).toContainText(/mobile device/i);
+      await expect(enAlert).toContainText(/40 MB.*160 MB RAM @ 4×/);
 
-      // 2) Arabic Split PDF route
+      // 2) Arabic Split PDF route — DropZone guard blocks immediately with localized alert
       await page.goto('/ar/split-pdf', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-dropzone="true"]')).toContainText(/حتى 40 MB \(160 MB RAM عند 4×/);
       await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
         name: 'heavy-mobile-ar.pdf',
         mimeType: 'application/pdf',
         buffer: heavyPdf,
       });
 
-      await page.getByRole('button', { name: 'استخراج الصفحات المحددة' }).click();
       const arAlert = page.locator('[role="alert"]').first();
       await expect(arAlert).toBeVisible();
-      await expect(arAlert).toContainText(/180 MB/);
-      await expect(arAlert).toContainText(/حماية الذاكرة/);
+      await expect(arAlert).toContainText(/40 MB.*160 MB RAM عند 4×/);
 
       // Memory guard must stop before spawning any heavy processing Web Worker
       const spawnsAfterBlocked = await page.evaluate(

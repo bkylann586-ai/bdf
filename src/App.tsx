@@ -49,6 +49,9 @@ const routeLoaders = {
   '/edit-pdf-metadata': () =>
     import('./pages/EditPdfMetadataPage').then((m) => ({ default: m.EditPdfMetadataPage })),
   '/unlock-pdf': () => import('./pages/UnlockPdfPage').then((m) => ({ default: m.UnlockPdfPage })),
+  '/protect-pdf': () => import('./pages/ProtectPdfPage').then((m) => ({ default: m.ProtectPdfPage })),
+  '/sign-pdf': () => import('./pages/SignPdfPage').then((m) => ({ default: m.SignPdfPage })),
+  '/verify': () => import('./pages/VerifyPrivacyPage').then((m) => ({ default: m.VerifyPrivacyPage })),
   '/banking-finance': () =>
     import('./pages/BankingFinanceHubPage').then((m) => ({ default: m.BankingFinanceHubPage })),
   '/banking/us-banks': () =>
@@ -107,6 +110,9 @@ const WatermarkPdfPage = lazy(routeLoaders['/watermark-pdf']);
 const OcrPdfPage = lazy(routeLoaders['/ocr-pdf']);
 const EditPdfMetadataPage = lazy(routeLoaders['/edit-pdf-metadata']);
 const UnlockPdfPage = lazy(routeLoaders['/unlock-pdf']);
+const ProtectPdfPage = lazy(routeLoaders['/protect-pdf']);
+const SignPdfPage = lazy(routeLoaders['/sign-pdf']);
+const VerifyPrivacyPage = lazy(routeLoaders['/verify']);
 const BankingFinanceHubPage = lazy(routeLoaders['/banking-finance']);
 const UsBanksIndexPage = lazy(routeLoaders['/banking/us-banks']);
 const UsBankDetailPage = lazy(routeLoaders['/banking/us-banks/chase']);
@@ -224,6 +230,12 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         return <EditPdfMetadataPage />;
       case '/unlock-pdf':
         return <UnlockPdfPage />;
+      case '/protect-pdf':
+        return <ProtectPdfPage />;
+      case '/sign-pdf':
+        return <SignPdfPage />;
+      case '/verify':
+        return <VerifyPrivacyPage />;
       case '/banking-finance':
         return <BankingFinanceHubPage />;
       case '/banking/us-banks':

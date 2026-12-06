@@ -135,14 +135,22 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
                   / {formatBytes(heapLimitBytes)}
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden mt-1.5">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    heapUtilizationPct > 75 ? 'bg-amber-500' : 'bg-[#2563EB]'
-                  }`}
-                  style={{ width: `${barWidthPct}%` }}
+              <svg
+                viewBox="0 0 100 6"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="w-full h-1.5 rounded-full overflow-hidden mt-1.5 block"
+              >
+                <rect x="0" y="0" width="100" height="6" rx="3" fill="#E2E8F0" />
+                <rect
+                  x="0"
+                  y="0"
+                  width={barWidthPct}
+                  height="6"
+                  rx="3"
+                  fill={heapUtilizationPct > 75 ? '#F59E0B' : '#2563EB'}
                 />
-              </div>
+              </svg>
             </>
           ) : (
             <>
