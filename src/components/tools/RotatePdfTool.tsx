@@ -8,6 +8,8 @@ import { BatchFileQueue } from '../BatchFileQueue';
 import { BatchSuccessDownload } from '../BatchSuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
 import { LazyPdfPreview } from '../LazyPdfPreview';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { rotatePdfFile } from '../../lib/rotatePdf';
 import { parsePageRange, togglePageInRangeString } from '../../lib/pdfUtils';
 import { createSamplePdf } from '../../lib/sampleFiles';
@@ -337,6 +339,48 @@ export const RotatePdfTool: React.FC = () => {
             onClearAll={handleReset}
           />
 
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'rotate-all-90',
+                label: isAr ? 'الكل +90° يميناً' : 'All Pages +90° Right',
+                active: angle === 90 && pageSelection === 'all',
+                onSelect: () => {
+                  setAngle(90);
+                  setPageSelection('all');
+                },
+              },
+              {
+                id: 'rotate-all-180',
+                label: isAr ? 'قلب الكل 180°' : 'Flip All 180°',
+                active: angle === 180 && pageSelection === 'all',
+                onSelect: () => {
+                  setAngle(180);
+                  setPageSelection('all');
+                },
+              },
+              {
+                id: 'rotate-all-270',
+                label: isAr ? 'الكل 270° يساراً' : 'All Pages 270° Left',
+                active: angle === 270 && pageSelection === 'all',
+                onSelect: () => {
+                  setAngle(270);
+                  setPageSelection('all');
+                },
+              },
+              {
+                id: 'rotate-cover-90',
+                label: isAr ? 'صفحة الغلاف فقط +90°' : 'Cover Only +90°',
+                active: angle === 90 && pageSelection === 'range' && pageRange === '1',
+                onSelect: () => {
+                  setAngle(90);
+                  setPageSelection('range');
+                  setPageRange('1');
+                },
+              },
+            ]}
+          />
+
           {/* Angle Selection */}
           <div>
             <label className="block text-xs font-semibold text-[#17243A] mb-2">
@@ -507,7 +551,7 @@ export const RotatePdfTool: React.FC = () => {
           <ToolErrorBanner message={errorMessage} />
 
           {/* Action Button */}
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="button"
               onClick={handleRotate}
@@ -519,7 +563,7 @@ export const RotatePdfTool: React.FC = () => {
                   : `Rotate ${files.length} PDFs Sequentially`
                 : t('tool.rotate.button')}
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

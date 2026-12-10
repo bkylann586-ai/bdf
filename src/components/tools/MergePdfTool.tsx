@@ -7,6 +7,8 @@ import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { PdfPageThumb } from '../PdfPageThumb';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import {
   createBatchProgressItems,
   updateBatchProgressItems,
@@ -340,120 +342,174 @@ export const MergePdfTool: React.FC = () => {
             </div>
           </div>
 
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'merge-sort-az',
+                label: isAr ? 'ترتيب أبجدي (أ–ي / A–Z)' : 'Sort A → Z',
+                disabled: files.length < 2,
+                onSelect: () =>
+                  setFiles((prev) => [...prev].sort((a, b) => a.name.localeCompare(b.name))),
+              },
+              {
+                id: 'merge-sort-za',
+                label: isAr ? 'ترتيب عكسي (ي–أ / Z–A)' : 'Sort Z → A',
+                disabled: files.length < 2,
+                onSelect: () =>
+                  setFiles((prev) => [...prev].sort((a, b) => b.name.localeCompare(a.name))),
+              },
+              {
+                id: 'merge-reverse',
+                label: isAr ? 'عكس الترتيب الحالي' : 'Reverse Order',
+                disabled: files.length < 2,
+                onSelect: () => setFiles((prev) => [...prev].reverse()),
+              },
+              {
+                id: 'merge-name-clean',
+                label: isAr ? 'اسم قياسي (merged-document.pdf)' : 'Standard Name (merged.pdf)',
+                active: outputName === 'merged-document.pdf',
+                onSelect: () => setOutputName('merged-document.pdf'),
+              },
+            ]}
+          />
+
           {/* Files List */}
           <div className="space-y-2.5 max-h-96 overflow-y-auto pe-1" role="list" aria-label={isAr ? 'قائمة ملفات PDF للدمج' : 'Queued PDF files to merge'}>
-            {files.map((file, idx) => {
-              const isDragging = draggedIndex === idx;
-              const isDropTarget = dragOverIndex === idx && draggedIndex !== null && draggedIndex !== idx;
-              return (
-              <div
-                key={file.id}
-                role="listitem"
-                draggable={files.length > 1}
-                data-merge-index={idx}
-                onDragStart={(e) => {
-                  setDraggedIndex(idx);
-                  e.dataTransfer.effectAllowed = 'move';
-                  e.dataTransfer.setData('text/plain', String(idx));
-                }}
-                onDragOver={(e) => {
-                  if (draggedIndex === null) return;
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = 'move';
-                  if (dragOverIndex !== idx) {
-                    setDragOverIndex(idx);
-                  }
-                }}
-                onDragLeave={() => {
-                  if (dragOverIndex === idx) setDragOverIndex(null);
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  const parsed = Number(e.dataTransfer.getData('text/plain'));
-                  const fromIdx = draggedIndex !== null ? draggedIndex : Number.isFinite(parsed) ? parsed : -1;
-                  if (fromIdx >= 0 && fromIdx !== idx) {
-                    reorderItem(fromIdx, idx);
-                  }
-                  setDraggedIndex(null);
-                  setDragOverIndex(null);
-                }}
-                onDragEnd={() => {
-                  setDraggedIndex(null);
-                  setDragOverIndex(null);
-                }}
-                className={`flex items-center justify-between p-3.5 border rounded-xl transition-all gap-3 ${
-                  files.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''
-                } ${
-                  isDropTarget
-                    ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/30'
-                    : isDragging
-                      ? 'bg-[#F8FAFC] border-[#2563EB]/60 opacity-60'
-                      : 'bg-[#F4F7FB] hover:bg-[#EFF6FF]/60 border-[#E2E8F0]'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {files.length > 1 && (
-                    <span
-                      className="text-[#94A3B8] hover:text-[#102A56] shrink-0"
-                      title={isAr ? 'اسحب لإعادة الترتيب' : 'Drag to reorder'}
-                      aria-hidden="true"
-                    >
-                      <GripVertical className="w-4 h-4" />
+            {(() => {
+              let runningOffset = 0;
+              return files.map((file, idx) => {
+                const count = file.pageCount || 0;
+                const spanStart = runningOffset + 1;
+                const spanEnd = runningOffset + count;
+                runningOffset += count;
+                const pageSpanText =
+                  count > 0
+                    ? spanStart === spanEnd
+                      ? isAr
+                        ? `صفحة ${spanStart} في الناتج`
+                        : `out p.${spanStart}`
+                      : isAr
+                        ? `صفحات ${spanStart}–${spanEnd} في الناتج`
+                        : `out pp.${spanStart}–${spanEnd}`
+                    : null;
+
+                const isDragging = draggedIndex === idx;
+                const isDropTarget = dragOverIndex === idx && draggedIndex !== null && draggedIndex !== idx;
+                return (
+                <div
+                  key={file.id}
+                  role="listitem"
+                  draggable={files.length > 1}
+                  data-merge-index={idx}
+                  onDragStart={(e) => {
+                    setDraggedIndex(idx);
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(idx));
+                  }}
+                  onDragOver={(e) => {
+                    if (draggedIndex === null) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (dragOverIndex !== idx) {
+                      setDragOverIndex(idx);
+                    }
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverIndex === idx) setDragOverIndex(null);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const parsed = Number(e.dataTransfer.getData('text/plain'));
+                    const fromIdx = draggedIndex !== null ? draggedIndex : Number.isFinite(parsed) ? parsed : -1;
+                    if (fromIdx >= 0 && fromIdx !== idx) {
+                      reorderItem(fromIdx, idx);
+                    }
+                    setDraggedIndex(null);
+                    setDragOverIndex(null);
+                  }}
+                  onDragEnd={() => {
+                    setDraggedIndex(null);
+                    setDragOverIndex(null);
+                  }}
+                  className={`flex items-center justify-between p-3.5 border rounded-xl transition-all gap-3 ${
+                    files.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+                  } ${
+                    isDropTarget
+                      ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/30'
+                      : isDragging
+                        ? 'bg-[#F8FAFC] border-[#2563EB]/60 opacity-60'
+                        : 'bg-[#F4F7FB] hover:bg-[#EFF6FF]/60 border-[#E2E8F0]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    {files.length > 1 && (
+                      <span
+                        className="text-[#94A3B8] hover:text-[#102A56] shrink-0"
+                        title={isAr ? 'اسحب لإعادة الترتيب' : 'Drag to reorder'}
+                        aria-hidden="true"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </span>
+                    )}
+                    <span className="w-7 h-7 rounded-lg bg-[#102A56] text-[#38BDF8] text-xs font-bold flex items-center justify-center shrink-0 font-mono">
+                      {idx + 1}
                     </span>
-                  )}
-                  <span className="w-7 h-7 rounded-lg bg-[#102A56] text-[#38BDF8] text-xs font-bold flex items-center justify-center shrink-0 font-mono">
-                    {idx + 1}
-                  </span>
-                  <PdfPageThumb
-                    file={file.file}
-                    alt={isAr ? `معاينة الصفحة الأولى من ${file.name}` : `Page 1 thumbnail of ${file.name}`}
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-semibold text-[#17243A] truncate">
-                      {file.name}
-                    </p>
-                    <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
-                      {formatBytes(file.size)}
-                      {file.pageCount &&
-                        (isAr ? ` · ${file.pageCount} صفحة` : ` · ${file.pageCount} pages`)}
-                    </p>
+                    <PdfPageThumb
+                      file={file.file}
+                      alt={isAr ? `معاينة الصفحة الأولى من ${file.name}` : `Page 1 thumbnail of ${file.name}`}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-semibold text-[#17243A] truncate">
+                        {file.name}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
+                        {formatBytes(file.size)}
+                        {file.pageCount &&
+                          (isAr ? ` · ${file.pageCount} صفحة` : ` · ${file.pageCount} pages`)}
+                        {pageSpanText && (
+                          <span data-merge-page-span="true" className="text-[#2563EB] font-semibold">
+                            {' '}· {pageSpanText}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => moveItem(idx, 'up')}
+                      disabled={idx === 0}
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#102A56] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-white cursor-pointer"
+                      title={isAr ? 'تحريك للأعلى في ترتيب الدمج' : 'Move up in merge sequence'}
+                      aria-label={isAr ? `تحريك ${file.name} للأعلى` : `Move ${file.name} up`}
+                    >
+                      <ArrowUp className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveItem(idx, 'down')}
+                      disabled={idx === files.length - 1}
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#102A56] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-white cursor-pointer"
+                      title={isAr ? 'تحريك للأسفل في ترتيب الدمج' : 'Move down in merge sequence'}
+                      aria-label={isAr ? `تحريك ${file.name} للأسفل` : `Move ${file.name} down`}
+                    >
+                      <ArrowDown className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(file.id)}
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-red-600 rounded-lg hover:bg-red-50 ms-1 cursor-pointer"
+                      title={isAr ? 'إزالة المستند من القائمة' : 'Remove document from queue'}
+                      aria-label={isAr ? `إزالة ${file.name}` : `Remove ${file.name}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => moveItem(idx, 'up')}
-                    disabled={idx === 0}
-                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#102A56] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-white cursor-pointer"
-                    title={isAr ? 'تحريك للأعلى في ترتيب الدمج' : 'Move up in merge sequence'}
-                    aria-label={isAr ? `تحريك ${file.name} للأعلى` : `Move ${file.name} up`}
-                  >
-                    <ArrowUp className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveItem(idx, 'down')}
-                    disabled={idx === files.length - 1}
-                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#102A56] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-white cursor-pointer"
-                    title={isAr ? 'تحريك للأسفل في ترتيب الدمج' : 'Move down in merge sequence'}
-                    aria-label={isAr ? `تحريك ${file.name} للأسفل` : `Move ${file.name} down`}
-                  >
-                    <ArrowDown className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(file.id)}
-                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-red-600 rounded-lg hover:bg-red-50 ms-1 cursor-pointer"
-                    title={isAr ? 'إزالة المستند من القائمة' : 'Remove document from queue'}
-                    aria-label={isAr ? `إزالة ${file.name}` : `Remove ${file.name}`}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-              );
-            })}
+                );
+              });
+            })()}
           </div>
 
           <InlineDropTarget
@@ -492,13 +548,13 @@ export const MergePdfTool: React.FC = () => {
           <ToolErrorBanner message={errorMessage} />
 
           {/* Action Row */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <span className="text-xs text-[#64748B]">
-              {isAr
-                ? 'تُعالج الملفات وفق الترتيب المعروض أعلاه.'
-                : 'Files are processed in the order shown above.'}
-            </span>
-
+          <ToolActionBar
+            statusNote={
+              isAr
+                ? `دمج ${files.length} ملفات (${totalPages} صفحة إجمالاً) وفق الترتيب أعلاه.`
+                : `Merging ${files.length} PDFs (${totalPages} total pages) in the order shown above.`
+            }
+          >
             <button
               type="button"
               onClick={handleMerge}
@@ -507,7 +563,7 @@ export const MergePdfTool: React.FC = () => {
             >
               {t('tool.merge.button')}
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

@@ -8,19 +8,32 @@ export const ADSENSE_CLIENT_ID = 'ca-pub-1175958520157388';
 export const TOOL_WORKSPACE_ROUTES = new Set<string>([
   '/merge-pdf',
   '/split-pdf',
+  '/extract-pdf-pages',
+  '/crop-pdf',
   '/compress-pdf',
   '/images-to-pdf',
   '/pdf-to-images',
+  '/jpg-to-pdf',
+  '/png-to-pdf',
+  '/image-to-pdf',
+  '/pdf-to-jpg',
+  '/pdf-to-png',
+  '/markdown-to-pdf',
   '/rotate-pdf',
   '/delete-pdf-pages',
   '/reorder-pdf-pages',
   '/add-page-numbers',
+  '/header-footer-pdf',
+  '/fill-pdf-form',
+  '/compare-pdfs',
+  '/repair-pdf',
   '/watermark-pdf',
   '/ocr-pdf',
   '/edit-pdf-metadata',
   '/unlock-pdf',
   '/protect-pdf',
   '/sign-pdf',
+  '/edit-pdf',
   '/redact-pdf',
   '/verify',
   '/banking/financial-pdf-form-filler',
@@ -110,6 +123,12 @@ export function syncAdSenseAndCmpForRoute(pathname: string, consent: ConsentStat
   }
 
   const { adsense, cmp } = getSiteConfig();
+
+  if (!adsense.isConfigured) {
+    removeInjectedAdTags();
+    removeInjectedCmpTags();
+    return;
+  }
 
   // Do not fire external ad/CMP network requests while offline
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {

@@ -76,7 +76,7 @@ export const AboutPage: React.FC = () => {
             <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-4">
               {isAr ? 'حول PDFQuick' : 'About PDFQuick'}
             </h1>
-            <p className="text-base text-[#64748B] leading-relaxed max-w-2xl">
+            <p className="text-base text-[#475569] leading-relaxed max-w-2xl">
               {isAr
                 ? 'بُني PDFQuick على قناعة تقنية واضحة: يجب أن تتم عمليات PDF والمستندات المالية الأساسية على جهاز المستخدم نفسه، وليس على خادم بعيد.'
                 : "PDFQuick was built with a clear technical conviction: basic PDF and financial document operations should happen on the user's machine, not on a remote server."}
@@ -92,7 +92,7 @@ export const AboutPage: React.FC = () => {
               <Lock className="w-5 h-5 text-[#2563EB]" />
               {isAr ? 'مشكلة مواقع PDF التقليدية' : 'The Problem with Traditional PDF Websites'}
             </h2>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr
                 ? 'تتطلب العديد من مواقع تحويل PDF عبر الإنترنت رفع ملفاتك إلى خوادم سحابية بعيدة. وبمجرد رفعها، تستقر كشوف الحسابات البنكية والعقود القانونية والإقرارات الضريبية والإيصالات الخاصة على بنية تحتية خارجية. وحتى عند الوعد بالحذف التلقائي، يضيف النقل والتخزين المؤقت مخاطر خصوصية غير ضرورية.'
                 : 'Many online PDF converters require you to upload your files to remote cloud servers. Once uploaded, your confidential financial statements, legal contracts, tax forms, and private receipts sit on external infrastructure. Even when services advertise automatic deletion, data transit and temporary storage introduce unnecessary privacy risks.'}
@@ -109,7 +109,7 @@ export const AboutPage: React.FC = () => {
             <div className="my-4 p-2 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
               <LocalSecurityIllustration />
             </div>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr
                 ? 'أصبحت المتصفحات الحديثة بيئات تنفيذ متقدمة. بالاعتماد على HTML5 Canvas وWebAssembly ومكتبات JavaScript القياسية (مثل pdf-lib وPDF.js وTesseract.js)، يعالج PDFQuick المستندات مباشرة داخل ذاكرة حاسوبك أو هاتفك الذكي.'
                 : "Modern web browsers are capable execution environments. Leveraging HTML5 Canvas, WebAssembly, and standard-compliant JavaScript libraries (including pdf-lib, PDF.js, and Tesseract.js), PDFQuick compiles and manipulates documents directly within your computer or smartphone's memory."}
@@ -117,7 +117,7 @@ export const AboutPage: React.FC = () => {
             <p className="mt-3 font-semibold text-[#0F172A]">
               {isAr ? 'عند إسقاط أي ملف في PDFQuick:' : 'When you drop a file onto PDFQuick:'}
             </p>
-            <ul className="list-disc ps-5 space-y-1.5 mt-2 text-[#64748B]">
+            <ul className="list-disc ps-5 space-y-1.5 mt-2 text-[#475569]">
               {isAr ? (
                 <>
                   <li>
@@ -157,7 +157,7 @@ export const AboutPage: React.FC = () => {
               <Code2 className="w-5 h-5 text-[#10B981]" />
               {isAr ? 'تقنيات مفتوحة المصدر وموثوقة' : 'Open, Maintained Technologies'}
             </h2>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr
                 ? 'يعتمد PDFQuick على مكونات متصفح مفتوحة المصدر وموثوقة:'
                 : 'PDFQuick relies on established, audited open-source browser components:'}
@@ -165,7 +165,7 @@ export const AboutPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
                 <h3 className="font-bold text-[#2563EB] text-xs">pdf-lib</h3>
-                <p className="text-xs text-[#64748B] mt-1">
+                <p className="text-xs text-[#475569] mt-1">
                   {isAr
                     ? 'يتولى تحليل تدفقات PDF ومعالجة شجرة الصفحات والدمج والتقسيم وإخراج الحجب وتعديل البيانات الوصفية محلياً.'
                     : 'Handles binary stream parsing, page tree manipulation, lossless object merging, splitting, redaction output, and metadata synthesis.'}
@@ -173,23 +173,23 @@ export const AboutPage: React.FC = () => {
               </div>
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
                 <h3 className="font-bold text-[#7C3AED] text-xs">PDF.js</h3>
-                <p className="text-xs text-[#64748B] mt-1">
+                <p className="text-xs text-[#475569] mt-1">
                   {isAr
                     ? 'محرك عرض PDF القياسي لتصيير الصفحات والمعاينات عالية الدقة بسلاسة داخل Web Worker مخصص.'
                     : 'The standard-compliant PDF rendering engine executing vector rasterization cleanly inside a dedicated Web Worker.'}
                 </p>
               </div>
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
-                <h3 className="font-bold text-[#059669] text-xs">Tesseract.js (OCR)</h3>
-                <p className="text-xs text-[#64748B] mt-1">
+                <h3 className="font-bold text-[#047857] text-xs">Tesseract.js (OCR)</h3>
+                <p className="text-xs text-[#475569] mt-1">
                   {isAr
                     ? 'محرك التعرف الضوئي على الحروف عبر WebAssembly يُحمّل كسولاً مع تخزين حزم اللغات محلياً للعمل دون اتصال.'
                     : 'Lazy-loaded WebAssembly optical character recognition engine with local language assets cached in browser storage for offline OCR.'}
                 </p>
               </div>
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
-                <h3 className="font-bold text-[#D97706] text-xs">JSZip &amp; HTML5 Canvas</h3>
-                <p className="text-xs text-[#64748B] mt-1">
+                <h3 className="font-bold text-[#B45309] text-xs">JSZip &amp; HTML5 Canvas</h3>
+                <p className="text-xs text-[#475569] mt-1">
                   {isAr
                     ? 'تصيير دقيق عبر Canvas وضغط أرشيفات ZIP داخل المتصفح لتنزيل مجموعات الصور ونتائج التقسيم.'
                     : 'Sub-pixel canvas rasterization and browser-side DEFLATE packaging for multi-page image sets and split PDF ZIP downloads.'}
@@ -202,22 +202,22 @@ export const AboutPage: React.FC = () => {
             <h2 className="text-xl font-bold text-[#102A56] mb-3">
               {isAr ? 'الشفافية ونموذج العمل' : 'Transparency & Business Model'}
             </h2>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr ? (
                 <>
-                  يتاح PDFQuick مجاناً دون اشتراكات أو علامات مائية مفروضة أو تسجيل حسابات.{' '}
+                  يتاح PDFQuick مجاناً دون اشتراكات أو علامات مائية مفروضة أو تسجيل حسابات، مع معالجة كاملة داخل المتصفح تحافظ على خصوصية المستندات الحساسة.{' '}
                   {adsense.isConfigured
                     ? 'ولضمان بقاء المنصة مجانية، قد تظهر إعلانات Google AdSense على صفحات المحتوى والأدلة فقط بعد حسم موافقة الخصوصية، بينما تبقى جميع صفحات أدوات PDF التفاعلية خالية تماماً من أي إعلانات أو متتبعات.'
-                    : 'لا يشغّل PDFQuick حالياً أي شبكات إعلانية مفعّلة، وإذا فُعّلت مستقبلاً فستبقى مفصولة عن مساحات الأدوات.'}{' '}
-                  نحن لا نبيع بيانات المستخدمين ولا نرفع مستنداتهم أبداً.
+                    : 'لا يشغّل PDFQuick حالياً أي شبكات إعلانية مفعّلة، وإذا فُعّلت مستقبلاً فستبقى مفصولة تماماً عن مساحات الأدوات التفاعلية.'}{' '}
+                  نحن لا نبيع بيانات المستخدمين ولا نرفع مستنداتهم أبداً، ويمكنك التأكد بنفسك من غياب أي طلبات شبكة صادرة أثناء المعالجة عبر صفحة التحقق التقني.
                 </>
               ) : (
                 <>
-                  PDFQuick is free to use without subscriptions, forced watermarks, or user account registrations.{' '}
+                  PDFQuick is free to use without subscriptions, forced watermarks, or user account registrations, keeping sensitive documents processed locally inside your browser.{' '}
                   {adsense.isConfigured
                     ? 'To keep the platform free, clearly labeled Google AdSense ads may load only on content and guide pages after privacy consent is resolved, while every interactive PDF tool workspace stays 100% free of ads and external trackers.'
                     : 'Currently, PDFQuick runs without active advertising networks configured. If advertising is enabled later, it will remain strictly separated from interactive tool workspaces.'}{' '}
-                  We never sell user data, never upload documents, and never run invasive behavioral trackers.
+                  We never sell user data, never upload documents, and you can inspect network behavior yourself on the verification page.
                 </>
               )}
             </p>
@@ -229,7 +229,7 @@ export const AboutPage: React.FC = () => {
             </h2>
             <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-5 text-xs space-y-2.5">
               <div className="flex flex-col sm:flex-row sm:justify-between gap-1 border-b border-[#E2E8F0] pb-2">
-                <span className="font-semibold text-[#64748B]">
+                <span className="font-semibold text-[#475569]">
                   {isAr ? 'الجهة القانونية / المشغّل:' : 'Legal Entity / Operator:'}
                 </span>
                 <span className="font-semibold text-[#102A56]">
@@ -241,7 +241,7 @@ export const AboutPage: React.FC = () => {
                   operator.address ? 'border-b border-[#E2E8F0] pb-2' : ''
                 }`}
               >
-                <span className="font-semibold text-[#64748B]">
+                <span className="font-semibold text-[#475569]">
                   {isAr ? 'بريد الدعم والإدارة:' : 'Support & Administrative Email:'}
                 </span>
                 <span className="font-medium text-[#17243A]">
@@ -261,14 +261,14 @@ export const AboutPage: React.FC = () => {
               </div>
               {operator.address && (
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <span className="font-semibold text-[#64748B]">
+                  <span className="font-semibold text-[#475569]">
                     {isAr ? 'عنوان المراسلة:' : 'Correspondence Address:'}
                   </span>
                   <span className="font-medium text-[#17243A]">{operator.address}</span>
                 </div>
               )}
             </div>
-            <p className="mt-3 text-xs text-[#64748B]">
+            <p className="mt-3 text-xs text-[#475569]">
               {isAr ? (
                 <>
                   تتوفر إرشادات استكشاف الأخطاء وحالة بيانات التواصل الكاملة في صفحة{' '}

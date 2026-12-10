@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ChevronLeft,
   ChevronRight,
   Eraser,
   FileSignature,
   FileText,
+  Hand,
   PenTool,
   Plus,
   Trash2,
@@ -16,6 +18,8 @@ import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { AutoDownloadToggle } from '../AutoDownloadToggle';
 import { signPdfDocument } from '../../lib/signPdf';
 import { formatBytes, readFileAsArrayBuffer } from '../../lib/fileHelpers';
 import { validateSelectedFiles } from '../../lib/fileValidation';
@@ -69,9 +73,10 @@ export const SignPdfTool: React.FC = () => {
   const [signatureDataUrl, setSignatureDataUrl] = useState<string | null>(null);
   const [signatureAspect, setSignatureAspect] = useState<number>(2.8);
 
-  // Placements across all pages
+  // Placements across all pages & touch interaction mode
   const [placements, setPlacements] = useState<SignaturePlacement[]>([]);
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
+  const [overlayInteractionMode, setOverlayInteractionMode] = useState<'place' | 'scroll'>('place');
 
   // Processing state
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
@@ -135,7 +140,7 @@ export const SignPdfTool: React.FC = () => {
     };
   }, [signatureDataUrl]);
 
-  // Generate typed signature PNG cleanly in offscreen canvas
+  // Generate typed signature PNG cleanly in offscreen canvas (supports Arabic RTL & Noto Sans Arabic)
   useEffect(() => {
     if (mode !== 'type') return;
     const trimmed = typedText.trim();
@@ -143,34 +148,76 @@ export const SignPdfTool: React.FC = () => {
       setSignatureDataUrl(null);
       return;
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = 520;
-    canvas.height = 160;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const fontFamily =
-      typedFont === 'script'
-        ? '"Brush Script MT", "Segoe Script", Georgia, serif'
-        : typedFont === 'serif'
-          ? 'italic Georgia, "Times New Roman", serif'
-          : 'bold system-ui, -apple-system, sans-serif';
+    let cancelled = false;
+    const hasArabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(
+      trimmed
+    );
 
-    ctx.fillStyle = inkColor;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
+    const drawTypedSignature = () => {
+      if (cancelled) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 560;
+      canvas.height = 170;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    let fontSize = 54;
-    ctx.font = `${fontSize}px ${fontFamily}`;
-    while (ctx.measureText(trimmed).width > 460 && fontSize > 22) {
-      fontSize -= 4;
-      ctx.font = `${fontSize}px ${fontFamily}`;
+      let fontPrefix = '';
+      let fontFamily = '';
+      if (hasArabic) {
+        // Never apply italic oblique synthesis to Arabic script; use Noto Sans Arabic + crisp weights
+        fontPrefix = typedFont === 'sans' ? '700 ' : typedFont === 'script' ? '500 ' : '600 ';
+        fontFamily =
+          typedFont === 'serif'
+            ? '"Noto Sans Arabic", "Amiri", "Traditional Arabic", Georgia, serif'
+            : typedFont === 'script'
+              ? '"Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif'
+              : '"Noto Sans Arabic", system-ui, -apple-system, sans-serif';
+      } else {
+        fontFamily =
+          typedFont === 'script'
+            ? '"Brush Script MT", "Segoe Script", Georgia, serif'
+            : typedFont === 'serif'
+              ? 'italic Georgia, "Times New Roman", serif'
+              : 'bold system-ui, -apple-system, sans-serif';
+      }
+
+      ctx.fillStyle = inkColor;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      if ('direction' in ctx) {
+        ctx.direction = hasArabic ? 'rtl' : 'ltr';
+      }
+
+      let fontSize = hasArabic ? 50 : 54;
+      ctx.font = `${fontPrefix}${fontSize}px ${fontFamily}`;
+      while (ctx.measureText(trimmed).width > 490 && fontSize > 22) {
+        fontSize -= 4;
+        ctx.font = `${fontPrefix}${fontSize}px ${fontFamily}`;
+      }
+
+      ctx.fillText(trimmed, canvas.width / 2, canvas.height / 2);
+      const pngUrl = canvas.toDataURL('image/png');
+      if (!cancelled) {
+        setSignatureDataUrl(pngUrl);
+      }
+    };
+
+    drawTypedSignature();
+
+    if (hasArabic && typeof document !== 'undefined' && document.fonts?.load) {
+      void Promise.allSettled([
+        document.fonts.load('500 48px "Noto Sans Arabic"', trimmed),
+        document.fonts.load('700 48px "Noto Sans Arabic"', trimmed),
+      ]).then(() => {
+        drawTypedSignature();
+      });
     }
 
-    ctx.fillText(trimmed, canvas.width / 2, canvas.height / 2);
-    const pngUrl = canvas.toDataURL('image/png');
-    setSignatureDataUrl(pngUrl);
+    return () => {
+      cancelled = true;
+    };
   }, [mode, typedText, typedFont, inkColor]);
 
   // Draw overlay placements on top of active page canvas
@@ -207,12 +254,12 @@ export const SignPdfTool: React.FC = () => {
       ctx.strokeRect(x, y, w, h);
       ctx.setLineDash([]);
 
-      // Resize handle on bottom-right corner
-      const handleSize = Math.max(10, Math.min(14, Math.round(overlay.width * 0.018)));
+      // Resize handle on bottom-right corner (large enough for mobile touch visibility)
+      const handleSize = Math.max(14, Math.min(20, Math.round(overlay.width * 0.024)));
       ctx.fillStyle = '#2563EB';
       ctx.fillRect(x + w - handleSize / 2, y + h - handleSize / 2, handleSize, handleSize);
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.75;
       ctx.strokeRect(x + w - handleSize / 2, y + h - handleSize / 2, handleSize, handleSize);
       ctx.restore();
     }
@@ -546,6 +593,7 @@ export const SignPdfTool: React.FC = () => {
   };
 
   const handleOverlayPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (overlayInteractionMode === 'scroll') return;
     const overlay = overlayCanvasRef.current;
     if (!overlay) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -553,9 +601,10 @@ export const SignPdfTool: React.FC = () => {
     const { nx, ny } = getNormalizedOverlayPoint(e);
     const pagePlacements = placements.filter((p) => p.pageNumber === currentPage);
 
-    // 1) Check bottom-right resize handle first
-    const handleThresholdX = 0.035;
-    const handleThresholdY = 0.035;
+    // 1) Check bottom-right resize handle first (wider target on touch screens)
+    const isTouchPointer = e.pointerType === 'touch' || e.pointerType === 'pen';
+    const handleThresholdX = isTouchPointer ? 0.08 : 0.04;
+    const handleThresholdY = isTouchPointer ? 0.08 : 0.04;
     for (let i = pagePlacements.length - 1; i >= 0; i -= 1) {
       const p = pagePlacements[i];
       const hx = p.xRatio + p.widthRatio;
@@ -763,6 +812,26 @@ export const SignPdfTool: React.FC = () => {
 
   return (
     <div className="w-full bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-8 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-6">
+      {/* Explicit Visual Signature Legal/Technical Notice */}
+      <div
+        data-visual-signature-notice="true"
+        className="p-4 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3 text-xs sm:text-sm text-amber-950"
+      >
+        <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-0.5">
+          <div className="font-bold">
+            {isAr
+              ? 'ملاحظة: هذا توقيع صورة وليس توقيعاً رقمياً معتمداً (PKI)'
+              : 'Notice: Visual Image Signature Only — Not a Certified Digital Signature (PKI)'}
+          </div>
+          <p className="leading-relaxed text-xs">
+            {isAr
+              ? 'تُدرِج هذه الأداة صورة توقيعك بصرّياً فوق صفحات ملف PDF محلياً في متصفحك دون شهادة تشفير أو ختم مصادقة إلكترونية معتمد (CA / X.509).'
+              : 'This tool embeds your drawn, typed, or uploaded signature visually as a graphic layer onto PDF pages inside your browser without an X.509 certificate authority signature.'}
+          </p>
+        </div>
+      </div>
+
       {!file ? (
         <div className="space-y-4">
           <DropZone
@@ -891,7 +960,7 @@ export const SignPdfTool: React.FC = () => {
                     onPointerMove={handlePadPointerMove}
                     onPointerUp={handlePadPointerUp}
                     onPointerCancel={handlePadPointerUp}
-                    className="w-full h-36 rounded-xl border-2 border-dashed border-[#CBD5E1] bg-white cursor-crosshair touch-none"
+                    className="w-full h-36 rounded-xl border-2 border-dashed border-[#CBD5E1] bg-white cursor-crosshair touch-none select-none"
                   />
                   <div className="flex items-center justify-between text-[11px] text-[#64748B]">
                     <span>
@@ -922,6 +991,7 @@ export const SignPdfTool: React.FC = () => {
                     <input
                       id="signTypedText"
                       type="text"
+                      dir="auto"
                       value={typedText}
                       onChange={(e) => setTypedText(e.target.value)}
                       placeholder={isAr ? 'مثال: سارة المنصور' : 'e.g. Jordan Taylor'}
@@ -996,7 +1066,10 @@ export const SignPdfTool: React.FC = () => {
                       </span>
                     </button>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#F8FAFC] border border-dashed border-[#CBD5E1] flex items-center justify-center min-h-[64px]">
+                  <div
+                    data-paper-surface="true"
+                    className="p-2 rounded-lg bg-[#F8FAFC] border border-dashed border-[#CBD5E1] flex items-center justify-center min-h-[64px]"
+                  >
                     <img
                       src={signatureDataUrl}
                       alt={isAr ? 'معاينة التوقيع' : 'Signature preview'}
@@ -1049,20 +1122,73 @@ export const SignPdfTool: React.FC = () => {
                 </div>
               )}
 
+              <QuickPresetBar
+                className="!p-3 !bg-white"
+                presets={[
+                  {
+                    id: 'sign-blue-serif',
+                    label: isAr ? 'حبر أزرق · نص كلاسيكي' : 'Royal Blue · Formal Serif',
+                    active: mode === 'type' && inkColor === '#1D4ED8' && typedFont === 'serif',
+                    onSelect: () => {
+                      setInkColor('#1D4ED8');
+                      setMode('type');
+                      setTypedFont('serif');
+                      if (!typedText.trim()) {
+                        setTypedText(isAr ? 'سارة المنصور' : 'Jordan Taylor');
+                      }
+                    },
+                  },
+                  {
+                    id: 'sign-place-bottom-right',
+                    label: isAr ? 'وضع أسفل اليمين' : 'Place Bottom Right',
+                    onSelect: () => {
+                      if (!signatureDataUrl) {
+                        setInkColor('#0F172A');
+                        setMode('type');
+                        setTypedFont('script');
+                        if (!typedText.trim()) {
+                          setTypedText(isAr ? 'توقيع معتمد' : 'Signed');
+                        }
+                        return;
+                      }
+                      const next = createCenteredPlacement(0.76, 0.84);
+                      setPlacements((prev) => [...prev, next]);
+                      setSelectedPlacementId(next.id);
+                    },
+                  },
+                  {
+                    id: 'sign-clear-placements',
+                    label: isAr ? 'مسح مواضع التوقيع' : 'Clear Placed Stamps',
+                    disabled: placements.length === 0,
+                    onSelect: () => {
+                      setPlacements([]);
+                      setSelectedPlacementId(null);
+                    },
+                  },
+                ]}
+              />
+
               {errorMessage && <ToolErrorBanner message={errorMessage} />}
 
-              <button
-                id="signSavePdfBtn"
-                type="button"
-                disabled={!signatureDataUrl || placements.length === 0}
-                onClick={handleSavePdf}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 min-h-[46px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-[#94A3B8] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
+              <AutoDownloadToggle className="w-full justify-center" />
+
+              <div
+                data-tool-action-bar="true"
+                className="max-md:sticky max-md:bottom-0 max-md:z-30 max-md:bg-white/95 max-md:backdrop-blur-md max-md:border-t max-md:border-[#E2E8F0] max-md:-mx-2 max-md:px-2 max-md:py-1.5 max-md:rounded-b-xl max-md:shadow-[0_-6px_18px_rgba(15,23,42,0.08)]"
               >
-                <FileSignature className="w-4 h-4" />
-                <span>
-                  {isAr ? 'حفظ وتحميل PDF الموقّع' : 'Save & Download Signed PDF'}
-                </span>
-              </button>
+                <button
+                  id="signSavePdfBtn"
+                  type="button"
+                  disabled={!signatureDataUrl || placements.length === 0}
+                  onClick={handleSavePdf}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-[#94A3B8] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <FileSignature className="w-4 h-4" />
+                  <span>
+                    {isAr ? 'حفظ وتحميل PDF الموقّع' : 'Save & Download Signed PDF'}
+                  </span>
+                </button>
+              </div>
             </div>
 
             {/* Right Column: Interactive Page Canvas Viewer */}
@@ -1082,7 +1208,7 @@ export const SignPdfTool: React.FC = () => {
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
                   </button>
                   <span className="text-xs font-mono font-semibold text-[#0F172A] tabular-nums min-w-[90px] text-center">
                     {isAr
@@ -1096,13 +1222,64 @@ export const SignPdfTool: React.FC = () => {
                     onClick={() => setCurrentPage((p) => Math.min(numPages, p + 1))}
                     className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Mobile / Touch Interaction Mode Switcher: Place Signature vs Scroll Page */}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2">
+                <span className="text-[#475569] flex items-center gap-1.5">
+                  <Hand className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>
+                    {overlayInteractionMode === 'place'
+                      ? isAr
+                        ? 'وضع السحب وتثبيت التوقيع (لمس الصفحة لا يمرّر الشاشة)'
+                        : 'Place/Drag mode active (touch moves signature cleanly)'
+                      : isAr
+                        ? 'وضع تمرير الصفحة (مرّر المستند بإصبعك بحرية)'
+                        : 'Scroll mode active (swipe freely across page)'}
+                  </span>
+                </span>
+                <div
+                  role="group"
+                  aria-label={isAr ? 'وضع اللمس فوق الصفحة' : 'Touch interaction mode'}
+                  className="inline-flex items-center p-0.5 bg-white border border-[#E2E8F0] rounded-lg"
+                >
+                  <button
+                    type="button"
+                    data-sign-touch-mode="place"
+                    onClick={() => setOverlayInteractionMode('place')}
+                    aria-pressed={overlayInteractionMode === 'place'}
+                    className={`px-3 min-h-[38px] inline-flex items-center rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                      overlayInteractionMode === 'place'
+                        ? 'bg-[#2563EB] text-white'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {isAr ? 'وضع وتحريك' : 'Place / Drag'}
+                  </button>
+                  <button
+                    type="button"
+                    data-sign-touch-mode="scroll"
+                    onClick={() => setOverlayInteractionMode('scroll')}
+                    aria-pressed={overlayInteractionMode === 'scroll'}
+                    className={`px-3 min-h-[38px] inline-flex items-center rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                      overlayInteractionMode === 'scroll'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {isAr ? 'تمرير الصفحة' : 'Scroll Page'}
                   </button>
                 </div>
               </div>
 
               <div className="p-3 sm:p-4 rounded-2xl bg-[#F1F5F9] border border-[#E2E8F0] flex justify-center overflow-auto">
-                <div className="relative inline-block max-w-full rounded-lg overflow-hidden shadow-sm border border-[#CBD5E1] bg-white">
+                <div
+                  data-paper-surface="true"
+                  className="relative inline-block max-w-full rounded-lg overflow-hidden shadow-sm border border-[#CBD5E1] bg-white"
+                >
                   <canvas
                     ref={pageCanvasRef}
                     data-sign-page-canvas="true"
@@ -1115,7 +1292,11 @@ export const SignPdfTool: React.FC = () => {
                     onPointerMove={handleOverlayPointerMove}
                     onPointerUp={handleOverlayPointerUp}
                     onPointerCancel={handleOverlayPointerUp}
-                    className="absolute inset-0 w-full h-full cursor-crosshair touch-none"
+                    className={`absolute inset-0 w-full h-full select-none ${
+                      overlayInteractionMode === 'place'
+                        ? 'cursor-crosshair touch-none'
+                        : 'cursor-grab touch-pan-x touch-pan-y'
+                    }`}
                   />
                 </div>
               </div>

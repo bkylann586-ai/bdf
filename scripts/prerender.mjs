@@ -8,7 +8,7 @@ import { build as esbuildBuild } from 'esbuild';
 import { injectManifest } from 'workbox-build';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
-const DIST_DIR = path.join(ROOT_DIR, 'dist');
+const DIST_DIR = path.resolve(ROOT_DIR, cleanEnvValue(process.env.BUILD_OUT_DIR) || 'dist');
 const SSR_OUT_DIR = path.join(ROOT_DIR, '.ssr-tmp');
 const DEFAULT_PRODUCTION_URL = 'https://bdf-mufv.vercel.app';
 
@@ -22,7 +22,11 @@ function cleanEnvValue(raw) {
 }
 
 function resolveProductionBaseUrl() {
-  const candidates = [process.env.VITE_SITE_URL, process.env.VITE_PUBLIC_SITE_URL];
+  const candidates = [
+    process.env.VITE_SITE_URL,
+    process.env.SITE_URL,
+    process.env.VITE_PUBLIC_SITE_URL,
+  ];
   for (const raw of candidates) {
     const cleaned = cleanEnvValue(raw);
     if (!cleaned) continue;
@@ -50,9 +54,12 @@ function resolveAdSenseIds() {
   const match = rawPub.match(/^(?:ca-)?(pub-\d{16})$/i);
   if (!match) return { enabled: false, clientId: null, publisherId: null };
   const publisherId = match[1].toLowerCase();
-  const rawEnabled = cleanEnvValue(process.env.VITE_ADSENSE_ENABLED);
+  const rawEnabled =
+    cleanEnvValue(process.env.VITE_ADS_ENABLED) ||
+    cleanEnvValue(process.env.VITE_ADSENSE_ENABLED) ||
+    cleanEnvValue(process.env.ADS_ENABLED);
   return {
-    enabled: rawEnabled ? rawEnabled === 'true' : true,
+    enabled: rawEnabled === 'true',
     clientId: `ca-${publisherId}`,
     publisherId,
   };
@@ -60,6 +67,10 @@ function resolveAdSenseIds() {
 
 function buildConsentHeadScript() {
   return '<script id="pdfquick-consent-default" src="/consent-init.js"></script>';
+}
+
+function buildThemeHeadScript() {
+  return '<script id="pdfquick-theme-init" src="/theme-init.js"></script>';
 }
 
 /**
@@ -292,20 +303,36 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
     () => `<meta name="twitter:image:alt" content="${imageAltAttr}" />`
   );
 
-  // Inject Consent Mode v2 default once cleanly before </head> if not already present in template
+  // Inject Consent Mode v2 default and synchronous theme-init.js before any CSS if missing
   if (!html.includes('id="pdfquick-consent-default"')) {
     html = html.replace(
       /<meta\s+charset="UTF-8"\s*\/?>/i,
       (match) => `${match}\n    ${buildConsentHeadScript()}`
     );
   }
+  if (!html.includes('src="/theme-init.js"')) {
+    const firstCssRe = /<link\b[^>]*rel=["']stylesheet["'][^>]*>/i;
+    if (firstCssRe.test(html)) {
+      html = html.replace(firstCssRe, (cssTag) => `${buildThemeHeadScript()}\n    ${cssTag}`);
+    } else {
+      html = html.replace(
+        /<meta\s+charset="UTF-8"\s*\/?>/i,
+        (match) => `${match}\n    ${buildThemeHeadScript()}`
+      );
+    }
+  }
 
   const headInjections = [];
 
-  if (isArabic) {
-    headInjections.push(
-      '<link rel="preload" as="font" type="font/woff2" href="/fonts/NotoSansArabic-Regular.woff2" crossorigin />'
-    );
+  if (isArabic && !html.includes('href="/fonts/NotoSansArabic-Regular.woff2"')) {
+    const firstCssRe = /<link\b[^>]*rel=["']stylesheet["'][^>]*>/i;
+    const fontPreload =
+      '<link rel="preload" as="font" type="font/woff2" href="/fonts/NotoSansArabic-Regular.woff2" crossorigin />';
+    if (firstCssRe.test(html)) {
+      html = html.replace(firstCssRe, (cssTag) => `${fontPreload}\n    ${cssTag}`);
+    } else {
+      headInjections.push(fontPreload);
+    }
   }
 
   // Inject JSON-LD structured data cleanly before </head>
@@ -357,7 +384,7 @@ async function verifySitemapParity(routes) {
   return sitemapXml;
 }
 
-async function emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense) {
+async function emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense, siteCounts) {
   // 1. Emit dist/robots.txt matched to active baseUrl
   const robotsTxt = [
     'User-agent: *',
@@ -382,6 +409,72 @@ async function emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense
   }
   const mergedAdsTxt = mergeAdsTxtContent(existingAdsTxt, adsense.publisherId);
   await fs.writeFile(path.join(DIST_DIR, 'ads.txt'), mergedAdsTxt, 'utf8');
+
+  // 4. Sync dist/404.html counts with SITE_COUNTS
+  if (siteCounts) {
+    const html404Path = path.join(DIST_DIR, '404.html');
+    try {
+      let html404 = await fs.readFile(html404Path, 'utf8');
+      html404 = html404
+        .replace(
+          /Explore all \d+ free in-browser tools \(\d+ Core PDF Tools \+ \d+ Financial Workflows\)/,
+          `Explore all ${siteCounts.totalTools} free in-browser tools (${siteCounts.coreTools} Core PDF Tools + ${siteCounts.financialWorkflows} Financial Workflows)`
+        )
+        .replace(/Browse All \d+ Tools/, `Browse All ${siteCounts.totalTools} Tools`);
+      await fs.writeFile(html404Path, html404, 'utf8');
+    } catch {
+      // ignore if 404.html missing
+    }
+  }
+
+  // 5. Configurable 301 redirect manifest from old host -> new baseUrl (gated when hosts differ)
+  const newHost = new URL(baseUrl).hostname.toLowerCase();
+  const rawOldDomain = cleanEnvValue(process.env.OLD_DOMAIN) || DEFAULT_PRODUCTION_URL;
+  let oldHost = '';
+  try {
+    oldHost = rawOldDomain.includes('://')
+      ? new URL(rawOldDomain).hostname.toLowerCase()
+      : rawOldDomain.replace(/^\/+|\/+$/g, '').toLowerCase();
+  } catch {
+    oldHost = '';
+  }
+
+  const hostRedirectRule =
+    oldHost && oldHost !== newHost
+      ? {
+          source: '/:path*',
+          has: [{ type: 'host', value: oldHost }],
+          destination: `${baseUrl}/:path*`,
+          permanent: true,
+        }
+      : null;
+
+  await fs.writeFile(
+    path.join(DIST_DIR, 'vercel-redirects.json'),
+    JSON.stringify(
+      {
+        active: Boolean(hostRedirectRule),
+        oldHost: oldHost || null,
+        targetBaseUrl: baseUrl,
+        redirects: hostRedirectRule ? [hostRedirectRule] : [],
+      },
+      null,
+      2
+    ) + '\n',
+    'utf8'
+  );
+
+  // Sync root vercel.json redirects ONLY when explicitly requested via SYNC_VERCEL_REDIRECT=true
+  if (process.env.SYNC_VERCEL_REDIRECT === 'true') {
+    const vercelJsonPath = path.join(ROOT_DIR, 'vercel.json');
+    const vercelConfig = JSON.parse(await fs.readFile(vercelJsonPath, 'utf8'));
+    const existingRedirects = Array.isArray(vercelConfig.redirects) ? vercelConfig.redirects : [];
+    const baseRedirects = existingRedirects.filter(
+      (r) => !(Array.isArray(r.has) && r.has.some((h) => h.type === 'host'))
+    );
+    vercelConfig.redirects = hostRedirectRule ? [...baseRedirects, hostRedirectRule] : baseRedirects;
+    await fs.writeFile(vercelJsonPath, JSON.stringify(vercelConfig, null, 2) + '\n', 'utf8');
+  }
 }
 
 async function run() {
@@ -423,7 +516,7 @@ async function run() {
     });
 
     const serverModuleUrl = pathToFileURL(path.join(SSR_OUT_DIR, 'entry-server.mjs')).href;
-    const { CANONICAL_PRERENDER_ROUTES, renderRouteToHtml } = await import(serverModuleUrl);
+    const { CANONICAL_PRERENDER_ROUTES, renderRouteToHtml, SITE_COUNTS } = await import(serverModuleUrl);
 
     const sitemapTemplateXml = await verifySitemapParity(CANONICAL_PRERENDER_ROUTES);
 
@@ -453,6 +546,21 @@ async function run() {
 
       const finalHtml = buildRouteHtmlDocument(templateHtml, routePath, appHtml, head);
 
+      const headCloseIdx = finalHtml.indexOf('</head>');
+      const headSegment = headCloseIdx > -1 ? finalHtml.slice(0, headCloseIdx) : finalHtml;
+      const themeScriptMatch = headSegment.match(/<script\b[^>]*src=["']\/theme-init\.js["'][^>]*>/i);
+      if (!themeScriptMatch) {
+        throw new Error(`Missing synchronous <script src="/theme-init.js"> in <head> for route ${routePath}`);
+      }
+      if (/\b(async|defer)\b|type=["']module["']/i.test(themeScriptMatch[0])) {
+        throw new Error(`theme-init.js must be synchronous (no async/defer/module) on route ${routePath}`);
+      }
+      const themeScriptPos = headSegment.indexOf(themeScriptMatch[0]);
+      const firstCssMatch = headSegment.match(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/i);
+      if (firstCssMatch && headSegment.indexOf(firstCssMatch[0]) < themeScriptPos) {
+        throw new Error(`theme-init.js appears after CSS stylesheet on route ${routePath}`);
+      }
+
       const outFile =
         routePath === '/'
           ? path.join(DIST_DIR, 'index.html')
@@ -462,7 +570,7 @@ async function run() {
       await fs.writeFile(outFile, finalHtml, 'utf8');
     }
 
-    await emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense);
+    await emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense, SITE_COUNTS);
 
     console.log(`[prerender] Successfully pre-rendered ${CANONICAL_PRERENDER_ROUTES.length} static routes.`);
 
@@ -494,6 +602,7 @@ async function run() {
         '**/*.wasm',
         '404.html',
         'og-image.png',
+        'vercel-redirects.json',
         'google*.html',
         '**/google*.html',
         'assets/aistudio/**',

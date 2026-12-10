@@ -165,6 +165,14 @@ export default defineConfig(() => {
         },
       },
     },
+    define: {
+      ...(process.env.VITE_ADS_ENABLED === undefined && process.env.ADS_ENABLED !== undefined
+        ? { 'import.meta.env.VITE_ADS_ENABLED': JSON.stringify(process.env.ADS_ENABLED) }
+        : {}),
+      ...(process.env.VITE_SITE_URL === undefined && process.env.SITE_URL !== undefined
+        ? { 'import.meta.env.VITE_SITE_URL': JSON.stringify(process.env.SITE_URL) }
+        : {}),
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

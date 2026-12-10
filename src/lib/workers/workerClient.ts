@@ -1,5 +1,6 @@
 import { ProcessingFile, ProcessingResult } from '../../types';
 import { assertProcessingMemoryGuard } from '../fileValidation';
+import { isWorkerNetEventMessage, reportWorkerNetworkEvent } from '../networkMonitor';
 import type { PdfWorkerMessage, PdfWorkerTaskRequest } from './pdfProcessing.worker';
 
 export interface WorkerTaskCallbacks {
@@ -11,6 +12,7 @@ export interface WorkerTaskCallbacks {
     itemPercent?: number,
     detail?: string
   ) => void;
+  onWorkerRequestCount?: (count: number) => void;
 }
 
 type DistributiveOmit<T, K extends keyof any> = T extends any ? Omit<T, K> : never;
@@ -37,7 +39,7 @@ function getPayloadTotalBytes(payload: WorkerTaskPayload): number {
   if ('files' in payload) {
     return payload.files.reduce((sum, f) => sum + (f.size || 0), 0);
   }
-  return payload.fileItem.size || 0;
+  return payload.fileItem?.size || 0;
 }
 
 export function runPdfWorkerTask(
@@ -49,9 +51,20 @@ export function runPdfWorkerTask(
   }
 
   const payloadLang =
-    payload.action === 'compress' || payload.action === 'sign'
+    payload.action === 'compress' ||
+    payload.action === 'sign' ||
+    payload.action === 'watermark' ||
+    payload.action === 'addPageNumbers' ||
+    payload.action === 'crop' ||
+    payload.action === 'headerFooter' ||
+    payload.action === 'fillForm' ||
+    payload.action === 'comparePdfs' ||
+    payload.action === 'markdownToPdf' ||
+    payload.action === 'editPdf'
       ? payload.options?.language
-      : undefined;
+      : payload.action === 'inspectForm' || payload.action === 'repairRebuild'
+        ? payload.language
+        : undefined;
   assertProcessingMemoryGuard(getPayloadTotalBytes(payload), payloadLang);
 
   return new Promise<ProcessingResult>((resolve, reject) => {
@@ -78,8 +91,13 @@ export function runPdfWorkerTask(
       reject(createAbortError('Operation cancelled immediately.'));
     };
 
-    const handleMessage = (event: MessageEvent<PdfWorkerMessage>) => {
-      const msg = event.data;
+    const handleMessage = (event: MessageEvent<PdfWorkerMessage | unknown>) => {
+      if (isWorkerNetEventMessage(event.data)) {
+        reportWorkerNetworkEvent(event.data);
+        return;
+      }
+
+      const msg = event.data as PdfWorkerMessage;
       if (!msg || msg.id !== taskId || settled) return;
 
       if (msg.type === 'progress') {
@@ -94,6 +112,9 @@ export function runPdfWorkerTask(
 
       if (msg.type === 'success') {
         settled = true;
+        if (typeof msg.result.workerRequestCount === 'number') {
+          callbacks.onWorkerRequestCount?.(msg.result.workerRequestCount);
+        }
         cleanup();
         const blob = new Blob([msg.result.buffer], {
           type: msg.result.mimeType || 'application/pdf',

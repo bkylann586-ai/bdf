@@ -19,6 +19,10 @@ import {
   releaseCanvasMemory,
   renderPdfPageToCanvas,
 } from '../pdfUtils';
+import {
+  supportsWorkerCanvas2d,
+  WorkerCanvasFallbackError,
+} from './workerCapabilities';
 
 export interface CompressProgressCallback {
   (current: number, total: number, message: string): void;
@@ -254,15 +258,22 @@ async function encodeCanvasToJpegBytes(
   quality: number,
   drawSource: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D) => void
 ): Promise<Uint8Array | null> {
-  if (typeof OffscreenCanvas !== 'undefined') {
-    const canvas = new OffscreenCanvas(targetWidth, targetHeight);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    drawSource(ctx);
-    const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
-    return new Uint8Array(await blob.arrayBuffer());
+  if (supportsWorkerCanvas2d()) {
+    try {
+      const canvas = new OffscreenCanvas(targetWidth, targetHeight);
+      const ctx = canvas.getContext('2d');
+      if (ctx && typeof canvas.convertToBlob === 'function') {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        drawSource(ctx);
+        const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
+        canvas.width = 0;
+        canvas.height = 0;
+        return new Uint8Array(await blob.arrayBuffer());
+      }
+    } catch {
+      // Fall through cleanly to DOM <canvas> on Safari / partial OffscreenCanvas runtimes
+    }
   }
 
   if (typeof document !== 'undefined') {
@@ -312,7 +323,7 @@ async function recompressJpegXObjectBytes(
       if (!reencoded || reencoded.length >= jpegBytes.length) return null;
       return { bytes: reencoded, width: targetWidth, height: targetHeight };
     } catch {
-      return null;
+      // If createImageBitmap fails in a browser with DOM Image, fall through cleanly below
     } finally {
       bitmap?.close?.();
     }
@@ -374,21 +385,29 @@ async function recompressRasterXObjectPixels(
   const { targetWidth, targetHeight } = computeTargetDimensions(width, height, profile);
 
   let reencoded: Uint8Array | null = null;
-  if (typeof OffscreenCanvas !== 'undefined') {
-    const srcCanvas = new OffscreenCanvas(width, height);
-    const srcCtx = srcCanvas.getContext('2d');
-    if (srcCtx) {
-      srcCtx.putImageData(new ImageData(rgba, width, height), 0, 0);
-      reencoded = await encodeCanvasToJpegBytes(
-        targetWidth,
-        targetHeight,
-        profile.jpegQuality,
-        (ctx) => {
-          ctx.drawImage(srcCanvas, 0, 0, targetWidth, targetHeight);
-        }
-      );
+  if (supportsWorkerCanvas2d()) {
+    try {
+      const srcCanvas = new OffscreenCanvas(width, height);
+      const srcCtx = srcCanvas.getContext('2d');
+      if (srcCtx) {
+        srcCtx.putImageData(new ImageData(rgba, width, height), 0, 0);
+        reencoded = await encodeCanvasToJpegBytes(
+          targetWidth,
+          targetHeight,
+          profile.jpegQuality,
+          (ctx) => {
+            ctx.drawImage(srcCanvas, 0, 0, targetWidth, targetHeight);
+          }
+        );
+      }
+      srcCanvas.width = 0;
+      srcCanvas.height = 0;
+    } catch {
+      reencoded = null;
     }
-  } else if (typeof document !== 'undefined') {
+  }
+
+  if (!reencoded && typeof document !== 'undefined') {
     const srcCanvas = document.createElement('canvas');
     srcCanvas.width = width;
     srcCanvas.height = height;
@@ -557,11 +576,26 @@ async function compressPdfEmbeddedImages(
     const components = resolveColorComponents(stream.dict);
     if (!components) continue;
 
+    const hasAlphaMask =
+      stream.dict.has(PDFName.of('SMask')) || stream.dict.has(PDFName.of('Mask'));
+    const effectiveProfile: ImageCompressionProfile = hasAlphaMask
+      ? {
+          ...profile,
+          maxEdge: Number.POSITIVE_INFINITY,
+          downscaleRatio: 1.0,
+        }
+      : profile;
+
     let optimizedImage: { bytes: Uint8Array; width: number; height: number } | null = null;
 
     if (filterName === 'DCTDecode') {
       if (stream.dict.has(PDFName.of('Decode'))) continue;
-      optimizedImage = await recompressJpegXObjectBytes(stream.contents, width, height, profile);
+      optimizedImage = await recompressJpegXObjectBytes(
+        stream.contents,
+        width,
+        height,
+        effectiveProfile
+      );
     } else if (filterName === 'FlateDecode' || filterName === '') {
       const decoded = decodeFlateOrRawPixels(
         stream,
@@ -574,7 +608,7 @@ async function compressPdfEmbeddedImages(
         optimizedImage = await recompressRasterXObjectPixels(
           decoded,
           stream.contents.length,
-          profile
+          effectiveProfile
         );
       }
     }
@@ -606,7 +640,12 @@ async function renderPageToJpegWorkerOrDom(
   onScaleClamped: (info: CanvasScaleClampInfo) => void,
   signal?: AbortSignal
 ): Promise<{ jpegBytes: Uint8Array; widthPt: number; heightPt: number }> {
-  if (typeof document === 'undefined' && typeof OffscreenCanvas !== 'undefined') {
+  if (typeof document === 'undefined') {
+    if (!supportsWorkerCanvas2d()) {
+      throw new WorkerCanvasFallbackError(
+        'OffscreenCanvas 2D unavailable inside Worker; falling back to main-thread Canvas rendering.'
+      );
+    }
     const page = await pdfJsDoc.getPage(pageNumber);
     try {
       const baseViewport = page.getViewport({ scale: 1.0 });
@@ -627,12 +666,14 @@ async function renderPageToJpegWorkerOrDom(
       const offscreen = new OffscreenCanvas(width, height);
       const ctx = offscreen.getContext('2d', { willReadFrequently: true });
       if (!ctx) {
-        throw new Error('Could not create OffscreenCanvas 2D context');
+        throw new WorkerCanvasFallbackError(
+          'Could not create OffscreenCanvas 2D context inside Worker; falling back to main-thread Canvas.'
+        );
       }
 
       await page.render({
         canvasContext: ctx as any,
-        canvas: null,
+        canvas: offscreen as any,
         viewport,
       }).promise;
 
@@ -784,6 +825,9 @@ export async function runCompressPdfCore(
   const baseName = fileItem.name.replace(/\.[^/.]+$/, '');
 
   if (options.level === 'flatten') {
+    if (typeof document === 'undefined' && !supportsWorkerCanvas2d()) {
+      throw new WorkerCanvasFallbackError();
+    }
     return compressPdfFlattenPages(
       arrayBuffer,
       originalSize,
@@ -792,6 +836,14 @@ export async function runCompressPdfCore(
       signal,
       options.language
     );
+  }
+
+  if (
+    (options.level === 'recommended' || options.level === 'extreme') &&
+    typeof document === 'undefined' &&
+    (!supportsWorkerCanvas2d() || typeof createImageBitmap !== 'function')
+  ) {
+    throw new WorkerCanvasFallbackError();
   }
 
   if (onProgress) {

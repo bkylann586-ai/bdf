@@ -1,11 +1,11 @@
 /**
  * Single source of truth for PDFQuick tool and guide counts across UI, metadata, FAQs, and SSR.
- * Model: 15 core PDF tools + 2 financial workflows = 17 tools; 8 banking workflow guides.
+ * Model: 23 core PDF tools + 2 financial workflows = 25 tools; 8 banking workflow guides.
  */
 export const SITE_COUNTS = {
-  coreTools: 15,
+  coreTools: 23,
   financialWorkflows: 2,
-  totalTools: 17,
+  totalTools: 25,
   bankingGuides: 8,
   usBankGuides: 5,
   financialTemplates: 5,

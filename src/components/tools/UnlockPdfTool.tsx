@@ -15,6 +15,8 @@ import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { Link } from '../Link';
 import { inspectPdfEncryption, unlockPdfDocument } from '../../lib/unlockPdf';
 import { formatBytes } from '../../lib/fileHelpers';
@@ -159,12 +161,14 @@ export const UnlockPdfTool: React.FC = () => {
     }
   };
 
-  const handleUnlock = async (e?: React.FormEvent) => {
+  const handleUnlock = async (e?: React.FormEvent, overridePassword?: string) => {
     if (e) e.preventDefault();
     if (!file || !inspection) return;
     if (inspection.status === 'unencrypted') return;
 
-    if (inspection.requiresPassword && password.length === 0) {
+    const effectivePassword = overridePassword !== undefined ? overridePassword : password;
+
+    if (inspection.requiresPassword && effectivePassword.length === 0) {
       setErrorMessage(
         isAr
           ? 'يرجى إدخال كلمة مرور PDF لفتح قفل هذا المستند.'
@@ -181,7 +185,7 @@ export const UnlockPdfTool: React.FC = () => {
     const startTime = Date.now();
 
     try {
-      const res = await unlockPdfDocument(file, password, (curr, tot, msg) => {
+      const res = await unlockPdfDocument(file, effectivePassword, (curr, tot, msg) => {
         setProgress({ current: curr, total: tot, message: msg });
       });
 
@@ -420,7 +424,7 @@ export const UnlockPdfTool: React.FC = () => {
                       setPassword(SAMPLE_ENCRYPTED_PDF_PASSWORD);
                       setErrorMessage(null);
                     }}
-                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    className="px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                   >
                     {isAr ? 'تعبئة كلمة المرور التجريبية' : 'Fill demo password'}
                   </button>
@@ -494,18 +498,69 @@ export const UnlockPdfTool: React.FC = () => {
             </div>
           )}
 
+          <QuickPresetBar
+            presets={[
+              ...(isSampleFile
+                ? [
+                    {
+                      id: 'unlock-fill-sample',
+                      label: isAr ? 'تعبئة كلمة المرور التجريبية' : 'Fill Sample Password',
+                      onSelect: () => {
+                        setPassword(SAMPLE_ENCRYPTED_PDF_PASSWORD);
+                        setErrorMessage(null);
+                      },
+                    },
+                  ]
+                : []),
+              ...(inspection?.status === 'owner-locked'
+                ? [
+                    {
+                      id: 'unlock-strip-owner',
+                      label: isAr ? 'إزالة قيود المالك بدون كلمة مرور' : 'Strip Owner Locks Directly',
+                      onSelect: () => {
+                        setPassword('');
+                        setErrorMessage(null);
+                        void handleUnlock(undefined, '');
+                      },
+                    },
+                  ]
+                : []),
+              {
+                id: 'unlock-toggle-visibility',
+                label: showPassword
+                  ? isAr
+                    ? 'إخفاء كلمة المرور'
+                    : 'Hide Password Characters'
+                  : isAr
+                    ? 'كشف كلمة المرور'
+                    : 'Reveal Password Characters',
+                onSelect: () => setShowPassword((prev) => !prev),
+              },
+              {
+                id: 'unlock-clear-pwd',
+                label: isAr ? 'تفريغ حقل كلمة المرور' : 'Clear Password Field',
+                disabled: password.length === 0,
+                onSelect: () => {
+                  setPassword('');
+                  setErrorMessage(null);
+                  passwordInputRef.current?.focus();
+                },
+              },
+            ]}
+          />
+
           <ToolErrorBanner message={errorMessage} hideUnlockLink />
 
           {inspection?.status !== 'unencrypted' && (
-            <div className="flex items-center justify-end pt-2">
+            <ToolActionBar>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Unlock className="w-4 h-4" />
                 <span>{t('tool.unlockPdf.button')}</span>
               </button>
-            </div>
+            </ToolActionBar>
           )}
         </form>
       )}

@@ -7,6 +7,7 @@ import {
 } from '../components/SeoMeta';
 import { Link } from '../components/Link';
 import { getSiteConfig } from '../lib/siteConfig';
+import { SITE_COUNTS } from '../lib/siteCounts';
 import { useTranslation } from '../lib/i18n';
 import { toLocalizedPath } from '../lib/router';
 
@@ -102,8 +103,8 @@ export const TermsPage: React.FC = () => {
             </p>
             <p className="mt-2">
               {isAr
-                ? 'تعمل جميع الأدوات السبع عشرة (١٥ أداة أساسية وأداتان للنماذج المالية والحجب) محلياً داخل متصفحك دون فرض اشتراكات مدفوعة أو وضع علامات مائية إلزامية، ولا يتدخل الموقع في الملفات المحمية بكلمات مرور إلا عند إدخالك كلمة المرور الصحيحة محلياً داخل أداة فتح قفل PDF.'
-                : 'All 17 browser utilities (15 core PDF utilities plus 2 financial document workflows) run locally inside your browser with no paid subscriptions or forced watermarks, and password-protected documents are decrypted strictly in local memory when you supply the authorized password in Unlock PDF.'}
+                ? `تعمل جميع الأدوات الـ ${SITE_COUNTS.totalTools} (${SITE_COUNTS.coreTools} أداة أساسية و${SITE_COUNTS.financialWorkflows} مسارات للنماذج المالية والحجب) محلياً داخل متصفحك دون فرض اشتراكات مدفوعة أو وضع علامات مائية إلزامية، ولا يتدخل الموقع في الملفات المحمية بكلمات مرور إلا عند إدخالك كلمة المرور الصحيحة محلياً داخل أداة فتح قفل PDF.`
+                : `All ${SITE_COUNTS.totalTools} browser utilities (${SITE_COUNTS.coreTools} core PDF utilities plus ${SITE_COUNTS.financialWorkflows} financial document workflows) run locally inside your browser with no paid subscriptions or forced watermarks, and password-protected documents are decrypted strictly in local memory when you supply the authorized password in Unlock PDF.`}
             </p>
           </section>
 

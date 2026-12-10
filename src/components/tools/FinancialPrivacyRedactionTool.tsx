@@ -21,6 +21,8 @@ import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { PerformanceMonitor } from '../PerformanceMonitor';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { AutoDownloadToggle } from '../AutoDownloadToggle';
 import { ProcessingFile } from '../../types';
 import {
   PdfPrivacyInspection,
@@ -41,6 +43,7 @@ import {
 import { validateSelectedFiles } from '../../lib/fileValidation';
 import { trackSampleUse, trackToolError, trackToolStart, trackToolSuccess } from '../../lib/analytics';
 import { useTranslation } from '../../lib/i18n';
+import { useAutoDownload, useAutoDownloadOnce } from '../../lib/autoDownload';
 import { useGlobalDrop } from '../../lib/globalDrop';
 
 interface DragDraft {
@@ -49,6 +52,38 @@ interface DragDraft {
   currentX: number;
   currentY: number;
 }
+
+type RedactDpiPresetId = 'compact' | 'balanced' | 'high';
+
+const REDACT_DPI_PRESETS: Record<
+  RedactDpiPresetId,
+  { scale: number; dpi: number; labelEn: string; labelAr: string; hintEn: string; hintAr: string }
+> = {
+  compact: {
+    scale: 1.5,
+    dpi: 108,
+    labelEn: 'Compact (108 DPI)',
+    labelAr: 'مضغوط (108 DPI)',
+    hintEn: 'Smaller file size, standard screen legibility',
+    hintAr: 'حجم ملف أصغر مع وضوح شاشة مناسب',
+  },
+  balanced: {
+    scale: 2.0,
+    dpi: 144,
+    labelEn: 'Balanced (144 DPI · Default)',
+    labelAr: 'متوازن (144 DPI · افتراضي)',
+    hintEn: 'Recommended clarity vs file size balance',
+    hintAr: 'أفضل توازن بين دقة القراءة وحجم الملف',
+  },
+  high: {
+    scale: 3.0,
+    dpi: 216,
+    labelEn: 'High Print (216 DPI)',
+    labelAr: 'دقة طباعة عالية (216 DPI)',
+    hintEn: 'Sharpest text & scan detail, larger PDF size',
+    hintAr: 'أعلى وضوح للتفاصيل الدقيقة مع حجم ملف أكبر',
+  },
+};
 
 export const FinancialPrivacyRedactionTool: React.FC = () => {
   const { t, language } = useTranslation();
@@ -71,11 +106,18 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
 
   // Processing options & output audit
   const [mode, setMode] = useState<RedactionFlattenMode>('targeted');
+  const [dpiQuality, setDpiQuality] = useState<RedactDpiPresetId>('balanced');
   const [scrubMetadata, setScrubMetadata] = useState(true);
   const [stampRedactedLabel, setStampRedactedLabel] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 1, message: '' });
   const [result, setResult] = useState<RedactPdfResult | null>(null);
+  const [autoDownloadEnabled] = useAutoDownload();
+  const didAutoDownload = useAutoDownloadOnce(
+    result?.blob,
+    result?.downloadName,
+    autoDownloadEnabled
+  );
 
   // Before / After post-export comparison state
   const [comparePage, setComparePage] = useState(1);
@@ -427,11 +469,12 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
     trackToolStart('financial-document-privacy');
 
     try {
+      const selectedDpi = REDACT_DPI_PRESETS[dpiQuality].scale;
       const redactOutput = await applyPrivacyRedaction(fileItem, {
         regions,
         mode,
         scrubMetadata,
-        dpiScale: 2.0,
+        dpiScale: selectedDpi,
         stampRedactedLabel,
         onProgress: (current, total, message) => setProgress({ current, total, message }),
       });
@@ -618,6 +661,18 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
             </div>
           </div>
 
+          {didAutoDownload && (
+            <p
+              data-auto-downloaded="true"
+              role="status"
+              className="mt-3 text-xs font-semibold text-[#047857]"
+            >
+              {isAr
+                ? '✓ بدأ التنزيل التلقائي لملف PDF المطهّر فور انتهاء المعالجة.'
+                : '✓ Auto-download of your sanitized PDF started automatically.'}
+            </p>
+          )}
+
           <PerformanceMonitor
             variant="summary"
             inputBytes={result.originalSize}
@@ -718,19 +773,22 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
-      {/* Anti-Fake-Redaction Security Warning */}
-      <div className="bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+      {/* Anti-Fake-Redaction Security & Flattening Impact Notice */}
+      <div
+        data-flatten-impact-notice="true"
+        className="bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3"
+      >
         <ShieldAlert className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-        <div className="text-xs sm:text-sm text-red-950 leading-relaxed min-w-0">
-          <p className="font-bold mb-1">
+        <div className="text-xs sm:text-sm text-red-950 leading-relaxed min-w-0 space-y-1">
+          <p className="font-bold">
             {isAr
-              ? 'طمس بكسل إتلافي حقيقي + مسح Metadata و XMP (ليس مجرد مربعات سوداء فوق النص)'
-              : 'True Destructive Pixel-Flattening + Metadata/XMP Scrubbing (Never Black-Box Overlays)'}
+              ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور) + مسح Metadata وXMP'
+              : 'Secure Redaction (pages are flattened to images) + Metadata/XMP Scrubbing'}
           </p>
           <p className="text-xs text-red-900">
             {isAr
-              ? 'على عكس الأدوات غير الآمنة التي تضع مستطيلات سوداء فوق نص قابل للتحديد والنسخ، يمسح PDFQuick المناطق المنقحة نهائيًا من بكسلات الصفحة المصيرة ويتخلص من طبقات النص الأساسية والتعليقات والطبقات المخفية (OCG) وحقول Info و XMP في بنية PDF نظيفة جديدة.'
-              : 'Unlike unsafe tools that merely layer black rectangles on top of selectable text, PDFQuick permanently clears redacted regions from rendered page pixels and discards underlying text streams, annotations, hidden OCG layers, Info fields, and XMP streams into a freshly rebuilt PDF catalog.'}
+              ? 'على عكس الأدوات غير الآمنة التي تضع مستطيلات سوداء فوق النص، يمسح PDFQuick البكسلات الحساسة ويحوّل الصفحات المتأثرة إلى صور نقطية نظيفة. الأثر المتوقع: لن يعود النص في تلك الصفحات قابلاً للتحديد أو النسخ أو البحث، وقد يزداد حجم الملف الناتج مقارنة بالملف النصي وفق دقة DPI المختارة أدناه.'
+              : 'Unlike unsafe tools that merely cover selectable text with black boxes, PDFQuick overwrites redacted pixels and flattens affected pages to raster images. Trade-off impact: text on flattened pages is no longer selectable or searchable, and output file size may increase depending on your selected DPI quality.'}
           </p>
         </div>
       </div>
@@ -1098,6 +1156,53 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
 
             {/* Privacy Mode & Execution Controls */}
             <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-4">
+              <QuickPresetBar
+                className="!p-3"
+                presets={[
+                  {
+                    id: 'redact-targeted-balanced',
+                    label: isAr ? 'موجّه · متوازن 144 DPI' : 'Targeted · 144 DPI',
+                    active: mode === 'targeted' && dpiQuality === 'balanced' && scrubMetadata,
+                    onSelect: () => {
+                      setMode('targeted');
+                      setDpiQuality('balanced');
+                      setScrubMetadata(true);
+                      setStampRedactedLabel(true);
+                    },
+                  },
+                  {
+                    id: 'redact-deep-all',
+                    label: isAr ? 'تسطيح كل الصفحات (أقصى أمان)' : 'Max Scrub All Pages',
+                    active: mode === 'deep-flatten-all' && dpiQuality === 'balanced',
+                    onSelect: () => {
+                      setMode('deep-flatten-all');
+                      setDpiQuality('balanced');
+                      setScrubMetadata(true);
+                      setStampRedactedLabel(true);
+                    },
+                  },
+                  {
+                    id: 'redact-compact-share',
+                    label: isAr ? 'مضغوط للمشاركة (108 DPI)' : 'Compact Share (108 DPI)',
+                    active: dpiQuality === 'compact',
+                    onSelect: () => {
+                      setMode('targeted');
+                      setDpiQuality('compact');
+                      setScrubMetadata(true);
+                    },
+                  },
+                  {
+                    id: 'redact-print-216',
+                    label: isAr ? 'طباعة عالية الدقة (216 DPI)' : 'High Print (216 DPI)',
+                    active: dpiQuality === 'high',
+                    onSelect: () => {
+                      setDpiQuality('high');
+                      setScrubMetadata(true);
+                    },
+                  },
+                ]}
+              />
+
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#102A56] mb-2 flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5 text-[#2563EB]" />
@@ -1158,6 +1263,62 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                 </div>
               </div>
 
+              {/* Quality / DPI Level Selector */}
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#102A56]">
+                    {isAr ? 'مستوى الجودة والدقة (DPI)' : 'Output Quality / DPI'}
+                  </span>
+                  <span className="text-[11px] font-mono text-[#2563EB] font-semibold">
+                    {REDACT_DPI_PRESETS[dpiQuality].dpi} DPI
+                  </span>
+                </div>
+                <div
+                  role="radiogroup"
+                  data-testid="redact-dpi-selector"
+                  aria-label={isAr ? 'مستوى جودة ودقة صور التسطيح' : 'Flattened page quality DPI level'}
+                  className="grid grid-cols-1 gap-1.5 text-xs"
+                >
+                  {(Object.keys(REDACT_DPI_PRESETS) as RedactDpiPresetId[]).map((presetKey) => {
+                    const preset = REDACT_DPI_PRESETS[presetKey];
+                    const selected = dpiQuality === presetKey;
+                    return (
+                      <label
+                        key={presetKey}
+                        data-dpi-option={presetKey}
+                        className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                          selected
+                            ? 'bg-[#EFF6FF] border-[#2563EB]'
+                            : 'border-[#E2E8F0] hover:bg-[#F4F7FB]'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="redactDpiQuality"
+                          value={presetKey}
+                          checked={selected}
+                          onChange={() => setDpiQuality(presetKey)}
+                          className="mt-0.5 text-[#2563EB] focus:ring-[#2563EB]"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[#102A56]">
+                            {isAr ? preset.labelAr : preset.labelEn}
+                          </div>
+                          <div className="text-[11px] text-[#64748B]">
+                            {isAr ? preset.hintAr : preset.hintEn}
+                          </div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-[#64748B] leading-relaxed">
+                  {isAr
+                    ? 'ملحوظة: لأن الصفحات تُحفظ كصور، تزيد الدقة العالية حجم الملف بينما تفقد الصفحات المسطحة قابلية تحديد النص.'
+                    : 'Note: Flattened pages lose selectable/searchable text; higher DPI improves readability at the cost of a larger file.'}
+                </p>
+              </div>
+
               <div className="space-y-2 text-xs pt-2 border-t border-[#E2E8F0]">
                 <label className="flex items-center gap-2 text-[#17243A] cursor-pointer">
                   <input
@@ -1186,13 +1347,20 @@ export const FinancialPrivacyRedactionTool: React.FC = () => {
                 </label>
               </div>
 
-              <button
-                type="button"
-                onClick={handleApplyRedaction}
-                className="w-full min-h-[44px] py-3 px-4 text-xs sm:text-sm font-semibold text-white bg-[#102A56] hover:bg-[#2563EB] active:bg-[#1D4ED8] rounded-xl shadow-xs transition-colors cursor-pointer"
+              <AutoDownloadToggle className="w-full" />
+
+              <div
+                data-tool-action-bar="true"
+                className="max-md:sticky max-md:bottom-0 max-md:z-30 max-md:bg-white/95 max-md:backdrop-blur-md max-md:border-t max-md:border-[#E2E8F0] max-md:-mx-2 max-md:px-2 max-md:py-1.5 max-md:rounded-b-xl max-md:shadow-[0_-6px_18px_rgba(15,23,42,0.08)]"
               >
-                {t('banking.privacyButton')}
-              </button>
+                <button
+                  type="button"
+                  onClick={handleApplyRedaction}
+                  className="w-full min-h-[44px] py-2.5 px-4 text-xs sm:text-sm font-semibold text-white bg-[#102A56] hover:bg-[#2563EB] active:bg-[#1D4ED8] rounded-xl shadow-xs transition-colors cursor-pointer"
+                >
+                  {t('banking.privacyButton')}
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -7,29 +7,56 @@ import { notifySwUpdateAvailable } from './lib/pwa';
 import './index.css';
 
 let userApprovedRefresh = false;
+let swScheduled = false;
 
-const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    notifySwUpdateAvailable(async () => {
-      userApprovedRefresh = true;
-      await updateSW(true);
+function scheduleServiceWorkerRegistration() {
+  if (swScheduled || typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+  swScheduled = true;
+
+  const register = () => {
+    const updateSW = registerSW({
+      immediate: true,
+      onNeedRefresh() {
+        notifySwUpdateAvailable(async () => {
+          userApprovedRefresh = true;
+          await updateSW(true);
+        });
+      },
+      onNeedReload() {
+        if (userApprovedRefresh) {
+          window.location.reload();
+        }
+      },
+      onRegisteredSW(_swUrl, registration) {
+        if (registration) {
+          // Periodically check for updated SW bundles (every 60 minutes)
+          setInterval(() => {
+            registration.update().catch(() => {});
+          }, 60 * 60 * 1000);
+        }
+      },
     });
-  },
-  onNeedReload() {
-    if (userApprovedRefresh) {
-      window.location.reload();
+  };
+
+  const triggerAfterPaint = () => {
+    const ric = (
+      window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void;
+      }
+    ).requestIdleCallback;
+    if (typeof ric === 'function') {
+      ric(register, { timeout: 1500 });
+    } else {
+      globalThis.setTimeout(register, 400);
     }
-  },
-  onRegisteredSW(_swUrl, registration) {
-    if (registration) {
-      // Periodically check for updated SW bundles (every 60 minutes)
-      setInterval(() => {
-        registration.update().catch(() => {});
-      }, 60 * 60 * 1000);
-    }
-  },
-});
+  };
+
+  if (document.readyState === 'complete') {
+    triggerAfterPaint();
+  } else {
+    window.addEventListener('load', triggerAfterPaint, { once: true });
+  }
+}
 
 async function mountApp() {
   const rootEl = document.getElementById('root');
@@ -49,6 +76,8 @@ async function mountApp() {
     rootEl.innerHTML = '';
     createRoot(rootEl).render(<App />);
   }
+
+  scheduleServiceWorkerRegistration();
 }
 
 void mountApp();

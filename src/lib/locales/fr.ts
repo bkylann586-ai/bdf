@@ -1,3 +1,4 @@
+// UNVERIFIED: restored without git history
 import type { TranslationKey } from './en';
 
 export const frTranslations: Partial<Record<TranslationKey, string>> = {
@@ -183,8 +184,8 @@ export const frTranslations: Partial<Record<TranslationKey, string>> = {
   'banking.formFillerTitle': 'Formulaire financier PDF',
   'banking.formFillerDesc': 'Générez des pages de garde et fiches financières prêtes à imprimer en Letter ou A4.',
   'banking.formFillerButton': 'Générer et prévisualiser le PDF',
-  'banking.privacyTitle': 'Confidentialité & Biffure réelle',
-  'banking.privacyDesc': 'Aplatissez les pages sensibles et masquez définitivement numéros de compte ou adresses.',
+  'banking.privacyTitle': 'Biffure sécurisée (pages converties en images)',
+  'banking.privacyDesc': 'Aplatissez les pages sensibles en images et supprimez le texte sélectionnable ainsi que les métadonnées XMP (taille ajustée selon le DPI).',
   'banking.privacyButton': 'Appliquer la biffure et nettoyer les métadonnées',
   'banking.paperLetter': 'US Letter (8.5 × 11 po)',
   'banking.paperA4': 'ISO A4 (210 × 297 mm)',

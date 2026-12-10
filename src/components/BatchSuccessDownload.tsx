@@ -15,6 +15,7 @@ import { downloadBlob, formatBytes } from '../lib/fileHelpers';
 import { Link } from './Link';
 import { PerformanceMonitor } from './PerformanceMonitor';
 import { useTranslation } from '../lib/i18n';
+import { useAutoDownload, useAutoDownloadOnce } from '../lib/autoDownload';
 
 interface BatchSuccessDownloadProps {
   title: string;
@@ -37,7 +38,13 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
 }) => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
+  const [autoDownloadEnabled] = useAutoDownload();
   const successItems = items.filter((item) => item.status === 'success' && item.result);
+  const didAutoDownload = useAutoDownloadOnce(
+    successItems.length > 0 ? zipSummary?.zipBlob : null,
+    zipSummary?.zipFilename,
+    autoDownloadEnabled
+  );
   const errorItems = items.filter((item) => item.status === 'error');
   const hasErrors = errorItems.length > 0;
 
@@ -116,6 +123,18 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
           </button>
         </div>
       </div>
+
+      {didAutoDownload && (
+        <p
+          data-auto-downloaded="true"
+          role="status"
+          className="mt-3 text-xs font-semibold text-[#047857]"
+        >
+          {isAr
+            ? '✓ بدأ التنزيل التلقائي لأرشيف ZIP فور انتهاء المعالجة.'
+            : '✓ Auto-download of your ZIP archive started automatically.'}
+        </p>
+      )}
 
       {/* Client-Side Performance Summary */}
       <PerformanceMonitor

@@ -116,10 +116,74 @@ export async function openUnencryptedPdfJsDocument(
   await assertUnencryptedPdfBuffer(buffer);
 
   const { pdfjsLib } = await import('./pdfWorker');
+  const isWorkerEnv = typeof document === 'undefined';
+
+  const workerGetDocumentOptions: Record<string, unknown> = {};
+  if (isWorkerEnv) {
+    workerGetDocumentOptions.disableFontFace = true;
+    workerGetDocumentOptions.disableWorkerRendering = true;
+    workerGetDocumentOptions.FilterFactory = class WorkerNoopFilterFactory {
+      addFilter() { return 'none'; }
+      addHCMFilter() { return 'none'; }
+      addAlphaFilter() { return 'none'; }
+      addLuminosityFilter() { return 'none'; }
+      addKnockoutFilter() { return 'none'; }
+      addHighlightHCMFilter() { return 'none'; }
+      addSelectionHCMFilter() { return 'none'; }
+      addSelectionFilter() { return 'none'; }
+      createSelectionStyle() { return null; }
+      destroy() {}
+    };
+    if (typeof OffscreenCanvas !== 'undefined') {
+      workerGetDocumentOptions.CanvasFactory = class WorkerOffscreenCanvasFactory {
+        private enableHWA: boolean;
+        constructor({ enableHWA = false }: { enableHWA?: boolean } = {}) {
+          this.enableHWA = enableHWA;
+        }
+        create(width: number, height: number) {
+          if (width <= 0 || height <= 0) {
+            throw new Error('Invalid canvas size');
+          }
+          const canvas = new OffscreenCanvas(width, height);
+          return {
+            canvas,
+            context: canvas.getContext('2d', { willReadFrequently: !this.enableHWA }),
+          };
+        }
+        reset(canvasAndContext: { canvas?: OffscreenCanvas | null }, width: number, height: number) {
+          if (!canvasAndContext?.canvas) {
+            throw new Error('Canvas is not specified');
+          }
+          if (width <= 0 || height <= 0) {
+            throw new Error('Invalid canvas size');
+          }
+          canvasAndContext.canvas.width = width;
+          canvasAndContext.canvas.height = height;
+        }
+        destroy(canvasAndContext: { canvas?: OffscreenCanvas | null; context?: unknown }) {
+          if (!canvasAndContext?.canvas) {
+            throw new Error('Canvas is not specified');
+          }
+          canvasAndContext.canvas.width = 0;
+          canvasAndContext.canvas.height = 0;
+          canvasAndContext.canvas = null;
+          canvasAndContext.context = null;
+        }
+        getNoAlphaContext(canvas: OffscreenCanvas) {
+          return canvas.getContext('2d', {
+            alpha: false,
+            willReadFrequently: !this.enableHWA,
+          });
+        }
+      };
+    }
+  }
+
   const loadingTask = pdfjsLib.getDocument({
     data: new Uint8Array(buffer),
     enableXfa: false,
-  });
+    ...workerGetDocumentOptions,
+  } as any);
   let doc: any;
   try {
     doc = await loadingTask.promise;

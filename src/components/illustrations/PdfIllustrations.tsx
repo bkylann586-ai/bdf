@@ -18,6 +18,14 @@ export type UnifiedToolIconName =
   | 'SignaturePen'
   | 'FormFiller'
   | 'PrivacyRedact'
+  | 'FileOutput'
+  | 'Crop'
+  | 'HeaderFooter'
+  | 'FillAcroForm'
+  | 'CompareDocs'
+  | 'WrenchRepair'
+  | 'MarkdownDoc'
+  | 'EditLayers'
   | string;
 
 export type ToolAccentTone = 'blue' | 'purple' | 'emerald' | 'amber';
@@ -29,6 +37,9 @@ export function getToolAccentTone(iconName: UnifiedToolIconName): ToolAccentTone
     case 'RotateCw':
     case 'FileMinus':
     case 'ArrowUpDown':
+    case 'FileOutput':
+    case 'Crop':
+    case 'CompareDocs':
       return 'blue';
     case 'Hash':
     case 'Stamp':
@@ -37,13 +48,18 @@ export function getToolAccentTone(iconName: UnifiedToolIconName): ToolAccentTone
     case 'Lock':
     case 'SignaturePen':
     case 'PrivacyRedact':
+    case 'HeaderFooter':
+    case 'FillAcroForm':
+    case 'EditLayers':
       return 'purple';
     case 'Minimize2':
     case 'FormFiller':
+    case 'WrenchRepair':
       return 'emerald';
     case 'Image':
     case 'FileImage':
     case 'ScanText':
+    case 'MarkdownDoc':
       return 'amber';
     default:
       return 'blue';
@@ -284,6 +300,93 @@ export const ToolIcon: React.FC<ToolIconProps> = ({
             <rect x="33.5" y="39" width="5.5" height="2.4" rx="1" fill="#DDD6FE" />
           </g>
         );
+      case 'FileOutput': // Extract Pages — Blue 3D sheet lifting out with arrow
+        return (
+          <g>
+            <rect x="27" y="26" width="21" height="22" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <rect x="31" y="30" width="9" height="12" rx="2" fill="#DBEAFE" />
+            <path d="M36 37H44M44 37L41 34M44 37L41 40" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        );
+      case 'Crop': // Crop PDF — Blue 3D interlocking crop frame brackets
+        return (
+          <g>
+            <rect x="26" y="26" width="22" height="22" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <path
+              d="M32 30V41H43M30 33H40V43"
+              stroke="#FFFFFF"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </g>
+        );
+      case 'HeaderFooter': // Header & Footer — Purple 3D top/bottom rule bands on badge
+        return (
+          <g>
+            <rect x="26" y="26" width="22" height="22" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <rect x="30" y="30" width="14" height="3" rx="1.2" fill="#FFFFFF" />
+            <path d="M31 37H43" stroke="#DDD6FE" strokeWidth="1.6" strokeDasharray="2 2" strokeLinecap="round" />
+            <rect x="30" y="41" width="14" height="3" rx="1.2" fill="#FFFFFF" />
+          </g>
+        );
+      case 'FillAcroForm': // Fill PDF Form — Purple 3D interactive input fields & checkmark
+        return (
+          <g>
+            <rect x="26" y="26" width="22" height="22" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <rect x="30" y="30.5" width="14" height="4" rx="1.5" fill="#FFFFFF" />
+            <rect x="30" y="37" width="6.5" height="6.5" rx="1.5" fill="#DDD6FE" />
+            <path d="M31.6 40.3L33 41.7L35.2 39" stroke="#6D28D9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="38.5" y="39" width="5.5" height="2.6" rx="1.3" fill="#FFFFFF" />
+          </g>
+        );
+      case 'CompareDocs': // Compare PDFs — Blue dual split diff badge
+        return (
+          <g>
+            <rect x="26" y="26" width="22" height="22" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <rect x="29.5" y="31" width="6.5" height="12" rx="1.5" fill="#FFFFFF" />
+            <rect x="38" y="31" width="6.5" height="12" rx="1.5" fill="#BFDBFE" />
+            <path d="M31.2 35H34.2M31.2 38.5H34.2" stroke="#2563EB" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M39.8 35H42.8M41.3 33.5V36.5" stroke="#1D4ED8" strokeWidth="1.4" strokeLinecap="round" />
+          </g>
+        );
+      case 'WrenchRepair': // Repair PDF — Emerald 3D wrench & check emblem
+        return (
+          <g>
+            <rect x="26" y="26" width="22" height="22" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <path
+              d="M41.5 31.5C39.8 30.8 37.8 31.3 36.7 32.7C35.8 33.8 35.7 35.3 36.2 36.5L31.4 41.3C30.8 41.9 30.8 42.9 31.4 43.5C32 44.1 33 44.1 33.6 43.5L38.4 38.7C39.6 39.2 41.1 39.1 42.2 38.2C43.6 37.1 44.1 35.1 43.4 33.4L41.1 35.7L39.2 33.8L41.5 31.5Z"
+              fill="#FFFFFF"
+            />
+          </g>
+        );
+      case 'MarkdownDoc': // Text / HTML / Markdown -> PDF — Amber 3D code brackets badge
+        return (
+          <g>
+            <rect x="26" y="26" width="22" height="22" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <path
+              d="M33.5 33.5L29.5 37L33.5 40.5M40.5 33.5L44.5 37L40.5 40.5"
+              stroke="#FFFFFF"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </g>
+        );
+      case 'EditLayers': // Edit PDF — Purple layered annotation & pencil badge
+        return (
+          <g>
+            <rect x="26" y="26" width="22" height="22" rx="6" fill={`url(#${uid}-accent)`} stroke="#FFFFFF" strokeWidth="1.5" />
+            <rect x="29.5" y="30" width="9" height="6" rx="1.5" fill="#DDD6FE" />
+            <circle cx="40.5" cy="39.5" r="3.5" fill="#FDE68A" />
+            <path
+              d="M31 43L32 40L37.5 34.5L39.5 36.5L34 42L31 43Z"
+              fill="#FFFFFF"
+            />
+          </g>
+        );
       default:
         return (
           <g>
@@ -299,7 +402,7 @@ export const ToolIcon: React.FC<ToolIconProps> = ({
       className={`inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${sizeClass} ${className}`}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-[0_4px_8px_rgba(15,23,42,0.08)]">
+      <svg viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
         <defs>
           <linearGradient id={`${uid}-sheet`} x1="10" y1="6" x2="40" y2="47" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#FFFFFF" />
@@ -649,7 +752,7 @@ export const LocalSecurityIllustration: React.FC<{ className?: string }> = ({
           <stop offset="100%" stopColor="#7C3AED" />
         </linearGradient>
       </defs>
-      <rect x="4" y="4" width="412" height="192" rx="18" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" />
+      <rect x="4" y="4" width="412" height="192" rx="18" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" className="pq-illus-backdrop" />
 
       {/* Browser Sandbox Box */}
       <rect x="24" y="24" width="236" height="152" rx="14" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.5" />
@@ -758,7 +861,7 @@ export const EmptySearchIllustration: React.FC<{ className?: string }> = ({
     aria-hidden="true"
     className={`w-40 h-auto mx-auto select-none ${className}`}
   >
-    <rect x="26" y="18" width="92" height="84" rx="14" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" />
+    <rect x="26" y="18" width="92" height="84" rx="14" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" className="pq-illus-backdrop" />
     <rect x="40" y="34" width="54" height="6" rx="3" fill="#CBD5E1" />
     <rect x="40" y="48" width="42" height="5" rx="2.5" fill="#E2E8F0" />
     <rect x="40" y="61" width="48" height="5" rx="2.5" fill="#E2E8F0" />
@@ -791,7 +894,7 @@ export const NotFoundIllustration: React.FC<{ className?: string }> = ({
           <stop offset="100%" stopColor="#7C3AED" />
         </linearGradient>
       </defs>
-      <rect x="20" y="16" width="200" height="118" rx="18" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" />
+      <rect x="20" y="16" width="200" height="118" rx="18" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" className="pq-illus-backdrop" />
       <rect x="44" y="34" width="152" height="82" rx="12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
       <rect x="44" y="34" width="152" height="22" rx="12" fill={`url(#${uid}-hdr)`} />
       <path d="M44 46H196V56H44V46Z" fill={`url(#${uid}-hdr)`} />

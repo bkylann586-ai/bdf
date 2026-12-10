@@ -13,6 +13,8 @@ import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { formatBytes } from '../../lib/fileHelpers';
 import { validateSelectedFiles } from '../../lib/fileValidation';
 import { useTranslation } from '../../lib/i18n';
@@ -289,6 +291,44 @@ export const ReorderPagesTool: React.FC = () => {
             </div>
           </div>
 
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'reorder-reverse',
+                label: isAr ? 'عكس كل الصفحات' : 'Reverse All Pages',
+                disabled: pageOrder.length < 2,
+                onSelect: handleReverseOrder,
+              },
+              {
+                id: 'reorder-odd-first',
+                label: isAr ? 'الصفحات الفردية أولاً' : 'Odd Pages First',
+                disabled: (file.pageCount || 1) < 3,
+                onSelect: () => {
+                  const total = file.pageCount || 1;
+                  const odds = Array.from({ length: total }, (_, i) => i + 1).filter((n) => n % 2 === 1);
+                  const evens = Array.from({ length: total }, (_, i) => i + 1).filter((n) => n % 2 === 0);
+                  setPageOrder([...odds, ...evens]);
+                },
+              },
+              {
+                id: 'reorder-last-first',
+                label: isAr ? 'نقل الأخيرة إلى البداية' : 'Move Last Page First',
+                disabled: pageOrder.length < 2,
+                onSelect: () => {
+                  setPageOrder((prev) =>
+                    prev.length > 1 ? [prev[prev.length - 1], ...prev.slice(0, -1)] : prev
+                  );
+                },
+              },
+              {
+                id: 'reorder-reset',
+                label: isAr ? 'الترتيب الأصلي (1..N)' : 'Restore 1..N Order',
+                disabled: pageOrder.length < 2,
+                onSelect: handleResetOrder,
+              },
+            ]}
+          />
+
           {/* Visual Reorder & Before/After Sequence Preview */}
           <LazyPdfPreview
             file={file.file}
@@ -391,7 +431,7 @@ export const ReorderPagesTool: React.FC = () => {
 
           <ToolErrorBanner message={errorMessage} />
 
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="button"
               onClick={handleSave}
@@ -399,7 +439,7 @@ export const ReorderPagesTool: React.FC = () => {
             >
               {t('tool.reorderPages.button')}
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

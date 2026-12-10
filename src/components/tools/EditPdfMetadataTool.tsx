@@ -13,6 +13,8 @@ import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import {
   formatDateTimeLocalInput,
   readPdfMetadata,
@@ -291,6 +293,40 @@ export const EditPdfMetadataTool: React.FC = () => {
               {isAr ? 'اختر ملفًا آخر' : 'Choose different file'}
             </button>
           </div>
+
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'meta-strip-all',
+                label: isAr ? 'مسح كامل البيانات الوصفية + XMP' : 'Privacy Strip All + XMP',
+                onSelect: () => {
+                  handleClearAllFields();
+                  setStripXmpMetadata(true);
+                  setUpdateModificationToNow(false);
+                },
+              },
+              {
+                id: 'meta-keep-title',
+                label: isAr ? 'حفظ العنوان فقط وحذف الباقي' : 'Keep Title Only (Strip Author)',
+                onSelect: () => {
+                  setAuthor('');
+                  setSubject('');
+                  setKeywords('');
+                  setCreator('');
+                  setProducer('');
+                  setCreationDate('');
+                  setModificationDate('');
+                  setStripXmpMetadata(true);
+                  setShowTitleInWindowBar(true);
+                },
+              },
+              {
+                id: 'meta-restore',
+                label: isAr ? 'استعادة القيم الأصلية' : 'Restore Original Values',
+                onSelect: handleResetToOriginal,
+              },
+            ]}
+          />
 
           {/* Primary Metadata Fields: Title, Author, Creation Date */}
           <div className="space-y-4">
@@ -595,15 +631,15 @@ export const EditPdfMetadataTool: React.FC = () => {
 
           <ToolErrorBanner message={errorMessage} />
 
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
             >
               <FilePenLine className="w-4 h-4" />
               <span>{t('tool.editMetadata.button')}</span>
             </button>
-          </div>
+          </ToolActionBar>
         </form>
       )}
     </div>

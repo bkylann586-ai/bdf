@@ -1,3 +1,4 @@
+// UNVERIFIED: restored without git history
 import type { TranslationKey } from './en';
 
 export const esTranslations: Partial<Record<TranslationKey, string>> = {
@@ -182,8 +183,8 @@ export const esTranslations: Partial<Record<TranslationKey, string>> = {
   'banking.formFillerTitle': 'Rellenador de Formularios Financieros PDF',
   'banking.formFillerDesc': 'Genera portadas financieras y hojas de cálculo listas para imprimir en Carta EE. UU. o A4.',
   'banking.formFillerButton': 'Generar y Previsualizar PDF Imprimible',
-  'banking.privacyTitle': 'Privacidad y Censura Real de Documentos',
-  'banking.privacyDesc': 'Aplana páginas sensibles y censura números de cuenta o direcciones limpiando metadatos.',
+  'banking.privacyTitle': 'Censura Segura (páginas convertidas a imágenes)',
+  'banking.privacyDesc': 'Aplana páginas sensibles en imágenes y elimina texto seleccionable y metadatos XMP (aumenta el tamaño según el DPI).',
   'banking.privacyButton': 'Aplicar Censura Real y Limpiar Metadatos',
   'banking.paperLetter': 'Carta EE. UU. (8.5 × 11 pulg.)',
   'banking.paperA4': 'ISO A4 (210 × 297 mm)',

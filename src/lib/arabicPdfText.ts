@@ -87,8 +87,13 @@ export async function loadNotoFontBytes(): Promise<PdfFontByteBundle | null> {
     arabicBold: '/fonts/NotoSansArabic-Bold.ttf',
   };
 
-  // Browser environment (cached offline by Workbox PWA)
-  if (typeof window !== 'undefined' && typeof fetch === 'function') {
+  // Browser main-thread or Web Worker environment (cached offline by Workbox PWA)
+  const isBrowserOrWorker =
+    typeof fetch === 'function' &&
+    (typeof window !== 'undefined' ||
+      (typeof self !== 'undefined' && typeof (globalThis as { WorkerGlobalScope?: unknown }).WorkerGlobalScope !== 'undefined'));
+
+  if (isBrowserOrWorker) {
     try {
       const fetchBin = async (url: string): Promise<Uint8Array> => {
         const res = await fetch(url);

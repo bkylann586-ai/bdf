@@ -13,7 +13,15 @@ export type ToolId =
   | 'edit-pdf-metadata'
   | 'unlock-pdf'
   | 'protect-pdf'
-  | 'sign-pdf';
+  | 'sign-pdf'
+  | 'extract-pdf-pages'
+  | 'crop-pdf'
+  | 'header-footer-pdf'
+  | 'fill-pdf-form'
+  | 'compare-pdfs'
+  | 'repair-pdf'
+  | 'markdown-to-pdf'
+  | 'edit-pdf';
 
 export type ToolCategory = 'organize' | 'optimize' | 'convert' | 'edit';
 
@@ -120,6 +128,26 @@ export interface DeletePagesOptions {
   pageRange: string;
 }
 
+export type ExtractOutputMode = 'single-pdf' | 'separate-zip';
+
+export interface ExtractPagesOptions {
+  pageRange: string;
+  outputMode: ExtractOutputMode;
+}
+
+export type CropUnit = 'pt' | 'percent';
+
+export interface CropPdfOptions {
+  unit: CropUnit;
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+  pageSelection: 'all' | 'range';
+  pageRange: string;
+  language?: 'en' | 'ar';
+}
+
 export interface ReorderPagesOptions {
   pageOrder: number[]; // 1-based original page numbers in desired output order
 }
@@ -143,6 +171,22 @@ export interface AddPageNumbersOptions {
   language?: 'en' | 'ar';
 }
 
+export interface HeaderFooterPdfOptions {
+  headerLeft: string;
+  headerCenter: string;
+  headerRight: string;
+  footerLeft: string;
+  footerCenter: string;
+  footerRight: string;
+  fontSize: number;
+  margin: number;
+  skipFirstPage: boolean;
+  pageSelection: 'all' | 'range';
+  pageRange: string;
+  dateText?: string;
+  language?: 'en' | 'ar';
+}
+
 export type WatermarkPosition = 'diagonal' | 'center' | 'tiled';
 export type WatermarkColor = 'slate' | 'red' | 'blue';
 
@@ -154,6 +198,7 @@ export interface WatermarkOptions {
   color: WatermarkColor;
   pageSelection: 'all' | 'range';
   pageRange: string;
+  language?: 'en' | 'ar';
 }
 
 export type BankingServiceStatus = 'active';
@@ -342,6 +387,120 @@ export interface SignaturePlacement {
 export interface SignPdfOptions {
   signatureDataUrl: string;
   placements: SignaturePlacement[];
+  language?: 'en' | 'ar';
+}
+
+export type PdfFormFieldKind = 'text' | 'checkbox' | 'dropdown' | 'option-list' | 'radio';
+
+export interface InspectedPdfFormField {
+  name: string;
+  kind: PdfFormFieldKind;
+  value: string;
+  checked: boolean;
+  options: string[];
+  multiline: boolean;
+  readOnly: boolean;
+}
+
+export interface FillPdfFormOptions {
+  values: Record<string, string | boolean | string[]>;
+  flattenForm: boolean;
+  language?: 'en' | 'ar';
+}
+
+export interface ComparePdfOptions {
+  language?: 'en' | 'ar';
+}
+
+export interface CompareDiffLine {
+  type: 'same' | 'added' | 'removed';
+  text: string;
+}
+
+export interface ComparePageDiffResult {
+  pageNumber: number;
+  status: 'identical' | 'modified' | 'added-in-b' | 'removed-in-a';
+  addedLines: number;
+  removedLines: number;
+  lines: CompareDiffLine[];
+}
+
+export interface ComparePdfReport {
+  pageCountA: number;
+  pageCountB: number;
+  maxPages: number;
+  modifiedPages: number;
+  identicalPages: number;
+  totalAddedLines: number;
+  totalRemovedLines: number;
+  pages: ComparePageDiffResult[];
+}
+
+export type RepairPdfMode = 'qpdf-recover' | 'qpdf-linearize' | 'pdflib-rebuild';
+
+export interface RepairPdfOptions {
+  mode: RepairPdfMode;
+  language?: 'en' | 'ar';
+}
+
+export interface RepairPdfDiagnosticReport {
+  mode: RepairPdfMode;
+  exitCode: number;
+  warningsCount: number;
+  warnings: string[];
+  pdfVersion?: string;
+}
+
+export type TextPdfInputFormat = 'markdown' | 'html' | 'plain';
+export type TextPdfPaperSize = 'letter' | 'a4';
+export type TextPdfMarginPreset = 'normal' | 'compact' | 'wide';
+
+export interface MarkdownToPdfOptions {
+  content: string;
+  inputFormat: TextPdfInputFormat;
+  paperSize: TextPdfPaperSize;
+  marginPreset: TextPdfMarginPreset;
+  fontSize: number;
+  documentTitle?: string;
+  includePageNumbers: boolean;
+  language?: 'en' | 'ar';
+}
+
+export type EditPdfLayerKind =
+  | 'text'
+  | 'highlight'
+  | 'rect'
+  | 'circle'
+  | 'line'
+  | 'draw'
+  | 'image';
+
+export interface EditPdfPointRatio {
+  xRatio: number;
+  yRatio: number;
+}
+
+export interface EditPdfOverlayLayer {
+  id: string;
+  kind: EditPdfLayerKind;
+  pageNumber: number;
+  xRatio: number;
+  yRatio: number;
+  widthRatio: number;
+  heightRatio: number;
+  color: string;
+  opacity?: number;
+  strokeWidth?: number;
+  filled?: boolean;
+  text?: string;
+  fontSize?: number;
+  points?: EditPdfPointRatio[];
+  imageDataUrl?: string;
+  label?: string;
+}
+
+export interface EditPdfOptions {
+  layers: EditPdfOverlayLayer[];
   language?: 'en' | 'ar';
 }
 

@@ -117,3 +117,43 @@ p {
   border-color: #93c5fd;
   background: #eff6ff;
 }
+
+:root.dark body {
+  background-color: #0b1220;
+  color: #f8fafc;
+}
+
+:root.dark .card {
+  background: #111827;
+  border-color: #1e293b;
+}
+
+:root.dark h1 {
+  color: #f8fafc;
+}
+
+:root.dark p,
+:root.dark .links-title {
+  color: #cbd5e1;
+}
+
+:root.dark .btn-secondary,
+:root.dark .links a {
+  background: #172033;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+:root.dark .links {
+  border-top-color: #1e293b;
+}
+
+:root.dark .links a {
+  color: #93c5fd;
+}
+
+:root.dark .links a:hover {
+  background: #1e293b;
+  border-color: #3b82f6;
+}
+

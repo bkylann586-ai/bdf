@@ -136,7 +136,7 @@ export const BankingFinanceHubPage: React.FC = () => {
         inLanguage: isAr ? ['ar', 'ar-SA'] : ['en-US', 'en-GB', 'en-CA', 'en-AU'],
         publisher: { '@id': `${baseUrl}/#organization` },
         description: isAr
-          ? 'أداتان ماليتان و8 أدلة إرشادية لتنظيم كشوف الحسابات البنكية والإيصالات والنماذج المساعدة داخل متصفحك بخصوصية تامة.'
+          ? `${SITE_COUNTS.financialWorkflows} مسارات مالية و${SITE_COUNTS.bankingGuides} أدلة إرشادية لتنظيم كشوف الحسابات البنكية والإيصالات والنماذج المساعدة داخل متصفحك بخصوصية تامة.`
           : 'US-first and global Banking & Finance PDF toolkit: prepare Chase, Bank of America, Wells Fargo, Citi, and U.S. Bank PDF statements locally in your browser.',
       },
       buildBreadcrumbSchema(
@@ -154,12 +154,12 @@ export const BankingFinanceHubPage: React.FC = () => {
       <SeoMeta
         title={
           isAr
-            ? 'أدوات البنوك والمالية PDF: أداتان + 8 أدلة | PDFQuick'
+            ? `أدوات البنوك والمالية PDF: ${SITE_COUNTS.financialWorkflows} مسارات + ${SITE_COUNTS.bankingGuides} أدلة | PDFQuick`
             : 'Banking & Finance PDF Workflows – Private | PDFQuick'
         }
         description={
           isAr
-            ? 'نظّم كشوف الحسابات البنكية والإيصالات وأوراق العمل المالية محلياً في المتصفح عبر أداتين متخصصتين و8 أدلة إرشادية دون رفع ملفات.'
+            ? `نظّم كشوف الحسابات البنكية والإيصالات وأوراق العمل المالية محلياً في المتصفح عبر ${SITE_COUNTS.financialWorkflows} مسارات مالية متخصصة و${SITE_COUNTS.bankingGuides} أدلة إرشادية دون رفع ملفات.`
             : 'Organize bank statements, financial packets, receipts, and helper worksheets strictly inside browser RAM with zero uploads or bank logins.'
         }
         path="/banking-finance"
@@ -216,7 +216,7 @@ export const BankingFinanceHubPage: React.FC = () => {
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <span className="inline-flex items-center px-3.5 py-2 min-h-[38px] text-xs font-semibold rounded-xl border bg-[#0F172A] text-white border-[#0F172A] tabular-nums">
                   {isAr
-                    ? `${SITE_COUNTS.financialWorkflows} أداتان ماليتان + ${SITE_COUNTS.bankingGuides} أدلة إرشادية`
+                    ? `${SITE_COUNTS.financialWorkflows} مسارات مالية + ${SITE_COUNTS.bankingGuides} أدلة إرشادية`
                     : `${SITE_COUNTS.financialWorkflows} Financial Tools + ${SITE_COUNTS.bankingGuides} Banking Guides`}
                 </span>
                 <Link
@@ -333,7 +333,7 @@ export const BankingFinanceHubPage: React.FC = () => {
             <span className="inline-flex items-center gap-1.5 text-xs text-[#047857] font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {isAr
-                ? `${SITE_COUNTS.financialWorkflows} أداتان ماليتان + ${SITE_COUNTS.bankingGuides} أدلة إرشادية · 100% محلياً`
+                ? `${SITE_COUNTS.financialWorkflows} مسارات مالية + ${SITE_COUNTS.bankingGuides} أدلة إرشادية · 100% محلياً`
                 : `${SITE_COUNTS.financialWorkflows} Financial Tools + ${SITE_COUNTS.bankingGuides} Guides · 100% Client-Side`}
             </span>
           </div>
@@ -593,7 +593,7 @@ export const BankingFinanceHubPage: React.FC = () => {
                 onClick={handleToggleOptIn}
                 className={`px-4 py-2 min-h-[38px] text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
                   optInLog
-                    ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                    ? 'bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800'
                     : 'bg-[#F4F7FB] text-[#17243A] border-[#E2E8F0] hover:border-[#2563EB]/40'
                 }`}
               >

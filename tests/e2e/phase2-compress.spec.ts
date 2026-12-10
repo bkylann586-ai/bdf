@@ -80,6 +80,7 @@ test.describe('Phase 2 Item 1: XObject image compression, size guard, and Flatte
 
     for (const modePattern of [/Balanced \(Recommended\)/i, /Maximum Reduction/i]) {
       await page.goto('/compress-pdf', { waitUntil: 'domcontentloaded' });
+      await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor({ timeout: 15_000 });
       await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
         name: 'mixed-doc.pdf',
         mimeType: 'application/pdf',
@@ -117,6 +118,7 @@ test.describe('Phase 2 Item 1: XObject image compression, size guard, and Flatte
   }) => {
     const compactPdf = await createAlreadyCompactPdf();
     await page.goto('/ar/compress-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor({ timeout: 15_000 });
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'already-compact.pdf',
       mimeType: 'application/pdf',
@@ -140,6 +142,7 @@ test.describe('Phase 2 Item 1: XObject image compression, size guard, and Flatte
     await page.goto('/compress-pdf', { waitUntil: 'domcontentloaded' });
     const richPdf = await createRichMixedPdfWithImageAndLink(page);
 
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor({ timeout: 15_000 });
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'flatten-target.pdf',
       mimeType: 'application/pdf',

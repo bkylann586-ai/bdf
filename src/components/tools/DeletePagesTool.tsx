@@ -6,6 +6,8 @@ import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { deletePagesFromPdf } from '../../lib/deletePagesPdf';
 import {
   formatBytes,
@@ -268,34 +270,57 @@ export const DeletePagesTool: React.FC = () => {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#64748B]">
-                <span>{isAr ? 'تحديد سريع:' : 'Quick select:'}</span>
-                <button
-                  type="button"
-                  onClick={() => setPageRange('1')}
-                  className="px-3 min-h-[44px] inline-flex items-center bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
-                >
-                  {isAr ? 'صفحة الغلاف (1)' : 'Cover Page (1)'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPageRange(String(totalPages))}
-                  className="px-3 min-h-[44px] inline-flex items-center bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
-                >
-                  {isAr ? `الصفحة الأخيرة (${totalPages})` : `Last Page (${totalPages})`}
-                </button>
-                {totalPages >= 3 && (
-                  <button
-                    type="button"
-                    onClick={() => setPageRange(`2-${totalPages - 1}`)}
-                    className="px-3 min-h-[44px] inline-flex items-center bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] text-[#2563EB] font-semibold cursor-pointer"
-                  >
-                    {isAr
-                      ? `الصفحات الوسطى (2–${totalPages - 1})`
-                      : `Middle Pages (2–${totalPages - 1})`}
-                  </button>
-                )}
-              </div>
+              <QuickPresetBar
+                className="!p-3 !bg-white"
+                title={isAr ? 'تحديد سريع بنقرة:' : '1-Click Quick Select:'}
+                presets={[
+                  {
+                    id: 'delete-cover',
+                    label: isAr ? 'صفحة الغلاف (1)' : 'Cover Page (1)',
+                    active: pageRange.trim() === '1',
+                    onSelect: () => setPageRange('1'),
+                  },
+                  {
+                    id: 'delete-last',
+                    label: isAr ? `الصفحة الأخيرة (${totalPages})` : `Last Page (${totalPages})`,
+                    active: pageRange.trim() === String(totalPages),
+                    onSelect: () => setPageRange(String(totalPages)),
+                  },
+                  ...(totalPages >= 3
+                    ? [
+                        {
+                          id: 'delete-middle',
+                          label: isAr
+                            ? `الصفحات الوسطى (2–${totalPages - 1})`
+                            : `Middle Pages (2–${totalPages - 1})`,
+                          active: pageRange.trim() === `2-${totalPages - 1}`,
+                          onSelect: () => setPageRange(`2-${totalPages - 1}`),
+                        },
+                      ]
+                    : []),
+                  {
+                    id: 'delete-odd',
+                    label: isAr ? 'الصفحات الفردية' : 'Odd Pages',
+                    onSelect: () =>
+                      setPageRange(
+                        Array.from({ length: totalPages }, (_, i) => i + 1)
+                          .filter((n) => n % 2 === 1)
+                          .slice(0, Math.max(1, totalPages - 1))
+                          .join(', ')
+                      ),
+                  },
+                  {
+                    id: 'delete-even',
+                    label: isAr ? 'الصفحات الزوجية' : 'Even Pages',
+                    onSelect: () =>
+                      setPageRange(
+                        Array.from({ length: totalPages }, (_, i) => i + 1)
+                          .filter((n) => n % 2 === 0)
+                          .join(', ')
+                      ),
+                  },
+                ]}
+              />
 
               {!previewError && previewRemoveCount > 0 && (
                 <p className="text-xs text-[#17243A] font-medium">
@@ -385,7 +410,7 @@ export const DeletePagesTool: React.FC = () => {
 
           <ToolErrorBanner message={errorMessage} />
 
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="button"
               disabled={totalPages === 1}
@@ -395,7 +420,7 @@ export const DeletePagesTool: React.FC = () => {
               <FileMinus className="w-4 h-4" />
               <span>{t('tool.deletePages.button')}</span>
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

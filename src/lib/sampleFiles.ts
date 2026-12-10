@@ -350,4 +350,160 @@ export async function createSampleEncryptedPdf(): Promise<File> {
   });
 }
 
+/**
+ * Generate a clean interactive AcroForm sample PDF with TextFields, CheckBox,
+ * Dropdown, and RadioGroup controls for local Fill PDF Form testing.
+ */
+export async function createSampleAcroFormPdf(): Promise<File> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([612, 792]);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const form = doc.getForm();
 
+  page.drawText('PDFQuick Interactive Client Intake Form (Sample AcroForm)', {
+    x: 48,
+    y: 740,
+    size: 16,
+    font: bold,
+    color: rgb(0.06, 0.16, 0.34),
+  });
+
+  page.drawText('Full Legal Name:', { x: 48, y: 695, size: 11, font: bold, color: rgb(0.15, 0.2, 0.3) });
+  const nameField = form.createTextField('full_name');
+  nameField.setText('');
+  nameField.addToPage(page, { x: 180, y: 686, width: 340, height: 24 });
+
+  page.drawText('Email Address:', { x: 48, y: 650, size: 11, font: bold, color: rgb(0.15, 0.2, 0.3) });
+  const emailField = form.createTextField('email');
+  emailField.setText('');
+  emailField.addToPage(page, { x: 180, y: 641, width: 340, height: 24 });
+
+  page.drawText('Account Tier:', { x: 48, y: 605, size: 11, font: bold, color: rgb(0.15, 0.2, 0.3) });
+  const tierDropdown = form.createDropdown('account_tier');
+  tierDropdown.addOptions(['Standard Checking', 'Business Gold', 'Enterprise Treasury']);
+  tierDropdown.select('Standard Checking');
+  tierDropdown.addToPage(page, { x: 180, y: 596, width: 220, height: 24 });
+
+  page.drawText('Delivery Preference:', { x: 48, y: 558, size: 11, font: bold, color: rgb(0.15, 0.2, 0.3) });
+  const deliveryRadio = form.createRadioGroup('delivery_method');
+  page.drawText('Digital PDF', { x: 205, y: 558, size: 10, font: regular, color: rgb(0.2, 0.25, 0.35) });
+  deliveryRadio.addOptionToPage('Digital', page, { x: 180, y: 554, width: 16, height: 16 });
+  page.drawText('Paper Mail', { x: 315, y: 558, size: 10, font: regular, color: rgb(0.2, 0.25, 0.35) });
+  deliveryRadio.addOptionToPage('Mail', page, { x: 290, y: 554, width: 16, height: 16 });
+  deliveryRadio.select('Digital');
+
+  const agreeBox = form.createCheckBox('agree_terms');
+  agreeBox.addToPage(page, { x: 48, y: 505, width: 18, height: 18 });
+  page.drawText('I confirm the entered details are accurate.', {
+    x: 76,
+    y: 509,
+    size: 11,
+    font: regular,
+    color: rgb(0.15, 0.2, 0.3),
+  });
+
+  page.drawText('Additional Notes:', { x: 48, y: 465, size: 11, font: bold, color: rgb(0.15, 0.2, 0.3) });
+  const notesField = form.createTextField('notes');
+  notesField.enableMultiline();
+  notesField.addToPage(page, { x: 48, y: 380, width: 472, height: 74 });
+
+  const bytes = await doc.save();
+  return new File([bytes.buffer as ArrayBuffer], 'sample-interactive-form.pdf', {
+    type: 'application/pdf',
+  });
+}
+
+/**
+ * Generate a pair of v1 vs v2 contract summary PDFs for local Compare PDFs testing.
+ */
+export async function createSampleComparisonPair(): Promise<{ fileA: File; fileB: File }> {
+  const buildVersion = async (version: 'v1' | 'v2'): Promise<File> => {
+    const doc = await PDFDocument.create();
+    const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const regular = await doc.embedFont(StandardFonts.Helvetica);
+
+    const p1 = doc.addPage([612, 792]);
+    p1.drawText(`Master Service Agreement — ${version.toUpperCase()}`, {
+      x: 50,
+      y: 735,
+      size: 16,
+      font: bold,
+      color: rgb(0.06, 0.16, 0.34),
+    });
+    const p1Lines =
+      version === 'v1'
+        ? [
+            'Client: Northstar Advisory Group LLC',
+            'Effective Date: January 1, 2026',
+            'Payment Terms: Net 30 calendar days from invoice date.',
+            'Monthly Retainer Fee: $2,400 USD per billing cycle.',
+            'Governing Law: State of Delaware.',
+          ]
+        : [
+            'Client: Northstar Advisory Group LLC',
+            'Effective Date: February 1, 2026',
+            'Payment Terms: Net 15 calendar days from invoice date.',
+            'Monthly Retainer Fee: $2,750 USD per billing cycle.',
+            'Security Addendum: SOC-2 audit schedule included.',
+            'Governing Law: State of Delaware.',
+          ];
+    p1Lines.forEach((line, idx) => {
+      p1.drawText(line, {
+        x: 50,
+        y: 690 - idx * 24,
+        size: 11,
+        font: regular,
+        color: rgb(0.15, 0.2, 0.3),
+      });
+    });
+
+    const p2 = doc.addPage([612, 792]);
+    p2.drawText('Appendix A — Unchanged Delivery Schedule', {
+      x: 50,
+      y: 735,
+      size: 14,
+      font: bold,
+      color: rgb(0.06, 0.16, 0.34),
+    });
+    p2.drawText('Quarterly reviews occur on the first Monday of each quarter.', {
+      x: 50,
+      y: 700,
+      size: 11,
+      font: regular,
+      color: rgb(0.2, 0.25, 0.35),
+    });
+
+    const out = await doc.save();
+    return new File([out.buffer as ArrayBuffer], `service-agreement-${version}.pdf`, {
+      type: 'application/pdf',
+    });
+  };
+
+  const [fileA, fileB] = await Promise.all([buildVersion('v1'), buildVersion('v2')]);
+  return { fileA, fileB };
+}
+
+/**
+ * Create a 2-page PDF with an intentionally damaged startxref offset and xref entry
+ * so users and automated tests can verify local qpdf-wasm xref recovery.
+ */
+export async function createDamagedSamplePdf(): Promise<File> {
+  const cleanFile = await createSamplePdf('Corrupted XRef Recovery Sample', 2);
+  const loaded = await PDFDocument.load(await cleanFile.arrayBuffer());
+  const bytes = await loaded.save({ useObjectStreams: false });
+  const raw = new TextDecoder('latin1').decode(bytes);
+
+  const damaged = raw
+    .replace(/startxref\s+\d+/g, 'startxref\n999999')
+    .replace(/(\d{10} 00000 n)/g, '0000000042 00000 n');
+
+  const outBytes = new Uint8Array(damaged.length);
+  for (let i = 0; i < damaged.length; i += 1) {
+    outBytes[i] = damaged.charCodeAt(i) & 0xff;
+  }
+
+  return new File([outBytes.buffer as ArrayBuffer], 'damaged-xref-sample.pdf', {
+    type: 'application/pdf',
+  });
+}

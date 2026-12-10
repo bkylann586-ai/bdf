@@ -122,6 +122,7 @@ export function isValidProductionUrl(raw?: string): string | null {
 export function getSiteBaseUrl(): string {
   const explicitSiteUrl =
     isValidProductionUrl(readEnv('VITE_SITE_URL')) ||
+    isValidProductionUrl(readEnv('SITE_URL')) ||
     isValidProductionUrl(readEnv('VITE_PUBLIC_SITE_URL'));
   if (explicitSiteUrl) {
     return explicitSiteUrl;
@@ -169,15 +170,19 @@ export function getSiteConfig(): SiteConfig {
   const jurisdiction = cleanText(readEnv('VITE_OPERATOR_JURISDICTION'));
   const effectiveDate = cleanText(readEnv('VITE_EFFECTIVE_DATE')) || 'December 2026';
 
-  const rawAdsEnabled = cleanText(readEnv('VITE_ADSENSE_ENABLED'));
-  const adsEnabledFlag = rawAdsEnabled ? rawAdsEnabled === 'true' : true;
+  const rawAdsEnabled =
+    cleanText(readEnv('VITE_ADS_ENABLED')) ??
+    cleanText(readEnv('VITE_ADSENSE_ENABLED')) ??
+    cleanText(readEnv('ADS_ENABLED'));
+  const adsEnabledFlag = rawAdsEnabled === 'true';
   const rawPubId = cleanText(readEnv('VITE_ADSENSE_PUBLISHER_ID')) || 'ca-pub-1175958520157388';
   const { clientId, publisherId } = normalizeAdSensePublisherIds(rawPubId);
   const adsenseConfigured = Boolean(adsEnabledFlag && clientId && publisherId);
 
   const rawCmpProvider = (cleanText(readEnv('VITE_CMP_PROVIDER')) || 'funding-choices').toLowerCase();
-  const cmpProvider: CmpProviderId =
-    rawCmpProvider === 'funding-choices'
+  const cmpProvider: CmpProviderId = !adsenseConfigured
+    ? 'none'
+    : rawCmpProvider === 'funding-choices'
       ? 'funding-choices'
       : rawCmpProvider === 'iab-tcf'
         ? 'iab-tcf'

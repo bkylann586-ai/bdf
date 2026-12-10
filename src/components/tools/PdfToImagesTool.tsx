@@ -22,10 +22,13 @@ import { ProcessingProgress } from '../ProcessingProgress';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { PerformanceMonitor } from '../PerformanceMonitor';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { convertPdfToImages, RenderedPageImage, PdfToImagesResult } from '../../lib/pdfToImages';
 import { formatBytes, downloadBlob } from '../../lib/pdfUtils';
 import { createSamplePdf } from '../../lib/sampleFiles';
 import { useTranslation } from '../../lib/i18n';
+import { useAutoDownload, useAutoDownloadOnce } from '../../lib/autoDownload';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
 import {
@@ -38,13 +41,31 @@ import {
   validateAndInspectPdfQueue,
 } from '../../lib/batchProcessing';
 
-export const PdfToImagesTool: React.FC = () => {
+export interface PdfToImagesToolProps {
+  defaultFormat?: ImageFormatOption;
+  defaultScale?: number;
+  helperTextEn?: string;
+  helperTextAr?: string;
+  sampleLabelEn?: string;
+  sampleLabelAr?: string;
+  toolAnalyticsId?: string;
+}
+
+export const PdfToImagesTool: React.FC<PdfToImagesToolProps> = ({
+  defaultFormat = 'image/png',
+  defaultScale = 1.5,
+  helperTextEn,
+  helperTextAr,
+  sampleLabelEn,
+  sampleLabelAr,
+  toolAnalyticsId = 'pdf-to-images',
+}) => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [files, setFiles] = useState<ProcessingFile[]>([]);
-  const [format, setFormat] = useState<ImageFormatOption>('image/png');
-  const [scale, setScale] = useState<number>(1.5);
+  const [format, setFormat] = useState<ImageFormatOption>(defaultFormat);
+  const [scale, setScale] = useState<number>(defaultScale);
   const [pageSelection, setPageSelection] = useState<'all' | 'range'>('all');
   const [pageRange, setPageRange] = useState('1');
 
@@ -58,6 +79,12 @@ export const PdfToImagesTool: React.FC = () => {
   const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
   const [expandedFileIds, setExpandedFileIds] = useState<Record<string, boolean>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [autoDownloadEnabled] = useAutoDownload();
+  const didAutoDownload = useAutoDownloadOnce(
+    status === 'success' ? (result?.zipBlob ?? batchZip?.zipBlob ?? null) : null,
+    result?.zipFilename ?? batchZip?.zipFilename,
+    autoDownloadEnabled
+  );
 
   const statusRef = useRef(status);
   const filesRef = useRef(files);
@@ -133,7 +160,7 @@ export const PdfToImagesTool: React.FC = () => {
 
   const handleLoadSample = async () => {
     setErrorMessage(null);
-    trackSampleUse('pdf-to-images');
+    trackSampleUse(toolAnalyticsId);
     try {
       const [sample1, sample2] = await Promise.all([
         createSamplePdf('Presentation Slides', 2),
@@ -162,7 +189,7 @@ export const PdfToImagesTool: React.FC = () => {
     setBatchProgressItems(createBatchProgressItems(files));
     setCurrentFileIndex(1);
     setProgress({ current: 0, total: Math.max(1, files.length * 100), message: t('progress.processing') });
-    trackToolStart('pdf-to-images');
+    trackToolStart(toolAnalyticsId);
     const startTime = Date.now();
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -213,7 +240,7 @@ export const PdfToImagesTool: React.FC = () => {
         setErrorMessage(
           firstError || (isAr ? 'فشل تحويل صفحات PDF إلى صور.' : 'Failed to render PDF pages into images.')
         );
-        trackToolError('pdf-to-images', 'BatchRenderFailed');
+        trackToolError(toolAnalyticsId, 'BatchRenderFailed');
         return;
       }
 
@@ -263,7 +290,7 @@ export const PdfToImagesTool: React.FC = () => {
         setStatus('success');
       }
 
-      trackToolSuccess('pdf-to-images', {
+      trackToolSuccess(toolAnalyticsId, {
         durationMs: Date.now() - startTime,
         pageCount: totalRendered,
       });
@@ -273,7 +300,7 @@ export const PdfToImagesTool: React.FC = () => {
       setErrorMessage(
         err.message || (isAr ? 'فشل تحويل صفحات PDF إلى صور.' : 'Failed to render PDF pages into images.')
       );
-      trackToolError('pdf-to-images', err.name || 'RenderError');
+      trackToolError(toolAnalyticsId, err.name || 'RenderError');
     }
   };
 
@@ -358,6 +385,18 @@ export const PdfToImagesTool: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {didAutoDownload && (
+          <p
+            data-auto-downloaded="true"
+            role="status"
+            className="mt-3 text-xs font-semibold text-[#047857]"
+          >
+            {isAr
+              ? '✓ بدأ التنزيل التلقائي لأرشيف الصور ZIP فور انتهاء المعالجة.'
+              : '✓ Auto-download of your ZIP archive started automatically.'}
+          </p>
+        )}
 
         <PerformanceMonitor
           variant="summary"
@@ -471,6 +510,18 @@ export const PdfToImagesTool: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {didAutoDownload && (
+          <p
+            data-auto-downloaded="true"
+            role="status"
+            className="mt-3 text-xs font-semibold text-[#047857]"
+          >
+            {isAr
+              ? '✓ بدأ التنزيل التلقائي لأرشيف الدفعة ZIP فور انتهاء المعالجة.'
+              : '✓ Auto-download of your batch ZIP archive started automatically.'}
+          </p>
+        )}
 
         <PerformanceMonitor
           variant="summary"
@@ -619,11 +670,17 @@ export const PdfToImagesTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFilesSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel={isAr ? 'تحميل ملفي PDF تجريبيين للتحويل الدفعي' : 'Load 2 sample PDFs for batch conversion'}
+            sampleLabel={
+              isAr
+                ? sampleLabelAr || 'تحميل ملفي PDF تجريبيين للتحويل الدفعي'
+                : sampleLabelEn || 'Load 2 sample PDFs for batch conversion'
+            }
             helperText={
               isAr
-                ? 'ارفع ملف PDF واحدًا أو أكثر ضمن سعة ذاكرة المتصفح المتاحة. يتم تصيير الصفحات بدقة عالية إلى صور PNG أو JPEG واضحة بالتسلسل.'
-                : 'Upload 1 or more PDF files within your browser memory budget. High-resolution canvas rendering converts each document sequentially into crisp PNG or JPEG images.'
+                ? helperTextAr ||
+                  'ارفع ملف PDF واحدًا أو أكثر ضمن سعة ذاكرة المتصفح المتاحة. يتم تصيير الصفحات بدقة عالية إلى صور PNG أو JPEG واضحة بالتسلسل.'
+                : helperTextEn ||
+                  'Upload 1 or more PDF files within your browser memory budget. High-resolution canvas rendering converts each document sequentially into crisp PNG or JPEG images.'
             }
           />
           <ToolErrorBanner message={errorMessage} />
@@ -635,6 +692,47 @@ export const PdfToImagesTool: React.FC = () => {
             onAddFiles={handleFilesSelected}
             onRemoveFile={handleRemoveFile}
             onClearAll={handleReset}
+          />
+
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'pdfimg-png-high',
+                label: isAr ? 'PNG واضح (2.0× / ~150 DPI)' : 'Sharp PNG (2× / ~150 DPI)',
+                active: format === 'image/png' && scale === 2.0,
+                onSelect: () => {
+                  setFormat('image/png');
+                  setScale(2.0);
+                },
+              },
+              {
+                id: 'pdfimg-jpeg-compact',
+                label: isAr ? 'JPEG خفيف للمشاركة (1.5×)' : 'Compact JPEG (1.5×)',
+                active: format === 'image/jpeg' && scale === 1.5,
+                onSelect: () => {
+                  setFormat('image/jpeg');
+                  setScale(1.5);
+                },
+              },
+              {
+                id: 'pdfimg-png-ultra',
+                label: isAr ? 'PNG فائق الدقة (3.0× / ~220 DPI)' : 'Ultra PNG (3× / ~220 DPI)',
+                active: format === 'image/png' && scale === 3.0,
+                onSelect: () => {
+                  setFormat('image/png');
+                  setScale(3.0);
+                },
+              },
+              {
+                id: 'pdfimg-jpeg-balanced',
+                label: isAr ? 'JPEG عالية الجودة (2.0×)' : 'High-Res JPEG (2×)',
+                active: format === 'image/jpeg' && scale === 2.0,
+                onSelect: () => {
+                  setFormat('image/jpeg');
+                  setScale(2.0);
+                },
+              },
+            ]}
           />
 
           {/* Options Grid */}
@@ -723,7 +821,7 @@ export const PdfToImagesTool: React.FC = () => {
           <ToolErrorBanner message={errorMessage} />
 
           {/* Action Row */}
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="button"
               onClick={handleConvert}
@@ -738,7 +836,7 @@ export const PdfToImagesTool: React.FC = () => {
                   : t('tool.pdfToImages.button')}
               </span>
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { TOOLS } from '../lib/toolsCatalog';
+import { LANDING_CONVERTER_LINKS } from '../lib/landingConvertersMeta';
 import { SITE_COUNTS } from '../lib/siteCounts';
 import { Link } from './Link';
 import { BrandMark } from './BrandMark';
@@ -35,9 +36,9 @@ export const Footer: React.FC = () => {
 
           {/* Tools Links */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
               {t('footer.pdfTools')} ({SITE_COUNTS.coreTools})
-            </h4>
+            </h2>
             <ul className="space-y-2">
               {TOOLS.map((tool) => {
                 const localized = getLocalizedToolMeta(tool, t);
@@ -105,9 +106,9 @@ export const Footer: React.FC = () => {
 
           {/* Legal & Company */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
               {t('footer.legal')}
-            </h4>
+            </h2>
             <ul className="space-y-2">
               <li>
                 <Link
@@ -167,14 +168,29 @@ export const Footer: React.FC = () => {
                   </a>
                 </li>
               )}
+              <li className="pt-2.5 border-t border-white/10">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1.5">
+                  {isAr ? 'محولات الصيغ المخصصة' : 'Format Converters'}
+                </span>
+              </li>
+              {LANDING_CONVERTER_LINKS.map((entry) => (
+                <li key={entry.id}>
+                  <Link
+                    to={entry.tool.path}
+                    className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
+                  >
+                    {isAr ? entry.arMeta.name : entry.tool.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Security & Browser Execution Notice */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white">
               {t('footer.browserNotice')}
-            </h4>
+            </h2>
             <p className="text-xs text-slate-300/90 leading-relaxed">
               {t('footer.browserDetails')}
             </p>

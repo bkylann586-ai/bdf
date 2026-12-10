@@ -544,7 +544,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
     // English US Letter
     await page.goto('/banking/financial-pdf-form-filler', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'Fill Sample Data' }).click();
-    await page.getByRole('button', { name: /US Letter/i }).click();
+    await page.getByRole('button', { name: /US Letter \(8\.5/i }).click();
     await page.getByRole('button', { name: 'Generate & Preview Print-Ready PDF' }).click();
 
     const dlEnPromise = page.waitForEvent('download');

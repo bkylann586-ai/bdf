@@ -1,6 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { ProcessingFile, ProcessingResult, ImagesToPdfOptions } from '../../types';
 import { readFileAsArrayBuffer } from '../fileHelpers';
+import { supportsWorkerCanvas2d, WorkerCanvasFallbackError } from './workerCapabilities';
 
 export interface ImagesToPdfProgressCallback {
   (current: number, total: number, message: string): void;
@@ -42,7 +43,7 @@ async function reencodeBlobToJpegViaCanvas(
   height: number,
   quality: number
 ): Promise<ArrayBuffer> {
-  if (typeof createImageBitmap === 'function' && typeof OffscreenCanvas !== 'undefined') {
+  if (typeof createImageBitmap === 'function' && supportsWorkerCanvas2d()) {
     const bitmap = await createImageBitmap(blob);
     try {
       const targetW = Math.max(1, width || bitmap.width);
@@ -50,12 +51,14 @@ async function reencodeBlobToJpegViaCanvas(
       const canvas = new OffscreenCanvas(targetW, targetH);
       const ctx = canvas.getContext('2d');
       if (!ctx) {
-        throw new Error('Failed to create OffscreenCanvas 2D context');
+        throw new WorkerCanvasFallbackError('Failed to create OffscreenCanvas 2D context');
       }
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, targetW, targetH);
       ctx.drawImage(bitmap, 0, 0, targetW, targetH);
       const outBlob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
+      canvas.width = 0;
+      canvas.height = 0;
       return outBlob.arrayBuffer();
     } finally {
       bitmap.close?.();
@@ -127,17 +130,19 @@ async function normalizeImageToJpegOrPng(file: File): Promise<{
       };
     }
 
-    if (typeof OffscreenCanvas !== 'undefined') {
+    if (supportsWorkerCanvas2d()) {
       try {
         const canvas = new OffscreenCanvas(width, height);
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          throw new Error('Failed to create OffscreenCanvas context for image conversion');
+          throw new WorkerCanvasFallbackError('Failed to create OffscreenCanvas context for image conversion');
         }
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(bitmap, 0, 0);
         const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
+        canvas.width = 0;
+        canvas.height = 0;
         return {
           buffer: await blob.arrayBuffer(),
           isPng: false,
@@ -149,9 +154,20 @@ async function normalizeImageToJpegOrPng(file: File): Promise<{
       }
     }
     bitmap.close?.();
+
+    if (typeof document === 'undefined') {
+      throw new WorkerCanvasFallbackError(
+        'Non-JPEG/PNG image conversion requires OffscreenCanvas 2D in Worker; falling back to main-thread Canvas.'
+      );
+    }
   }
 
   if (typeof Image === 'undefined' || typeof document === 'undefined') {
+    if (!isJpeg && !isPng) {
+      throw new WorkerCanvasFallbackError(
+        'createImageBitmap and OffscreenCanvas 2D unavailable inside Worker; falling back to main-thread Image/Canvas.'
+      );
+    }
     const directBuffer = await readFileAsArrayBuffer(file);
     return {
       buffer: directBuffer,
@@ -293,7 +309,10 @@ export async function runImagesToPdfCore(
         try {
           embeddedImage = await pdfDoc.embedPng(buffer);
         } catch (err) {
-          if (typeof OffscreenCanvas === 'undefined' && typeof document === 'undefined') {
+          if (typeof document === 'undefined' && (!supportsWorkerCanvas2d() || typeof createImageBitmap !== 'function')) {
+            throw new WorkerCanvasFallbackError();
+          }
+          if (typeof document === 'undefined' && !supportsWorkerCanvas2d()) {
             throw err;
           }
           const fallbackBytes = await reencodeBlobToJpegViaCanvas(

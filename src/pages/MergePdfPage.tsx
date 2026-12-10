@@ -40,17 +40,17 @@ export const MergePdfPage: React.FC = () => {
     {
       step: '1',
       title: 'Select PDF Documents',
-      description: 'Upload two or more PDF files from your computer or mobile device. Files are read directly in memory.',
+      description: 'Upload two or more PDF files from your computer or phone. Page count and combined page span calculate automatically.',
     },
     {
       step: '2',
-      title: 'Arrange Order',
-      description: 'Use the arrow controls to organize the exact sequence in which you want the pages and files to appear.',
+      title: 'Arrange Order & Output Spans',
+      description: 'Drag rows, use arrows, or tap Sort A→Z / Reverse Order while checking live output page numbers (e.g. pp. 1–4, 5–8).',
     },
     {
       step: '3',
       title: 'Merge & Download',
-      description: 'Click "Merge PDFs Now". Your unified PDF is assembled in seconds and downloaded immediately.',
+      description: 'Click "Merge PDFs Now". Your unified PDF is assembled inside a local Web Worker and ready to download immediately.',
     },
   ];
 

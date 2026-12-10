@@ -1,11 +1,21 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ShieldCheck, Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
+import React, { Suspense, lazy, useState, useRef, useEffect } from 'react';
+import { ShieldCheck, Menu, X, ArrowRight, ChevronDown, Sun, Moon } from 'lucide-react';
 import { Link } from './Link';
 import { BrandMark } from './BrandMark';
-import { ToolIcon } from './illustrations/PdfIllustrations';
 import { PWAInstallButton } from './PWAInstallButton';
 import { useTranslation, LANGUAGES } from '../lib/i18n';
 import { isArabicPath, stripLocalePrefix } from '../lib/router';
+import { useTheme } from '../lib/theme';
+
+const LazyToolIcon = lazy(() =>
+  import('./illustrations/PdfIllustrations').then((m) => ({ default: m.ToolIcon }))
+);
+
+const MenuToolIcon: React.FC<{ name: string }> = ({ name }) => (
+  <Suspense fallback={<span className="w-7 h-7 rounded-lg bg-[#EFF6FF] shrink-0" />}>
+    <LazyToolIcon name={name} size="sm" className="w-7 h-7" />
+  </Suspense>
+);
 
 interface HeaderProps {
   currentPath: string;
@@ -13,9 +23,11 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
   const { t, language, setLanguage } = useTranslation();
+  const { mounted, resolvedTheme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreToolsOpen, setMoreToolsOpen] = useState(false);
   const moreToolsRef = useRef<HTMLDivElement>(null);
+  const isDarkActive = mounted && resolvedTheme === 'dark';
 
   const normalizedRoute = stripLocalePrefix(currentPath);
   const isArabicRoute = isArabicPath(currentPath) || language === 'ar';
@@ -30,11 +42,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
   ];
 
   const moreToolLinks = [
+    { label: t('nav.extractPages'), href: '/extract-pdf-pages', iconName: 'FileOutput' },
+    { label: t('nav.crop'), href: '/crop-pdf', iconName: 'Crop' },
     { label: t('nav.pdfToImages'), href: '/pdf-to-images', iconName: 'FileImage' },
     { label: t('nav.rotate'), href: '/rotate-pdf', iconName: 'RotateCw' },
     { label: t('nav.deletePages'), href: '/delete-pdf-pages', iconName: 'FileMinus' },
     { label: t('nav.reorderPages'), href: '/reorder-pdf-pages', iconName: 'ArrowUpDown' },
     { label: t('nav.pageNumbers'), href: '/add-page-numbers', iconName: 'Hash' },
+    { label: t('nav.headerFooter'), href: '/header-footer-pdf', iconName: 'HeaderFooter' },
+    { label: t('nav.fillForm'), href: '/fill-pdf-form', iconName: 'FillAcroForm' },
+    { label: t('nav.compare'), href: '/compare-pdfs', iconName: 'CompareDocs' },
+    { label: t('nav.repair'), href: '/repair-pdf', iconName: 'WrenchRepair' },
+    { label: t('nav.markdownToPdf'), href: '/markdown-to-pdf', iconName: 'MarkdownDoc' },
+    { label: t('nav.editPdf'), href: '/edit-pdf', iconName: 'EditLayers' },
     { label: t('nav.watermark'), href: '/watermark-pdf', iconName: 'Stamp' },
     { label: t('nav.ocrPdf'), href: '/ocr-pdf', iconName: 'ScanText' },
     { label: t('nav.editMetadata'), href: '/edit-pdf-metadata', iconName: 'FilePenLine' },
@@ -57,9 +77,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
+    <header className="sticky top-0 z-50 bg-white border-b border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4 lg:gap-8">
+        <div className="flex items-center justify-between h-14 md:h-16 gap-4 lg:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <Link
             to="/"
@@ -133,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                             : 'text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#2563EB] font-medium'
                         }`}
                       >
-                        <ToolIcon name={item.iconName} size="sm" className="w-7 h-7" />
+                        <MenuToolIcon name={item.iconName} />
                         <span className="truncate">{item.label}</span>
                       </Link>
                     );
@@ -179,6 +199,39 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                 العربية
               </Link>
             </nav>
+
+            {/* Dark / Light Theme Switcher */}
+            <button
+              type="button"
+              data-testid="theme-toggle"
+              onClick={toggleTheme}
+              aria-pressed={isDarkActive}
+              aria-label={
+                isArabicRoute
+                  ? isDarkActive
+                    ? 'التبديل إلى الوضع الفاتح'
+                    : 'التبديل إلى الوضع الداكن'
+                  : isDarkActive
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode'
+              }
+              title={
+                isArabicRoute
+                  ? isDarkActive
+                    ? 'الوضع الفاتح'
+                    : 'الوضع الداكن'
+                  : isDarkActive
+                    ? 'Light mode'
+                    : 'Dark mode'
+              }
+              className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:text-[#2563EB] hover:border-[#2563EB]/40 transition-colors cursor-pointer shrink-0"
+            >
+              {isDarkActive ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
 
             {/* Privacy Link on xl+ screens */}
             <div className="hidden xl:flex items-center">
@@ -274,7 +327,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                       : 'text-[#0F172A] hover:text-[#2563EB] hover:bg-[#F8FAFC]'
                   }`}
                 >
-                  <ToolIcon name={link.iconName} size="sm" className="w-7 h-7" />
+                  <MenuToolIcon name={link.iconName} />
                   <span>{link.label}</span>
                 </Link>
               );

@@ -13,9 +13,12 @@ import { SuccessDownload } from '../SuccessDownload';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { BatchSuccessDownload } from '../BatchSuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
+import { LiveStampPreviewCanvas } from '../LiveStampPreviewCanvas';
 import { ToolErrorBanner } from '../ToolErrorBanner';
-import { addPageNumbersToPdf } from '../../lib/addPageNumbersPdf';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { createSamplePdf } from '../../lib/sampleFiles';
+import { checkProcessingMemoryGuard } from '../../lib/fileValidation';
 import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
@@ -130,6 +133,12 @@ export const AddPageNumbersTool: React.FC = () => {
 
   const handleApplyNumbers = async () => {
     if (files.length === 0) return;
+    const memoryGuard = checkProcessingMemoryGuard(files, language);
+    if (!memoryGuard.allowed) {
+      setErrorMessage(memoryGuard.message);
+      trackToolError('add-page-numbers', 'MemoryGuardExceeded');
+      return;
+    }
     setErrorMessage(null);
     setStatus('processing');
     setBatchProgressItems(createBatchProgressItems(files));
@@ -141,6 +150,7 @@ export const AddPageNumbersTool: React.FC = () => {
     abortControllerRef.current = controller;
 
     try {
+      const { addPageNumbersToPdf } = await import('../../lib/addPageNumbersPdf');
       const summary = await runSequentialBatch(
         files,
         (fileItem, onItemProgress) =>
@@ -353,6 +363,71 @@ export const AddPageNumbersTool: React.FC = () => {
             onClearAll={handleReset}
           />
 
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'num-standard-footer',
+                label: isAr ? 'تذييل قياسي (1 من N)' : 'Standard Footer (1 of N)',
+                active:
+                  position === 'bottom-center' &&
+                  format === 'page_n_of_total' &&
+                  !skipFirstPage &&
+                  fontSize === 11,
+                onSelect: () => {
+                  setPosition('bottom-center');
+                  setFormat('page_n_of_total');
+                  setSkipFirstPage(false);
+                  setFontSize(11);
+                  setStartNumberInput('1');
+                },
+              },
+              {
+                id: 'num-report-skip-cover',
+                label: isAr ? 'تقرير (تخطي الغلاف · أسفل اليمين)' : 'Report (Skip Cover · Bottom Right)',
+                active:
+                  position === 'bottom-right' &&
+                  format === 'page_n_of_total' &&
+                  skipFirstPage &&
+                  fontSize === 11,
+                onSelect: () => {
+                  setPosition('bottom-right');
+                  setFormat('page_n_of_total');
+                  setSkipFirstPage(true);
+                  setFontSize(11);
+                  setStartNumberInput('1');
+                },
+              },
+              {
+                id: 'num-compact-top',
+                label: isAr ? 'رأس مدمج (أعلى اليمين · 10 pt)' : 'Compact Top-Right (10 pt)',
+                active:
+                  position === 'top-right' &&
+                  format === 'number' &&
+                  fontSize === 10 &&
+                  !skipFirstPage,
+                onSelect: () => {
+                  setPosition('top-right');
+                  setFormat('number');
+                  setFontSize(10);
+                  setSkipFirstPage(false);
+                },
+              },
+              {
+                id: 'num-legal-clear',
+                label: isAr ? 'مستند قانوني (12 pt · أسفل المنتصف)' : 'Clear Legal (12 pt · Footer)',
+                active:
+                  position === 'bottom-center' &&
+                  format === 'page_n' &&
+                  fontSize === 12,
+                onSelect: () => {
+                  setPosition('bottom-center');
+                  setFormat('page_n');
+                  setFontSize(12);
+                },
+              },
+            ]}
+          />
+
           {/* Options Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Position */}
@@ -445,9 +520,25 @@ export const AddPageNumbersTool: React.FC = () => {
           </label>
 
           {files[0] && (
+            <LiveStampPreviewCanvas
+              file={files[0].file}
+              pageCount={files[0].pageCount ?? 1}
+              config={{
+                mode: 'page-numbers',
+                position,
+                format,
+                startNumber,
+                fontSize,
+                skipFirstPage,
+                language: isAr ? 'ar' : 'en',
+              }}
+            />
+          )}
+
+          {files[0] && (
             <LazyPdfPreview
               file={files[0].file}
-              title={isAr ? 'معاينة صفحات PDF' : 'Inspect PDF Pages'}
+              title={isAr ? 'معاينة جميع صفحات PDF' : 'Inspect All PDF Pages'}
               subtitle={
                 isAr
                   ? `معاينة ${files[0].name} (${files[0].pageCount ?? 1} صفحة)`
@@ -460,7 +551,7 @@ export const AddPageNumbersTool: React.FC = () => {
 
           <ToolErrorBanner message={errorMessage} />
 
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="button"
               onClick={handleApplyNumbers}
@@ -475,7 +566,7 @@ export const AddPageNumbersTool: React.FC = () => {
                   : t('tool.pageNumbers.button')}
               </span>
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

@@ -5,6 +5,7 @@ import type { SeoHeadCollector, SeoHeadSnapshot } from './components/SeoMeta';
 import { stripLocalePrefix } from './lib/router';
 import { registerLocaleSync } from './lib/i18n';
 import { arTranslations } from './lib/locales/ar';
+export { SITE_COUNTS } from './lib/siteCounts';
 
 registerLocaleSync('ar', arTranslations);
 
@@ -12,6 +13,8 @@ import { HomePage } from './pages/HomePage';
 import { AllToolsPage } from './pages/AllToolsPage';
 import { MergePdfPage } from './pages/MergePdfPage';
 import { SplitPdfPage } from './pages/SplitPdfPage';
+import { ExtractPdfPagesPage } from './pages/ExtractPdfPagesPage';
+import { CropPdfPage } from './pages/CropPdfPage';
 import { CompressPdfPage } from './pages/CompressPdfPage';
 import { ImagesToPdfPage } from './pages/ImagesToPdfPage';
 import { PdfToImagesPage } from './pages/PdfToImagesPage';
@@ -19,6 +22,12 @@ import { RotatePdfPage } from './pages/RotatePdfPage';
 import { DeletePdfPagesPage } from './pages/DeletePdfPagesPage';
 import { ReorderPdfPagesPage } from './pages/ReorderPdfPagesPage';
 import { AddPageNumbersPage } from './pages/AddPageNumbersPage';
+import { HeaderFooterPdfPage } from './pages/HeaderFooterPdfPage';
+import { FillPdfFormPage } from './pages/FillPdfFormPage';
+import { ComparePdfsPage } from './pages/ComparePdfsPage';
+import { RepairPdfPage } from './pages/RepairPdfPage';
+import { MarkdownToPdfPage } from './pages/MarkdownToPdfPage';
+import { EditPdfPage } from './pages/EditPdfPage';
 import { WatermarkPdfPage } from './pages/WatermarkPdfPage';
 import { OcrPdfPage } from './pages/OcrPdfPage';
 import { EditPdfMetadataPage } from './pages/EditPdfMetadataPage';
@@ -38,19 +47,33 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { DmcaPage } from './pages/DmcaPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { LandingConverterPage } from './pages/LandingConverterPage';
 
 const BASE_PRERENDER_ROUTES: string[] = [
   '/',
   '/tools',
   '/merge-pdf',
   '/split-pdf',
+  '/extract-pdf-pages',
+  '/crop-pdf',
   '/compress-pdf',
   '/images-to-pdf',
   '/pdf-to-images',
+  '/jpg-to-pdf',
+  '/png-to-pdf',
+  '/image-to-pdf',
+  '/pdf-to-jpg',
+  '/pdf-to-png',
   '/rotate-pdf',
   '/delete-pdf-pages',
   '/reorder-pdf-pages',
   '/add-page-numbers',
+  '/header-footer-pdf',
+  '/fill-pdf-form',
+  '/compare-pdfs',
+  '/repair-pdf',
+  '/markdown-to-pdf',
+  '/edit-pdf',
   '/watermark-pdf',
   '/ocr-pdf',
   '/edit-pdf-metadata',
@@ -91,12 +114,26 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <MergePdfPage />;
     case '/split-pdf':
       return <SplitPdfPage />;
+    case '/extract-pdf-pages':
+      return <ExtractPdfPagesPage />;
+    case '/crop-pdf':
+      return <CropPdfPage />;
     case '/compress-pdf':
       return <CompressPdfPage />;
     case '/images-to-pdf':
       return <ImagesToPdfPage />;
     case '/pdf-to-images':
       return <PdfToImagesPage />;
+    case '/jpg-to-pdf':
+      return <LandingConverterPage converterId="jpg-to-pdf" />;
+    case '/png-to-pdf':
+      return <LandingConverterPage converterId="png-to-pdf" />;
+    case '/image-to-pdf':
+      return <LandingConverterPage converterId="image-to-pdf" />;
+    case '/pdf-to-jpg':
+      return <LandingConverterPage converterId="pdf-to-jpg" />;
+    case '/pdf-to-png':
+      return <LandingConverterPage converterId="pdf-to-png" />;
     case '/rotate-pdf':
       return <RotatePdfPage />;
     case '/delete-pdf-pages':
@@ -105,6 +142,18 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <ReorderPdfPagesPage />;
     case '/add-page-numbers':
       return <AddPageNumbersPage />;
+    case '/header-footer-pdf':
+      return <HeaderFooterPdfPage />;
+    case '/fill-pdf-form':
+      return <FillPdfFormPage />;
+    case '/compare-pdfs':
+      return <ComparePdfsPage />;
+    case '/repair-pdf':
+      return <RepairPdfPage />;
+    case '/markdown-to-pdf':
+      return <MarkdownToPdfPage />;
+    case '/edit-pdf':
+      return <EditPdfPage />;
     case '/watermark-pdf':
       return <WatermarkPdfPage />;
     case '/ocr-pdf':

@@ -14,6 +14,7 @@ import {
 } from '../components/SeoMeta';
 import { Link } from '../components/Link';
 import { getSiteConfig } from '../lib/siteConfig';
+import { SITE_COUNTS } from '../lib/siteCounts';
 import {
   CmpIntegrationStatus,
   ConsentState,
@@ -185,14 +186,14 @@ export const PrivacyPage: React.FC = () => {
           <Breadcrumbs items={[{ label: isAr ? 'سياسة الخصوصية' : 'Privacy Policy' }]} />
 
           <div className="pt-5 text-start">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669] mb-2">
-              <ShieldCheck className="w-4 h-4 text-[#10B981]" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] mb-2">
+              <ShieldCheck className="w-4 h-4 text-[#047857]" />
               <span>{isAr ? 'معمارية الخصوصية أولاً' : 'Privacy-First Architecture'}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-2">
               {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
             </h1>
-            <p className="text-xs text-[#64748B] font-mono">
+            <p className="text-xs text-[#475569] font-mono">
               {isAr
                 ? `تاريخ السريان: ${operator.effectiveDate} · إفصاحات الخصوصية وضوابط الموافقة (EEA/UK)`
                 : `Effective Date: ${operator.effectiveDate} · Plain Language Privacy & EEA/UK Consent Disclosures`}
@@ -209,7 +210,7 @@ export const PrivacyPage: React.FC = () => {
               <EyeOff className="w-4 h-4 text-[#2563EB]" />
               {isAr ? 'ملخص التزاماتنا بالخصوصية' : 'Summary of Our Privacy Commitments'}
             </h2>
-            <ul className="text-xs space-y-2 text-[#64748B]">
+            <ul className="text-xs space-y-2 text-[#475569]">
               {isAr ? (
                 <>
                   <li>
@@ -242,12 +243,12 @@ export const PrivacyPage: React.FC = () => {
             <h2 className="text-lg font-bold text-[#102A56] mb-3">
               {isAr ? '1. كيف تتم معالجة المستندات محلياً' : '1. How Local Document Processing Works'}
             </h2>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr
                 ? 'بخلاف خدمات PDF السحابية التقليدية التي ترفع مستنداتك إلى خوادم خارجية، تم تصميم PDFQuick كتطبيق ويب يعمل بالكامل على طرف العميل داخل متصفحك.'
                 : 'Unlike traditional cloud-based PDF web services that upload your documents to backend servers, PDFQuick is engineered as a client-side web application.'}
             </p>
-            <p className="mt-2 text-[#64748B]">
+            <p className="mt-2 text-[#475569]">
               {isAr ? (
                 <>
                   باستخدام HTML5 File API وHTML5 Canvas ومكتبات JavaScript/WebAssembly المحلية (pdf-lib وPDF.js وJSZip وTesseract.js)، تجري جميع عمليات التحليل وOCR وتعبئة النماذج المالية والحجب الفعلي وضغط الملفات على جهازك مباشرة. وعند اكتمال المعالجة، يتم تنزيل الملف الناتج من ذاكرة المتصفح عبر روابط محلية بصيغة{' '}
@@ -274,10 +275,10 @@ export const PrivacyPage: React.FC = () => {
                 ? '2. إدارة الذاكرة، ذاكرة العمل دون اتصال (PWA)، وتحرير الموارد'
                 : '2. Memory Management, Offline PWA Cache & Resource Disposal'}
             </h2>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr ? 'عند تحميل أي مستند:' : 'When a document is loaded:'}
             </p>
-            <ul className="list-disc ps-5 space-y-1.5 mt-2 text-[#64748B]">
+            <ul className="list-disc ps-5 space-y-1.5 mt-2 text-[#475569]">
               {isAr ? (
                 <>
                   <li>تبقى المخازن الثنائية المؤقتة حصرياً في ذاكرة RAM المتقلبة المخصّصة لتبويب المتصفح فقط.</li>
@@ -343,12 +344,12 @@ export const PrivacyPage: React.FC = () => {
                 ? '4. ملفات الارتباط، التخزين المحلي، وتتبع الخصوصية'
                 : '4. Cookies, Local Storage & Privacy Tracking'}
             </h2>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr
                 ? 'لا تشغّل برمجيات PDFQuick الخاصة أو أدوات المستندات أي بكسلات تتبع أو سكربتات بصمة متصفح ولا تقرأ أو تخزّن محتوى مستنداتك أبداً. غير أن سكربتات الإعلانات الخارجية النشطة على الموقع (الموضّحة في القسم 5) قد تضع ملفات ارتباط أو تخزيناً محلياً أو تستقبل إشارات عرض الإعلانات وفق سياسات الخصوصية وإعدادات الموافقة الخاصة بها.'
                 : 'PDFQuick’s own application code and document tools do not run analytics pixels, fingerprinting scripts, or cross-site trackers, and never store or inspect document contents. However, third-party advertising scripts loaded on this site (as disclosed in Section 5) may set cookies, use browser storage, or collect standard ad-delivery signals under their own privacy policies and consent settings.'}
             </p>
-            <p className="mt-2 text-[#64748B]">
+            <p className="mt-2 text-[#475569]">
               {isAr ? (
                 <>
                   التفضيلات المحلية البحتة — مثل لغة الواجهة المختارة (
@@ -383,7 +384,7 @@ export const PrivacyPage: React.FC = () => {
                 </>
               )}
             </p>
-            <p className="mt-2 text-[#64748B]">
+            <p className="mt-2 text-[#475569]">
               {isAr
                 ? 'قد يسجّل مزود الاستضافة سجلات HTTP القياسية (مثل عنوان IP لطلب الصفحة وسلسلة المتصفح) لأغراض الأمان والحماية من الهجمات فقط، ولا تتضمن هذه السجلات أي محتوى من مستنداتك.'
                 : 'Standard web hosting logs (such as HTTP request IP addresses and user-agent strings) may be recorded by infrastructure providers strictly for reliability, security headers, and DDoS mitigation. These logs never contain document contents.'}
@@ -396,24 +397,28 @@ export const PrivacyPage: React.FC = () => {
                 ? '5. الأطراف الثالثة، الإعلانات (Google AdSense)، وملفات الارتباط الإعلانية'
                 : '5. Third-Party Scripts, Advertising (Google AdSense) & Ad Cookies'}
             </h2>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr ? (
                 <>
-                  <strong className="text-[#0F172A]">صفحات أدوات PDF التفاعلية (17 أداة وصفحة التحقق باللغتين العربية والإنجليزية):</strong>{' '}
+                  <strong className="text-[#0F172A]">
+                    {`صفحات أدوات PDF التفاعلية (${SITE_COUNTS.totalTools} أداة وصفحة التحقق باللغتين العربية والإنجليزية):`}
+                  </strong>{' '}
                   لا تحمّل أي سكربتات إعلانية أو شبكات تتبع أو منصات إدارة موافقة من طرف ثالث إطلاقاً. ولا يُحمّل سوى مشغّل الخدمة المحلي الخاص بـ PDFQuick (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">/sw.js</code>
                   ) للعمل دون اتصال.
                 </>
               ) : (
                 <>
-                  <strong className="text-[#0F172A]">Interactive PDF Tool &amp; Verify Pages (all 17 tools + /verify in EN &amp; AR):</strong>{' '}
+                  <strong className="text-[#0F172A]">
+                    {`Interactive PDF Tool & Verify Pages (all ${SITE_COUNTS.totalTools} tools + /verify in EN & AR):`}
+                  </strong>{' '}
                   Zero third-party advertising networks, CMP scripts, or analytics trackers ever load on tool workspace pages. Only PDFQuick&apos;s own offline PWA Service Worker (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">/sw.js</code>
                   ) is registered.
                 </>
               )}
             </p>
-            <p className="mt-2.5 text-[#64748B]">
+            <p className="mt-2.5 text-[#475569]">
               {isAr ? (
                 <>
                   <strong className="text-[#0F172A]">صفحات المحتوى والأدلة فقط (مثل الرئيسية، دليل الأدوات، الأدلة البنكية، والصفحات المعلوماتية):</strong>{' '}
@@ -462,7 +467,7 @@ export const PrivacyPage: React.FC = () => {
                 </>
               )}
             </p>
-            <p className="mt-2.5 text-[#64748B]">
+            <p className="mt-2.5 text-[#475569]">
               {isAr ? (
                 <>
                   عند السماح بـ Google AdSense على صفحات المحتوى، قد يستخدم مزود Google وشركاؤه ملفات ارتباط لعرض الإعلانات وقياس تكرارها ومنع الاحتيال (بما في ذلك ملفات مثل{' '}
@@ -509,7 +514,7 @@ export const PrivacyPage: React.FC = () => {
                 ? '6. ضوابط موافقة الإعلانات وحالة Google Consent Mode v2'
                 : '6. Ad Consent Controls & Google Consent Mode v2 Status'}
             </h2>
-            <p className="text-[#64748B]">
+            <p className="text-[#475569]">
               {isAr ? (
                 <>
                   يهيّئ PDFQuick إشارات Google Consent Mode v2 (
@@ -532,7 +537,7 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     denied
                   </code>{' '}
-                  قبل تحميل أي سكربت إعلاني. لا يُحقن Google AdSense إطلاقاً قبل الموافقة، ويبقى معزولاً بالكامل عن جميع مساحات أدوات PDF الـ 17 وصفحة التحقق باللغتين العربية والإنجليزية.
+                  {`قبل تحميل أي سكربت إعلاني. لا يُحقن Google AdSense إطلاقاً قبل الموافقة، ويبقى معزولاً بالكامل عن جميع مساحات أدوات PDF الـ ${SITE_COUNTS.totalTools} وصفحة التحقق باللغتين العربية والإنجليزية.`}
                 </>
               ) : (
                 <>
@@ -556,7 +561,7 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 py-0.5 rounded text-xs text-[#102A56]">
                     denied
                   </code>
-                  ) before any ad script can run. AdSense never loads prior to consent resolution and is permanently blocked on all 17 EN + 17 AR interactive PDF tool routes and /verify.
+                  {`) before any ad script can run. AdSense never loads prior to consent resolution and is permanently blocked on all ${SITE_COUNTS.totalTools} EN + ${SITE_COUNTS.totalTools} AR interactive PDF tool routes and /verify.`}
                 </>
               )}
             </p>
@@ -588,25 +593,25 @@ export const PrivacyPage: React.FC = () => {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                 <div className="bg-white border border-[#E2E8F0] rounded-xl p-3">
-                  <div className="text-[#64748B] text-[11px]">ad_storage</div>
+                  <div className="text-[#475569] text-[11px]">ad_storage</div>
                   <div className="font-mono font-bold text-[#102A56] mt-0.5">
                     {consentState.ad_storage}
                   </div>
                 </div>
                 <div className="bg-white border border-[#E2E8F0] rounded-xl p-3">
-                  <div className="text-[#64748B] text-[11px]">ad_user_data</div>
+                  <div className="text-[#475569] text-[11px]">ad_user_data</div>
                   <div className="font-mono font-bold text-[#102A56] mt-0.5">
                     {consentState.ad_user_data}
                   </div>
                 </div>
                 <div className="bg-white border border-[#E2E8F0] rounded-xl p-3">
-                  <div className="text-[#64748B] text-[11px]">ad_personalization</div>
+                  <div className="text-[#475569] text-[11px]">ad_personalization</div>
                   <div className="font-mono font-bold text-[#102A56] mt-0.5">
                     {consentState.ad_personalization}
                   </div>
                 </div>
                 <div className="bg-white border border-[#E2E8F0] rounded-xl p-3">
-                  <div className="text-[#64748B] text-[11px]">analytics_storage</div>
+                  <div className="text-[#475569] text-[11px]">analytics_storage</div>
                   <div className="font-mono font-bold text-[#102A56] mt-0.5">
                     {consentState.analytics_storage}
                   </div>
@@ -635,7 +640,7 @@ export const PrivacyPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleResetDefault}
-                  className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#102A56] transition-colors cursor-pointer"
+                  className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-white border border-[#E2E8F0] text-[#475569] hover:text-[#102A56] transition-colors cursor-pointer"
                 >
                   {isAr ? 'إعادة التعيين للافتراضي' : 'Reset Default'}
                 </button>
@@ -657,7 +662,7 @@ export const PrivacyPage: React.FC = () => {
                 </div>
               )}
 
-              <p className="text-[11px] text-[#64748B] leading-relaxed">
+              <p className="text-[11px] text-[#475569] leading-relaxed">
                 {isAr ? (
                   <>
                     تُحفظ تفضيلاتك محلياً في{' '}
@@ -698,7 +703,7 @@ export const PrivacyPage: React.FC = () => {
               {isAr ? '7. التواصل بشأن الخصوصية' : '7. Contacting Us Regarding Privacy'}
             </h2>
             {operator.privacyEmail ? (
-              <p className="text-[#64748B]">
+              <p className="text-[#475569]">
                 {isAr ? 'لاستفسارات الخصوصية أو طلبات حماية البيانات، راسلنا على ' : 'For privacy inquiries, data protection questions, or EEA/UK consent requests, email '}
                 <a
                   href={`mailto:${operator.privacyEmail}`}
@@ -714,7 +719,7 @@ export const PrivacyPage: React.FC = () => {
                 .
               </p>
             ) : (
-              <p className="text-[#64748B]">
+              <p className="text-[#475569]">
                 {isAr ? (
                   <>
                     تُعرض معلومات التواصل الرسمية في{' '}

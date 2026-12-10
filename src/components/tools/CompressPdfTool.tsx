@@ -7,6 +7,8 @@ import { SuccessDownload } from '../SuccessDownload';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { BatchSuccessDownload } from '../BatchSuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
@@ -319,6 +321,36 @@ export const CompressPdfTool: React.FC = () => {
             </div>
           </div>
 
+          {/* Quick Presets */}
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'compress-recommended',
+                label: isAr ? 'توازن ذكي (نصوص قابلة للتحديد)' : 'Balanced · Text Safe',
+                active: level === 'recommended',
+                onSelect: () => setLevel('recommended'),
+              },
+              {
+                id: 'compress-extreme',
+                label: isAr ? 'أقصى تقليل مع إبقاء النص' : 'Max Reduction · Text Safe',
+                active: level === 'extreme',
+                onSelect: () => setLevel('extreme'),
+              },
+              {
+                id: 'compress-lossless',
+                label: isAr ? 'بدون فقدان جودة 100%' : 'Lossless Structure Only',
+                active: level === 'lossless',
+                onSelect: () => setLevel('lossless'),
+              },
+              {
+                id: 'compress-flatten',
+                label: isAr ? 'تسطيح مسح ضوئي كصور' : 'Flatten Scans to JPEG',
+                active: level === 'flatten',
+                onSelect: () => setLevel('flatten'),
+              },
+            ]}
+          />
+
           {/* Optimization Options */}
           <div className="space-y-3">
             <label className="block text-xs font-semibold text-[#17243A]">
@@ -429,7 +461,7 @@ export const CompressPdfTool: React.FC = () => {
           <ToolErrorBanner message={errorMessage} />
 
           {/* Action Button */}
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="button"
               onClick={handleCompress}
@@ -446,7 +478,7 @@ export const CompressPdfTool: React.FC = () => {
                     : 'Compress PDF Now'}
               </span>
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

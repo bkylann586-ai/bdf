@@ -183,8 +183,8 @@ export const FinancialFormFillerPage: React.FC = () => {
             <div className="flex items-center justify-center gap-3 mb-3.5">
               <ToolIcon name="FormFiller" size="xl" />
             </div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669] mb-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] mb-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#047857]" />
               <span>{t('header.privacyBadge')}</span>
             </p>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-3">
@@ -192,7 +192,7 @@ export const FinancialFormFillerPage: React.FC = () => {
                 ? 'تعبئة النماذج المالية PDF محلياً – إنشاء أوراق عمل جاهزة للطباعة'
                 : 'Financial PDF Form Filler – Free Local Worksheet Generator'}
             </h1>
-            <p className="text-sm sm:text-base text-[#64748B] leading-relaxed max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed max-w-2xl mx-auto">
               {isAr
                 ? 'جهّز أوراق عمل مالية بمقاس ISO A4 أو US Letter مباشرة داخل متصفحك باللغة العربية أو الإنجليزية، مع احتساب فوري للمجاميع ومعاينة كاملة قبل التنزيل.'
                 : 'Prepare print-ready US Letter or ISO A4 helper financial worksheets in USD directly inside your browser—with live summary math, visual PDF page preview, and zero server storage.'}
@@ -238,7 +238,7 @@ export const FinancialFormFillerPage: React.FC = () => {
                 : 'How Do You Prepare & Export Financial Helper PDFs?'}
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#64748B] leading-relaxed">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#475569] leading-relaxed">
             <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
               <span className="w-7 h-7 rounded-lg bg-[#2563EB] text-white flex items-center justify-center text-xs font-bold font-mono tabular-nums mb-3">
                 1
@@ -266,7 +266,7 @@ export const FinancialFormFillerPage: React.FC = () => {
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="w-7 h-7 rounded-lg bg-[#10B981] text-white flex items-center justify-center text-xs font-bold font-mono tabular-nums mb-3">
+              <span className="w-7 h-7 rounded-lg bg-[#047857] text-white flex items-center justify-center text-xs font-bold font-mono tabular-nums mb-3">
                 3
               </span>
               <h3 className="text-sm font-bold text-[#0F172A] mb-1">
@@ -303,7 +303,7 @@ export const FinancialFormFillerPage: React.FC = () => {
                   {isAr ? 'التحضير العقاري ومقابلات المحاسبين' : 'Mortgage & CPA Preparation'}
                 </h3>
               </div>
-              <p className="text-[#64748B] leading-relaxed">
+              <p className="text-[#475569] leading-relaxed">
                 {isAr
                   ? 'رتّب صافي الثروة والتدفق النقدي وملخص دخل العمل الحر على صفحات US Letter قبل مراجعة المحاسب أو مستشار التمويل.'
                   : 'Organize USD net worth, monthly cash flow, and small-business income summaries onto standard US Letter (8.5 × 11 in) pages before meeting loan officers or tax preparers.'}
@@ -318,7 +318,7 @@ export const FinancialFormFillerPage: React.FC = () => {
                   {isAr ? 'التخطيط المنزلي والتجاري بمقاس A4' : 'ISO A4 Household & Business Planning'}
                 </h3>
               </div>
-              <p className="text-[#64748B] leading-relaxed">
+              <p className="text-[#475569] leading-relaxed">
                 {isAr
                   ? 'حوّل مقاس الورق إلى ISO A4 للطابعات القياسية عند تلخيص الأصول والالتزامات أو ترتيب بيانات المستفيدين دون اشتراكات سحابية.'
                   : 'Switch paper geometry to ISO A4 for UK printers when summarizing assets, liabilities, or estate beneficiary notes offline without cloud sign-ups.'}
@@ -333,7 +333,7 @@ export const FinancialFormFillerPage: React.FC = () => {
                   {isAr ? 'الميزانية وطلبات الإيجار السكني' : 'Bilingual Budget & Rental Applications'}
                 </h3>
               </div>
-              <p className="text-[#64748B] leading-relaxed">
+              <p className="text-[#475569] leading-relaxed">
                 {isAr
                   ? 'صدّر أوراق ميزانية واضحة بمقاس Letter لدمجها مع كشوف الحسابات عند التقديم على الإيجار أو التخطيط الأسري.'
                   : 'Export crisp US Letter summary worksheets pairing monthly income and fixed expenses alongside bank statements for landlords or financial advisors.'}
@@ -348,7 +348,7 @@ export const FinancialFormFillerPage: React.FC = () => {
                   {isAr ? 'ملخصات المحاسبين الخاصة بمقاس A4' : 'Private A4 Accountant Summaries'}
                 </h3>
               </div>
-              <p className="text-[#64748B] leading-relaxed">
+              <p className="text-[#475569] leading-relaxed">
                 {isAr
                   ? 'أعدّ ملخصات الأرباح والخسائر أو مراجع المستفيدين في ذاكرة المتصفح ثم ادمجها مع كشوفك المحلية.'
                   : 'Compile business profit-and-loss summaries or family beneficiary reference sheets locally in browser RAM, then merge with ATO or bank PDFs.'}
@@ -401,7 +401,7 @@ export const FinancialFormFillerPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#64748B] leading-relaxed">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#475569] leading-relaxed">
             <div className="p-4 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
               <h3 className="font-bold text-[#17243A] mb-1">
                 {isAr ? 'خطوط PDF مدمجة (العربية والإنجليزية)' : 'Native Vector PDF Typography (English & Arabic)'}

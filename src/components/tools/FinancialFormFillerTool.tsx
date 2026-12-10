@@ -26,16 +26,18 @@ import {
   computeFinancialSummary,
   detectSensitiveCredentialInput,
   formatUsd,
-  generateFinancialFormPdf,
   parseUsdAmount,
   validateFinancialFormValues,
-} from '../../lib/financialFormPdf';
+} from '../../lib/financialFormHelpers';
 import { FinancialTemplateId, ProcessingResult } from '../../types';
-import { downloadBlob, formatBytes, openUnencryptedPdfJsDocument, renderPdfPageToCanvas } from '../../lib/pdfUtils';
+import { downloadBlob, formatBytes } from '../../lib/fileHelpers';
 import { trackToolError, trackToolStart, trackToolSuccess } from '../../lib/analytics';
 import { useTranslation } from '../../lib/i18n';
 import { usePerformanceMonitor } from '../../lib/performanceMonitor';
 import { PerformanceMonitor } from '../PerformanceMonitor';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { AutoDownloadToggle } from '../AutoDownloadToggle';
+import { useAutoDownload, useAutoDownloadOnce } from '../../lib/autoDownload';
 
 const SAMPLE_VALUES: Record<FinancialTemplateId, Record<string, string>> = {
   'personal-financial-information': {
@@ -125,6 +127,12 @@ export const FinancialFormFillerTool: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [generatedResult, setGeneratedResult] = useState<ProcessingResult | null>(null);
+  const [autoDownloadEnabled] = useAutoDownload();
+  const didAutoDownload = useAutoDownloadOnce(
+    generatedResult?.blob,
+    generatedResult?.downloadName,
+    autoDownloadEnabled
+  );
 
   // Real PDF Page Preview state rendered via PDF.js on canvas
   const [previewPage, setPreviewPage] = useState(1);
@@ -161,7 +169,10 @@ export const FinancialFormFillerTool: React.FC = () => {
       if (!generatedResult || typeof document === 'undefined') return;
       setIsRenderingPreview(true);
       try {
-        const buf = await generatedResult.blob.arrayBuffer();
+        const [{ openUnencryptedPdfJsDocument, renderPdfPageToCanvas }, buf] = await Promise.all([
+          import('../../lib/pdfUtils'),
+          generatedResult.blob.arrayBuffer(),
+        ]);
         const { doc, cleanup } = await openUnencryptedPdfJsDocument(buf);
         try {
           if (cancelled) return;
@@ -251,6 +262,7 @@ export const FinancialFormFillerTool: React.FC = () => {
     setIsGenerating(true);
 
     try {
+      const { generateFinancialFormPdf } = await import('../../lib/financialFormPdf');
       const result = await generateFinancialFormPdf({
         template: activeTemplate,
         values,
@@ -348,7 +360,7 @@ export const FinancialFormFillerTool: React.FC = () => {
             <button
               type="button"
               onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#17243A] bg-[#F4F7FB] hover:bg-[#E2E8F0]/60 border border-[#E2E8F0] rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#475569] hover:text-[#17243A] bg-[#F4F7FB] hover:bg-[#E2E8F0]/60 border border-[#E2E8F0] rounded-xl transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{isAr ? 'إعادة تعيين النموذج' : 'Reset Form'}</span>
@@ -375,7 +387,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                 <div className="text-xs font-bold leading-snug mb-1">
                   {isAr && arTpl ? arTpl.name : tpl.name}
                 </div>
-                <div className={`text-[11px] ${active ? 'text-[#38BDF8]' : 'text-[#64748B]'}`}>
+                <div className={`text-[11px] ${active ? 'text-[#38BDF8]' : 'text-[#475569]'}`}>
                   {isAr ? `${fieldCount} حقول · USD` : `${fieldCount} fields · USD`}
                 </div>
               </button>
@@ -414,7 +426,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                 }`}
               >
                 <div className="text-xs font-bold">{t('banking.paperLetter')}</div>
-                <div className="text-[11px] text-[#64748B]">
+                <div className="text-[11px] text-[#475569]">
                   {isAr ? 'مقاس الطباعة الافتراضي للبنوك والتمويل العقاري في أمريكا' : 'Default US Banking & Mortgage Print Size'}
                 </div>
               </button>
@@ -432,7 +444,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                 }`}
               >
                 <div className="text-xs font-bold">{t('banking.paperA4')}</div>
-                <div className="text-[11px] text-[#64748B]">
+                <div className="text-[11px] text-[#475569]">
                   {isAr ? 'المقاس القياسي الدولي وبريطانيا وأوروبا والمنطقة العربية' : 'International UK / EU / Global Print Size'}
                 </div>
               </button>
@@ -452,7 +464,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                 }`}
               >
                 <div className="text-xs font-bold">PDF Output: English (LTR)</div>
-                <div className="text-[11px] text-[#64748B]">US Standard headings (supports Arabic field entries)</div>
+                <div className="text-[11px] text-[#475569]">US Standard headings (supports Arabic field entries)</div>
               </button>
 
               <button
@@ -469,7 +481,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                 }`}
               >
                 <div className="text-xs font-bold">لغة ملف الـ PDF: العربية (RTL)</div>
-                <div className="text-[11px] text-[#64748B]">تخطيط عربي كامل مع خط Noto Sans Arabic ونصوص مختلطة</div>
+                <div className="text-[11px] text-[#475569]">تخطيط عربي كامل مع خط Noto Sans Arabic ونصوص مختلطة</div>
               </button>
             </div>
 
@@ -500,7 +512,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                 <h3 className="text-sm font-bold text-[#102A56]">
                   {isAr && arSection ? arSection.title : section.title}
                 </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   {isAr && arSection ? arSection.description : section.description}
                 </p>
               </div>
@@ -553,7 +565,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                         />
                       ) : field.type === 'currency' ? (
                         <div className="relative">
-                          <span className="absolute start-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#64748B]">
+                          <span className="absolute start-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#475569]">
                             USD $
                           </span>
                           <input
@@ -582,7 +594,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                             placeholder={field.examplePlaceholder.replace('%', '')}
                             className="w-full min-h-[42px] ps-3 pe-8 py-2 text-xs sm:text-sm bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none tabular-nums"
                           />
-                          <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#64748B]">
+                          <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#475569]">
                             %
                           </span>
                         </div>
@@ -598,7 +610,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                       )}
 
                       {!isAr && field.validationNote && (
-                        <p className="text-[11px] text-[#64748B] mt-1">{field.validationNote}</p>
+                        <p className="text-[11px] text-[#475569] mt-1">{field.validationNote}</p>
                       )}
                     </div>
                   );
@@ -688,24 +700,76 @@ export const FinancialFormFillerTool: React.FC = () => {
 
           {/* Action CTA Card */}
           <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-[0_1px_3px_rgba(16,42,86,0.06)] space-y-3">
-            <button
-              type="button"
-              disabled={isGenerating}
-              onClick={handleGeneratePdf}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] disabled:opacity-60 rounded-xl shadow-xs transition-colors cursor-pointer"
+            <QuickPresetBar
+              className="!p-3"
+              presets={[
+                {
+                  id: 'form-letter-en',
+                  label: isAr ? 'US Letter · إنجليزي' : 'US Letter · EN',
+                  active: paperSize === 'letter' && worksheetLanguage === 'en',
+                  onSelect: () => {
+                    setPaperSize('letter');
+                    setWorksheetLanguage('en');
+                    setGeneratedResult(null);
+                  },
+                },
+                {
+                  id: 'form-a4-ar',
+                  label: isAr ? 'A4 · عربي (RTL)' : 'ISO A4 · AR (RTL)',
+                  active: paperSize === 'a4' && worksheetLanguage === 'ar',
+                  onSelect: () => {
+                    setPaperSize('a4');
+                    setWorksheetLanguage('ar');
+                    setGeneratedResult(null);
+                  },
+                },
+                {
+                  id: 'form-sample-fill',
+                  label: isAr ? 'عينة سريعة + A4' : 'Quick Sample Fill',
+                  onSelect: () => {
+                    handleFillSample();
+                    setPaperSize('a4');
+                  },
+                },
+              ]}
+            />
+
+            <AutoDownloadToggle className="w-full" />
+
+            <div
+              data-tool-action-bar="true"
+              className="max-md:sticky max-md:bottom-0 max-md:z-30 max-md:bg-white/95 max-md:backdrop-blur-md max-md:border-t max-md:border-[#E2E8F0] max-md:-mx-2 max-md:px-2 max-md:py-1.5 max-md:rounded-b-xl max-md:shadow-[0_-6px_18px_rgba(15,23,42,0.08)]"
             >
-              <Eye className="w-4 h-4" />
-              <span>
-                {isGenerating
-                  ? isAr
-                    ? 'جارٍ إنشاء ملف PDF...'
-                    : 'Generating PDF...'
-                  : t('banking.formFillerButton')}
-              </span>
-            </button>
+              <button
+                type="button"
+                disabled={isGenerating}
+                onClick={handleGeneratePdf}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] disabled:opacity-60 rounded-xl shadow-xs transition-colors cursor-pointer"
+              >
+                <Eye className="w-4 h-4" />
+                <span>
+                  {isGenerating
+                    ? isAr
+                      ? 'جارٍ إنشاء ملف PDF...'
+                      : 'Generating PDF...'
+                    : t('banking.formFillerButton')}
+                </span>
+              </button>
+            </div>
 
             {generatedResult && (
               <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
+                {didAutoDownload && (
+                  <p
+                    data-auto-downloaded="true"
+                    role="status"
+                    className="text-xs font-semibold text-[#047857]"
+                  >
+                    {isAr
+                      ? '✓ بدأ التنزيل التلقائي لورقة العمل PDF فور إنشائها.'
+                      : '✓ Auto-download of your PDF worksheet started automatically.'}
+                  </p>
+                )}
                 <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4" />
@@ -724,7 +788,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleDownloadPdf}
-                    className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl cursor-pointer transition-colors"
+                    className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl cursor-pointer transition-colors"
                   >
                     <Download className="w-4 h-4" />
                     <span>{isAr ? 'تنزيل PDF' : 'Download PDF'}</span>
@@ -742,7 +806,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setGeneratedResult(null)}
-                  className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#102A56] py-1 cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#102A56] py-1 cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   <span>{isAr ? 'متابعة تعديل الحقول' : 'Keep Editing Fields'}</span>
@@ -765,14 +829,19 @@ export const FinancialFormFillerTool: React.FC = () => {
                     ? 'معاينة فورية لتخطيط ورقة العمل'
                     : 'Live Worksheet Layout Preview'}
               </span>
-              <span className="text-[11px] font-mono text-[#64748B]">
+              <span className="text-[11px] font-mono text-[#475569]">
                 {paperSize === 'a4' ? 'A4' : 'US Letter'}
               </span>
             </div>
 
             {generatedResult ? (
               <div className="space-y-3">
-                <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-2 flex items-center justify-center overflow-auto max-h-[540px]">
+                <div
+                  role="region"
+                  tabIndex={0}
+                  aria-label={isAr ? 'معاينة صفحة PDF المُنشأة' : 'Rendered PDF Page Preview'}
+                  className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-2 flex items-center justify-center overflow-auto max-h-[540px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                >
                   <canvas
                     ref={previewCanvasRef}
                     className={`max-w-full h-auto shadow-sm bg-white ${
@@ -791,7 +860,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                       <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                       {isAr ? 'السابق' : 'Prev'}
                     </button>
-                    <span className="font-mono text-[#64748B]">
+                    <span className="font-mono text-[#475569]">
                       {isAr
                         ? `صفحة ${previewPage} من ${previewTotalPages}`
                         : `Page ${previewPage} of ${previewTotalPages}`}
@@ -810,8 +879,11 @@ export const FinancialFormFillerTool: React.FC = () => {
               </div>
             ) : (
               <div
+                role="region"
+                tabIndex={0}
+                aria-label={isAr ? 'معاينة فورية لتخطيط ورقة العمل' : 'Live Worksheet Layout Preview'}
                 dir={worksheetLanguage === 'ar' ? 'rtl' : 'ltr'}
-                className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4 text-[11px] space-y-3 max-h-[480px] overflow-y-auto"
+                className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4 text-[11px] space-y-3 max-h-[480px] overflow-y-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
               >
                 <div className="bg-[#102A56] text-white p-3 rounded-lg">
                   <div className="text-[9px] font-bold text-[#38BDF8] uppercase">
@@ -835,7 +907,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                   <div className="bg-[#EFF6FF] border border-[#2563EB]/25 rounded-lg p-2 space-y-1">
                     {summaryMetrics.map((m) => (
                       <div key={m.label} className="flex justify-between text-[10px]">
-                        <span className="text-[#64748B]">{translateSummaryLabelAr(m.label)}</span>
+                        <span className="text-[#475569]">{translateSummaryLabelAr(m.label)}</span>
                         <span className="font-mono font-bold text-[#102A56]">{m.value}</span>
                       </div>
                     ))}
@@ -864,7 +936,7 @@ export const FinancialFormFillerTool: React.FC = () => {
                               key={fld.key}
                               className="flex justify-between gap-2 text-[10px] border-b border-[#F1F5F9] last:border-0 pb-0.5"
                             >
-                              <span className="text-[#64748B]">
+                              <span className="text-[#475569]">
                                 {worksheetLanguage === 'ar' && arFld ? arFld.label : fld.label}
                               </span>
                               <span className="font-medium text-[#17243A] truncate max-w-[160px]" dir="auto">

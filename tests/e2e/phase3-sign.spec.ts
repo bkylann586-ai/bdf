@@ -36,6 +36,7 @@ test.describe('Phase 3 (Item 3): Sign PDF with Draw/Type/Upload, Drag & Drop Pag
     const inputPdf = await createTextPdfBuffer('SIGN_CONTRACT_PAGE', 2);
 
     await page.goto('/sign-pdf', { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').waitFor({ timeout: 15_000 });
 
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'contract-2pages.pdf',

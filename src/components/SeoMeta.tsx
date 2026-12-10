@@ -89,7 +89,7 @@ export function buildOrganizationSchema(
 
 export function buildBreadcrumbSchema(
   items: { name: string; path: string }[],
-  baseUrl = VERIFIED_PRODUCTION_DOMAIN
+  baseUrl = getProductionBaseUrl()
 ): Record<string, any> {
   return {
     '@type': 'BreadcrumbList',

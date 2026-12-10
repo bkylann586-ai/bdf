@@ -13,6 +13,8 @@ import { InlineDropTarget } from '../InlineDropTarget';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { convertImagesToPdf } from '../../lib/imagesToPdf';
 import {
   createBatchProgressItems,
@@ -25,7 +27,27 @@ import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
 
-export const ImagesToPdfTool: React.FC = () => {
+export interface ImagesToPdfToolProps {
+  acceptedFormats?: string;
+  defaultOutputName?: string;
+  helperTextEn?: string;
+  helperTextAr?: string;
+  sampleLabelEn?: string;
+  sampleLabelAr?: string;
+  defaultSampleFormats?: Array<'image/jpeg' | 'image/png'>;
+  toolAnalyticsId?: string;
+}
+
+export const ImagesToPdfTool: React.FC<ImagesToPdfToolProps> = ({
+  acceptedFormats = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+  defaultOutputName = 'pdfquick-converted.pdf',
+  helperTextEn,
+  helperTextAr,
+  sampleLabelEn,
+  sampleLabelAr,
+  defaultSampleFormats = ['image/jpeg', 'image/png'],
+  toolAnalyticsId = 'images-to-pdf',
+}) => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
@@ -33,7 +55,7 @@ export const ImagesToPdfTool: React.FC = () => {
   const [pageSize, setPageSize] = useState<PageSizeOption>('a4');
   const [orientation, setOrientation] = useState<PageOrientationOption>('auto');
   const [margin, setMargin] = useState<MarginOption>('small');
-  const [outputName, setOutputName] = useState('pdfquick-converted.pdf');
+  const [outputName, setOutputName] = useState(defaultOutputName);
 
   const [status, setStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
   const [progress, setProgress] = useState({ current: 0, total: 0, message: '' });
@@ -73,7 +95,7 @@ export const ImagesToPdfTool: React.FC = () => {
     setErrorMessage(null);
     const currentTotalBytes = imagesRef.current.reduce((acc, img) => acc + img.size, 0);
     const validation = await validateSelectedFiles(newFiles, {
-      accept: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
+      accept: acceptedFormats,
       multiple: true,
       existingTotalBytes: currentTotalBytes,
       language,
@@ -123,10 +145,21 @@ export const ImagesToPdfTool: React.FC = () => {
 
   const handleLoadSamples = async () => {
     setErrorMessage(null);
-    trackSampleUse('images-to-pdf');
+    trackSampleUse(toolAnalyticsId);
     try {
-      const sample1 = await createSampleImage('Architecture Diagram', 800, 600, 'image/jpeg');
-      const sample2 = await createSampleImage('Mobile UI Screenshot', 600, 800, 'image/png');
+      const sample1 = await createSampleImage(
+        defaultSampleFormats[0] === 'image/png' ? 'UI Screen Capture' : 'Camera Receipt Scan',
+        800,
+        600,
+        defaultSampleFormats[0] || 'image/jpeg'
+      );
+      const secondFormat = defaultSampleFormats[1] || defaultSampleFormats[0] || 'image/png';
+      const sample2 = await createSampleImage(
+        secondFormat === 'image/jpeg' ? 'Photo Page Two' : 'Mobile UI Screenshot',
+        600,
+        800,
+        secondFormat
+      );
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
       setErrorMessage(
@@ -182,7 +215,7 @@ export const ImagesToPdfTool: React.FC = () => {
     const memoryGuard = checkProcessingMemoryGuard(images, language);
     if (!memoryGuard.allowed) {
       setErrorMessage(memoryGuard.message);
-      trackToolError('images-to-pdf', 'MemoryGuardExceeded');
+      trackToolError(toolAnalyticsId, 'MemoryGuardExceeded');
       return;
     }
 
@@ -195,7 +228,7 @@ export const ImagesToPdfTool: React.FC = () => {
       total: images.length * 100 + 20,
       message: t('progress.processing'),
     });
-    trackToolStart('images-to-pdf');
+    trackToolStart(toolAnalyticsId);
     const startTime = Date.now();
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -225,7 +258,7 @@ export const ImagesToPdfTool: React.FC = () => {
       abortControllerRef.current = null;
       setResult(convertRes);
       setStatus('success');
-      trackToolSuccess('images-to-pdf', {
+      trackToolSuccess(toolAnalyticsId, {
         durationMs: Date.now() - startTime,
         pageCount: images.length,
       });
@@ -245,7 +278,7 @@ export const ImagesToPdfTool: React.FC = () => {
       setErrorMessage(
         err.message || (isAr ? 'تعذر تحويل الصور إلى ملف PDF.' : 'Failed to convert images to PDF.')
       );
-      trackToolError('images-to-pdf', err.name || 'ConvertError');
+      trackToolError(toolAnalyticsId, err.name || 'ConvertError');
     }
   };
 
@@ -293,17 +326,23 @@ export const ImagesToPdfTool: React.FC = () => {
       {images.length === 0 ? (
         <div className="space-y-3">
           <DropZone
-            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            accept={acceptedFormats}
             multiple={true}
             existingTotalBytes={totalBytes}
             delegateValidation={true}
             onFilesSelected={handleFilesSelected}
             onSampleRequested={handleLoadSamples}
-            sampleLabel={isAr ? 'تحميل صورتين تجريبيتين للاختبار' : 'Load 2 sample test images'}
+            sampleLabel={
+              isAr
+                ? sampleLabelAr || 'تحميل صورتين تجريبيتين للاختبار'
+                : sampleLabelEn || 'Load 2 sample test images'
+            }
             helperText={
               isAr
-                ? 'ارفع صور JPG أو PNG أو WebP ضمن سعة ذاكرة المتصفح المتاحة. استخدم أزرار الأسهم لترتيب الصفحات، واختر حجم الصفحة، ثم حوّلها.'
-                : 'Upload JPG, PNG, or WebP pictures within your browser memory budget. Use the arrow buttons to arrange pages, choose page sizes, and convert.'
+                ? helperTextAr ||
+                  'ارفع صور JPG أو PNG أو WebP ضمن سعة ذاكرة المتصفح المتاحة. استخدم أزرار الأسهم لترتيب الصفحات، واختر حجم الصفحة، ثم حوّلها.'
+                : helperTextEn ||
+                  'Upload JPG, PNG, or WebP pictures within your browser memory budget. Use the arrow buttons to arrange pages, choose page sizes, and convert.'
             }
           />
           <ToolErrorBanner message={errorMessage} />
@@ -326,7 +365,7 @@ export const ImagesToPdfTool: React.FC = () => {
                 <span>{isAr ? 'إضافة المزيد من الصور' : 'Add more images'}</span>
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                  accept={acceptedFormats}
                   multiple
                   aria-label={isAr ? 'إضافة المزيد من الصور' : 'Add more images'}
                   className="sr-only"
@@ -407,17 +446,61 @@ export const ImagesToPdfTool: React.FC = () => {
           </div>
 
           <InlineDropTarget
-            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            accept={acceptedFormats}
             multiple={true}
             label={
               isAr
-                ? 'اسحب وأفلت المزيد من صور JPG أو PNG أو WebP هنا أو انقر للإضافة'
-                : 'Drag and drop more JPG, PNG, or WebP images here or click to add'
+                ? 'اسحب وأفلت المزيد من الصور المتوافقة هنا أو انقر للإضافة'
+                : 'Drag and drop more compatible images here or click to add'
             }
             dragActiveLabel={
               isAr ? 'أفلت لإضافة الصور إلى شبكة التحويل' : 'Release to add images to conversion grid'
             }
             onFilesSelected={handleFilesSelected}
+          />
+
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'imgpdf-a4-auto',
+                label: isAr ? 'A4 · تلقائي · هامش صغير' : 'A4 · Auto · Small Margin',
+                active: pageSize === 'a4' && orientation === 'auto' && margin === 'small',
+                onSelect: () => {
+                  setPageSize('a4');
+                  setOrientation('auto');
+                  setMargin('small');
+                },
+              },
+              {
+                id: 'imgpdf-letter-portrait',
+                label: isAr ? 'US Letter · عمودي' : 'US Letter · Portrait',
+                active: pageSize === 'letter' && orientation === 'portrait' && margin === 'small',
+                onSelect: () => {
+                  setPageSize('letter');
+                  setOrientation('portrait');
+                  setMargin('small');
+                },
+              },
+              {
+                id: 'imgpdf-full-bleed',
+                label: isAr ? 'A4 · ملء الصفحة دون هوامش' : 'A4 Full Bleed (No Margin)',
+                active: pageSize === 'a4' && orientation === 'auto' && margin === 'none',
+                onSelect: () => {
+                  setPageSize('a4');
+                  setOrientation('auto');
+                  setMargin('none');
+                },
+              },
+              {
+                id: 'imgpdf-native-fit',
+                label: isAr ? 'ملائمة حجم الصورة الأصلي' : 'Native Image Fit',
+                active: pageSize === 'fit' && margin === 'none',
+                onSelect: () => {
+                  setPageSize('fit');
+                  setMargin('none');
+                },
+              },
+            ]}
           />
 
           {/* Options Grid */}
@@ -490,13 +573,13 @@ export const ImagesToPdfTool: React.FC = () => {
           <ToolErrorBanner message={errorMessage} />
 
           {/* Action Row */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <span className="text-xs text-[#64748B]">
-              {isAr
+          <ToolActionBar
+            statusNote={
+              isAr
                 ? `ستصبح ${images.length} ${images.length === 1 ? 'صورة' : 'صور'} ملف PDF من ${images.length} ${images.length === 1 ? 'صفحة' : 'صفحات'}.`
-                : `${images.length} ${images.length === 1 ? 'image' : 'images'} will become a ${images.length}-page PDF.`}
-            </span>
-
+                : `${images.length} ${images.length === 1 ? 'image' : 'images'} will become a ${images.length}-page PDF.`
+            }
+          >
             <button
               type="button"
               onClick={handleConvert}
@@ -505,7 +588,7 @@ export const ImagesToPdfTool: React.FC = () => {
               <ImageIcon className="w-4 h-4" />
               <span>{t('tool.imagesToPdf.button')}</span>
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

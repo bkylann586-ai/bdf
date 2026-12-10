@@ -164,23 +164,11 @@ export const DropZone: React.FC<DropZoneProps> = ({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      fileInputRef.current?.click();
-    }
-  };
+  const helperDescId = React.useId();
 
   return (
     <div className="w-full">
       <div
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-disabled={disabled}
-        aria-label={`${t('dropzone.clickToSelect')}. ${displayHelperText} ${
-          isAr ? 'الصيغ المقبولة:' : 'Accepted formats:'
-        } ${acceptedDisplay}`}
         data-dropzone="true"
         data-hydrated={hydrated ? 'true' : 'false'}
         data-drag-over={isDragOver ? 'true' : 'false'}
@@ -189,11 +177,10 @@ export const DropZone: React.FC<DropZoneProps> = ({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => !disabled && fileInputRef.current?.click()}
-        onKeyDown={handleKeyDown}
-        className={`group relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 ${
+        className={`group relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all duration-150 ${
           isDragOver
-            ? 'border-[#2563EB] bg-gradient-to-br from-[#EFF6FF] to-[#F5F3FF] ring-4 ring-[#2563EB]/20 shadow-md scale-[1.004]'
-            : 'border-[#CBD5E1] hover:border-[#2563EB] bg-gradient-to-b from-white to-[#F8FAFC] hover:from-[#F8FAFC] hover:to-[#EFF6FF]/60 shadow-[0_6px_24px_rgba(15,23,42,0.03)]'
+            ? 'border-[#2563EB] bg-gradient-to-br from-[#EFF6FF] to-[#F5F3FF] dark:bg-[#1E293B] dark:from-[#1E293B] dark:to-[#2E1065]/40 ring-4 ring-[#2563EB]/20 shadow-md scale-[1.004]'
+            : 'border-[#CBD5E1] hover:border-[#2563EB] bg-gradient-to-b from-white to-[#F8FAFC] hover:from-[#F8FAFC] hover:to-[#EFF6FF]/60 dark:bg-[#111827] dark:from-[#111827] dark:to-[#0F172A] dark:hover:from-[#172033] dark:hover:to-[#1E293B] shadow-[0_6px_24px_rgba(15,23,42,0.03)]'
         } ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
       >
         <input
@@ -208,52 +195,61 @@ export const DropZone: React.FC<DropZoneProps> = ({
           className="sr-only"
         />
 
-        <div className="flex flex-col items-center justify-center max-w-lg mx-auto pointer-events-none">
-          <div className="mb-4">
+        <div className="flex flex-col items-center justify-center max-w-lg mx-auto">
+          <div className="mb-4 pointer-events-none">
             <Upload3DIllustration active={isDragOver} />
           </div>
 
-          <span
-            className={`inline-flex items-center justify-center px-6 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base font-bold text-white shadow-sm mb-2.5 transition-all ${
+          <button
+            type="button"
+            disabled={disabled}
+            aria-describedby={helperDescId}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!disabled) fileInputRef.current?.click();
+            }}
+            className={`inline-flex items-center justify-center px-6 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base font-bold text-white shadow-sm mb-2.5 transition-all cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 ${
               isDragOver
                 ? 'bg-[#1D4ED8] scale-[1.02]'
                 : 'bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] group-hover:from-[#1D4ED8] group-hover:to-[#7C3AED]'
             }`}
           >
             {isDragOver ? t('dropzone.dragActive') : t('dropzone.clickToSelect')}
-          </span>
+          </button>
 
-          <p
-            className={`text-xs sm:text-sm mb-4 transition-colors ${
-              isDragOver ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]'
-            }`}
-          >
-            {isDragOver
-              ? multiple
-                ? t('dropzone.releaseBatch')
-                : t('dropzone.releaseSingle')
-              : t('dropzone.orDrag')}
-          </p>
+          <div id={helperDescId} className="pointer-events-none">
+            <p
+              className={`text-xs sm:text-sm mb-4 transition-colors ${
+                isDragOver ? 'text-[#1D4ED8] font-semibold' : 'text-[#475569]'
+              }`}
+            >
+              {isDragOver
+                ? multiple
+                  ? t('dropzone.releaseBatch')
+                  : t('dropzone.releaseSingle')
+                : t('dropzone.orDrag')}
+            </p>
 
-          <div
-            className={`flex flex-wrap items-center justify-center gap-2 text-xs font-mono tabular-nums mb-2 transition-colors ${
-              isDragOver ? 'text-[#0F172A] font-semibold' : 'text-[#64748B]'
-            }`}
-          >
-            <span className="font-semibold text-[#2563EB]">{acceptedDisplay}</span>
-            <span aria-hidden="true">·</span>
-            <span>{multiple ? t('dropzone.batchFiles') : t('dropzone.singleFile')}</span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {isAr
-                ? `حتى ${memoryLimit.hardLimitMb} MB (${memoryLimit.maxProcessingMemoryMb} MB RAM عند 4× · ${memoryLimit.isMobileDevice ? 'هاتف' : 'حاسوب'})`
-                : `Up to ${memoryLimit.hardLimitMb} MB (${memoryLimit.maxProcessingMemoryMb} MB RAM @ 4× · ${memoryLimit.isMobileDevice ? 'Mobile' : 'Desktop'})`}
-            </span>
+            <div
+              className={`flex flex-wrap items-center justify-center gap-2 text-xs font-mono tabular-nums mb-2 transition-colors ${
+                isDragOver ? 'text-[#0F172A] font-semibold' : 'text-[#475569]'
+              }`}
+            >
+              <span className="font-semibold text-[#1D4ED8]">{acceptedDisplay}</span>
+              <span aria-hidden="true">·</span>
+              <span>{multiple ? t('dropzone.batchFiles') : t('dropzone.singleFile')}</span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {isAr
+                  ? `حتى ${memoryLimit.hardLimitMb} MB (${memoryLimit.maxProcessingMemoryMb} MB RAM عند 4× · ${memoryLimit.isMobileDevice ? 'هاتف' : 'حاسوب'})`
+                  : `Up to ${memoryLimit.hardLimitMb} MB (${memoryLimit.maxProcessingMemoryMb} MB RAM @ 4× · ${memoryLimit.isMobileDevice ? 'Mobile' : 'Desktop'})`}
+              </span>
+            </div>
+
+            <p className="text-[11px] text-[#475569] mt-1 max-w-md leading-relaxed mx-auto">
+              {displayHelperText}
+            </p>
           </div>
-
-          <p className="text-[11px] text-[#64748B] mt-1 max-w-md leading-relaxed">
-            {displayHelperText}
-          </p>
         </div>
       </div>
 

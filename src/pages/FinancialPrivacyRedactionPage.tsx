@@ -90,11 +90,11 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
         '@id': `${canonicalUrl}#webapp`,
         name: isAr
           ? isRedactRoute
-            ? 'حجب وطمس بيانات PDF نهائياً – PDFQuick'
-            : 'خصوصية وحجب المستندات المالية – PDFQuick'
+            ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور) – PDFQuick'
+            : 'الطمس الآمن للمستندات المالية (يتم تسطيح الصفحات إلى صور) – PDFQuick'
           : isRedactRoute
-            ? 'Redact PDF – PDFQuick'
-            : 'Financial Document Privacy & Redaction – PDFQuick',
+            ? 'Secure Redaction (pages are flattened to images) – PDFQuick'
+            : 'Secure Redaction for Financial PDFs (pages are flattened to images) – PDFQuick',
         url: canonicalUrl,
         applicationCategory: 'SecurityApplication',
         operatingSystem: 'All web browsers',
@@ -102,21 +102,21 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
         publisher: { '@id': `${baseUrl}/#organization` },
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description: isAr
-          ? 'حجب فعلي مدمّر للنصوص الحساسة ومسح البيانات الوصفية XMP داخل المتصفح: عاين الصفحات واطمس أرقام الحسابات وتحقق من النتيجة قبل وبعد التصدير.'
-          : 'True client-side PDF redaction and Metadata/XMP scrubbing. Visually preview pages, destructively remove sensitive areas without leaving selectable text underneath, and inspect Before vs After results.',
+          ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور): اطمس النصوص الحساسة وامسح XMP محلياً داخل المتصفح مع اختيار دقة DPI؛ تتحول الصفحات المنقحة إلى صور غير قابلة لتحديد النص وقد يزداد حجم الملف.'
+          : 'Secure Redaction (pages are flattened to images): permanently destroy sensitive regions and Metadata/XMP offline by rasterizing affected pages at your chosen DPI, removing selectable text and adjusting output file size.',
       },
       buildBreadcrumbSchema(
         isRedactRoute
           ? [
               { name: isAr ? 'الرئيسية' : 'Home', path: isAr ? '/ar' : '/' },
               { name: isAr ? 'كل الأدوات' : 'Tools', path: isAr ? '/ar/tools' : '/tools' },
-              { name: isAr ? 'حجب بيانات PDF' : 'Redact PDF', path: localizedPath },
+              { name: isAr ? 'الطمس الآمن لـ PDF' : 'Secure Redaction', path: localizedPath },
             ]
           : [
               { name: isAr ? 'الرئيسية' : 'Home', path: isAr ? '/ar' : '/' },
               { name: isAr ? 'البنوك والمالية' : 'Banking & Finance', path: isAr ? '/ar/banking-finance' : '/banking-finance' },
               {
-                name: isAr ? 'خصوصية وحجب المستندات المالية' : 'Financial Document Privacy & Redaction',
+                name: isAr ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور)' : 'Secure Redaction (pages are flattened to images)',
                 path: localizedPath,
               },
             ],
@@ -125,7 +125,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
       {
         '@type': 'HowTo',
         '@id': `${canonicalUrl}#howto`,
-        name: isAr ? 'كيف تحجب البيانات الحساسة وتمسح البيانات الوصفية من PDF' : 'How True PDF Redaction & Metadata Scrubbing Work',
+        name: isAr ? 'كيف يعمل الطمس الآمن ومسح البيانات الوصفية من PDF' : 'How Secure Redaction & Metadata Scrubbing Work',
         step: isAr
           ? [
               {
@@ -138,13 +138,13 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
                 '@type': 'HowToStep',
                 position: 2,
                 name: 'إعادة بناء وتسطيح مدمّر',
-                text: 'تُحوَّل الصفحات المحددة إلى صور وتُمسح البكسلات تحت مناطق الحجب وتُحذف بيانات XMP والتعليقات التوضيحية.',
+                text: 'تُحوَّل الصفحات المحددة إلى صور وفق دقة DPI المختارة وتُمسح البكسلات تحت مناطق الحجب وتُحذف بيانات XMP والتعليقات.',
               },
               {
                 '@type': 'HowToStep',
                 position: 3,
                 name: 'التحقق من النتيجة قبل وبعد',
-                text: 'قارن الصفحة قبل الحجب وبعده وتأكد من عدم بقاء أي نصوص قابلة للنسخ في المنطقة المحجوبة.',
+                text: 'قارن الصفحة قبل الطمس وبعده وتأكد من عدم بقاء أي نصوص قابلة للنسخ في المنطقة المطموسة.',
               },
             ]
           : [
@@ -157,8 +157,8 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
               {
                 '@type': 'HowToStep',
                 position: 2,
-                name: 'Destructive Rebuild',
-                text: 'Marked pages are rendered, pixels under blackout boxes are permanently cleared, and a fresh PDF catalog without XMP/Info/Annots is rebuilt.',
+                name: 'Destructive Image Flattening',
+                text: 'Marked pages are rasterized at your selected Quality/DPI level, pixels under blackout boxes are permanently cleared, and a fresh PDF catalog without XMP/Info/Annots is rebuilt.',
               },
               {
                 '@type': 'HowToStep',
@@ -177,20 +177,20 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
         title={
           isAr
             ? isRedactRoute
-              ? 'حجب وطمس بيانات PDF مجاناً – إزالة النصوص الحساسة | PDFQuick'
-              : 'خصوصية المستندات المالية وطمس البيانات PDF | PDFQuick'
+              ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور) | PDFQuick'
+              : 'الطمس الآمن للمستندات المالية (تسطيح الصفحات إلى صور) | PDFQuick'
             : isRedactRoute
-              ? 'Redact PDF Free Offline – Black Out Sensitive Text | PDFQuick'
-              : 'Redact Sensitive Info in PDF – Free Offline | PDFQuick'
+              ? 'Secure Redaction (pages are flattened to images) | PDFQuick'
+              : 'Secure Redaction for Financial PDFs (pages are flattened to images) | PDFQuick'
         }
         description={
           isAr
             ? isRedactRoute
-              ? 'احجب النصوص والأرقام السرية في ملفات PDF نهائياً عبر التسطيح الفعلي للبكسلات داخل المتصفح مع مسح XMP ومقارنة قبل وبعد الحجب دون رفع.'
-              : 'احمِ خصوصية مستنداتك وكشوفاتك المالية: اطمس أرقام الحسابات ونظّف بيانات Metadata وXMP نهائياً داخل ذاكرة المتصفح دون رفع أي ملف.'
+              ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور): احجب البيانات الحساسة نهائياً داخل المتصفح مع اختيار دقة DPI؛ تتحول الصفحات المنقحة إلى صور لا يمكن نسخ نصها وقد يزيد حجمها.'
+              : 'الطمس الآمن للمستندات المالية: يتم تسطيح الصفحات إلى صور لمسح الأرقام السرية وXMP نهائياً داخل ذاكرة المتصفح مع ضبط دقة DPI وتوضيح الأثر على النص والحجم.'
             : isRedactRoute
-              ? 'Permanently redact PDF text, account numbers, SSNs, and hidden Metadata/XMP offline inside browser memory with pixel flattening and Before vs After checks.'
-              : 'Permanently black out account numbers, SSNs, and private text on PDFs via pixel flattening and deep Metadata/XMP scrubbing inside your browser.'
+              ? 'Secure Redaction (pages are flattened to images): permanently black out PDF text and scrub Metadata/XMP offline. Flattened pages lose selectable text and scale in file size with chosen DPI.'
+              : 'Secure Redaction for financial statements (pages are flattened to images): black out SSNs/account numbers and strip Metadata/XMP at your chosen DPI offline.'
         }
         path={routePath}
         schema={schema}
@@ -205,7 +205,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
               isRedactRoute
                 ? [
                     { label: t('breadcrumbs.tools'), href: '/tools' },
-                    { label: isAr ? 'حجب بيانات PDF' : 'Redact PDF' },
+                    { label: isAr ? 'الطمس الآمن لـ PDF' : 'Secure Redaction' },
                   ]
                 : [
                     { label: t('nav.bankingFinance'), href: '/banking-finance' },
@@ -218,23 +218,23 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
             <div className="flex items-center justify-center gap-3 mb-3.5">
               <ToolIcon name="PrivacyRedact" size="xl" />
             </div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669] mb-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] mb-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#047857]" />
               <span>{t('header.privacyBadge')}</span>
             </p>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-3">
               {isAr
                 ? isRedactRoute
-                  ? 'حجب وطمس بيانات PDF نهائياً – دون اتصال أو رفع'
-                  : 'حماية خصوصية المستندات المالية وحذف البيانات الحساسة PDF'
+                  ? 'الطمس الآمن لملفات PDF (يتم تسطيح الصفحات إلى صور)'
+                  : 'الطمس الآمن للمستندات المالية (يتم تسطيح الصفحات إلى صور)'
                 : isRedactRoute
-                  ? 'Redact PDF Online Free – Permanent Local PDF Redaction'
-                  : 'Redact Sensitive Information in PDF – Free Local PDF Redaction'}
+                  ? 'Secure Redaction (pages are flattened to images)'
+                  : 'Secure Redaction for Financial PDFs (pages are flattened to images)'}
             </h1>
-            <p className="text-sm sm:text-base text-[#64748B] leading-relaxed max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed max-w-2xl mx-auto">
               {isAr
-                ? 'عاين صفحات PDF، وحدد المناطق السرية بالرسم أو البحث النصي، واطمس المحتوى نهائياً عبر تسطيح البكسلات ومسح بيانات Metadata/XMP مع مقارنة قبل وبعد داخل متصفحك.'
-                : 'Preview multi-page financial PDFs, mark sensitive regions visually or by text match, permanently destroy underlying content via pixel flattening, scrub Metadata/XMP, and verify Before vs After output in browser RAM.'}
+                ? 'لضمان استحالة استرجاع البيانات المطموسة، يتم تسطيح الصفحات المتأثرة إلى صور نقطية وفق دقة DPI التي تختارها—مما يزيل طبقة النص القابلة للتحديد والبحث في تلك الصفحات وقد يزيد حجم الملف الناتج.'
+                : 'To make redactions permanent, affected pages are flattened to raster images at your chosen DPI—eliminating selectable or searchable text on those pages and increasing file size compared with plain vector text.'}
             </p>
           </div>
         </div>
@@ -277,7 +277,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
                 : 'How Do You Permanently Redact & Scrub PDF Metadata?'}
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#64748B] leading-relaxed">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#475569] leading-relaxed">
             <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
               <span className="w-7 h-7 rounded-lg bg-[#2563EB] text-white flex items-center justify-center text-xs font-bold font-mono tabular-nums mb-3">
                 1
@@ -305,7 +305,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="w-7 h-7 rounded-lg bg-[#10B981] text-white flex items-center justify-center text-xs font-bold font-mono tabular-nums mb-3">
+              <span className="w-7 h-7 rounded-lg bg-[#047857] text-white flex items-center justify-center text-xs font-bold font-mono tabular-nums mb-3">
                 3
               </span>
               <h3 className="text-sm font-bold text-[#0F172A] mb-1">
@@ -342,7 +342,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
                   {isAr ? 'حجب أرقام الحسابات والهوية قبل الإرسال' : 'SSN, Account Numbers & Landlord Screening'}
                 </h3>
               </div>
-              <p className="text-[#64748B] leading-relaxed">
+              <p className="text-[#475569] leading-relaxed">
                 {isAr
                   ? 'اطمس أرقام الضمان الاجتماعي أو أرقام التوجيه والمعاملات غير المرتبطة قبل مشاركة كشوف الرواتب أو البنوك.'
                   : 'Redact Social Security numbers, routing numbers, or unrelated card charges from pay stubs and bank PDFs before sharing with US landlords or legal discovery.'}
@@ -357,7 +357,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
                   {isAr ? 'حماية الخصوصية والإفصاحات القانونية' : 'UK GDPR & Solicitor Disclosure Hygiene'}
                 </h3>
               </div>
-              <p className="text-[#64748B] leading-relaxed">
+              <p className="text-[#475569] leading-relaxed">
                 {isAr
                   ? 'أزل أسماء الأطراف الثالثة وبيانات XMP الخفية في المستندات القانونية ومستندات الموارد البشرية على جهازك مباشرة.'
                   : 'Destroy third-party names, National Insurance references, and hidden XMP author histories inside UK legal or HR PDF disclosures strictly on your device.'}
@@ -372,7 +372,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
                   {isAr ? 'حجب أرقام التعريف الضريبي والعناوين' : 'SIN & CRA Assessment Redaction'}
                 </h3>
               </div>
-              <p className="text-[#64748B] leading-relaxed">
+              <p className="text-[#475569] leading-relaxed">
                 {isAr
                   ? 'اطمس أرقام SIN أو العناوين الشخصية من مستندات إثبات الدخل عندما يكون التحقق من الدخل فقط هو المطلوب.'
                   : 'Permanently black out Social Insurance Numbers or personal addresses on Canadian proof-of-income PDFs when only income verification is required.'}
@@ -387,7 +387,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
                   {isAr ? 'تنظيف مستندات الضرائب والإيجار' : 'TFN & Rental Bond Proof Cleanup'}
                 </h3>
               </div>
-              <p className="text-[#64748B] leading-relaxed">
+              <p className="text-[#475569] leading-relaxed">
                 {isAr
                   ? 'أزل الرقم الضريبي TFN والتعليقات الخفية من قسائم الرواتب والكشوف البنكية قبل رفعها لبوابات العقارات.'
                   : 'Remove Tax File Numbers (TFN) and hidden PDF annotations on Australian payslips and bank PDFs prior to uploading to property management portals.'}
@@ -440,7 +440,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#64748B] leading-relaxed">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#475569] leading-relaxed">
             <div className="p-4 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
               <h3 className="font-bold text-[#17243A] mb-1">
                 {isAr ? 'تسطيح مدمّر للصفحات المحجوبة' : 'Destructive Pixel Flattening'}

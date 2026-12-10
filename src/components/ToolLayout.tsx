@@ -16,7 +16,7 @@ import { SeoMeta, getProductionBaseUrl } from './SeoMeta';
 import { FrequentlyAskedQuestions } from './FrequentlyAskedQuestions';
 import { mergePrivacySafetyFaqs } from '../lib/faqSchema';
 import { TOOLS } from '../lib/toolsCatalog';
-import { EXTRA_RELATED_AR, TOOLS_AR } from '../lib/toolsCatalogAr';
+import { EXTRA_RELATED_AR, TOOLS_AR, type ArabicToolPageContent } from '../lib/toolsCatalogAr';
 import { Link } from './Link';
 import { ToolIcon } from './illustrations/PdfIllustrations';
 import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
@@ -51,8 +51,10 @@ export interface ExtraRelatedToolLink {
   iconName: string;
 }
 
+export type ToolLayoutMeta = Omit<ToolMeta, 'id'> & { id: string };
+
 interface ToolLayoutProps {
-  tool: ToolMeta;
+  tool: ToolLayoutMeta;
   children: React.ReactNode;
   howToSteps: { step: string; title: string; description: string }[];
   technicalDetails: { title: string; content: string }[];
@@ -65,12 +67,15 @@ interface ToolLayoutProps {
   specsSummary?: ToolSpecsSummary;
   troubleshooting?: ToolTroubleshootingItem[];
   extraRelatedTools?: ExtraRelatedToolLink[];
+  arOverride?: ArabicToolPageContent;
+  localizedOverride?: { name: string; shortDescription: string; tagline: string };
+  exactFaqsOnly?: boolean;
 }
 
 const STEP_BADGE_CLASSES = [
   'bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white',
   'bg-gradient-to-br from-[#7C3AED] to-[#6D28D9] text-white',
-  'bg-gradient-to-br from-[#10B981] to-[#059669] text-white',
+  'bg-gradient-to-br from-[#047857] to-[#065F46] text-white',
 ];
 
 const REGION_BADGE_CLASSES: Record<ToolUseCase['region'], string> = {
@@ -103,11 +108,16 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   specsSummary,
   troubleshooting,
   extraRelatedTools,
+  arOverride,
+  localizedOverride,
+  exactFaqsOnly = false,
 }) => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
-  const arData = isAr ? TOOLS_AR[tool.id] : undefined;
-  const localizedTool = getLocalizedToolMeta(tool, t);
+  const arData = isAr
+    ? arOverride ?? (TOOLS_AR as Record<string, ArabicToolPageContent | undefined>)[tool.id]
+    : undefined;
+  const localizedTool = localizedOverride ?? getLocalizedToolMeta(tool as ToolMeta, t);
 
   const effectiveSteps = arData ? arData.howToSteps : howToSteps;
   const effectiveTechDetails = arData ? arData.technicalDetails : technicalDetails;
@@ -122,12 +132,14 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
 
   const resolvedFaqs = useMemo(
     () =>
-      mergePrivacySafetyFaqs(rawFaqs, {
-        subject: isAr ? localizedTool.name : tool.name,
-        scope: 'tool',
-        language,
-      }),
-    [rawFaqs, isAr, localizedTool.name, tool.name, language]
+      exactFaqsOnly
+        ? rawFaqs
+        : mergePrivacySafetyFaqs(rawFaqs, {
+            subject: isAr ? localizedTool.name : tool.name,
+            scope: 'tool',
+            language,
+          }),
+    [exactFaqsOnly, rawFaqs, isAr, localizedTool.name, tool.name, language]
   );
 
   const others = TOOLS.filter((item) => item.id !== tool.id);

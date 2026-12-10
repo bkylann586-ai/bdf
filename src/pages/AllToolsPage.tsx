@@ -8,6 +8,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { TOOLS, searchTools } from '../lib/toolsCatalog';
+import { LANDING_CONVERTER_LINKS } from '../lib/landingConvertersMeta';
 import { searchBankingServices } from '../lib/bankingCatalog';
 import { SITE_COUNTS } from '../lib/siteCounts';
 import { BankingServiceMeta, ToolCategory, ToolMeta } from '../types';
@@ -105,6 +106,27 @@ export const AllToolsPage: React.FC = () => {
   const editTools = filteredTools.filter((item) => item.category === 'edit');
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredLandingConverters: ToolCardItem[] =
+    activeCategory === 'all' || activeCategory === 'convert'
+      ? LANDING_CONVERTER_LINKS.filter((entry) => {
+          if (!normalizedQuery) return true;
+          const haystack = [
+            entry.tool.name,
+            entry.tool.shortDescription,
+            entry.arMeta.name,
+            entry.arMeta.shortDescription,
+            ...entry.tool.keywords,
+          ]
+            .join(' ')
+            .toLowerCase();
+          return normalizedQuery.split(/\s+/).every((term) => haystack.includes(term));
+        }).map((entry) => ({
+          ...entry.tool,
+          name: isAr ? entry.arMeta.name : entry.tool.name,
+          shortDescription: isAr ? entry.arMeta.shortDescription : entry.tool.shortDescription,
+          tagline: isAr ? entry.arMeta.tagline : entry.tool.tagline,
+        }))
+      : [];
   const filteredFinancialWorkflows =
     activeCategory === 'all' || activeCategory === 'financial'
       ? financialWorkflowTools.filter((item) => {
@@ -474,6 +496,11 @@ export const AllToolsPage: React.FC = () => {
             {renderCategorySection(t('tools.cat.edit'), editTools, 'text-[#7C3AED]')}
             {renderCategorySection(t('tools.cat.optimize'), optimizeTools, 'text-[#047857]')}
             {renderCategorySection(t('tools.cat.convert'), convertTools, 'text-[#B45309]')}
+            {renderCategorySection(
+              isAr ? 'محولات الصيغ المخصصة' : 'Dedicated Format Converters',
+              filteredLandingConverters,
+              'text-[#B45309]'
+            )}
             {renderCategorySection(t('tools.cat.financial'), filteredFinancialWorkflows, 'text-[#047857]')}
           </>
         )}
@@ -538,6 +565,102 @@ export const AllToolsPage: React.FC = () => {
                     constraints: isAr
                       ? 'يجب أن تقع النطاقات ضمن حدود صفحات المستند.'
                       : 'Intervals must fall inside valid document bounds.',
+                  },
+                  {
+                    to: '/extract-pdf-pages',
+                    accent: 'text-[#2563EB]',
+                    name: isAr ? 'استخراج صفحات PDF' : 'Extract PDF Pages',
+                    useCase: isAr
+                      ? 'تحديد صفحات متفرقة من المصغرات وتصديرها كملف واحد أو ZIP.'
+                      : 'Visually picking non-adjacent pages into 1 PDF or separate ZIP PDFs.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: '.pdf / .zip',
+                    mechanics: isAr
+                      ? 'تحديد بصري متزامن مع النطاق ونسخ الصفحات داخل Web Worker.'
+                      : 'Visual thumbnail grid + range sync with lossless copyPages in Worker.',
+                    constraints: isAr
+                      ? 'تعمل ضمن حدود ذاكرة المتصفح للملفات غير المشفرة.'
+                      : 'Enforces 4× memory guard; unlocked PDFs only.',
+                  },
+                  {
+                    to: '/crop-pdf',
+                    accent: 'text-[#2563EB]',
+                    name: isAr ? 'قص PDF' : 'Crop PDF',
+                    useCase: isAr
+                      ? 'قص الهوامش البيضاء الزائدة أو تأطير الصفحات بالنقاط أو النسبة المئوية.'
+                      : 'Trimming blank margins or framing page borders in pt or percent.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf مقصوص' : 'Cropped .pdf',
+                    mechanics: isAr
+                      ? 'إطار قص تفاعلي وتحديث CropBox وMediaBox متجهياً داخل Web Worker.'
+                      : 'Interactive visual frame + lossless CropBox/MediaBox update in Worker.',
+                    constraints: isAr
+                      ? 'يترك 24 نقطة كحد أدنى؛ ملفات غير مشفرة فقط.'
+                      : 'Minimum 24 pt remaining bounds; unlocked PDFs only.',
+                  },
+                  {
+                    to: '/header-footer-pdf',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'الرأس والتذييل' : 'Header & Footer',
+                    useCase: isAr
+                      ? 'إضافة نصوص مخصصة ومتغيرات {page} و{total} و{date} و{filename} أعلى وأسفل الصفحات.'
+                      : 'Stamping custom top/bottom labels with {page}, {total}, {date}, and {filename}.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf مختوم' : 'Stamped .pdf',
+                    mechanics: isAr
+                      ? 'معاينة حية بالـ Canvas وتشكيل عربي أصيل بخط Noto Sans Arabic في Worker.'
+                      : 'Live Canvas preview + bilingual Arabic/Latin font shaping in Web Worker.',
+                    constraints: isAr
+                      ? 'لا يزيح نصوص الصفحة؛ ملفات غير مشفرة فقط.'
+                      : 'Fixed-margin overlay; unlocked PDFs only.',
+                  },
+                  {
+                    to: '/fill-pdf-form',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'تعبئة نموذج PDF' : 'Fill PDF Form',
+                    useCase: isAr
+                      ? 'تعبئة حقول AcroForm التفاعلية (نصوص وخانات اختيار وقوائم) وتسطيحها.'
+                      : 'Filling interactive AcroForm inputs, checkboxes, dropdowns, and radios.',
+                    inputs: isAr ? '.pdf (نموذج AcroForm)' : '.pdf (AcroForm)',
+                    output: isAr ? '.pdf معبأ / مسطح' : 'Filled / Flattened .pdf',
+                    mechanics: isAr
+                      ? 'قراءة وكتابة الحقول مع خط عربي وتسطيح اختياري داخل Web Worker.'
+                      : 'pdf-lib AcroForm discovery, Unicode shaping & optional flattening in Worker.',
+                    constraints: isAr
+                      ? 'يبلغ بصدق عند خلو الملف من حقول AcroForm؛ غير مشفرة فقط.'
+                      : 'Requires AcroForm fields (flags zero-field scans); unlocked PDFs only.',
+                  },
+                  {
+                    to: '/compare-pdfs',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'مقارنة ملفات PDF' : 'Compare PDFs',
+                    useCase: isAr
+                      ? 'كشف التعديلات النصية (+ / -) والفروقات البصرية بالبكسل بين نسختين.'
+                      : 'Side-by-side LCS line diff and Canvas visual pixel comparison between two versions.',
+                    inputs: isAr ? '.pdf (نسختان A و B)' : '.pdf (2 versions: A & B)',
+                    output: isAr ? 'معاينة + تقرير .txt' : 'Visual diff + .txt report',
+                    mechanics: isAr
+                      ? 'تحليل السطور via PDF.js في Worker ومقارنة البكسل على Canvas.'
+                      : 'PDF.js line extraction & LCS diff in Worker plus Canvas pixel overlay.',
+                    constraints: isAr
+                      ? 'المسوحات بلا طبقة نص تستخدم وضع المقارنة البصرية بالبكسل.'
+                      : 'Image-only scans lack digital text lines (use Visual Pixel Diff mode).',
+                  },
+                  {
+                    to: '/repair-pdf',
+                    accent: 'text-[#047857]',
+                    name: isAr ? 'إصلاح PDF' : 'Repair PDF',
+                    useCase: isAr
+                      ? 'إعادة بناء جداول XRef المكسورة واسترداد ملفات PDF التالفة.'
+                      : 'Reconstructing broken XRef tables, missing trailers, and recoverable streams.',
+                    inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
+                    output: isAr ? '.pdf مصلح' : 'Repaired .pdf',
+                    mechanics: isAr
+                      ? 'استرداد qpdf WebAssembly وإعادة بناء شجرة الصفحات عبر Worker.'
+                      : 'qpdf-wasm structure recovery & Worker clean page-tree rebuild.',
+                    constraints: isAr
+                      ? 'يتطلب سلامة الترويسة %PDF-؛ التلف البالغ للبيانات لا يُسترد.'
+                      : 'Requires %PDF- header; missing truncated stream bytes cannot be recovered.',
                   },
                   {
                     to: '/rotate-pdf',
@@ -666,6 +789,38 @@ export const AllToolsPage: React.FC = () => {
                     constraints: isAr
                       ? 'تحرر ذاكرة التصيير فوراً بعد كل صفحة للحفاظ على ثبات الجهاز.'
                       : 'High-DPI rendering buffers are released immediately per page.',
+                  },
+                  {
+                    to: '/markdown-to-pdf',
+                    accent: 'text-[#B45309]',
+                    name: isAr ? 'النص / HTML / Markdown إلى PDF' : 'Text / HTML / Markdown to PDF',
+                    useCase: isAr
+                      ? 'تحويل الملاحظات النصية وملفات Markdown وHTML الآمن إلى PDF متعدد الصفحات.'
+                      : 'Converting Markdown notes, sanitized HTML, or plain text into paginated PDFs.',
+                    inputs: '.md, .html, .txt',
+                    output: isAr ? '.pdf متجهي قابل للبحث' : 'Searchable .pdf',
+                    mechanics: isAr
+                      ? 'محلل بنية نقي دون innerHTML وتضمين خطوط عربية وإنجليزية داخل Worker.'
+                      : 'XSS-safe AST tokenizer + Noto Sans/Arabic layout inside Web Worker.',
+                    constraints: isAr
+                      ? 'يجرّد <script> و<style> و<iframe>؛ بلا تخطيط CSS خارجي.'
+                      : 'Strips <script>, <style>, <iframe>; static subset without remote CSS.',
+                  },
+                  {
+                    to: '/edit-pdf',
+                    accent: 'text-[#7C3AED]',
+                    name: isAr ? 'تعديل PDF (طبقات)' : 'Edit PDF',
+                    useCase: isAr
+                      ? 'إضافة مربعات نص، تظليل، مستطيلات، دوائر، رسم حر، وصور كطبقات فوق الصفحات.'
+                      : 'Adding overlay text boxes, highlights, shapes, freehand ink, and images.',
+                    inputs: isAr ? '.pdf + نصوص / صور / أشكال' : '.pdf + Text/Shapes/Images',
+                    output: isAr ? '.pdf بطبقات مدمجة' : 'Edited .pdf',
+                    mechanics: isAr
+                      ? 'معاينة لوحتي Canvas ودمج الطبقات بخط عربي أصيل via pdf-lib داخل Worker.'
+                      : 'Dual-canvas studio + CropBox/Arabic RTL pdf-lib embedding in Web Worker.',
+                    constraints: isAr
+                      ? 'تضيف طبقات فوق الصفحة فقط ولا تعدّل فقرات النص الأصلية المدمجة.'
+                      : 'Overlay layers only (does not reflow existing embedded PDF text runs).',
                   },
                   {
                     to: '/ocr-pdf',

@@ -19,12 +19,10 @@ import {
   syncAdSenseAndCmpForRoute,
 } from './lib/ads/adsense';
 
-// Eagerly loaded homepage & 404 page
-import { HomePage } from './pages/HomePage';
-import { NotFoundPage } from './pages/NotFoundPage';
-
-// Lazy-loaded tool page chunk loaders (shared with preloadRouteComponent for zero-flash hydration)
+// Lazy-loaded page chunk loaders (shared with preloadRouteComponent for zero-flash hydration)
 const routeLoaders = {
+  '/': () => import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
+  '/home': () => import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
   '/tools': () => import('./pages/AllToolsPage').then((m) => ({ default: m.AllToolsPage })),
   '/about': () => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
   '/contact': () => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
@@ -33,6 +31,10 @@ const routeLoaders = {
   '/dmca': () => import('./pages/DmcaPage').then((m) => ({ default: m.DmcaPage })),
   '/merge-pdf': () => import('./pages/MergePdfPage').then((m) => ({ default: m.MergePdfPage })),
   '/split-pdf': () => import('./pages/SplitPdfPage').then((m) => ({ default: m.SplitPdfPage })),
+  '/extract-pdf-pages': () =>
+    import('./pages/ExtractPdfPagesPage').then((m) => ({ default: m.ExtractPdfPagesPage })),
+  '/crop-pdf': () =>
+    import('./pages/CropPdfPage').then((m) => ({ default: m.CropPdfPage })),
   '/compress-pdf': () => import('./pages/CompressPdfPage').then((m) => ({ default: m.CompressPdfPage })),
   '/images-to-pdf': () => import('./pages/ImagesToPdfPage').then((m) => ({ default: m.ImagesToPdfPage })),
   '/pdf-to-images': () => import('./pages/PdfToImagesPage').then((m) => ({ default: m.PdfToImagesPage })),
@@ -43,6 +45,18 @@ const routeLoaders = {
     import('./pages/ReorderPdfPagesPage').then((m) => ({ default: m.ReorderPdfPagesPage })),
   '/add-page-numbers': () =>
     import('./pages/AddPageNumbersPage').then((m) => ({ default: m.AddPageNumbersPage })),
+  '/header-footer-pdf': () =>
+    import('./pages/HeaderFooterPdfPage').then((m) => ({ default: m.HeaderFooterPdfPage })),
+  '/fill-pdf-form': () =>
+    import('./pages/FillPdfFormPage').then((m) => ({ default: m.FillPdfFormPage })),
+  '/compare-pdfs': () =>
+    import('./pages/ComparePdfsPage').then((m) => ({ default: m.ComparePdfsPage })),
+  '/repair-pdf': () =>
+    import('./pages/RepairPdfPage').then((m) => ({ default: m.RepairPdfPage })),
+  '/markdown-to-pdf': () =>
+    import('./pages/MarkdownToPdfPage').then((m) => ({ default: m.MarkdownToPdfPage })),
+  '/edit-pdf': () =>
+    import('./pages/EditPdfPage').then((m) => ({ default: m.EditPdfPage })),
   '/watermark-pdf': () =>
     import('./pages/WatermarkPdfPage').then((m) => ({ default: m.WatermarkPdfPage })),
   '/ocr-pdf': () => import('./pages/OcrPdfPage').then((m) => ({ default: m.OcrPdfPage })),
@@ -76,6 +90,16 @@ const routeLoaders = {
     import('./pages/RedactPdfPage').then((m) => ({
       default: m.RedactPdfPage,
     })),
+  '/jpg-to-pdf': () =>
+    import('./pages/LandingConverterPage').then((m) => ({ default: m.LandingConverterPage })),
+  '/png-to-pdf': () =>
+    import('./pages/LandingConverterPage').then((m) => ({ default: m.LandingConverterPage })),
+  '/image-to-pdf': () =>
+    import('./pages/LandingConverterPage').then((m) => ({ default: m.LandingConverterPage })),
+  '/pdf-to-jpg': () =>
+    import('./pages/LandingConverterPage').then((m) => ({ default: m.LandingConverterPage })),
+  '/pdf-to-png': () =>
+    import('./pages/LandingConverterPage').then((m) => ({ default: m.LandingConverterPage })),
 } as const;
 
 type LoadedPageComponent = React.ComponentType<any>;
@@ -91,6 +115,10 @@ export async function preloadRouteComponent(path: string): Promise<void> {
 }
 
 // Lazy-loaded pages (code-split to reduce initial bundle size)
+const HomePage = lazy(routeLoaders['/']);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 const AllToolsPage = lazy(routeLoaders['/tools']);
 const AboutPage = lazy(routeLoaders['/about']);
 const ContactPage = lazy(routeLoaders['/contact']);
@@ -99,6 +127,8 @@ const TermsPage = lazy(routeLoaders['/terms']);
 const DmcaPage = lazy(routeLoaders['/dmca']);
 const MergePdfPage = lazy(routeLoaders['/merge-pdf']);
 const SplitPdfPage = lazy(routeLoaders['/split-pdf']);
+const ExtractPdfPagesPage = lazy(routeLoaders['/extract-pdf-pages']);
+const CropPdfPage = lazy(routeLoaders['/crop-pdf']);
 const CompressPdfPage = lazy(routeLoaders['/compress-pdf']);
 const ImagesToPdfPage = lazy(routeLoaders['/images-to-pdf']);
 const PdfToImagesPage = lazy(routeLoaders['/pdf-to-images']);
@@ -106,6 +136,12 @@ const RotatePdfPage = lazy(routeLoaders['/rotate-pdf']);
 const DeletePdfPagesPage = lazy(routeLoaders['/delete-pdf-pages']);
 const ReorderPdfPagesPage = lazy(routeLoaders['/reorder-pdf-pages']);
 const AddPageNumbersPage = lazy(routeLoaders['/add-page-numbers']);
+const HeaderFooterPdfPage = lazy(routeLoaders['/header-footer-pdf']);
+const FillPdfFormPage = lazy(routeLoaders['/fill-pdf-form']);
+const ComparePdfsPage = lazy(routeLoaders['/compare-pdfs']);
+const RepairPdfPage = lazy(routeLoaders['/repair-pdf']);
+const MarkdownToPdfPage = lazy(routeLoaders['/markdown-to-pdf']);
+const EditPdfPage = lazy(routeLoaders['/edit-pdf']);
 const WatermarkPdfPage = lazy(routeLoaders['/watermark-pdf']);
 const OcrPdfPage = lazy(routeLoaders['/ocr-pdf']);
 const EditPdfMetadataPage = lazy(routeLoaders['/edit-pdf-metadata']);
@@ -119,6 +155,7 @@ const UsBankDetailPage = lazy(routeLoaders['/banking/us-banks/chase']);
 const FinancialTemplatesPage = lazy(routeLoaders['/banking/financial-templates']);
 const FinancialFormFillerPage = lazy(routeLoaders['/banking/financial-pdf-form-filler']);
 const RedactPdfPage = lazy(routeLoaders['/redact-pdf']);
+const LandingConverterPage = lazy(routeLoaders['/jpg-to-pdf']);
 
 const LOADING_TOOL_LABEL: Record<string, string> = {
   en: 'Loading PDF tool...',
@@ -195,6 +232,15 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         const slug = normalized.replace('/banking/us-banks/', '');
         return <PreloadedPage bankSlug={slug} />;
       }
+      if (
+        normalized === '/jpg-to-pdf' ||
+        normalized === '/png-to-pdf' ||
+        normalized === '/image-to-pdf' ||
+        normalized === '/pdf-to-jpg' ||
+        normalized === '/pdf-to-png'
+      ) {
+        return <PreloadedPage converterId={normalized.slice(1)} />;
+      }
       return <PreloadedPage />;
     }
 
@@ -208,6 +254,10 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         return <MergePdfPage />;
       case '/split-pdf':
         return <SplitPdfPage />;
+      case '/extract-pdf-pages':
+        return <ExtractPdfPagesPage />;
+      case '/crop-pdf':
+        return <CropPdfPage />;
       case '/compress-pdf':
         return <CompressPdfPage />;
       case '/images-to-pdf':
@@ -222,6 +272,18 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         return <ReorderPdfPagesPage />;
       case '/add-page-numbers':
         return <AddPageNumbersPage />;
+      case '/header-footer-pdf':
+        return <HeaderFooterPdfPage />;
+      case '/fill-pdf-form':
+        return <FillPdfFormPage />;
+      case '/compare-pdfs':
+        return <ComparePdfsPage />;
+      case '/repair-pdf':
+        return <RepairPdfPage />;
+      case '/markdown-to-pdf':
+        return <MarkdownToPdfPage />;
+      case '/edit-pdf':
+        return <EditPdfPage />;
       case '/watermark-pdf':
         return <WatermarkPdfPage />;
       case '/ocr-pdf':
@@ -257,6 +319,16 @@ function AppContent({ ssrPageElement }: AppContentProps) {
       case '/redact-pdf':
       case '/banking/financial-document-privacy':
         return <RedactPdfPage />;
+      case '/jpg-to-pdf':
+        return <LandingConverterPage converterId="jpg-to-pdf" />;
+      case '/png-to-pdf':
+        return <LandingConverterPage converterId="png-to-pdf" />;
+      case '/image-to-pdf':
+        return <LandingConverterPage converterId="image-to-pdf" />;
+      case '/pdf-to-jpg':
+        return <LandingConverterPage converterId="pdf-to-jpg" />;
+      case '/pdf-to-png':
+        return <LandingConverterPage converterId="pdf-to-png" />;
       case '/about':
         return <AboutPage />;
       case '/contact':
@@ -273,7 +345,7 @@ function AppContent({ ssrPageElement }: AppContentProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0F172A] font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen flex flex-col bg-[var(--pq-bg)] text-[var(--pq-text)] font-sans selection:bg-blue-100 selection:text-blue-900 dark:selection:bg-blue-900 dark:selection:text-blue-100">
       <Header currentPath={currentPath} />
       <main className="flex-1 flex flex-col">
         <ErrorBoundary resetKey={currentPath}>

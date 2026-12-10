@@ -1,5 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
 import { ALL_66_ROUTES } from './helpers/routes';
+import { SITE_COUNTS } from '../../src/lib/siteCounts';
 
 function normalizeText(value: string | null | undefined): string {
   return (value || '').replace(/\s+/g, ' ').trim();
@@ -192,9 +196,9 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 66 R
     // 1. Homepage EN checks
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const homeText = await page.locator('main').innerText();
-    expect(homeText).toContain('17');
-    expect(homeText).toContain('15');
-    expect(homeText).toContain('2');
+    expect(homeText).toContain(String(SITE_COUNTS.totalTools));
+    expect(homeText).toContain(String(SITE_COUNTS.coreTools));
+    expect(homeText).toContain(String(SITE_COUNTS.financialWorkflows));
     expect(homeText).not.toContain('PDF#1');
     expect(homeText).not.toContain('Banking & Finance (10)');
     await expect(page.locator('main a[href="/redact-pdf"]').first()).toBeVisible();
@@ -238,5 +242,71 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 66 R
       'href',
       'https://bdf-mufv.vercel.app/ar/redact-pdf'
     );
+  });
+
+  test('ب2: setting SITE_URL updates canonical, hreflang, OG, sitemap, robots, JSON-LD, and gated 301 old-domain redirect without code edits', async () => {
+    const rootDir = process.cwd();
+    const tmpOut = '.tmp-domain-dist';
+    const tmpOutAbs = path.resolve(rootDir, tmpOut);
+    const customDomain = 'https://custom-pdfquick.example';
+
+    // Default build must not emit an active self-redirect rule
+    const defaultRedirects = JSON.parse(
+      fs.readFileSync(path.resolve(rootDir, 'dist/vercel-redirects.json'), 'utf8')
+    );
+    expect(defaultRedirects.active).toBe(false);
+    expect(defaultRedirects.redirects).toEqual([]);
+
+    try {
+      const env: NodeJS.ProcessEnv = {
+        ...process.env,
+        SITE_URL: customDomain,
+        BUILD_OUT_DIR: tmpOut,
+      };
+      delete env.VITE_SITE_URL;
+      delete env.VITE_PUBLIC_SITE_URL;
+
+      execFileSync('npx', ['vite', 'build', '--outDir', tmpOut], { cwd: rootDir, env, stdio: 'pipe' });
+      execFileSync('node', ['scripts/prerender.mjs'], { cwd: rootDir, env, stdio: 'pipe' });
+
+      const robotsTxt = fs.readFileSync(path.join(tmpOutAbs, 'robots.txt'), 'utf8');
+      expect(robotsTxt).toContain(`Sitemap: ${customDomain}/sitemap.xml`);
+      expect(robotsTxt).not.toContain('bdf-mufv.vercel.app');
+
+      const sitemapXml = fs.readFileSync(path.join(tmpOutAbs, 'sitemap.xml'), 'utf8');
+      expect(sitemapXml).toContain(`<loc>${customDomain}/</loc>`);
+      expect(sitemapXml).toContain(`<loc>${customDomain}/ar/merge-pdf</loc>`);
+      expect(sitemapXml).not.toContain('bdf-mufv.vercel.app');
+
+      const homeHtml = fs.readFileSync(path.join(tmpOutAbs, 'index.html'), 'utf8');
+      expect(homeHtml).toContain(`<link rel="canonical" href="${customDomain}/" />`);
+      expect(homeHtml).toContain(`hreflang="en" href="${customDomain}/"`);
+      expect(homeHtml).toContain(`hreflang="ar" href="${customDomain}/ar"`);
+      expect(homeHtml).toContain(`hreflang="x-default" href="${customDomain}/"`);
+      expect(homeHtml).toContain(`<meta property="og:url" content="${customDomain}/" />`);
+      expect(homeHtml).toContain(`<meta property="og:image" content="${customDomain}/og-image.png" />`);
+      expect(homeHtml).toContain(`<meta name="twitter:image" content="${customDomain}/og-image.png" />`);
+      expect(homeHtml).toContain(`"${customDomain}/#organization"`);
+      expect(homeHtml).not.toContain('bdf-mufv.vercel.app');
+
+      const arMergeHtml = fs.readFileSync(path.join(tmpOutAbs, 'ar/merge-pdf/index.html'), 'utf8');
+      expect(arMergeHtml).toContain(`<link rel="canonical" href="${customDomain}/ar/merge-pdf" />`);
+      expect(arMergeHtml).not.toContain('bdf-mufv.vercel.app');
+
+      const customRedirects = JSON.parse(
+        fs.readFileSync(path.join(tmpOutAbs, 'vercel-redirects.json'), 'utf8')
+      );
+      expect(customRedirects.active).toBe(true);
+      expect(customRedirects.redirects).toEqual([
+        {
+          source: '/:path*',
+          has: [{ type: 'host', value: 'bdf-mufv.vercel.app' }],
+          destination: `${customDomain}/:path*`,
+          permanent: true,
+        },
+      ]);
+    } finally {
+      fs.rmSync(tmpOutAbs, { recursive: true, force: true });
+    }
   });
 });

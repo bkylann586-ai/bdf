@@ -222,9 +222,9 @@ export const BANKING_SERVICES: BankingServiceMeta[] = [
   {
     id: 'financial-document-privacy',
     number: 10,
-    name: 'Financial Document Privacy Tools',
+    name: 'Secure Redaction (pages are flattened to images)',
     shortDescription:
-      'True destructive area redaction and Metadata/XMP scrubbing: preview PDF pages, draw sensitive blackout regions, flatten pixels permanently, and verify zero extractable redacted text.',
+      'Permanent pixel redaction and Metadata/XMP scrubbing: preview PDF pages, black out sensitive regions by rasterizing pages to images (disabling text selection on flattened pages and adjusting file size by chosen DPI), and verify zero extractable text.',
     status: 'active',
     primaryPath: '/redact-pdf',
     linkedToolIds: [],

@@ -13,9 +13,12 @@ import { SuccessDownload } from '../SuccessDownload';
 import { BatchFileQueue } from '../BatchFileQueue';
 import { BatchSuccessDownload } from '../BatchSuccessDownload';
 import { LazyPdfPreview } from '../LazyPdfPreview';
+import { LiveStampPreviewCanvas } from '../LiveStampPreviewCanvas';
 import { ToolErrorBanner } from '../ToolErrorBanner';
-import { addWatermarkToPdf } from '../../lib/watermarkPdf';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { createSamplePdf } from '../../lib/sampleFiles';
+import { checkProcessingMemoryGuard } from '../../lib/fileValidation';
 import { useTranslation } from '../../lib/i18n';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from '../../lib/analytics';
@@ -133,6 +136,12 @@ export const WatermarkPdfTool: React.FC = () => {
 
   const handleApplyWatermark = async () => {
     if (files.length === 0) return;
+    const memoryGuard = checkProcessingMemoryGuard(files, language);
+    if (!memoryGuard.allowed) {
+      setErrorMessage(memoryGuard.message);
+      trackToolError('watermark-pdf', 'MemoryGuardExceeded');
+      return;
+    }
     setErrorMessage(null);
     setStatus('processing');
     setBatchProgressItems(createBatchProgressItems(files));
@@ -144,6 +153,7 @@ export const WatermarkPdfTool: React.FC = () => {
     abortControllerRef.current = controller;
 
     try {
+      const { addWatermarkToPdf } = await import('../../lib/watermarkPdf');
       const summary = await runSequentialBatch(
         files,
         (fileItem, onItemProgress) =>
@@ -157,6 +167,7 @@ export const WatermarkPdfTool: React.FC = () => {
               color,
               pageSelection,
               pageRange,
+              language: isAr ? 'ar' : 'en',
             },
             onItemProgress,
             controller.signal
@@ -322,6 +333,47 @@ export const WatermarkPdfTool: React.FC = () => {
             onClearAll={handleReset}
           />
 
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'wm-confidential-red',
+                label: isAr ? 'سري للغاية · أحمر مائل (35%)' : 'Confidential · Red Diagonal',
+                active: position === 'diagonal' && color === 'red' && opacity === 0.35,
+                onSelect: () => {
+                  setText(isAr ? 'سري للغاية' : 'CONFIDENTIAL');
+                  setPosition('diagonal');
+                  setColor('red');
+                  setOpacity(0.35);
+                  setFontSize(48);
+                },
+              },
+              {
+                id: 'wm-draft-tiled',
+                label: isAr ? 'مسودة · شبكة متكررة خفيفة' : 'Draft · Subtle Tiled Grid',
+                active: position === 'tiled' && color === 'slate' && opacity === 0.2,
+                onSelect: () => {
+                  setText(isAr ? 'مسودة' : 'DRAFT');
+                  setPosition('tiled');
+                  setColor('slate');
+                  setOpacity(0.2);
+                  setFontSize(36);
+                },
+              },
+              {
+                id: 'wm-copy-navy',
+                label: isAr ? 'نسخة · أزرق في المنتصف' : 'Copy · Centered Navy',
+                active: position === 'center' && color === 'blue' && opacity === 0.3,
+                onSelect: () => {
+                  setText(isAr ? 'نسخة' : 'COPY');
+                  setPosition('center');
+                  setColor('blue');
+                  setOpacity(0.3);
+                  setFontSize(52);
+                },
+              },
+            ]}
+          />
+
           {/* Watermark Text + Quick Presets */}
           <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4 space-y-3">
             <label htmlFor="watermarkTextInput" className="block text-xs font-semibold text-[#17243A]">
@@ -338,7 +390,7 @@ export const WatermarkPdfTool: React.FC = () => {
               placeholder={isAr ? 'مثال: سري للغاية أو CONFIDENTIAL' : 'e.g. CONFIDENTIAL'}
             />
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="text-[#64748B]">{isAr ? 'نماذج سريعة:' : 'Presets:'}</span>
+              <span className="text-[#475569]">{isAr ? 'نماذج سريعة:' : 'Presets:'}</span>
               {presets.map((preset) => (
                 <button
                   key={preset}
@@ -492,9 +544,26 @@ export const WatermarkPdfTool: React.FC = () => {
           </div>
 
           {files[0] && (
+            <LiveStampPreviewCanvas
+              file={files[0].file}
+              pageCount={files[0].pageCount ?? 1}
+              config={{
+                mode: 'watermark',
+                text,
+                position,
+                color,
+                opacity,
+                fontSize,
+                pageSelection,
+                pageRange,
+              }}
+            />
+          )}
+
+          {files[0] && (
             <LazyPdfPreview
               file={files[0].file}
-              title={isAr ? 'معاينة صفحات PDF' : 'Inspect PDF Pages'}
+              title={isAr ? 'معاينة جميع صفحات PDF' : 'Inspect All PDF Pages'}
               subtitle={
                 isAr
                   ? `معاينة ${files[0].name} (${files[0].pageCount ?? 1} صفحة)`
@@ -507,7 +576,7 @@ export const WatermarkPdfTool: React.FC = () => {
 
           <ToolErrorBanner message={errorMessage} />
 
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="button"
               onClick={handleApplyWatermark}
@@ -522,7 +591,7 @@ export const WatermarkPdfTool: React.FC = () => {
                   : t('tool.watermark.button')}
               </span>
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

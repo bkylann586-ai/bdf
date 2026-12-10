@@ -22,10 +22,13 @@ import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { PerformanceMonitor } from '../PerformanceMonitor';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { OCR_LANGUAGE_OPTIONS } from '../../lib/ocrLanguages';
 import { downloadBlob, formatBytes } from '../../lib/fileHelpers';
 import { validateSelectedFiles } from '../../lib/fileValidation';
 import { useTranslation } from '../../lib/i18n';
+import { useAutoDownload, useAutoDownloadOnce } from '../../lib/autoDownload';
 import { useGlobalDrop } from '../../lib/globalDrop';
 import {
   trackToolError,
@@ -54,6 +57,12 @@ export const OcrPdfTool: React.FC = () => {
   const [selectedPageFilter, setSelectedPageFilter] = useState<number | 'all'>('all');
   const [textFilterQuery, setTextFilterQuery] = useState('');
   const [copiedText, setCopiedText] = useState(false);
+  const [autoDownloadEnabled] = useAutoDownload();
+  const didAutoDownload = useAutoDownloadOnce(
+    status === 'success' ? result?.searchablePdfBlob : null,
+    result?.searchablePdfFilename,
+    autoDownloadEnabled
+  );
 
   const statusRef = useRef(status);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -388,6 +397,18 @@ export const OcrPdfTool: React.FC = () => {
           </div>
         </div>
 
+        {didAutoDownload && (
+          <p
+            data-auto-downloaded="true"
+            role="status"
+            className="text-xs font-semibold text-[#047857]"
+          >
+            {isAr
+              ? '✓ بدأ التنزيل التلقائي لملف PDF القابل للبحث فور انتهاء المعالجة.'
+              : '✓ Auto-download of your Searchable PDF started automatically.'}
+          </p>
+        )}
+
         <PerformanceMonitor
           variant="summary"
           durationMs={result.durationMs}
@@ -559,6 +580,53 @@ export const OcrPdfTool: React.FC = () => {
             </button>
           </div>
 
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'ocr-en-hybrid',
+                label: isAr ? 'إنجليزي سريع (1.5× هجين)' : 'English Fast (1.5× Hybrid)',
+                active: language === 'eng' && mode === 'hybrid' && scale === 1.5,
+                onSelect: () => {
+                  hasManualLanguageSelectionRef.current = true;
+                  setLanguage('eng');
+                  setMode('hybrid');
+                  setScale(1.5);
+                },
+              },
+              {
+                id: 'ocr-ar-high',
+                label: isAr ? 'عربي عالي الدقة (2.0×)' : 'Arabic High Accuracy (2.0×)',
+                active: language === 'ara' && scale === 2.0,
+                onSelect: () => {
+                  hasManualLanguageSelectionRef.current = true;
+                  setLanguage('ara');
+                  setMode('hybrid');
+                  setScale(2.0);
+                },
+              },
+              {
+                id: 'ocr-bi-ara-eng',
+                label: isAr ? 'عربي + إنجليزي ثنائي (2.0×)' : 'Arabic + English (2.0×)',
+                active: language === 'eng+ara' && scale === 2.0,
+                onSelect: () => {
+                  hasManualLanguageSelectionRef.current = true;
+                  setLanguage('eng+ara');
+                  setMode('hybrid');
+                  setScale(2.0);
+                },
+              },
+              {
+                id: 'ocr-force-all',
+                label: isAr ? 'فرض مسح كامل الصفحات (2.0×)' : 'Force Full OCR Scan (2.0×)',
+                active: mode === 'force-ocr' && scale === 2.0,
+                onSelect: () => {
+                  setMode('force-ocr');
+                  setScale(2.0);
+                },
+              },
+            ]}
+          />
+
           {/* Options Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
@@ -663,16 +731,16 @@ export const OcrPdfTool: React.FC = () => {
           <ToolErrorBanner message={errorMessage} />
 
           {/* Primary Action */}
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar>
             <button
               type="button"
               onClick={handleRunOcr}
-              className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
             >
               <ScanText className="w-4 h-4" />
               <span>{t('tool.ocrPdf.button')}</span>
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

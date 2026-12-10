@@ -55,12 +55,12 @@ test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
     expect(body).not.toContain('316384');
   });
 
-  test('Consent Mode v2 defaults to denied before consent and blocks ad scripts on content pages until accepted', async ({
+  test('ب1: ads & CMP are disabled by default (ADS_ENABLED=false), Consent Mode v2 stays denied, and env var enables ads cleanly', async ({
     page,
   }) => {
     const preConsentBlocked = await collectBlockedRequestsDuring(
       page,
-      FORBIDDEN_CONTENT_PRECONSENT_PATTERNS,
+      FORBIDDEN_TOOL_WORKSPACE_PATTERNS,
       async () => {
         await page.goto('/', { waitUntil: 'networkidle' });
       }
@@ -93,32 +93,24 @@ test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
       analytics_storage: 'denied',
     });
 
-    const banner = page.locator('[data-consent-banner="true"]');
-    await expect(banner).toBeVisible();
-
-    const preConsentScripts = await page.evaluate(() => ({
+    // With ADS_ENABLED defaulting to false, neither ConsentBanner nor AdSense/CMP scripts load
+    await expect(page.locator('[data-consent-banner="true"]')).toHaveCount(0);
+    const loadedScripts = await page.evaluate(() => ({
       adsenseScripts: document.querySelectorAll('script[src*="googlesyndication.com"]').length,
+      cmpScripts: document.querySelectorAll('script[src*="fundingchoicesmessages.google.com"]').length,
+      adPlaceholders: document.querySelectorAll('[data-ad-placement]').length,
     }));
-    expect(preConsentScripts.adsenseScripts).toBe(0);
+    expect(loadedScripts).toEqual({
+      adsenseScripts: 0,
+      cmpScripts: 0,
+      adPlaceholders: 0,
+    });
 
-    // Grant consent on homepage content route
-    await banner.getByRole('button', { name: 'Accept All' }).click();
-    await expect(banner).toBeHidden();
-
-    // Wait briefly for dynamic AdSense/CMP injection and consent update push
-    await expect
-      .poll(async () => {
-        return page.evaluate(() => ({
-          adsense: document.querySelectorAll(
-            'script[data-pdfquick-adsense="true"][src*="ca-pub-1175958520157388"]'
-          ).length,
-          dataLayerUpdate: (window as unknown as { dataLayer?: unknown[] }).dataLayer?.some((e) => {
-            const arr = Array.isArray(e) ? e : Array.from(e as ArrayLike<unknown>);
-            return arr[0] === 'consent' && arr[1] === 'update';
-          }),
-        }));
-      })
-      .toEqual({ adsense: 1, dataLayerUpdate: true });
+    // Confirm Privacy page shows Advertising Disabled by default in both EN & AR
+    await page.goto('/privacy', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('main')).toContainText('Advertising Disabled');
+    await page.goto('/ar/privacy', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('main')).toContainText('الإعلانات غير مفعّلة');
 
     // Confirm privacy policy page never injects Monetag/affiliate clutter and lists accurate cookies & opt-out
     for (const privacyPath of ['/privacy', '/ar/privacy']) {
@@ -134,6 +126,30 @@ test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
       expect(text).not.toContain('quge5');
       expect(text).not.toContain('5gvci');
       await expect(page.locator('a[href*="adssettings.google.com"]').first()).toBeVisible();
+    }
+
+    // Verify env-var configurability via getSiteConfig without modifying any source code
+    const { getSiteConfig } = await import('../../src/lib/siteConfig');
+    const prevAds = process.env.ADS_ENABLED;
+    const prevViteAds = process.env.VITE_ADS_ENABLED;
+    const prevAdsense = process.env.VITE_ADSENSE_ENABLED;
+    try {
+      delete process.env.ADS_ENABLED;
+      delete process.env.VITE_ADS_ENABLED;
+      delete process.env.VITE_ADSENSE_ENABLED;
+      expect(getSiteConfig().adsense.enabled).toBe(false);
+      expect(getSiteConfig().adsense.isConfigured).toBe(false);
+
+      process.env.ADS_ENABLED = 'true';
+      expect(getSiteConfig().adsense.enabled).toBe(true);
+      expect(getSiteConfig().adsense.isConfigured).toBe(true);
+    } finally {
+      if (prevAds === undefined) delete process.env.ADS_ENABLED;
+      else process.env.ADS_ENABLED = prevAds;
+      if (prevViteAds === undefined) delete process.env.VITE_ADS_ENABLED;
+      else process.env.VITE_ADS_ENABLED = prevViteAds;
+      if (prevAdsense === undefined) delete process.env.VITE_ADSENSE_ENABLED;
+      else process.env.VITE_ADSENSE_ENABLED = prevAdsense;
     }
   });
 
@@ -156,7 +172,7 @@ test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
       await expect(page.locator('[data-consent-banner="true"]')).toHaveCount(0);
     }
 
-    // Phase 2: Grant consent on '/' then visit every tool route via full load AND client-side check
+    // Phase 2: Visit '/' and simulate stored consent, then navigate directly to all 30 tool routes
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const acceptBtn = page.locator('[data-consent-banner="true"] button', { hasText: 'Accept All' });
     if (await acceptBtn.isVisible()) {

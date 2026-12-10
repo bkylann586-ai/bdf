@@ -34,7 +34,6 @@ import { extractNativeFiles, hasNativeFilesInDragEvent } from '../lib/dragDropUt
 import { formatBytes } from '../lib/fileHelpers';
 import { getDeviceAwareBrowserLimit } from '../lib/fileValidation';
 import {
-  HeroPdfIllustration,
   Upload3DIllustration,
   DocumentsOrganizeIllustration,
   EditingFormattingIllustration,
@@ -195,6 +194,7 @@ export const HomePage: React.FC = () => {
     if (pdfFiles.length > 1) {
       const order = [
         'merge-pdf',
+        'compare-pdfs',
         'compress-pdf',
         'rotate-pdf',
         'add-page-numbers',
@@ -208,11 +208,17 @@ export const HomePage: React.FC = () => {
     if (pdfFiles.length === 1) {
       const order = [
         'split-pdf',
+        'extract-pdf-pages',
+        'crop-pdf',
         'compress-pdf',
+        'repair-pdf',
         'rotate-pdf',
         'delete-pdf-pages',
         'reorder-pdf-pages',
         'add-page-numbers',
+        'header-footer-pdf',
+        'edit-pdf',
+        'fill-pdf-form',
         'watermark-pdf',
         'ocr-pdf',
         'edit-pdf-metadata',
@@ -348,40 +354,40 @@ export const HomePage: React.FC = () => {
 
       {/* Flagship Studio Hero with Interactive Quick-Drop Workspace */}
       <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-pq-hero">
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-9">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
             {/* Left Column: Brand Statement, Primary Actions & Architectural Trust Line */}
-            <div className="lg:col-span-6 text-start pt-1">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2563EB] mb-4">
+            <div className="lg:col-span-6 text-start">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2563EB] mb-2">
                 <ShieldCheck className="w-4 h-4 text-[#10B981] shrink-0" />
                 <span>{t('home.heroBadge')}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-[1.12] mb-5">
+              <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-[#0F172A] tracking-tight leading-[1.12] mb-2.5 sm:mb-3">
                 {t('home.heroTitle')}
               </h1>
 
-              <p className="text-base sm:text-lg text-[#64748B] leading-relaxed mb-7 max-w-xl">
+              <p className="text-sm sm:text-base text-[#64748B] leading-relaxed mb-4 max-w-xl">
                 {t('home.heroSubtitle')}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 mb-7">
+              <div className="flex flex-wrap items-center gap-2.5 mb-3.5 sm:mb-4">
                 <Link
                   to="/tools"
-                  className="inline-flex items-center gap-2 px-6 min-h-[46px] text-sm font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#7C3AED] hover:from-[#1D4ED8] hover:to-[#6D28D9] rounded-xl shadow-[0_6px_18px_rgba(37,99,235,0.24)] transition-all whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 min-h-[42px] text-sm font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#7C3AED] hover:from-[#1D4ED8] hover:to-[#6D28D9] rounded-xl shadow-[0_6px_18px_rgba(37,99,235,0.24)] transition-all whitespace-nowrap"
                 >
                   <span>{t('home.ctaExplore')}</span>
                   <ArrowRight className="w-4 h-4 rtl:rotate-180" />
                 </Link>
                 <Link
                   to="/merge-pdf"
-                  className="inline-flex items-center gap-2 px-5 min-h-[46px] text-sm font-semibold text-[#0F172A] bg-white hover:bg-[#EFF6FF] border border-[#E2E8F0] hover:border-[#2563EB]/50 rounded-xl shadow-xs transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 min-h-[42px] text-sm font-semibold text-[#0F172A] bg-white hover:bg-[#EFF6FF] border border-[#E2E8F0] hover:border-[#2563EB]/50 rounded-xl shadow-xs transition-colors whitespace-nowrap"
                 >
                   <span>{t('home.ctaMerge')}</span>
                 </Link>
                 <Link
                   to="/banking-finance"
-                  className="inline-flex items-center gap-2 px-4 min-h-[46px] text-sm font-semibold text-[#065F46] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] rounded-xl transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-3.5 min-h-[42px] text-sm font-semibold text-[#065F46] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] rounded-xl transition-colors whitespace-nowrap"
                 >
                   <Landmark className="w-4 h-4 text-[#10B981]" />
                   <span>{t('nav.bankingFinance')}</span>
@@ -389,7 +395,7 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Clean unboxed typographic specification bar */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono tabular-nums text-[#64748B] mb-8 lg:mb-0">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-[#64748B]">
                 <span className="font-semibold text-[#0F172A]">
                   {isAr
                     ? `${SITE_COUNTS.totalTools} أداة (${SITE_COUNTS.coreTools} أساسية + ${SITE_COUNTS.financialWorkflows} مالية)`
@@ -406,8 +412,8 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Column: 3D Stage + Interactive Quick-Drop File Launcher */}
-            <div className="lg:col-span-6 space-y-5">
+            {/* Right Column: Interactive Quick-Drop File Launcher */}
+            <div className="lg:col-span-6">
               {/* Interactive Quick-Drop Workspace Card */}
               <div
                 onDragEnter={(e) => {
@@ -437,7 +443,7 @@ export const HomePage: React.FC = () => {
                     handleQuickFiles(dropped);
                   }
                 }}
-                className={`rounded-2xl bg-white border-2 transition-all p-5 sm:p-6 shadow-[0_14px_34px_-12px_rgba(37,99,235,0.16)] ${
+                className={`rounded-2xl bg-white border-2 transition-all p-4 sm:p-5 shadow-[0_14px_34px_-12px_rgba(37,99,235,0.16)] ${
                   isQuickDragActive
                     ? 'border-[#2563EB] bg-[#EFF6FF]/60 ring-4 ring-[#2563EB]/15'
                     : 'border-dashed border-[#CBD5E1] hover:border-[#2563EB]/70'
@@ -458,18 +464,18 @@ export const HomePage: React.FC = () => {
                 />
 
                 {queuedFiles.length === 0 ? (
-                  <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-start">
+                  <div className="flex flex-row items-start sm:items-center gap-3.5 sm:gap-5 text-start">
                     <Upload3DIllustration active={isQuickDragActive} className="shrink-0" />
 
                     <div className="flex-1 min-w-0">
                       <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] mb-1">
                         {t('home.quickDropTitle')}
                       </h2>
-                      <p className="text-xs text-[#64748B] leading-relaxed mb-4">
+                      <p className="text-xs text-[#64748B] leading-relaxed mb-3">
                         {t('home.quickDropSubtitle')}
                       </p>
 
-                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
@@ -578,29 +584,22 @@ export const HomePage: React.FC = () => {
                   </p>
                 )}
               </div>
-
-              {/* 3D Floating Hero Composition */}
-              <div className="rounded-2xl shadow-[0_12px_36px_rgba(15,23,42,0.06)] bg-white p-1.5 border border-[#E2E8F0]">
-                <HeroPdfIllustration />
-              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Direct Answer & High-Intent Workflow Links (AEO / GEO) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-        <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 text-start flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 text-start flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="max-w-3xl">
             <h2 className="text-sm sm:text-base font-bold text-[#0F172A] mb-1">
-              {isAr
-                ? 'ما هو PDFQuick وكيف يعالج ملفات PDF محلياً داخل المتصفح؟'
-                : 'What Is PDFQuick & How Does Browser-Only PDF Processing Work?'}
+              {isAr ? 'كيف يعالج PDFQuick ملفاتك؟' : 'How PDFQuick Works'}
             </h2>
             <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
               {isAr
-                ? `يوفّر PDFQuick ${SITE_COUNTS.totalTools} أداة PDF مجانية تعمل مباشرة في متصفحك (${SITE_COUNTS.coreTools} أداة أساسية + مسارا عمل ماليان) عبر JavaScript وpdf-lib وPDF.js وTesseract.js WASM وqpdf WASM؛ لتبقى كشوفك البنكية وملفاتك الضريبية والعقود داخل ذاكرة جهازك دون رفع لأي خادم.`
-                : `PDFQuick provides ${SITE_COUNTS.totalTools} free client-side PDF tools (${SITE_COUNTS.coreTools} Core PDF Tools plus ${SITE_COUNTS.financialWorkflows} Financial Workflows) that run directly inside your browser using JavaScript, pdf-lib, PDF.js, Tesseract.js WASM, and qpdf WASM—so tax returns, bank statements, and legal filings stay in local device RAM safely without server uploads.`}
+                ? `${SITE_COUNTS.totalTools} أداة (${SITE_COUNTS.coreTools} أساسية + مسارا عمل ماليان) تعمل داخل ذاكرة متصفحك عبر pdf-lib وPDF.js وTesseract.js وqpdf WASM دون رفع لأي خادم.`
+                : `${SITE_COUNTS.totalTools} browser-native tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial) powered by pdf-lib, PDF.js, Tesseract.js & qpdf WASM—so files stay strictly in local device RAM.`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold shrink-0">
@@ -621,7 +620,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Complete In-Browser PDF Toolkit Discovery */}
-      <section id="toolkit" className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="toolkit" className="py-8 sm:py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-7">
           <div className="max-w-2xl text-start">
             <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1.5">
@@ -825,7 +824,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 4-Card Illustrated Workflow Capabilities Showcase */}
-      <section className="py-14 bg-[#F8FAFC] border-t border-b border-[#E2E8F0]">
+      <section className="pq-cv-auto py-14 bg-[#F8FAFC] border-t border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10 text-start">
             <span className="text-xs font-bold uppercase tracking-wider text-[#7C3AED] block mb-1.5">
@@ -931,7 +930,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Banking & Finance Expansion Showcase */}
-      <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="pq-cv-auto py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-gradient-to-br from-[#0F172A] to-[#102A56] text-white rounded-2xl p-6 sm:p-10 border border-[#1E3A8A]/50 shadow-[0_14px_34px_rgba(15,23,42,0.14)]">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8 text-start">
             <div className="max-w-2xl">
@@ -976,8 +975,8 @@ export const HomePage: React.FC = () => {
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
                 {isAr
-                  ? 'ادمج كشوف الحسابات الشهرية، قسّم الملفات السنوية، اضغط صور الشيكات، احذف الصفحات الفارغة، ورقّم أو اختم نسخ الجهات التمويلية محلياً.'
-                  : 'Merge 60-day mortgage statements, split annual PDFs, compress check scans, remove blank disclosures, number binders, rotate 1099s, and watermark lender copies locally.'}
+                  ? 'ادمج كشوف الحسابات، قسّم الملفات، اضغط مسوحات الشيكات، ورقّم أو اختم نسخ البنوك محلياً.'
+                  : 'Merge monthly statements, split annual PDFs, shrink check scans, paginate binders, and watermark copies locally.'}
               </p>
               <Link
                 to="/banking-finance"
@@ -996,13 +995,15 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center gap-2 text-[#38BDF8] font-bold mb-2">
                 <Landmark className="w-4 h-4" />
                 <span>
-                  {isAr ? '5 أدلة لكشوف البنوك الأمريكية' : '5 US Bank Statement Guides'}
+                  {isAr
+                    ? `${SITE_COUNTS.usBankGuides} أدلة لكشوف البنوك الأمريكية`
+                    : `${SITE_COUNTS.usBankGuides} US Bank Statement Guides`}
                 </span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
                 {isAr
-                  ? `إرشادات مستقلة للملفات المحمّلة من ${US_BANK_GUIDES.map((b) => b.bankName).join(' و')} — دون أي تسجيل دخول أو تبعية رسمية.`
-                  : `Independent user instructions for PDFs downloaded from ${US_BANK_GUIDES.map((b) => b.bankName).join(', ')}—with zero logins or official affiliation.`}
+                  ? `إرشادات مستقلة لكشوف ${US_BANK_GUIDES.map((b) => b.bankName).join(' و')} دون تسجيل دخول.`
+                  : `Independent guides for PDFs from ${US_BANK_GUIDES.map((b) => b.bankName).join(', ')}—no logins or affiliation.`}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {US_BANK_GUIDES.map((bank) => (
@@ -1026,8 +1027,8 @@ export const HomePage: React.FC = () => {
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
                 {isAr
-                  ? 'أنشئ 5 نماذج مالية جاهزة للطباعة بمقاس US Letter وA4، أو احجب الحقول الحساسة وامسح البيانات الوصفية وXMP دون إنترنت.'
-                  : 'Fill 5 helper financial worksheets into print-ready US Letter/A4 PDFs, or permanently redact sensitive boxes and scrub Metadata/XMP offline.'}
+                  ? `أنشئ ${SITE_COUNTS.financialTemplates} نماذج بمقاس US Letter وA4، أو اطمس الحقول الحساسة وامسح XMP دون إنترنت.`
+                  : `Build ${SITE_COUNTS.financialTemplates} printable US Letter/A4 worksheets or redact sensitive boxes and XMP metadata offline.`}
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
@@ -1051,7 +1052,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Security Architecture & Why Choose PDFQuick */}
-      <section className="py-16 bg-[#F8FAFC] border-t border-b border-[#E2E8F0]">
+      <section className="pq-cv-auto py-16 bg-[#F8FAFC] border-t border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-12">
             <div className="lg:col-span-6 text-start">
@@ -1082,8 +1083,8 @@ export const HomePage: React.FC = () => {
               </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
                 {isAr
-                  ? 'بينما ترفع أغلب مواقع PDF مستنداتك الحساسة إلى خوادم خارجية، يعالج PDFQuick كل بايت مباشرة في ذاكرة متصفحك.'
-                  : 'Most web PDF editors upload your sensitive documents to remote third-party cloud servers. PDFQuick processes all files right inside your device browser memory.'}
+                  ? 'يعالج PDFQuick كل بايت في ذاكرة متصفحك دون إرسال ملفاتك إلى أي خادم خارجي.'
+                  : 'PDFQuick processes every byte inside your browser RAM without uploading files to external servers.'}
               </p>
             </div>
 
@@ -1096,8 +1097,8 @@ export const HomePage: React.FC = () => {
               </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
                 {isAr
-                  ? 'تجاوز انتظار الرفع وطوابير الخوادم. عبر JavaScript وWebAssembly ولوحة الرسم تنتهي المهام مباشرة على جهازك دون إنترنت.'
-                  : 'Skip file upload delays and server queue bottlenecks. With modern JavaScript and HTML5 Canvas execution, operations finish directly on your device without network transit.'}
+                  ? 'تنفيذ فوري عبر WebAssembly وWeb Workers وCanvas دون انتظار رفع أو طوابير.'
+                  : 'WebAssembly, Web Workers, and HTML5 Canvas finish jobs directly on your device with no upload delay.'}
               </p>
             </div>
 
@@ -1110,25 +1111,25 @@ export const HomePage: React.FC = () => {
               </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
                 {isAr
-                  ? 'بلا أرقام مستخدمين وهمية ولا وعود مبالغ فيها للضغط؛ نعرض مقارنة البايتات الحقيقية والحدود بكل وضوح.'
-                  : 'No fake user counts, no marketing hyperbole, and no bogus claims of guaranteed compression. We provide accurate byte breakdowns and transparent limitations.'}
+                  ? 'بلا وعود مضللة؛ نعرض مقارنات الأحجام الفعلية وحدود الجهاز بكل وضوح.'
+                  : 'No inflated compression promises—only real byte comparisons and transparent device limits.'}
               </p>
             </div>
           </div>
 
           {/* International Paper Standards & Regional Document Workflows (US / UK / CA / AU) */}
-          <div className="mt-10 pq-card p-6 sm:p-8 text-start">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div className="mt-8 pq-card p-6 text-start">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-lg font-bold text-[#0F172A]">
                   {isAr
                     ? 'متوافق مع مقاسات A4 وUS Letter ومعايير البوابات العالمية'
-                    : 'Built for US, UK, Canada & Australia Paper & Portal Standards'}
+                    : 'US, UK, Canada & Australia Paper Standards'}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#64748B]">
                   {isAr
-                    ? 'عالج مستندات ISO A4 وUS Letter وLegal محلياً دون رفع السجلات الضريبية أو البنكية أو ملفات التأشيرات.'
-                    : 'Process US Letter (8.5 × 11 in), Legal, and UK/Canada/Australia ISO A4 documents locally without uploading sensitive tax, immigration, or banking records.'}
+                    ? 'دعم ISO A4 وUS Letter وLegal للمستندات الضريبية والبنكية محلياً.'
+                    : 'Local US Letter (8.5 × 11 in), Legal, and ISO A4 workflows with zero uploads.'}
                 </p>
               </div>
               <Link
@@ -1152,8 +1153,8 @@ export const HomePage: React.FC = () => {
                 </p>
                 <p className="text-[#64748B] leading-relaxed">
                   {isAr
-                    ? 'دمج كشوف 60 يوماً، تحويل إيصالات الهاتف إلى 8.5 × 11 إنش، وطمس أرقام SSN محلياً قبل المراجعة.'
-                    : 'Combine 60-day checking statements, convert smartphone receipts to 8.5 × 11 in PDFs, and redact SSNs offline before lender review.'}
+                    ? 'دمج الكشوف، تحويل الإيصالات إلى 8.5 × 11 إنش، وطمس SSN محلياً.'
+                    : 'Merge bank statements, convert photos to 8.5 × 11 in PDFs, and redact SSNs offline.'}
                 </p>
               </div>
 
@@ -1166,8 +1167,8 @@ export const HomePage: React.FC = () => {
                 </p>
                 <p className="text-[#64748B] leading-relaxed">
                   {isAr
-                    ? 'ترقيم حزم A4 القانونية، ختم المسودات بعبارة سري، وتصغير الملفات لتناسب قيود الرفع الرسمية.'
-                    : 'Paginate A4 court bundles, stamp "CONFIDENTIAL" watermarks on drafts, and shrink PDFs for UK e-filing upload limits.'}
+                    ? 'ترقيم حزم A4، إضافة علامة مائية، وضغط الملفات لحدود الرفع.'
+                    : 'Paginate A4 court bundles, stamp watermarks, and compress files for UK portals.'}
                 </p>
               </div>
 
@@ -1180,8 +1181,8 @@ export const HomePage: React.FC = () => {
                 </p>
                 <p className="text-[#64748B] leading-relaxed">
                   {isAr
-                    ? 'ضغط المسوحات لتناسب حدود 4 ميغابايت (حسابات IRCC) أو 2 ميغابايت (نماذج الويب) وفك تشفير الإشعارات الضريبية.'
-                    : 'Compress multi-page scans for IRCC Secure Accounts (4 MB per file) or IRCC Web Forms (2 MB), unlock password-protected tax slips, and process PDFs in your browser.'}
+                    ? 'ضغط المسوحات لحدود بوابات IRCC وCRA وفك تشفير الإشعارات الضريبية محلياً.'
+                    : 'Shrink scans for IRCC/CRA upload limits and decrypt locked tax slips locally.'}
                 </p>
               </div>
 
@@ -1194,8 +1195,8 @@ export const HomePage: React.FC = () => {
                 </p>
                 <p className="text-[#64748B] leading-relaxed">
                   {isAr
-                    ? 'دمج الهويات وإثبات العنوان بمقاس A4، واستخراج النصوص عبر OCR ومسح البيانات الوصفية محلياً.'
-                    : 'Merge A4 certified IDs with proof-of-address PDFs, OCR scanned invoices into searchable text, and strip metadata locally.'}
+                    ? 'دمج مستندات A4، استخراج النصوص بـ OCR، ومسح البيانات الوصفية محلياً.'
+                    : 'Merge A4 ID packets, run OCR on scans, and scrub PDF metadata locally.'}
                 </p>
               </div>
             </div>
@@ -1204,15 +1205,15 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Honest Limits Notice */}
-      <section className="py-14 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-start">
+      <section className="pq-cv-auto py-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-start">
         <div className="pq-card p-6 sm:p-8">
           <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-3">
             {t('home.limitsTitle')}
           </h2>
           <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-4">
             {isAr
-              ? 'بما أن PDFQuick يعمل بالكامل داخل بيئة المتصفح دون خوادم معالجة، يعتمد الأداء على معالج جهازك وسعة الذاكرة (RAM):'
-              : 'Because PDFQuick operates purely inside your web browser sandbox (without server processing), performance scales with your device CPU and available RAM:'}
+              ? 'يعتمد الأداء داخل المتصفح على معالج جهازك وسعة الذاكرة (RAM):'
+              : 'Because everything runs inside your browser sandbox, capacity scales with your device RAM:'}
           </p>
           <ul className="space-y-3 text-xs sm:text-sm text-[#64748B]">
             <li className="flex items-start gap-2.5">

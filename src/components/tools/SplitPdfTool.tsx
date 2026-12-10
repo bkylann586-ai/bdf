@@ -6,6 +6,8 @@ import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
 import { LazyPdfPreview } from '../LazyPdfPreview';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { splitPdfFile } from '../../lib/splitPdf';
 import { normalizeNumericInput } from '../../lib/fileHelpers';
 import {
@@ -273,6 +275,59 @@ export const SplitPdfTool: React.FC = () => {
             </button>
           </div>
 
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'split-cover',
+                label: isAr ? 'صفحة الغلاف فقط (1)' : 'Cover Only (p.1)',
+                active: mode === 'range' && pageRange === '1',
+                onSelect: () => {
+                  setMode('range');
+                  setPageRange('1');
+                },
+              },
+              {
+                id: 'split-first-half',
+                label: isAr ? 'النصف الأول' : 'First Half',
+                disabled: (file.pageCount || 1) < 2,
+                active:
+                  mode === 'range' &&
+                  pageRange === `1-${Math.max(1, Math.ceil((file.pageCount || 1) / 2))}`,
+                onSelect: () => {
+                  const mid = Math.max(1, Math.ceil((file.pageCount || 1) / 2));
+                  setMode('range');
+                  setPageRange(`1-${mid}`);
+                },
+              },
+              {
+                id: 'split-last',
+                label: isAr
+                  ? `الصفحة الأخيرة (${file.pageCount || 1})`
+                  : `Last Page (${file.pageCount || 1})`,
+                active: mode === 'range' && pageRange === String(file.pageCount || 1),
+                onSelect: () => {
+                  setMode('range');
+                  setPageRange(String(file.pageCount || 1));
+                },
+              },
+              {
+                id: 'split-all',
+                label: isAr ? 'كل صفحة منفردة (ZIP)' : 'Every Page (ZIP)',
+                active: mode === 'all',
+                onSelect: () => setMode('all'),
+              },
+              {
+                id: 'split-every-2',
+                label: isAr ? 'كل صفحتين في ملف (ZIP)' : 'Every 2 Pages (ZIP)',
+                active: mode === 'chunk' && chunkSize === 2,
+                onSelect: () => {
+                  setMode('chunk');
+                  setChunkSizeInput('2');
+                },
+              },
+            ]}
+          />
+
           {/* Mode Selector */}
           <div>
             <label className="block text-xs font-semibold text-[#17243A] mb-2">
@@ -349,49 +404,102 @@ export const SplitPdfTool: React.FC = () => {
 
           {/* Mode Configuration Input */}
           <div className="bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl p-4">
-            {mode === 'range' && (
-              <div>
-                <label htmlFor="pageRangeInput" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                  {isAr
-                    ? `أدخل أرقام الصفحات أو النطاقات للاستخراج (الإجمالي: ${file.pageCount})`
-                    : `Enter Pages or Ranges to Extract (Total Pages: ${file.pageCount})`}
-                </label>
-                <input
-                  id="pageRangeInput"
-                  type="text"
-                  value={pageRange}
-                  onChange={(e) => setPageRange(e.target.value)}
-                  className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
-                  placeholder={isAr ? 'مثال: 1-2, 4 أو 2, 5' : 'e.g. 1-2, 4 or 2, 5'}
-                />
-                <div className="flex flex-wrap items-center gap-2 mt-2.5 text-[11px] text-[#64748B]">
-                  <span>{isAr ? 'أمثلة:' : 'Examples:'}</span>
-                  <button
-                    type="button"
-                    onClick={() => setPageRange('1')}
-                    className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
+            {mode === 'range' && (() => {
+              const totalDocPages = file.pageCount || 1;
+              let previewPages: number[] = [];
+              let previewError: string | null = null;
+              if (!pageRange.trim()) {
+                previewError = isAr ? 'أدخل رقم صفحة واحد على الأقل.' : 'Enter at least one page number.';
+              } else {
+                try {
+                  previewPages = parsePageRange(pageRange, totalDocPages, language).map((i) => i + 1);
+                } catch (e: any) {
+                  previewError = e?.message || (isAr ? 'نطاق غير صالح.' : 'Invalid range.');
+                }
+              }
+              const oddList = Array.from({ length: totalDocPages }, (_, i) => i + 1)
+                .filter((p) => p % 2 === 1)
+                .join(', ');
+              const evenList = Array.from({ length: totalDocPages }, (_, i) => i + 1)
+                .filter((p) => p % 2 === 0)
+                .join(', ');
+
+              return (
+                <div>
+                  <label htmlFor="pageRangeInput" className="block text-xs font-semibold text-[#17243A] mb-1.5">
+                    {isAr
+                      ? `أدخل أرقام الصفحات أو النطاقات للاستخراج (الإجمالي: ${file.pageCount})`
+                      : `Enter Pages or Ranges to Extract (Total Pages: ${file.pageCount})`}
+                  </label>
+                  <input
+                    id="pageRangeInput"
+                    type="text"
+                    value={pageRange}
+                    onChange={(e) => setPageRange(e.target.value)}
+                    className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
+                    placeholder={isAr ? 'مثال: 1-2, 4 أو 2, 5' : 'e.g. 1-2, 4 or 2, 5'}
+                  />
+                  <div className="flex flex-wrap items-center gap-2 mt-2.5 text-[11px] text-[#64748B]">
+                    <span>{isAr ? 'تحديد سريع:' : 'Quick fill:'}</span>
+                    <button
+                      type="button"
+                      onClick={() => setPageRange('1')}
+                      className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
+                    >
+                      {isAr ? 'الصفحة 1' : 'Page 1'}
+                    </button>
+                    <span>·</span>
+                    <button
+                      type="button"
+                      onClick={() => setPageRange(`1-${Math.min(2, totalDocPages)}`)}
+                      className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
+                    >
+                      1-{Math.min(2, totalDocPages)}
+                    </button>
+                    <span>·</span>
+                    <button
+                      type="button"
+                      onClick={() => setPageRange(`1-${totalDocPages}`)}
+                      className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
+                    >
+                      {isAr ? `كل الصفحات (1-${totalDocPages})` : `All pages (1-${totalDocPages})`}
+                    </button>
+                    {totalDocPages >= 2 && (
+                      <>
+                        <span>·</span>
+                        <button
+                          type="button"
+                          onClick={() => setPageRange(oddList)}
+                          className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
+                        >
+                          {isAr ? 'الصفحات الفردية' : 'Odd Pages'}
+                        </button>
+                        <span>·</span>
+                        <button
+                          type="button"
+                          onClick={() => setPageRange(evenList)}
+                          className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
+                        >
+                          {isAr ? 'الصفحات الزوجية' : 'Even Pages'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <p
+                    data-split-range-summary="true"
+                    className={`mt-2.5 text-xs font-medium ${
+                      previewError ? 'text-red-700' : 'text-[#047857]'
+                    }`}
                   >
-                    {isAr ? 'الصفحة 1' : 'Page 1'}
-                  </button>
-                  <span>·</span>
-                  <button
-                    type="button"
-                    onClick={() => setPageRange(`1-${Math.min(2, file.pageCount || 1)}`)}
-                    className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
-                  >
-                    1-{Math.min(2, file.pageCount || 1)}
-                  </button>
-                  <span>·</span>
-                  <button
-                    type="button"
-                    onClick={() => setPageRange(`1-${file.pageCount || 1}`)}
-                    className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
-                  >
-                    {isAr ? `كل الصفحات (1-${file.pageCount})` : `All pages (1-${file.pageCount})`}
-                  </button>
+                    {previewError
+                      ? previewError
+                      : isAr
+                        ? `سيتم استخراج ${previewPages.length} ${previewPages.length === 1 ? 'صفحة' : 'صفحات'} في ملف PDF واحد (${previewPages.slice(0, 8).join('، ')}${previewPages.length > 8 ? '…' : ''}).`
+                        : `Will extract ${previewPages.length} ${previewPages.length === 1 ? 'page' : 'pages'} into 1 PDF (${previewPages.slice(0, 8).join(', ')}${previewPages.length > 8 ? '…' : ''}).`}
+                  </p>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {mode === 'all' && (
               <div className="text-xs text-[#64748B]">
@@ -475,7 +583,19 @@ export const SplitPdfTool: React.FC = () => {
           <ToolErrorBanner message={errorMessage} />
 
           {/* Action Button */}
-          <div className="flex items-center justify-end pt-2">
+          <ToolActionBar
+            statusNote={
+              mode === 'all'
+                ? isAr
+                  ? `الناتج: ${file.pageCount || 1} ملفات PDF منفردة في أرشيف ZIP.`
+                  : `Output: ${file.pageCount || 1} single-page PDFs inside 1 ZIP archive.`
+                : mode === 'chunk'
+                  ? isAr
+                    ? `الناتج: ${Math.ceil((file.pageCount || 1) / Math.max(1, chunkSize))} أجزاء في أرشيف ZIP.`
+                    : `Output: ${Math.ceil((file.pageCount || 1) / Math.max(1, chunkSize))} split PDFs inside 1 ZIP.`
+                  : undefined
+            }
+          >
             <button
               type="button"
               onClick={handleSplit}
@@ -489,7 +609,7 @@ export const SplitPdfTool: React.FC = () => {
                   ? 'تقسيم المستند والتنزيل'
                   : 'Split Document & Download'}
             </button>
-          </div>
+          </ToolActionBar>
         </div>
       )}
     </div>

@@ -4,6 +4,7 @@ import { ProcessingResult } from '../types';
 import { formatBytes, downloadBlob } from '../lib/fileHelpers';
 import { Link } from './Link';
 import { useTranslation } from '../lib/i18n';
+import { useAutoDownload, useAutoDownloadOnce } from '../lib/autoDownload';
 import { PerformanceMonitor } from './PerformanceMonitor';
 
 const LazyPdfPreview = lazy(() =>
@@ -31,6 +32,12 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
 }) => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
+  const [autoDownloadEnabled] = useAutoDownload();
+  const didAutoDownload = useAutoDownloadOnce(
+    result.blob,
+    result.downloadName,
+    autoDownloadEnabled
+  );
 
   const handleDownload = () => {
     downloadBlob(result.blob, result.downloadName);
@@ -206,6 +213,18 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
             <span>{t('success.processAnother')}</span>
           </button>
         </div>
+
+        {didAutoDownload && (
+          <p
+            data-auto-downloaded="true"
+            role="status"
+            className="mt-3 text-xs font-semibold text-[#047857]"
+          >
+            {isAr
+              ? '✓ بدأ التنزيل التلقائي لملفك فور انتهاء المعالجة.'
+              : '✓ Auto-download started automatically.'}
+          </p>
+        )}
 
         {relatedToolPath && relatedToolName && (
           <div className="mt-6 pt-4 border-t border-[#E2E8F0] text-xs text-[#64748B]">

@@ -14,6 +14,8 @@ import { DropZone } from '../DropZone';
 import { ProcessingProgress } from '../ProcessingProgress';
 import { SuccessDownload } from '../SuccessDownload';
 import { ToolErrorBanner } from '../ToolErrorBanner';
+import { QuickPresetBar } from '../QuickPresetBar';
+import { ToolActionBar } from '../ToolActionBar';
 import { protectPdfDocument } from '../../lib/protectPdf';
 import { terminateQpdfInstance } from '../../lib/unlockPdf';
 import { formatBytes } from '../../lib/fileHelpers';
@@ -52,6 +54,19 @@ export const ProtectPdfTool: React.FC = () => {
   const statusRef = useRef(status);
   const abortControllerRef = useRef<AbortController | null>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordInputRef = useRef<HTMLInputElement>(null);
+  const ownerPasswordInputRef = useRef<HTMLInputElement>(null);
+
+  const scrubPasswordMemory = () => {
+    setUserPassword('');
+    setConfirmPassword('');
+    setOwnerPassword('');
+    setShowUserPassword(false);
+    setShowOwnerPassword(false);
+    if (passwordInputRef.current) passwordInputRef.current.value = '';
+    if (confirmPasswordInputRef.current) confirmPasswordInputRef.current.value = '';
+    if (ownerPasswordInputRef.current) ownerPasswordInputRef.current.value = '';
+  };
 
   useEffect(() => {
     statusRef.current = status;
@@ -66,6 +81,9 @@ export const ProtectPdfTool: React.FC = () => {
   useEffect(() => {
     return () => {
       abortControllerRef.current?.abort();
+      if (passwordInputRef.current) passwordInputRef.current.value = '';
+      if (confirmPasswordInputRef.current) confirmPasswordInputRef.current.value = '';
+      if (ownerPasswordInputRef.current) ownerPasswordInputRef.current.value = '';
     };
   }, []);
 
@@ -131,6 +149,7 @@ export const ProtectPdfTool: React.FC = () => {
   const handleCancel = () => {
     abortControllerRef.current?.abort();
     void terminateQpdfInstance();
+    scrubPasswordMemory();
     setStatus('idle');
     setErrorMessage(
       isAr ? 'تم إلغاء التشفير وإيقاف المعالج.' : 'Encryption cancelled cleanly.'
@@ -169,10 +188,15 @@ export const ProtectPdfTool: React.FC = () => {
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
+    // Pass local options copy and wipe form state/DOM values immediately
+    let pwdPayload: string | null = userPassword;
+    let ownerPayload: string | null = ownerPassword;
+    scrubPasswordMemory();
+
     try {
       const res = await protectPdfDocument(file, {
-        userPassword,
-        ownerPassword,
+        userPassword: pwdPayload,
+        ownerPassword: ownerPayload,
         allowPrint,
         allowExtract,
         language: langCode,
@@ -182,11 +206,6 @@ export const ProtectPdfTool: React.FC = () => {
         },
       });
 
-      setUserPassword('');
-      setConfirmPassword('');
-      setOwnerPassword('');
-      setShowUserPassword(false);
-      setShowOwnerPassword(false);
       setResult(res);
       setStatus('success');
       trackToolSuccess('protect-pdf', {
@@ -208,20 +227,19 @@ export const ProtectPdfTool: React.FC = () => {
       setErrorMessage(message);
       trackToolError('protect-pdf', err instanceof Error ? err.name : 'ProtectPdfError');
     } finally {
+      pwdPayload = null;
+      ownerPayload = null;
+      scrubPasswordMemory();
       abortControllerRef.current = null;
     }
   };
 
   const handleReset = () => {
     abortControllerRef.current?.abort();
+    scrubPasswordMemory();
     setStatus('idle');
     setResult(null);
     setFile(null);
-    setUserPassword('');
-    setConfirmPassword('');
-    setOwnerPassword('');
-    setShowUserPassword(false);
-    setShowOwnerPassword(false);
     setAllowPrint(true);
     setAllowExtract(false);
     setErrorMessage(null);
@@ -368,6 +386,7 @@ export const ProtectPdfTool: React.FC = () => {
                 {isAr ? 'تأكيد كلمة المرور' : 'Confirm Open Password'}
               </label>
               <input
+                ref={confirmPasswordInputRef}
                 id="protectConfirmPassword"
                 type={showUserPassword ? 'text' : 'password'}
                 value={confirmPassword}
@@ -399,6 +418,7 @@ export const ProtectPdfTool: React.FC = () => {
             </p>
             <div className="relative max-w-md">
               <input
+                ref={ownerPasswordInputRef}
                 id="protectOwnerPassword"
                 type={showOwnerPassword ? 'text' : 'password'}
                 value={ownerPassword}
@@ -427,6 +447,38 @@ export const ProtectPdfTool: React.FC = () => {
               </button>
             </div>
           </div>
+
+          <QuickPresetBar
+            presets={[
+              {
+                id: 'protect-strict',
+                label: isAr ? 'أقصى تقييد (منع الطباعة والنسخ)' : 'Strict Lock (No Print / No Copy)',
+                active: !allowPrint && !allowExtract,
+                onSelect: () => {
+                  setAllowPrint(false);
+                  setAllowExtract(false);
+                },
+              },
+              {
+                id: 'protect-print-only',
+                label: isAr ? 'سماح بالطباعة ومنع النسخ' : 'Allow Print Only (No Copy)',
+                active: allowPrint && !allowExtract,
+                onSelect: () => {
+                  setAllowPrint(true);
+                  setAllowExtract(false);
+                },
+              },
+              {
+                id: 'protect-open-only',
+                label: isAr ? 'قفل الفتح مع كامل الصلاحيات' : 'Open Password Only (Print + Copy)',
+                active: allowPrint && allowExtract,
+                onSelect: () => {
+                  setAllowPrint(true);
+                  setAllowExtract(true);
+                },
+              },
+            ]}
+          />
 
           {/* Permissions checkboxes */}
           <fieldset className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
@@ -482,31 +534,45 @@ export const ProtectPdfTool: React.FC = () => {
                 </span>
               </span>
             </label>
+
+            <div
+              data-advisory-permissions-warning="true"
+              className="mt-2 p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                {isAr
+                  ? 'تحذير: الصلاحيات استشارية فقط — تلتزم بها قارئات PDF المتوافقة (مثل Adobe Acrobat)، لكن بعض المتصفحات والأدوات الخارجية قد تتجاهل قيود منع الطباعة أو النسخ، بينما تظل كلمة مرور فتح الملف هي الحماية التشفيرية الإلزامية.'
+                  : 'Warning: Permissions are advisory — compliant PDF viewers honor Print and Copy flags, but some browsers or third-party tools ignore permission bits. Only the open document password enforces cryptographic access control.'}
+              </span>
+            </div>
           </fieldset>
 
           {errorMessage && <ToolErrorBanner message={errorMessage} />}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <div className="flex items-center gap-2 text-xs text-[#047857] font-medium">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>
-                {isAr
-                  ? 'تشفير AES-256 محلي عبر qpdf WebAssembly دون رفع الملف'
-                  : 'Local AES-256 encryption via qpdf WebAssembly · zero server uploads'}
+          <ToolActionBar
+            statusNote={
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#047857] font-medium">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>
+                  {isAr
+                    ? 'تشفير AES-256 محلي عبر qpdf WebAssembly'
+                    : 'Local AES-256 via qpdf WebAssembly'}
+                </span>
               </span>
-            </div>
-
+            }
+          >
             <button
               id="protectPdfSubmitBtn"
               type="submit"
-              className="inline-flex items-center justify-center gap-2 px-6 min-h-[46px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 min-h-[46px] rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold shadow-sm transition-colors whitespace-nowrap cursor-pointer"
             >
               <Lock className="w-4 h-4" />
               <span>
                 {isAr ? 'تشفير وحماية PDF الآن' : 'Protect PDF with Password'}
               </span>
             </button>
-          </div>
+          </ToolActionBar>
         </form>
       )}
 

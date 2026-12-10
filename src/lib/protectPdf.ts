@@ -15,14 +15,18 @@ export interface ProtectPdfRunOptions {
 
 function generateStrongOwnerSecret(): string {
   const bytes = new Uint8Array(24);
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < bytes.length; i += 1) {
-      bytes[i] = Math.floor(Math.random() * 256);
+  try {
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i += 1) {
+        bytes[i] = Math.floor(Math.random() * 256);
+      }
     }
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  } finally {
+    bytes.fill(0);
   }
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function createAbortError(isAr: boolean): Error {
@@ -47,8 +51,9 @@ export async function protectPdfDocument(
     throw createAbortError(isAr);
   }
 
-  const userPassword = options.userPassword ?? '';
+  let userPassword: string | null = options.userPassword ?? '';
   if (!userPassword.trim()) {
+    userPassword = null;
     throw new Error(
       isAr
         ? 'يرجى إدخال كلمة مرور فتح الملف لحماية المستند.'
@@ -56,9 +61,11 @@ export async function protectPdfDocument(
     );
   }
 
-  const rawOwner = (options.ownerPassword ?? '').trim();
-  const effectiveOwnerPassword =
-    rawOwner && rawOwner !== userPassword ? rawOwner : `${userPassword}__owner_${generateStrongOwnerSecret()}`;
+  let rawOwner: string | null = (options.ownerPassword ?? '').trim();
+  let effectiveOwnerPassword: string | null =
+    rawOwner && rawOwner !== userPassword
+      ? rawOwner
+      : `${userPassword}__owner_${generateStrongOwnerSecret()}`;
 
   const handleAbort = () => {
     void terminateQpdfInstance();
@@ -163,6 +170,13 @@ export async function protectPdfDocument(
     }
     throw err;
   } finally {
+    userPassword = null;
+    rawOwner = null;
+    effectiveOwnerPassword = null;
+    options.userPassword = '';
+    if ('ownerPassword' in options) {
+      options.ownerPassword = '';
+    }
     options.signal?.removeEventListener('abort', handleAbort);
   }
 }

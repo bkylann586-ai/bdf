@@ -40,32 +40,32 @@ export const SplitPdfPage: React.FC = () => {
     {
       step: '1',
       title: 'Upload Document',
-      description: 'Select the PDF document you want to split or extract pages from. Page count is calculated in real time.',
+      description: 'Select the PDF document you want to split or extract pages from. Total page count is calculated immediately.',
     },
     {
       step: '2',
-      title: 'Pick Split Mode',
-      description: 'Choose to extract custom page ranges (e.g. 1-3, 5), extract every page individually, or divide into equal chunks.',
+      title: 'Pick Split Mode & Preview Count',
+      description: 'Choose Custom Page Range (or tap Odd Pages, Even Pages, Cover Only, or Inspect thumbnails), Separate Every Page, or Equal Groups.',
     },
     {
       step: '3',
       title: 'Download Result',
-      description: 'Download the extracted single PDF or the auto-generated ZIP archive containing all separated documents.',
+      description: 'Verify the live output page summary, then download the extracted PDF or organized ZIP archive instantly.',
     },
   ];
 
   const technicalDetails = [
     {
       title: 'Page Tree Parsing',
-      content: 'PDFQuick parses the document Page Tree (Pages dictionary) directly in memory, slicing out requested page nodes into independent PDF structures.',
+      content: 'PDFQuick parses the document Page Tree (Pages dictionary) inside a Web Worker, slicing out requested page nodes into clean independent PDFs.',
     },
     {
       title: 'In-Browser ZIP Packaging',
       content: 'When generating multiple separated files, a browser-side deflate compression engine (JSZip) packages files directly into a single .zip download.',
     },
     {
-      title: 'Range Syntax Support',
-      content: 'Supports individual pages (e.g. "1, 3, 5") and closed intervals (e.g. "2-6"). Duplicates and out-of-bound pages are safely validated.',
+      title: 'Live Range Validation & Quick Filters',
+      content: 'Supports single pages ("1, 3, 5"), closed intervals ("2-6"), Odd/Even quick selectors, and live page count previews before splitting.',
     },
     {
       title: 'Resource Isolation',
