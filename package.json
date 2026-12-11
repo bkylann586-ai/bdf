@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "NODE_ENV=production vite build && NODE_ENV=production node scripts/prerender.mjs",
+    "build": "npm run license:check && npm run licenses:generate && NODE_ENV=production vite build && NODE_ENV=production node scripts/prerender.mjs",
     "start": "vite preview --port=3000 --host=0.0.0.0",
     "preview": "vite preview --port=3000 --host=0.0.0.0",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "license:check": "node scripts/license-audit.mjs",
+    "licenses:generate": "node scripts/generate-third-party-licenses.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -18,7 +20,6 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/jszip": "^3.4.1",
     "@vitejs/plugin-react": "^6.1.1",
-    "arabic-reshaper": "^1.1.0",
     "bidi-js": "^1.1.0",
     "jszip": "^3.10.2",
     "lucide-react": "^0.546.0",

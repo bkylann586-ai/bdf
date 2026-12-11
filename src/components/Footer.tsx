@@ -152,6 +152,14 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
+                  to="/licenses"
+                  className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
+                >
+                  {isAr ? 'تراخيص المصادر المفتوحة' : 'Open-Source Licenses'}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/contact"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
@@ -220,6 +228,10 @@ export const Footer: React.FC = () => {
             <span aria-hidden="true">·</span>
             <Link to="/dmca" className="hover:text-white transition-colors">
               {t('footer.dmca')}
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/licenses" className="hover:text-white transition-colors">
+              {isAr ? 'التراخيص' : 'Licenses'}
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/contact" className="hover:text-white transition-colors">

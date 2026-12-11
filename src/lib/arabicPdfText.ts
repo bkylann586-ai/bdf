@@ -1,7 +1,7 @@
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, RGB, degrees } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import ArabicReshaper from 'arabic-reshaper';
 import bidiFactory from 'bidi-js';
+import { isTransparentArabicMark, shapeArabicContextualForms } from './arabicShaper';
 
 const bidi = bidiFactory();
 
@@ -63,6 +63,8 @@ function normalizePunctuation(input: string): string {
 
 function isControlOrIsolate(cp: number): boolean {
   return (
+    cp === 0x200c ||
+    cp === 0x200d ||
     cp === 0x200e ||
     cp === 0x200f ||
     (cp >= 0x202a && cp <= 0x202e) ||
@@ -222,7 +224,7 @@ export function shapeLogicalLineForPdf(
     return filterEncodable(normalized, fonts);
   }
 
-  const reshaped = ArabicReshaper.convertArabic(normalized);
+  const reshaped = shapeArabicContextualForms(normalized);
   const isolated =
     resolvedDir === 'rtl'
       ? reshaped.replace(/(-?\$[0-9,]+(?:\.[0-9]+)?)/g, '\u2066$1\u2069')
@@ -232,8 +234,38 @@ export function shapeLogicalLineForPdf(
   const mirrored = bidi.getMirroredCharactersMap(isolated, levels);
   const indices = bidi.getReorderedIndices(isolated, levels);
 
+  // When an odd (RTL) BiDi run reverses [baseIdx, mark1Idx, mark2Idx], bidi-js puts combining
+  // diacritics BEFORE their base glyph. Restore cluster-internal [base, ...marks] order so
+  // zero-width Tashkeel marks attach over their true Arabic letter in pdf-lib output.
+  const orderedIndices: number[] = [];
+  for (let p = 0; p < indices.length; p++) {
+    const idx = indices[p];
+    const cp = isolated.charCodeAt(idx);
+    if (
+      isTransparentArabicMark(cp) &&
+      levels.levels[idx] % 2 === 1
+    ) {
+      const reversedMarks = [idx];
+      let q = p + 1;
+      while (q < indices.length && isTransparentArabicMark(isolated.charCodeAt(indices[q]))) {
+        reversedMarks.push(indices[q]);
+        q++;
+      }
+      if (q < indices.length && indices[q] === reversedMarks[reversedMarks.length - 1] - 1) {
+        // Emit base glyph first, then marks in their original logical order
+        orderedIndices.push(indices[q]);
+        for (let m = reversedMarks.length - 1; m >= 0; m--) {
+          orderedIndices.push(reversedMarks[m]);
+        }
+        p = q;
+        continue;
+      }
+    }
+    orderedIndices.push(idx);
+  }
+
   let visual = '';
-  for (const idx of indices) {
+  for (const idx of orderedIndices) {
     const ch = mirrored.get(idx) ?? isolated[idx];
     const cp = ch.codePointAt(0)!;
     if (isControlOrIsolate(cp)) continue;

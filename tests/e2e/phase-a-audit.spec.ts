@@ -56,6 +56,8 @@ test.describe('Phase أ Audit Verification', () => {
       '/tools',
       '/verify',
       '/privacy',
+      '/licenses',
+      '/ar/licenses',
       '/banking-finance',
       '/merge-pdf',
       '/split-pdf',
@@ -325,8 +327,8 @@ test.describe('Phase أ Audit Verification', () => {
       });
     }
 
-    expect(pagesWithFaq).toBe(80);
-    expect(totalFaqItems).toBeGreaterThanOrEqual(390);
+    expect(pagesWithFaq).toBe(82);
+    expect(totalFaqItems).toBeGreaterThanOrEqual(398);
   });
 
   test('أ5: unverified restored es.ts & fr.ts files are marked and excluded from UI and dist bundle', async ({

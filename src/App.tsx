@@ -29,6 +29,7 @@ const routeLoaders = {
   '/privacy': () => import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
   '/terms': () => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })),
   '/dmca': () => import('./pages/DmcaPage').then((m) => ({ default: m.DmcaPage })),
+  '/licenses': () => import('./pages/LicensesPage').then((m) => ({ default: m.LicensesPage })),
   '/merge-pdf': () => import('./pages/MergePdfPage').then((m) => ({ default: m.MergePdfPage })),
   '/split-pdf': () => import('./pages/SplitPdfPage').then((m) => ({ default: m.SplitPdfPage })),
   '/extract-pdf-pages': () =>
@@ -125,6 +126,7 @@ const ContactPage = lazy(routeLoaders['/contact']);
 const PrivacyPage = lazy(routeLoaders['/privacy']);
 const TermsPage = lazy(routeLoaders['/terms']);
 const DmcaPage = lazy(routeLoaders['/dmca']);
+const LicensesPage = lazy(routeLoaders['/licenses']);
 const MergePdfPage = lazy(routeLoaders['/merge-pdf']);
 const SplitPdfPage = lazy(routeLoaders['/split-pdf']);
 const ExtractPdfPagesPage = lazy(routeLoaders['/extract-pdf-pages']);
@@ -339,6 +341,8 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         return <TermsPage />;
       case '/dmca':
         return <DmcaPage />;
+      case '/licenses':
+        return <LicensesPage />;
       default:
         return <NotFoundPage />;
     }

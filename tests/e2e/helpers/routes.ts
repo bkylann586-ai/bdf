@@ -45,6 +45,7 @@ export const BASE_ROUTES = [
   '/privacy',
   '/terms',
   '/dmca',
+  '/licenses',
 ] as const;
 
 export const TOOL_WORKSPACE_BASE_ROUTES = [

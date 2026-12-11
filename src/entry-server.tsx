@@ -46,6 +46,7 @@ import { ContactPage } from './pages/ContactPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { DmcaPage } from './pages/DmcaPage';
+import { LicensesPage } from './pages/LicensesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { LandingConverterPage } from './pages/LandingConverterPage';
 
@@ -96,6 +97,7 @@ const BASE_PRERENDER_ROUTES: string[] = [
   '/privacy',
   '/terms',
   '/dmca',
+  '/licenses',
 ];
 
 export const CANONICAL_PRERENDER_ROUTES: string[] = [
@@ -198,6 +200,8 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <TermsPage />;
     case '/dmca':
       return <DmcaPage />;
+    case '/licenses':
+      return <LicensesPage />;
     default:
       return <NotFoundPage />;
   }

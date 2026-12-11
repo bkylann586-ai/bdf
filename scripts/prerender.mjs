@@ -500,7 +500,7 @@ async function run() {
       },
       ssr: {
         // Ensure workspace dependencies are resolved smoothly in Node SSR
-        noExternal: ['lucide-react', 'bidi-js', 'arabic-reshaper'],
+        noExternal: ['lucide-react', 'bidi-js'],
       },
       build: {
         ssr: 'src/entry-server.tsx',
