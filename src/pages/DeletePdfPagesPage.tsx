@@ -120,8 +120,8 @@ export const DeletePdfPagesPage: React.FC = () => {
   const extraRelatedTools: ExtraRelatedToolLink[] = [
     {
       id: 'financial-document-privacy',
-      name: 'Redact Sensitive PDF Info',
-      shortDescription: 'Destructively black out text regions on kept pages & scrub Metadata/XMP.',
+      name: 'Secure Redaction (pages are flattened to images)',
+      shortDescription: 'Permanently flatten redacted pages to images & scrub Metadata/XMP offline.',
       path: '/redact-pdf',
       iconName: 'PrivacyRedact',
     },
@@ -135,7 +135,7 @@ export const DeletePdfPagesPage: React.FC = () => {
     ],
     limitations: [
       'At least 1 page must remain in the final PDF (100% deletion is blocked)',
-      'Deletes whole pages only—use Financial Document Privacy Redaction to black out text on a kept page',
+      'Deletes whole pages only—use Secure Redaction (pages are flattened to images) to black out text on a kept page',
       'Encrypted PDFs must be decrypted locally in Unlock PDF before removing pages',
     ],
   };

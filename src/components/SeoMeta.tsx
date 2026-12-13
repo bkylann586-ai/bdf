@@ -10,7 +10,14 @@ import {
   getSiteConfig,
 } from '../lib/siteConfig';
 import {
-  isArabicPath,
+  getEnabledLanguageCodes,
+  getLanguageMeta,
+  isLanguageEnabled,
+  type AllLanguageCode,
+} from '../lib/i18nConfig';
+import { getSeoOverride } from '../lib/seoOverrides';
+import {
+  getPathLanguage,
   stripLocalePrefix,
   toLocalizedPath,
   usePathname,
@@ -25,13 +32,22 @@ interface SeoMetaProps {
   noindex?: boolean;
 }
 
+export interface HreflangEntry {
+  hreflang: string;
+  href: string;
+}
+
 export interface SeoHeadSnapshot {
   title: string;
   description: string;
   canonicalHref: string | null;
   enHref: string | null;
   arHref: string | null;
-  locale: 'en' | 'ar';
+  hreflangs: HreflangEntry[];
+  locale: AllLanguageCode;
+  htmlLang: string;
+  ogLocale: string;
+  dir: 'ltr' | 'rtl';
   noindex: boolean;
   schema: Record<string, any> | null;
   faqSchema: Record<string, any> | null;
@@ -113,17 +129,38 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
   const collector = useContext(SeoCollectorContext);
   const currentPathname = usePathname();
   const baseUrl = getProductionBaseUrl();
-  const inArabicRoute = !noindex && (isArabicPath(currentPathname) || isArabicPath(path));
+  const routeLang = getPathLanguage(currentPathname || path);
+  const langMeta = getLanguageMeta(routeLang);
+  const effectiveNoindex = Boolean(noindex || !isLanguageEnabled(routeLang));
+  const inArabicRoute = !effectiveNoindex && routeLang === 'ar';
 
   const enBasePath = stripLocalePrefix(path);
-  const arBasePath = toLocalizedPath(enBasePath, 'ar');
-  const activePath = inArabicRoute ? arBasePath : enBasePath;
+  const seoOverride = getSeoOverride(routeLang, enBasePath);
+  const resolvedTitle = seoOverride ? seoOverride.title : title;
+  const resolvedDescription = seoOverride ? seoOverride.description : description;
+  const activePath = toLocalizedPath(enBasePath, routeLang);
+  const enabledLangs = getEnabledLanguageCodes();
 
-  const canonicalHref = noindex ? null : buildCanonicalHref(activePath, baseUrl);
-  const enHref = noindex ? null : buildCanonicalHref(enBasePath, baseUrl);
-  const arHref = noindex ? null : buildCanonicalHref(arBasePath, baseUrl);
+  const canonicalHref = effectiveNoindex ? null : buildCanonicalHref(activePath, baseUrl);
+  const enHref = effectiveNoindex ? null : buildCanonicalHref(enBasePath, baseUrl);
+  const arHref = effectiveNoindex
+    ? null
+    : buildCanonicalHref(toLocalizedPath(enBasePath, 'ar'), baseUrl);
 
-  const resolvedSchema = noindex
+  const hreflangs: HreflangEntry[] = effectiveNoindex
+    ? []
+    : [
+        ...enabledLangs.map((code) => ({
+          hreflang: getLanguageMeta(code).hreflang,
+          href: buildCanonicalHref(toLocalizedPath(enBasePath, code), baseUrl),
+        })),
+        {
+          hreflang: 'x-default',
+          href: buildCanonicalHref(enBasePath, baseUrl),
+        },
+      ];
+
+  const resolvedSchema = effectiveNoindex
     ? null
     : schema || {
         '@context': 'https://schema.org',
@@ -131,33 +168,37 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
         name: 'PDFQuick',
         applicationCategory: 'UtilityApplication',
         operatingSystem: 'All modern web browsers',
-        inLanguage: inArabicRoute ? ['ar', 'ar-SA'] : ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        inLanguage: langMeta.schemaInLanguage,
         publisher: { '@id': `${baseUrl}/#organization` },
         offers: {
           '@type': 'Offer',
           price: '0',
           priceCurrency: 'USD',
         },
-        description,
+        description: resolvedDescription,
         browserRequirements: 'Requires JavaScript and HTML5 Canvas support.',
         url: canonicalHref,
       };
 
   const resolvedFaqSchema =
-    !noindex && faqs && faqs.length > 0
+    !effectiveNoindex && faqs && faqs.length > 0
       ? buildFaqSchemaJsonLd(faqs, canonicalHref || undefined)
       : null;
 
   // Record head metadata synchronously during SSR pre-rendering
   if (collector) {
     collector.snapshot = {
-      title,
-      description,
+      title: resolvedTitle,
+      description: resolvedDescription,
       canonicalHref,
       enHref,
       arHref,
-      locale: inArabicRoute ? 'ar' : 'en',
-      noindex,
+      hreflangs,
+      locale: routeLang,
+      htmlLang: langMeta.htmlLang,
+      ogLocale: langMeta.ogLocale,
+      dir: langMeta.dir,
+      noindex: effectiveNoindex,
       schema: resolvedSchema,
       faqSchema: resolvedFaqSchema,
     };
@@ -165,7 +206,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
 
   useEffect(() => {
     // 1. Page Title
-    document.title = title;
+    document.title = resolvedTitle;
 
     // 2. Meta Description
     let metaDesc = document.querySelector('meta[name="description"]');
@@ -174,16 +215,16 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
       metaDesc.setAttribute('name', 'description');
       document.head.appendChild(metaDesc);
     }
-    metaDesc.setAttribute('content', description);
+    metaDesc.setAttribute('content', resolvedDescription);
 
-    // 3. Robots meta (noindex, nofollow for 404 views)
+    // 3. Robots meta (noindex, nofollow for 404 or disabled language views)
     let robotsMeta = document.querySelector('meta[name="robots"]');
     if (!robotsMeta) {
       robotsMeta = document.createElement('meta');
       robotsMeta.setAttribute('name', 'robots');
       document.head.appendChild(robotsMeta);
     }
-    robotsMeta.setAttribute('content', noindex ? 'noindex, nofollow' : 'index, follow');
+    robotsMeta.setAttribute('content', effectiveNoindex ? 'noindex, nofollow' : 'index, follow');
 
     // 4. OpenGraph Title, Description & Social Share Image (1200x630)
     const ogImageHref = `${baseUrl}/og-image.png`;
@@ -207,9 +248,9 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     };
 
     upsertMetaByProp('og:type', 'website');
-    upsertMetaByProp('og:locale', inArabicRoute ? 'ar_SA' : 'en_US');
-    upsertMetaByProp('og:title', title);
-    upsertMetaByProp('og:description', description);
+    upsertMetaByProp('og:locale', langMeta.ogLocale);
+    upsertMetaByProp('og:title', resolvedTitle);
+    upsertMetaByProp('og:description', resolvedDescription);
     upsertMetaByProp('og:image', ogImageHref);
     upsertMetaByProp('og:image:width', '1200');
     upsertMetaByProp('og:image:height', '630');
@@ -219,7 +260,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
       : 'PDFQuick – Free, Private Online PDF and Financial Document Tools';
     upsertMetaByProp('og:image:alt', imageAltText);
 
-    // 5. Canonical URL & OpenGraph URL (removed cleanly on 404/noindex pages)
+    // 5. Canonical URL & OpenGraph URL (removed cleanly on 404/noindex/disabled-language pages)
     const canonicalLink = document.querySelector('link[rel="canonical"]');
     const ogUrl = document.querySelector('meta[property="og:url"]');
 
@@ -247,44 +288,40 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     }
 
     // 6. Twitter Card Tags
-    upsertMetaByName('twitter:title', title);
-    upsertMetaByName('twitter:description', description);
+    upsertMetaByName('twitter:title', resolvedTitle);
+    upsertMetaByName('twitter:description', resolvedDescription);
     upsertMetaByName('twitter:image', ogImageHref);
     upsertMetaByName('twitter:image:alt', imageAltText);
 
-    // 7. Hreflang Tags: 'en', 'ar', and 'x-default'
-    document
-      .querySelectorAll('link[rel="alternate"][hreflang]')
-      .forEach((el) => {
-        const hl = el.getAttribute('hreflang');
-        if (noindex || (hl !== 'en' && hl !== 'ar' && hl !== 'x-default')) {
-          el.remove();
-        }
-      });
+    // 7. Hreflang Tags: exclusively enabled languages + x-default
+    const allowedHreflangSet = new Set(hreflangs.map((h) => h.hreflang));
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => {
+      const hl = el.getAttribute('hreflang') || '';
+      if (effectiveNoindex || !allowedHreflangSet.has(hl)) {
+        el.remove();
+      }
+    });
 
-    if (canonicalHref && enHref && arHref && !noindex) {
-      const upsertHreflang = (langCode: 'en' | 'ar' | 'x-default', hrefVal: string) => {
+    if (!effectiveNoindex && hreflangs.length > 0) {
+      for (const entry of hreflangs) {
         let tag = document.querySelector(
-          `link[rel="alternate"][hreflang="${langCode}"]`
+          `link[rel="alternate"][hreflang="${entry.hreflang}"]`
         ) as HTMLLinkElement | null;
         if (!tag) {
           tag = document.createElement('link');
-          tag.id = `pdfquick-hreflang-${langCode}`;
+          tag.id = `pdfquick-hreflang-${entry.hreflang}`;
           tag.rel = 'alternate';
-          tag.hreflang = langCode;
+          tag.hreflang = entry.hreflang;
           document.head.appendChild(tag);
         }
-        tag.href = hrefVal;
-      };
-      upsertHreflang('en', enHref);
-      upsertHreflang('ar', arHref);
-      upsertHreflang('x-default', enHref);
+        tag.href = entry.href;
+      }
     }
 
     // 8. Schema.org JSON-LD Structured Data
     const scriptId = 'pdfquick-seo-structured-data';
     let scriptElem = document.getElementById(scriptId) as HTMLScriptElement | null;
-    if (!noindex && resolvedSchema) {
+    if (!effectiveNoindex && resolvedSchema) {
       if (!scriptElem) {
         scriptElem = document.createElement('script');
         scriptElem.id = scriptId;
@@ -296,7 +333,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
       scriptElem.remove();
     }
 
-    // 9. Optional FAQPage JSON-LD synced with visible FAQ items (cleaned up on non-FAQ pages)
+    // 9. Optional FAQPage JSON-LD synced with visible FAQ items
     const existingFaqScript = document.getElementById(
       DEFAULT_FAQ_SCHEMA_SCRIPT_ID
     ) as HTMLScriptElement | null;
@@ -312,7 +349,18 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     } else if (existingFaqScript) {
       existingFaqScript.remove();
     }
-  }, [title, description, activePath, canonicalHref, enHref, arHref, inArabicRoute, noindex, resolvedSchema, resolvedFaqSchema]);
+  }, [
+    resolvedTitle,
+    resolvedDescription,
+    activePath,
+    canonicalHref,
+    langMeta.ogLocale,
+    inArabicRoute,
+    effectiveNoindex,
+    resolvedSchema,
+    resolvedFaqSchema,
+    hreflangs,
+  ]);
 
   return null;
 };

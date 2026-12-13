@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from '../i18nConfig';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import {
   AddPageNumbersOptions,
@@ -104,7 +105,7 @@ export type PdfWorkerTaskRequest =
       id: string;
       action: 'inspectForm';
       fileItem: ProcessingFile;
-      language?: 'en' | 'ar';
+      language?: AllLanguageCode;
     }
   | {
       id: string;
@@ -122,7 +123,7 @@ export type PdfWorkerTaskRequest =
       id: string;
       action: 'repairRebuild';
       fileItem: ProcessingFile;
-      language?: 'en' | 'ar';
+      language?: AllLanguageCode;
     }
   | {
       id: string;

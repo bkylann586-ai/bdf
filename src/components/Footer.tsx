@@ -11,7 +11,7 @@ import { getSiteConfig } from '../lib/siteConfig';
 export const Footer: React.FC = () => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
-  const { operator } = getSiteConfig();
+  const { operator, githubUrl, buildInfo } = getSiteConfig();
 
   return (
     <footer className="bg-gradient-to-b from-[#0F172A] to-[#102A56] text-slate-300 text-sm mt-auto border-t border-slate-800">
@@ -74,7 +74,7 @@ export const Footer: React.FC = () => {
                   to="/banking/us-banks"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
-                  {isAr ? 'أدلة كشوف البنوك الأمريكية' : 'US Bank Statement Guides'}
+                  {isAr ? 'دليل كشوف البنوك الأمريكية' : 'US Bank Statement Guide'}
                 </Link>
               </li>
               <li>
@@ -116,6 +116,15 @@ export const Footer: React.FC = () => {
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
                   {t('footer.about')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/how-we-protect-privacy"
+                  data-testid="footer-privacy-arch-link"
+                  className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
+                >
+                  {isAr ? 'كيف نحمي خصوصيتك' : 'How We Protect Your Privacy'}
                 </Link>
               </li>
               <li>
@@ -166,6 +175,19 @@ export const Footer: React.FC = () => {
                   {t('footer.contact')}
                 </Link>
               </li>
+              {githubUrl && (
+                <li>
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="footer-github-link"
+                    className="hover:text-[#60A5FA] transition-colors text-xs font-semibold text-slate-200"
+                  >
+                    {isAr ? 'مستودع المشروع على GitHub' : 'Project on GitHub'}
+                  </a>
+                </li>
+              )}
               {operator.supportEmail && (
                 <li>
                   <a
@@ -202,18 +224,34 @@ export const Footer: React.FC = () => {
             <p className="text-xs text-slate-300/90 leading-relaxed">
               {t('footer.browserDetails')}
             </p>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-300 leading-relaxed">
               {t('footer.publicDeviceNotice')}
             </p>
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300/80">
-          <p>
-            © {new Date().getFullYear()} PDFQuick{operator.legalName ? ` · ${operator.legalName}` : ''}. {t('footer.allRights')}
-          </p>
+        <div className="pt-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+            <p>
+              © {new Date().getFullYear()} PDFQuick{operator.legalName ? ` · ${operator.legalName}` : ''}. {t('footer.allRights')}
+            </p>
+            {buildInfo.isConfigured && (
+              <span
+                data-testid="footer-build-fingerprint"
+                className="font-mono text-[11px] text-slate-300"
+                title={buildInfo.commitSha || buildInfo.buildDate || undefined}
+              >
+                · {isAr ? 'بصمة البناء:' : 'Build:'}{' '}
+                {[buildInfo.shortSha, buildInfo.buildDate].filter(Boolean).join(' · ')}
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link to="/how-we-protect-privacy" className="hover:text-white transition-colors">
+              {isAr ? 'حماية الخصوصية' : 'Privacy Architecture'}
+            </Link>
+            <span aria-hidden="true">·</span>
             <Link to="/privacy" className="hover:text-white transition-colors">
               {t('footer.privacy')}
             </Link>
@@ -237,6 +275,19 @@ export const Footer: React.FC = () => {
             <Link to="/contact" className="hover:text-white transition-colors">
               {t('footer.contact')}
             </Link>
+            {githubUrl && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  GitHub
+                </a>
+              </>
+            )}
           </div>
         </div>
       </div>

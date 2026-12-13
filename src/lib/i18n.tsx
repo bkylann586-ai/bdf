@@ -1,57 +1,149 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { trackLanguageSwitch } from './analytics';
 import { ToolMeta } from '../types';
-import { isArabicPath, navigate, toLocalizedPath, usePathname } from './router';
+import { getPathLanguage, navigate, toLocalizedPath, usePathname } from './router';
 import { enTranslations, type TranslationKey } from './locales/en';
+import {
+  ALL_LANGUAGE_CODES,
+  LANGUAGE_METADATA,
+  getEnabledLanguageOptions,
+  getLanguageMeta,
+  isLanguageEnabled,
+  type AllLanguageCode,
+} from './i18nConfig';
 
-export type { TranslationKey };
-export type SupportedLanguage = 'en' | 'ar';
+import type { LocalizedPageBundle } from './locales/pages/types';
+
+export type { TranslationKey, LocalizedPageBundle };
+export type SupportedLanguage = AllLanguageCode;
 export type TranslationDict = Partial<Record<TranslationKey, string>> & Record<string, string>;
 
 export interface LanguageOption {
   code: SupportedLanguage;
   name: string;
-  flag: string;
   shortLabel: string;
-  dir?: 'ltr' | 'rtl';
+  dir: 'ltr' | 'rtl';
+  htmlLang: string;
+  hreflang: string;
+  ogLocale: string;
+  tier: 'core' | 'tier1' | 'tier2';
+  flag?: string;
 }
 
-export const LANGUAGES: LanguageOption[] = [
-  { code: 'en', name: 'English', flag: '🇺🇸', shortLabel: 'EN', dir: 'ltr' },
-  { code: 'ar', name: 'العربية', flag: '🇸🇦', shortLabel: 'AR', dir: 'rtl' },
-];
+const FLAG_MAP: Record<AllLanguageCode, string> = {
+  en: '🇺🇸',
+  ar: '🇸🇦',
+  es: '🇪🇸',
+  pt: '🇧🇷',
+  id: '🇮🇩',
+  de: '🇩🇪',
+  hi: '🇮🇳',
+  fr: '🇫🇷',
+  ru: '🇷🇺',
+  tr: '🇹🇷',
+};
+
+export const LANGUAGES: LanguageOption[] = ALL_LANGUAGE_CODES.map((code) => ({
+  ...LANGUAGE_METADATA[code],
+  flag: FLAG_MAP[code],
+}));
+
+export function getEnabledLanguages(): LanguageOption[] {
+  return getEnabledLanguageOptions().map((meta) => ({
+    ...meta,
+    flag: FLAG_MAP[meta.code],
+  }));
+}
 
 const localeCache: Partial<Record<SupportedLanguage, TranslationDict>> = {
   en: enTranslations,
 };
 
-let arLoadPromise: Promise<void> | null = null;
+const pageBundleCache: Partial<Record<SupportedLanguage, LocalizedPageBundle>> = {};
+
+const pendingLocaleLoads: Partial<Record<SupportedLanguage, Promise<void>>> = {};
+const pendingPageBundleLoads: Partial<Record<SupportedLanguage, Promise<void>>> = {};
+
+const LOCALE_LOADERS: Partial<Record<SupportedLanguage, () => Promise<TranslationDict>>> = {
+  ar: () => import('./locales/ar').then((mod) => mod.arTranslations as TranslationDict),
+  es: () => import('./locales/es').then((mod) => mod.esTranslations as TranslationDict),
+  pt: () => import('./locales/pt').then((mod) => mod.ptTranslations as TranslationDict),
+  id: () => import('./locales/id').then((mod) => mod.idTranslations as TranslationDict),
+  de: () => import('./locales/de').then((mod) => mod.deTranslations as TranslationDict),
+  hi: () => import('./locales/hi').then((mod) => mod.hiTranslations as TranslationDict),
+  fr: () => import('./locales/fr').then((mod) => mod.frTranslations as TranslationDict),
+  ru: () => import('./locales/ru').then((mod) => mod.ruTranslations as TranslationDict),
+  tr: () => import('./locales/tr').then((mod) => mod.trTranslations as TranslationDict),
+};
+
+const PAGE_BUNDLE_LOADERS: Partial<
+  Record<SupportedLanguage, () => Promise<LocalizedPageBundle>>
+> = {
+  es: () => import('./locales/pages/es').then((mod) => mod.esPages),
+  pt: () => import('./locales/pages/pt').then((mod) => mod.ptPages),
+  id: () => import('./locales/pages/id').then((mod) => mod.idPages),
+  de: () => import('./locales/pages/de').then((mod) => mod.dePages),
+  hi: () => import('./locales/pages/hi').then((mod) => mod.hiPages),
+};
 
 /**
- * Synchronously register a locale dictionary (used by Node SSR prerendering for /ar/* routes).
+ * Synchronously register a locale dictionary (used by Node SSR prerendering).
  */
 export function registerLocaleSync(lang: SupportedLanguage, dict: TranslationDict): void {
   localeCache[lang] = dict;
 }
 
 /**
- * Lazily load a non-default locale chunk into memory before rendering or hydrating.
+ * Synchronously register a localized page bundle (used by Node SSR prerendering).
+ */
+export function registerLocalePagesSync(
+  lang: SupportedLanguage,
+  bundle: LocalizedPageBundle
+): void {
+  pageBundleCache[lang] = bundle;
+}
+
+/**
+ * Lazily load a non-default locale chunk and its page bundle into memory before rendering or hydrating.
  */
 export async function preloadLocale(lang: SupportedLanguage): Promise<void> {
-  if (localeCache[lang]) return;
-  if (lang === 'ar') {
-    if (!arLoadPromise) {
-      arLoadPromise = import('./locales/ar')
-        .then((mod) => {
-          localeCache.ar = mod.arTranslations;
+  if (lang === 'en') return;
+
+  const dictPromise = (() => {
+    if (localeCache[lang]) return Promise.resolve();
+    const loader = LOCALE_LOADERS[lang];
+    if (!loader) return Promise.resolve();
+    if (!pendingLocaleLoads[lang]) {
+      pendingLocaleLoads[lang] = loader()
+        .then((dict) => {
+          localeCache[lang] = dict;
         })
         .catch((err) => {
-          arLoadPromise = null;
+          delete pendingLocaleLoads[lang];
           throw err;
         });
     }
-    await arLoadPromise;
-  }
+    return pendingLocaleLoads[lang]!;
+  })();
+
+  const bundlePromise = (() => {
+    if (pageBundleCache[lang]) return Promise.resolve();
+    const loader = PAGE_BUNDLE_LOADERS[lang];
+    if (!loader) return Promise.resolve();
+    if (!pendingPageBundleLoads[lang]) {
+      pendingPageBundleLoads[lang] = loader()
+        .then((bundle) => {
+          pageBundleCache[lang] = bundle;
+        })
+        .catch((err) => {
+          delete pendingPageBundleLoads[lang];
+          throw err;
+        });
+    }
+    return pendingPageBundleLoads[lang]!;
+  })();
+
+  await Promise.all([dictPromise, bundlePromise]);
 }
 
 export function getLocalizedToolMeta(
@@ -77,6 +169,7 @@ interface LanguageContextType {
   setLanguage: (lang: SupportedLanguage) => void;
   t: (key: TranslationKey | string, params?: Record<string, string | number>) => string;
   dir: 'ltr' | 'rtl';
+  localizedPages: LocalizedPageBundle | null;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
@@ -84,49 +177,26 @@ const LanguageContext = createContext<LanguageContextType>({
   setLanguage: () => {},
   t: (key) => key,
   dir: 'ltr',
+  localizedPages: null,
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
-  const routeIsArabic = isArabicPath(pathname);
+  const routeLang = getPathLanguage(pathname);
   const [, setLocaleVersion] = useState(0);
 
-  const [language, setLanguageState] = useState<SupportedLanguage>(() => {
-    if (isArabicPath(pathname)) return 'ar';
-    if (typeof window === 'undefined') return 'en';
-    const rootEl = typeof document !== 'undefined' ? document.getElementById('root') : null;
-    if (rootEl && rootEl.hasAttribute('data-ssr-route')) {
-      return 'en';
-    }
-    try {
-      const saved = localStorage.getItem('pdfquick_lang') as SupportedLanguage;
-      if (saved === 'en') {
-        return saved;
-      }
-    } catch {
-      // ignore
-    }
-    return 'en';
-  });
+  const activeLanguage: SupportedLanguage = routeLang;
+  const currentMeta = getLanguageMeta(activeLanguage);
+  const dir = currentMeta.dir;
+  const needsDict = activeLanguage !== 'en' && !localeCache[activeLanguage];
+  const needsPageBundle =
+    Boolean(PAGE_BUNDLE_LOADERS[activeLanguage]) && !pageBundleCache[activeLanguage];
 
-  // Synchronize language state with URL (/ar vs non-/ar routes) during SPA navigation
-  useEffect(() => {
-    if (routeIsArabic && language !== 'ar') {
-      setLanguageState('ar');
-    } else if (!routeIsArabic && language === 'ar') {
-      setLanguageState('en');
-    }
-  }, [routeIsArabic, language]);
-
-  const activeLanguage: SupportedLanguage = routeIsArabic ? 'ar' : language;
-  const currentOption = LANGUAGES.find((l) => l.code === activeLanguage) || LANGUAGES[0];
-  const dir = currentOption.dir || 'ltr';
-
-  // Ensure lazy locale chunk is fetched whenever switching to Arabic client-side
+  // Lazily fetch locale + page chunks whenever navigating client-side to a non-English route
   useEffect(() => {
     let cancelled = false;
-    if (activeLanguage === 'ar' && !localeCache.ar) {
-      void preloadLocale('ar').then(() => {
+    if (needsDict || needsPageBundle) {
+      void preloadLocale(activeLanguage).then(() => {
         if (!cancelled) {
           setLocaleVersion((v) => v + 1);
         }
@@ -135,43 +205,43 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => {
       cancelled = true;
     };
-  }, [activeLanguage]);
+  }, [activeLanguage, needsDict, needsPageBundle]);
 
   const setLanguage = (newLang: SupportedLanguage) => {
-    if (newLang === 'ar' && !localeCache.ar) {
-      void preloadLocale('ar').then(() => {
+    if (
+      (newLang !== 'en' && !localeCache[newLang]) ||
+      (Boolean(PAGE_BUNDLE_LOADERS[newLang]) && !pageBundleCache[newLang])
+    ) {
+      void preloadLocale(newLang).then(() => {
         setLocaleVersion((v) => v + 1);
       });
     }
 
-    setLanguageState(newLang);
+    const opt = getLanguageMeta(newLang);
     try {
-      localStorage.setItem('pdfquick_lang', newLang);
-      const opt = LANGUAGES.find((l) => l.code === newLang);
+      if (isLanguageEnabled(newLang)) {
+        localStorage.setItem('pdfquick_lang', newLang);
+      }
       if (typeof document !== 'undefined') {
-        document.documentElement.lang = newLang;
-        document.documentElement.dir = opt?.dir || 'ltr';
+        document.documentElement.lang = opt.htmlLang;
+        document.documentElement.dir = opt.dir;
       }
       trackLanguageSwitch(newLang);
     } catch {
       // ignore
     }
 
-    if (typeof window !== 'undefined') {
-      if (newLang === 'ar' && !isArabicPath(pathname)) {
-        navigate(toLocalizedPath(pathname, 'ar'));
-      } else if (newLang !== 'ar' && isArabicPath(pathname)) {
-        navigate(toLocalizedPath(pathname, 'en'));
-      }
+    if (typeof window !== 'undefined' && newLang !== routeLang) {
+      navigate(toLocalizedPath(pathname, newLang));
     }
   };
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.lang = activeLanguage;
+      document.documentElement.lang = currentMeta.htmlLang;
       document.documentElement.dir = dir;
     }
-  }, [activeLanguage, dir]);
+  }, [currentMeta.htmlLang, dir]);
 
   const t = (key: TranslationKey | string, params?: Record<string, string | number>): string => {
     const langDict = (localeCache[activeLanguage] || enTranslations) as Record<string, string | undefined>;
@@ -186,8 +256,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return text;
   };
 
+  const localizedPages = pageBundleCache[activeLanguage] ?? null;
+
   return (
-    <LanguageContext.Provider value={{ language: activeLanguage, setLanguage, t, dir }}>
+    <LanguageContext.Provider value={{ language: activeLanguage, setLanguage, t, dir, localizedPages }}>
       {children}
     </LanguageContext.Provider>
   );
@@ -199,4 +271,9 @@ export function useTranslation() {
     throw new Error('useTranslation must be used within a LanguageProvider');
   }
   return context;
+}
+
+export function useLocalizedPages(): LocalizedPageBundle | null {
+  const context = useContext(LanguageContext);
+  return context.localizedPages;
 }

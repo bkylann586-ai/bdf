@@ -251,7 +251,7 @@ export const BANKING_SERVICES: BankingServiceMeta[] = [
 export const US_BANK_GUIDES: UsBankGuide[] = [
   {
     slug: 'chase',
-    path: '/banking/us-banks/chase',
+    path: '/banking/us-banks#chase',
     bankName: 'Chase',
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by JPMorgan Chase Bank, N.A. customers. PDFQuick is not affiliated with, endorsed by, or integrated with Chase.',
@@ -265,7 +265,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
       'Combining 2 to 6 consecutive Chase checking and savings statement PDFs chronologically for mortgage or lease underwriting',
       'Stripping trailing Chase legal notice, fee-change, and card-benefit insert pages when sharing internal CPA binders',
       'Removing owner-only permission locks on downloaded statements locally via Unlock PDF before merging multiple months',
-      'Permanently blacking out full account numbers or unrelated transfers via destructive PDF redaction before sharing with landlords',
+      'Permanently blacking out full account numbers, routing digits, or home addresses via Secure Redaction (pages are flattened to images) before sharing personal copies—never altering balances or figures',
     ],
     recommendedWorkflows: [
       {
@@ -314,7 +314,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
   },
   {
     slug: 'bank-of-america',
-    path: '/banking/us-banks/bank-of-america',
+    path: '/banking/us-banks#bank-of-america',
     bankName: 'Bank of America',
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by Bank of America, N.A. customers. PDFQuick is not affiliated with, endorsed by, or integrated with Bank of America.',
@@ -377,7 +377,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
   },
   {
     slug: 'wells-fargo',
-    path: '/banking/us-banks/wells-fargo',
+    path: '/banking/us-banks#wells-fargo',
     bankName: 'Wells Fargo',
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by Wells Fargo Bank, N.A. customers. PDFQuick is not affiliated with, endorsed by, or integrated with Wells Fargo.',
@@ -440,7 +440,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
   },
   {
     slug: 'citi',
-    path: '/banking/us-banks/citi',
+    path: '/banking/us-banks#citi',
     bankName: 'Citi',
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by Citibank, N.A. customers. PDFQuick is not affiliated with, endorsed by, or integrated with Citi.',
@@ -477,7 +477,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
       },
     ],
     viewerUnlockTip:
-      'Annual Citi Year-End Summary PDFs often contain dozens of category breakdown pages. Split out only the deductible category pages first, then redact any personal non-reimbursable line items with Financial Document Privacy if your employer requires single-charge proof.',
+      'Annual Citi Year-End Summary PDFs often contain dozens of category breakdown pages. Split out only the deductible category pages first, then mask full account numbers or home addresses using Secure Redaction (pages are flattened to images) while preserving official statement figures intact.',
     faqs: [
       {
         question: 'Can I extract just Page 2 of my Citi credit card statement for employer reimbursement?',
@@ -503,7 +503,7 @@ export const US_BANK_GUIDES: UsBankGuide[] = [
   },
   {
     slug: 'us-bank',
-    path: '/banking/us-banks/us-bank',
+    path: '/banking/us-banks#us-bank',
     bankName: 'U.S. Bank',
     legalEntityNote:
       'Independent user workflow guide for PDFs downloaded by U.S. Bank National Association customers. PDFQuick is not affiliated with, endorsed by, or integrated with U.S. Bank.',

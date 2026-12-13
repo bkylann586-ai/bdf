@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from './i18nConfig';
 import { QpdfError } from '@mssio/qpdf-wasm';
 import {
   ProcessingFile,
@@ -38,7 +39,7 @@ function parseStderrWarnings(stderr: string): string[] {
 export async function repairPdfDocument(
   fileItem: ProcessingFile,
   mode: RepairPdfMode = 'qpdf-recover',
-  language: 'en' | 'ar' = 'en',
+  language: AllLanguageCode = 'en',
   onProgress?: (current: number, total: number, message: string) => void,
   signal?: AbortSignal
 ): Promise<RepairPdfOutput> {

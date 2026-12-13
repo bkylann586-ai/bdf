@@ -187,6 +187,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://bdf-mufv.vercel.app/how-we-protect-privacy</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://bdf-mufv.vercel.app/banking-finance</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
@@ -194,37 +200,7 @@
   </url>
   <url>
     <loc>https://bdf-mufv.vercel.app/banking/us-banks</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/banking/us-banks/chase</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/banking/us-banks/bank-of-america</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/banking/us-banks/wells-fargo</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/banking/us-banks/citi</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/banking/us-banks/us-bank</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -469,6 +445,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://bdf-mufv.vercel.app/ar/how-we-protect-privacy</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://bdf-mufv.vercel.app/ar/banking-finance</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -476,37 +458,7 @@
   </url>
   <url>
     <loc>https://bdf-mufv.vercel.app/ar/banking/us-banks</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/ar/banking/us-banks/chase</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/ar/banking/us-banks/bank-of-america</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/ar/banking/us-banks/wells-fargo</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/ar/banking/us-banks/citi</loc>
-    <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://bdf-mufv.vercel.app/ar/banking/us-banks/us-bank</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

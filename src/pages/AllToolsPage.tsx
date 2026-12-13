@@ -80,7 +80,7 @@ export const AllToolsPage: React.FC = () => {
       category: 'edit',
       acceptTypes: 'application/pdf,.pdf',
       supportsMultiple: false,
-      metaTitle: 'Financial Document Privacy & Redaction – PDFQuick',
+      metaTitle: 'Secure Redaction (pages are flattened to images) – PDFQuick',
       metaDescription: t('banking.privacyDesc'),
       schemaType: 'WebApplication',
       keywords: [
@@ -921,10 +921,12 @@ export const AllToolsPage: React.FC = () => {
                   {
                     to: '/redact-pdf',
                     accent: 'text-[#7C3AED]',
-                    name: isAr ? 'حجب بيانات PDF الحساسة' : 'Financial Document Privacy & Redaction',
+                    name: isAr
+                      ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور)'
+                      : 'Secure Redaction (pages are flattened to images)',
                     useCase: isAr
-                      ? 'طمس أرقام الحسابات والبيانات الشخصية نهائياً ومسح Metadata وXMP.'
-                      : 'Permanently blacking out account numbers, SSNs, or addresses and scrubbing Metadata/XMP.',
+                      ? 'طمس أرقام الحسابات والبيانات الشخصية نهائياً بتسطيح الصفحات المتأثرة إلى صور ومسح Metadata وXMP.'
+                      : 'Permanently blacking out account numbers, SSNs, or addresses by flattening affected pages to images and scrubbing Metadata/XMP.',
                     inputs: isAr ? '.pdf (ملف واحد)' : '.pdf (Single)',
                     output: isAr ? '.pdf محجوب مسطح' : 'Flattened Redacted .pdf',
                     mechanics: isAr

@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from '../i18nConfig';
 import {
   PDFArray,
   PDFBool,
@@ -436,7 +437,7 @@ async function recompressRasterXObjectPixels(
   return { bytes: reencoded, width: targetWidth, height: targetHeight };
 }
 
-function buildAlreadyCompressedMessage(language?: 'en' | 'ar'): string {
+function buildAlreadyCompressedMessage(language?: AllLanguageCode): string {
   if (language === 'ar') {
     return 'الملف مضغوط أصلاً — لم يُسفِر الضغط عن حجم أصغر، لذلك تم إرجاع الملف الأصلي كما هو.';
   }
@@ -454,7 +455,7 @@ function finalizeSizeGuardResult(
     imagesRecompressed?: number;
     imagesFound?: number;
     clampedNotice?: string;
-    language?: 'en' | 'ar';
+    language?: AllLanguageCode;
   }
 ): ProcessingResult {
   const isAr = details.language === 'ar';
@@ -506,7 +507,7 @@ async function compressPdfEmbeddedImages(
   level: 'recommended' | 'extreme',
   onProgress?: CompressProgressCallback,
   signal?: AbortSignal,
-  language?: 'en' | 'ar'
+  language?: AllLanguageCode
 ): Promise<{ imagesFound: number; imagesRecompressed: number }> {
   const isAr = language === 'ar';
   const profile = IMAGE_PROFILES[level];
@@ -724,7 +725,7 @@ async function compressPdfFlattenPages(
   downloadName: string,
   onProgress?: CompressProgressCallback,
   signal?: AbortSignal,
-  language?: 'en' | 'ar'
+  language?: AllLanguageCode
 ): Promise<ProcessingResult> {
   const isAr = language === 'ar';
   const scale = 1.15;

@@ -443,12 +443,14 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#475569] leading-relaxed">
             <div className="p-4 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
               <h3 className="font-bold text-[#17243A] mb-1">
-                {isAr ? 'تسطيح مدمّر للصفحات المحجوبة' : 'Destructive Pixel Flattening'}
+                {isAr
+                  ? 'لماذا تتحول الصفحات المحجوبة إلى صور مسطحة؟'
+                  : 'Why Redacted Pages Are Flattened to Images (Instead of Partial Vector Edits)'}
               </h3>
               <p>
                 {isAr
-                  ? 'تتحول الصفحات التي شملها الحجب إلى صور مسطحة داخل PDF لضمان تدمير النص الأساسي، وبالتالي لا يمكن تحديد النص في تلك الصفحات.'
-                  : 'Because redacted pages become flattened raster images inside the rebuilt PDF, underlying glyphs in those pages are destroyed—trade-off is that text selection is removed on flattened pages.'}
+                  ? 'في بنية ملفات PDF عبر المتصفح (pdf-lib) لا توجد طريقة موثوقة بنسبة 100% لحذف النص الأصلي تحت المستطيل مع الإبقاء على بقية الصفحة كنص متجه (بسبب مصفوفات التحويل CTM وForm XObjects والنصوص المرسومة كمنحنيات). لذلك تتحول الصفحات التي تحتوي مربعات حجب فقط إلى صور نقطية مسطحة لإزالة أي نص مخفي تحتها نهائياً، بينما تبقى الصفحات غير المنقحة في الوضع المستهدف بصيغتها المتجهة الأصلية.'
+                  : 'Browser-side pdf-lib cannot slice arbitrary PDF content streams with a 100% safety guarantee across rotated CTMs, Form XObjects, CID fonts, and outlined glyphs. To prevent hidden text from surviving underneath blackout boxes, only pages containing redaction rectangles are flattened to images in Targeted Mode (removing text selection on those pages), while untouched pages remain vector.'}
               </p>
             </div>
             <div className="p-4 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl">
@@ -457,8 +459,8 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
               </h3>
               <p>
                 {isAr
-                  ? 'إذا بقيت صفحات دون تحديد في الوضع المستهدف، يذكّرك النظام بإمكانية تفعيل التسطيح الشامل إذا احتوى الملف على طبقات خفية.'
-                  : 'If untouched pages remain in Targeted Mode, automated warnings remind you that unredacted streams stayed intact unless you select Deep-Flatten All Pages.'}
+                  ? 'في الوضع المستهدف (الافتراضي) لا تُسطَّح سوى الصفحات التي تضع عليها مربعات حجب. وإذا احتوى الملف على طبقات خفية أو نص OCR غير مرئي على صفحات أخرى، يمكنك تفعيل التسطيح الشامل لجميع الصفحات.'
+                  : 'By default (Targeted Mode), only pages with blackout boxes are rasterized so untouched pages keep sharp vector text. Switch to Deep-Flatten All Pages if untargeted sheets carry hidden OCG or OCR layers.'}
               </p>
             </div>
           </div>

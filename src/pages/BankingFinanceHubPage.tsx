@@ -48,8 +48,8 @@ const BANKING_HUB_FAQS_EN: FaqSchemaItem[] = [
     answer: 'No. PDFQuick never connects to bank accounts and never asks for usernames, passwords, PINs, or Open Banking tokens. You work solely with PDF files you already downloaded onto your computer.',
   },
   {
-    question: 'Are Financial PDF Form Filler and Document Privacy Redaction live today?',
-    answer: `Yes. PDFQuick provides ${SITE_COUNTS.financialWorkflows} dedicated financial tools (Financial PDF Form Filler and Financial Document Privacy & Redaction) plus ${SITE_COUNTS.bankingGuides} step-by-step banking workflow guides linking directly to our ${SITE_COUNTS.coreTools} core PDF tools—running completely locally inside your browser.`,
+    question: 'Are Financial PDF Form Filler and Secure Redaction live today?',
+    answer: `Yes. PDFQuick provides ${SITE_COUNTS.financialWorkflows} dedicated financial tools (Financial PDF Form Filler and Secure Redaction where affected pages are flattened to images) plus ${SITE_COUNTS.bankingGuides} step-by-step banking workflow guides linking directly to our ${SITE_COUNTS.coreTools} core PDF tools—running completely locally inside your browser.`,
   },
   {
     question: 'Are the 5 financial worksheet schemas official bank forms?',
@@ -468,15 +468,15 @@ export const BankingFinanceHubPage: React.FC = () => {
               to="/banking/us-banks"
               className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1"
             >
-              <span>{isAr ? 'مقارنة الأدلة الخمسة كاملة' : 'Compare All 5 US Bank Guides'}</span>
+              <span>{isAr ? 'فتح الدليل الموحد للبنوك الخمسة' : 'Open Unified 5-Bank Guide'}</span>
               <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
             </Link>
           </div>
 
           <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-6">
             {isAr
-              ? 'أدلة مستقلة توضّح كيفية تنظيم كشوف الحسابات الشهرية المصدّرة بصيغة PDF من كبرى البنوك الأمريكية للتمويل والضرائب — دون أي ارتباط رسمي ودون طلب بيانات دخول.'
-              : 'Independent workflow guides showing how customers organize monthly PDF exports from major US banks for mortgages, SBA financing, and tax filing—with zero official affiliation, zero bank logos, and zero credential access.'}
+              ? 'دليل مستقل وموحد يوضّح كيفية تنظيم كشوف الحسابات الشهرية المصدّرة بصيغة PDF من كبرى البنوك الأمريكية للتمويل والضرائب — دون أي ارتباط رسمي ودون طلب بيانات دخول.'
+              : 'One unified independent workflow guide showing how customers organize monthly PDF exports from major US banks for mortgages, SBA financing, and tax filing—with zero official affiliation, zero bank logos, and zero credential access.'}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -495,7 +495,7 @@ export const BankingFinanceHubPage: React.FC = () => {
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] mt-3">
-                  <span>{isAr ? 'فتح الدليل' : 'Open guide'}</span>
+                  <span>{isAr ? 'الانتقال للقسم' : 'Jump to section'}</span>
                   <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5 transition-transform" />
                 </span>
               </Link>

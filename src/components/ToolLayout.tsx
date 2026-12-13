@@ -20,6 +20,9 @@ import { EXTRA_RELATED_AR, TOOLS_AR, type ArabicToolPageContent } from '../lib/t
 import { Link } from './Link';
 import { ToolIcon } from './illustrations/PdfIllustrations';
 import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
+import { getLanguageMeta } from '../lib/i18nConfig';
+import { getSeoOverride } from '../lib/seoOverrides';
+import { toLocalizedPath } from '../lib/router';
 
 export interface ToolUseCase {
   region: 'US' | 'UK' | 'Canada' | 'Australia' | 'Global';
@@ -170,19 +173,26 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   ];
 
   const baseUrl = getProductionBaseUrl();
-  const toolCanonicalUrl = isAr ? `${baseUrl}/ar/${tool.id}` : `${baseUrl}/${tool.id}`;
-  const seoTitle = arData ? arData.seoTitle : tool.metaTitle;
-  const seoDescription = arData ? arData.seoDescription : tool.metaDescription;
+  const langMeta = getLanguageMeta(language);
+  const resolvedToolPath = toLocalizedPath(tool.path || `/${tool.id}`, language);
+  const toolCanonicalUrl = `${baseUrl}${resolvedToolPath}`;
+  const seoOverride = getSeoOverride(language, tool.path || `/${tool.id}`);
+  const seoTitle = seoOverride ? seoOverride.title : arData ? arData.seoTitle : tool.metaTitle;
+  const seoDescription = seoOverride
+    ? seoOverride.description
+    : arData
+      ? arData.seoDescription
+      : tool.metaDescription;
 
   const schemaGraph: any[] = [
     {
       '@type': 'WebApplication',
       '@id': `${toolCanonicalUrl}#webapp`,
-      name: `${isAr ? localizedTool.name : tool.name} – PDFQuick`,
+      name: `${localizedTool.name} – PDFQuick`,
       url: toolCanonicalUrl,
       applicationCategory: 'UtilityApplication',
       operatingSystem: 'All web browsers',
-      inLanguage: isAr ? ['ar'] : ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+      inLanguage: langMeta.schemaInLanguage,
       publisher: { '@id': `${baseUrl}/#organization` },
       browserRequirements: 'Requires modern web browser with HTML5 and JavaScript enabled.',
       offers: {
@@ -199,19 +209,19 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         {
           '@type': 'ListItem',
           position: 1,
-          name: isAr ? t('breadcrumbs.home') : 'Home',
-          item: isAr ? `${baseUrl}/ar` : `${baseUrl}/`,
+          name: isAr ? t('breadcrumbs.home') : t('breadcrumbs.home'),
+          item: language === 'en' ? `${baseUrl}/` : `${baseUrl}${toLocalizedPath('/', language)}`,
         },
         {
           '@type': 'ListItem',
           position: 2,
-          name: isAr ? t('breadcrumbs.tools') : 'Tools',
-          item: isAr ? `${baseUrl}/ar/tools` : `${baseUrl}/tools`,
+          name: t('breadcrumbs.tools'),
+          item: `${baseUrl}${toLocalizedPath('/tools', language)}`,
         },
         {
           '@type': 'ListItem',
           position: 3,
-          name: isAr ? localizedTool.name : tool.name,
+          name: localizedTool.name,
           item: toolCanonicalUrl,
         },
       ],

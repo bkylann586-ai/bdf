@@ -1,4 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import type { AllLanguageCode } from './i18nConfig';
+import {
+  buildFullLocalizedPath,
+  extractLanguageFromPath,
+  resolveCanonicalBasePath,
+} from './localizedSlugs';
 
 // Custom event name for History API state pushes
 const NAVIGATE_EVENT = 'pdfquick:navigate';
@@ -19,21 +25,19 @@ export function normalizePath(path: string): string {
   return normalized;
 }
 
+export function getPathLanguage(path: string): AllLanguageCode {
+  return extractLanguageFromPath(normalizePath(path));
+}
+
 export function isArabicPath(path: string): boolean {
-  const normalized = normalizePath(path);
-  return normalized === '/ar' || normalized.startsWith('/ar/');
+  return getPathLanguage(path) === 'ar';
 }
 
 export function stripLocalePrefix(path: string): string {
-  const normalized = normalizePath(path);
-  if (normalized === '/ar') return '/';
-  if (normalized.startsWith('/ar/')) {
-    return normalized.slice(3) || '/';
-  }
-  return normalized;
+  return resolveCanonicalBasePath(normalizePath(path));
 }
 
-export function toLocalizedPath(to: string, targetLang: 'en' | 'ar'): string {
+export function toLocalizedPath(to: string, targetLang: AllLanguageCode): string {
   if (!to || !to.startsWith('/') || to.startsWith('//')) return to;
   const hashIndex = to.indexOf('#');
   const queryIndex = to.indexOf('?');
@@ -46,11 +50,7 @@ export function toLocalizedPath(to: string, targetLang: 'en' | 'ar'): string {
   const suffix = splitIdx === -1 ? '' : to.slice(splitIdx);
   const base = stripLocalePrefix(pathnamePart);
 
-  if (targetLang === 'ar') {
-    const arPath = base === '/' ? '/ar' : `/ar${base}`;
-    return `${arPath}${suffix}`;
-  }
-  return `${base}${suffix}`;
+  return `${buildFullLocalizedPath(base, targetLang)}${suffix}`;
 }
 
 export function getCurrentPath(): string {

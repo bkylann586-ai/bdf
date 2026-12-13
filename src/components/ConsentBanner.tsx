@@ -81,7 +81,7 @@ export const ConsentBanner: React.FC = () => {
 
   if (!visible || isToolRoute) return null;
 
-  const copy = BANNER_COPY[language] || BANNER_COPY.en;
+  const copy = language === 'ar' ? BANNER_COPY.ar : BANNER_COPY.en;
 
   const handleAcceptPersonalized = () => {
     saveConsentPreference(

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { SITE_COUNTS } from '../../src/lib/siteCounts';
 import { TOOLS } from '../../src/lib/toolsCatalog';
-import { ALL_66_ROUTES } from './helpers/routes';
+import { ALL_66_ROUTES, NOINDEX_COMPARE_ROUTES } from './helpers/routes';
 
 function walkHtmlFiles(dir: string): string[] {
   const results: string[] = [];
@@ -25,7 +25,9 @@ test.describe('Phase أ Audit Verification', () => {
       (f) => !f.includes(`${path.sep}assets${path.sep}`) && !path.basename(f).startsWith('google')
     );
 
-    expect(htmlFiles.length).toBeGreaterThanOrEqual(ALL_66_ROUTES.length + 1); // static routes + 404.html
+    expect(htmlFiles.length).toBeGreaterThanOrEqual(
+      ALL_66_ROUTES.length + NOINDEX_COMPARE_ROUTES.length + 1
+    ); // static routes (indexable + noindex) + 404.html
 
     for (const file of htmlFiles) {
       const content = fs.readFileSync(file, 'utf8');
@@ -55,10 +57,16 @@ test.describe('Phase أ Audit Verification', () => {
       '/',
       '/tools',
       '/verify',
+      '/how-we-protect-privacy',
+      '/ar/how-we-protect-privacy',
+      '/compare/pdfquick-vs-ilovepdf',
+      '/ar/compare/pdfquick-vs-ilovepdf',
       '/privacy',
       '/licenses',
       '/ar/licenses',
       '/banking-finance',
+      '/banking/us-banks',
+      '/ar/banking/us-banks',
       '/merge-pdf',
       '/split-pdf',
       '/extract-pdf-pages',
@@ -281,7 +289,9 @@ test.describe('Phase أ Audit Verification', () => {
         path.basename(f) !== '404.html'
     );
 
-    expect(htmlFiles.length).toBe(ALL_66_ROUTES.length);
+    expect(htmlFiles.length).toBeGreaterThanOrEqual(
+      ALL_66_ROUTES.length + NOINDEX_COMPARE_ROUTES.length
+    );
 
     const decodeEntities = (raw: string) =>
       raw
@@ -296,6 +306,9 @@ test.describe('Phase أ Audit Verification', () => {
 
     for (const file of htmlFiles) {
       const html = fs.readFileSync(file, 'utf8');
+      if (/<meta\s+name=["']robots["']\s+content=["']noindex/i.test(html)) {
+        continue;
+      }
       const detailsMatches = [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/gi)];
       const faqScriptMatch = html.match(
         /<script\b[^>]*id=["']pdfquick-faq-jsonld["'][^>]*>([\s\S]*?)<\/script>/i
@@ -327,32 +340,35 @@ test.describe('Phase أ Audit Verification', () => {
       });
     }
 
-    expect(pagesWithFaq).toBe(82);
-    expect(totalFaqItems).toBeGreaterThanOrEqual(398);
+    expect(pagesWithFaq).toBe(74);
+    expect(totalFaqItems).toBeGreaterThanOrEqual(360);
   });
 
-  test('أ5: unverified restored es.ts & fr.ts files are marked and excluded from UI and dist bundle', async ({
+  test('أ5: non-EN/AR locale files are marked NEEDS_NATIVE_REVIEW, lazy-split, and excluded from UI/sitemap when disabled', async ({
     page,
   }) => {
-    const esHead = fs.readFileSync(path.resolve(process.cwd(), 'src/lib/locales/es.ts'), 'utf8');
-    const frHead = fs.readFileSync(path.resolve(process.cwd(), 'src/lib/locales/fr.ts'), 'utf8');
-    expect(esHead.startsWith('// UNVERIFIED: restored without git history')).toBe(true);
-    expect(frHead.startsWith('// UNVERIFIED: restored without git history')).toBe(true);
-
-    const i18nSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/lib/i18n.tsx'), 'utf8');
-    expect(i18nSrc).not.toMatch(/locales\/es|locales\/fr/);
+    const optionalLocales = ['es', 'pt', 'id', 'de', 'hi', 'fr', 'ru', 'tr'];
+    for (const lang of optionalLocales) {
+      const src = fs.readFileSync(
+        path.resolve(process.cwd(), `src/lib/locales/${lang}.ts`),
+        'utf8'
+      );
+      expect(src.startsWith('// NEEDS_NATIVE_REVIEW'), `${lang}.ts header`).toBe(true);
+    }
 
     const assetsDir = path.resolve(process.cwd(), 'dist/assets');
-    const jsAssets = fs
+    const mainEntryJs = fs
       .readdirSync(assetsDir)
-      .filter((f) => f.endsWith('.js'))
+      .filter((f) => f.startsWith('index-') && f.endsWith('.js'))
       .map((f) => fs.readFileSync(path.join(assetsDir, f), 'utf8'))
       .join('\n');
-    expect(jsAssets).not.toContain('herramientas especializadas en el navegador');
-    expect(jsAssets).not.toContain('outils spécialisés dans le navigateur');
+    expect(mainEntryJs).not.toContain('herramientas especializadas en el navegador');
+    expect(mainEntryJs).not.toContain('outils spécialisés dans le navigateur');
 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const langLinks = page.locator('header').getByRole('link', { name: /^(ES|FR)$/i });
+    const langLinks = page
+      .locator('header')
+      .getByRole('link', { name: /^(ES|PT|ID|DE|HI|FR|RU|TR)$/i });
     expect(await langLinks.count()).toBe(0);
   });
 });

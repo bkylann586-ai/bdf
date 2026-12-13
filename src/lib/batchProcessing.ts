@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from './i18nConfig';
 import { BatchProgressItem, ProcessingFile, ProcessingResult } from '../types';
 import { validateSelectedFiles } from './fileValidation';
 import type { PdfToImagesResult } from './pdfToImages';
@@ -67,7 +68,7 @@ export interface BatchImagesZipSummary {
 export async function validateAndInspectPdfQueue(
   incomingFiles: File[],
   existingFiles: ProcessingFile[],
-  language?: 'en' | 'ar'
+  language?: AllLanguageCode
 ): Promise<{ validItems: ProcessingFile[]; errorMessage: string | null }> {
   const isAr = language === 'ar';
   const existingTotalBytes = existingFiles.reduce((sum, item) => sum + item.size, 0);
@@ -163,7 +164,7 @@ export async function runSequentialBatch<T>(
       detail?: string
     ) => void;
     signal?: AbortSignal;
-    language?: 'en' | 'ar';
+    language?: AllLanguageCode;
   } = {}
 ): Promise<BatchRunSummary<T>> {
   const isAr = options.language === 'ar';

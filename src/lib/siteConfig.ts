@@ -36,11 +36,20 @@ export interface SiteCmpConfig {
   isConfigured: boolean;
 }
 
+export interface SiteBuildInfo {
+  commitSha: string | null;
+  shortSha: string | null;
+  buildDate: string | null;
+  isConfigured: boolean;
+}
+
 export interface SiteConfig {
   brandName: string;
   defaultProductionUrl: string;
   baseUrl: string;
   isCustomDomainActive: boolean;
+  githubUrl: string | null;
+  buildInfo: SiteBuildInfo;
   operator: SiteOperatorConfig;
   adsense: SiteAdSenseConfig;
   cmp: SiteCmpConfig;
@@ -160,6 +169,21 @@ function resolveCmpScriptUrl(
   return null;
 }
 
+export function isValidGithubUrl(raw?: string): string | null {
+  const txt = cleanText(raw);
+  if (!txt) return null;
+  try {
+    const parsed = new URL(txt);
+    if (parsed.protocol !== 'https:') return null;
+    const host = parsed.hostname.toLowerCase();
+    if (host !== 'github.com' && !host.endsWith('.github.com')) return null;
+    if (!parsed.pathname || parsed.pathname === '/') return null;
+    return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
+  } catch {
+    return null;
+  }
+}
+
 export function getSiteConfig(): SiteConfig {
   const baseUrl = getSiteBaseUrl();
   const legalName = cleanText(readEnv('VITE_OPERATOR_NAME')) || DEFAULT_OPERATOR_NAME;
@@ -169,6 +193,19 @@ export function getSiteConfig(): SiteConfig {
   const address = cleanText(readEnv('VITE_OPERATOR_ADDRESS'));
   const jurisdiction = cleanText(readEnv('VITE_OPERATOR_JURISDICTION'));
   const effectiveDate = cleanText(readEnv('VITE_EFFECTIVE_DATE')) || 'December 2026';
+
+  const githubUrl = isValidGithubUrl(readEnv('VITE_GITHUB_URL'));
+
+  const rawCommitSha =
+    cleanText(readEnv('VITE_BUILD_SHA')) ||
+    cleanText(readEnv('VERCEL_GIT_COMMIT_SHA')) ||
+    cleanText(readEnv('BUILD_SHA'));
+  const commitSha = rawCommitSha ? rawCommitSha.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40) || null : null;
+  const shortSha = commitSha ? commitSha.slice(0, 7) : null;
+  const buildDate =
+    cleanText(readEnv('VITE_BUILD_DATE')) ||
+    cleanText(readEnv('BUILD_DATE')) ||
+    cleanText(readEnv('VERCEL_GIT_COMMIT_DATE'));
 
   const rawAdsEnabled =
     cleanText(readEnv('VITE_ADS_ENABLED')) ??
@@ -198,6 +235,13 @@ export function getSiteConfig(): SiteConfig {
     defaultProductionUrl: DEFAULT_PRODUCTION_URL,
     baseUrl,
     isCustomDomainActive: baseUrl !== DEFAULT_PRODUCTION_URL,
+    githubUrl,
+    buildInfo: {
+      commitSha,
+      shortSha,
+      buildDate,
+      isConfigured: Boolean(shortSha || buildDate),
+    },
     operator: {
       legalName,
       supportEmail,

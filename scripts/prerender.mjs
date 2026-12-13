@@ -194,20 +194,23 @@ function ssrBrowserLibStubPlugin() {
   };
 }
 
-function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
+function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, baseUrl = DEFAULT_PRODUCTION_URL) {
   const canonical = head.canonicalHref;
+  const htmlLang = head.htmlLang || 'en';
+  const dir = head.dir === 'rtl' ? 'rtl' : 'ltr';
+  const ogLocale = head.ogLocale || (head.locale === 'ar' ? 'ar_SA' : 'en_US');
   const isArabic = head.locale === 'ar' || routePath === '/ar' || routePath.startsWith('/ar/');
-  const ogImageUrl = `${head.canonicalHref ? new URL(head.canonicalHref).origin : DEFAULT_PRODUCTION_URL}/og-image.png`;
+  const ogImageUrl = `${head.canonicalHref ? new URL(head.canonicalHref).origin : baseUrl}/og-image.png`;
   const escapedTitle = escapeHtmlText(head.title);
   const escapedTitleAttr = escapeHtmlAttr(head.title);
   const escapedDescAttr = escapeHtmlAttr(head.description);
 
   let html = templateHtml;
 
-  // Set <html lang="ar" dir="rtl"> for Arabic routes, <html lang="en" dir="ltr"> for English routes
+  // Set dynamic <html lang="..." dir="..."> matching route language metadata
   html = html.replace(
     /<html[^>]*>/i,
-    () => (isArabic ? '<html lang="ar" dir="rtl">' : '<html lang="en" dir="ltr">')
+    () => `<html lang="${escapeHtmlAttr(htmlLang)}" dir="${dir}">`
   );
 
   // Replace <title>
@@ -237,14 +240,16 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
     html = html.replace(/<link\s+rel="canonical"[^>]*\/?>\s*/gi, '');
   }
 
-  // Replace existing hreflang tags cleanly (en, ar, and x-default)
+  // Replace hreflang tags cleanly (strictly enabled languages + x-default; omitted on noindex/disabled routes)
   html = html.replace(/<link[^>]*rel="alternate"[^>]*hreflang="[^"]*"[^>]*\/?>\s*/gi, '');
-  if (canonical && !head.noindex && head.enHref && head.arHref) {
-    const hreflangTags = [
-      `<link id="pdfquick-hreflang-en" rel="alternate" hreflang="en" href="${escapeHtmlAttr(head.enHref)}" />`,
-      `<link id="pdfquick-hreflang-ar" rel="alternate" hreflang="ar" href="${escapeHtmlAttr(head.arHref)}" />`,
-      `<link id="pdfquick-hreflang-x-default" rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(head.enHref)}" />`,
-    ].join('\n    ');
+  const hreflangs = Array.isArray(head.hreflangs) ? head.hreflangs : [];
+  if (canonical && !head.noindex && hreflangs.length > 0) {
+    const hreflangTags = hreflangs
+      .map(
+        (entry) =>
+          `<link id="pdfquick-hreflang-${escapeHtmlAttr(entry.hreflang)}" rel="alternate" hreflang="${escapeHtmlAttr(entry.hreflang)}" href="${escapeHtmlAttr(entry.href)}" />`
+      )
+      .join('\n    ');
     html = html.replace(
       /(<link\s+rel="canonical"[^>]*\/?>)/i,
       (_match, canonTag) => `${canonTag}\n    ${hreflangTags}`
@@ -254,7 +259,7 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
   // Replace OpenGraph & Twitter Card tags (including 1200x630 social image & og:locale)
   html = html.replace(
     /<meta\s+property="og:locale"[^>]*\/?>/i,
-    () => `<meta property="og:locale" content="${isArabic ? 'ar_SA' : 'en_US'}" />`
+    () => `<meta property="og:locale" content="${escapeHtmlAttr(ogLocale)}" />`
   );
   html = html.replace(
     /<meta\s+property="og:title"[^>]*\/?>/i,
@@ -362,7 +367,7 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head) {
   return html;
 }
 
-async function verifySitemapParity(routes) {
+async function verifyCoreSitemapParity(baseRoutes) {
   const sitemapXml = await fs.readFile(path.join(ROOT_DIR, 'public', 'sitemap.xml'), 'utf8');
   const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].trim());
   const sitemapPaths = locMatches.map((loc) => {
@@ -370,36 +375,98 @@ async function verifySitemapParity(routes) {
     return url.pathname === '/' ? '/' : url.pathname.replace(/\/+$/, '');
   });
 
-  const routeSet = new Set(routes);
+  const expectedCoreRoutes = [
+    ...baseRoutes,
+    ...baseRoutes.map((route) => (route === '/' ? '/ar' : `/ar${route}`)),
+  ];
+  const routeSet = new Set(expectedCoreRoutes);
   const sitemapSet = new Set(sitemapPaths);
 
   const missingFromPrerender = sitemapPaths.filter((p) => !routeSet.has(p));
-  const missingFromSitemap = routes.filter((p) => !sitemapSet.has(p));
+  const missingFromSitemap = expectedCoreRoutes.filter((p) => !sitemapSet.has(p));
 
   if (missingFromPrerender.length > 0 || missingFromSitemap.length > 0) {
     throw new Error(
-      `Sitemap/prerender route mismatch. Missing from prerender: [${missingFromPrerender.join(', ')}], missing from sitemap: [${missingFromSitemap.join(', ')}]`
+      `Sitemap/prerender core EN+AR route mismatch. Missing from prerender: [${missingFromPrerender.join(', ')}], missing from sitemap: [${missingFromSitemap.join(', ')}]`
     );
   }
   return sitemapXml;
 }
 
-async function emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense, siteCounts) {
-  // 1. Emit dist/robots.txt matched to active baseUrl
+function resolveSitemapPriority(canonicalBase) {
+  if (canonicalBase === '/') return { changefreq: 'weekly', priority: '1.0' };
+  if (canonicalBase === '/tools' || canonicalBase === '/banking-finance') {
+    return { changefreq: 'weekly', priority: '0.9' };
+  }
+  if (canonicalBase === '/about' || canonicalBase === '/contact' || canonicalBase === '/privacy' || canonicalBase === '/terms' || canonicalBase === '/licenses') {
+    return { changefreq: 'monthly', priority: '0.5' };
+  }
+  if (canonicalBase === '/dmca') return { changefreq: 'monthly', priority: '0.4' };
+  return { changefreq: 'monthly', priority: '0.9' };
+}
+
+function buildUrlsetXml(entries, baseUrl, buildDate) {
+  const urls = entries
+    .map(({ canonicalBase, localizedPath }) => {
+      const { changefreq, priority } = resolveSitemapPriority(canonicalBase);
+      const loc = localizedPath === '/' ? `${baseUrl}/` : `${baseUrl}${localizedPath}`;
+      return [
+        '  <url>',
+        `    <loc>${escapeHtmlText(loc)}</loc>`,
+        `    <lastmod>${escapeHtmlText(buildDate)}</lastmod>`,
+        `    <changefreq>${changefreq}</changefreq>`,
+        `    <priority>${priority}</priority>`,
+        '  </url>',
+      ].join('\n');
+    })
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+async function emitDomainAwareDistArtifacts(
+  baseUrl,
+  adsense,
+  siteCounts,
+  sitemapRoutesByLang,
+  buildDate
+) {
+  const enabledLangs = Object.keys(sitemapRoutesByLang);
+
+  // 1. Emit per-language sitemap-{lang}.xml for enabled languages ONLY
+  const allSitemapEntries = [];
+  for (const lang of enabledLangs) {
+    const entries = sitemapRoutesByLang[lang] || [];
+    allSitemapEntries.push(...entries);
+    const langSitemapXml = buildUrlsetXml(entries, baseUrl, buildDate);
+    await fs.writeFile(path.join(DIST_DIR, `sitemap-${lang}.xml`), langSitemapXml, 'utf8');
+  }
+
+  // 2. Emit combined dist/sitemap.xml & dist/sitemap-index.xml for enabled languages ONLY
+  const combinedSitemapXml = buildUrlsetXml(allSitemapEntries, baseUrl, buildDate);
+  await fs.writeFile(path.join(DIST_DIR, 'sitemap.xml'), combinedSitemapXml, 'utf8');
+
+  const sitemapIndexEntries = enabledLangs
+    .map(
+      (lang) =>
+        `  <sitemap>\n    <loc>${escapeHtmlText(`${baseUrl}/sitemap-${lang}.xml`)}</loc>\n    <lastmod>${escapeHtmlText(buildDate)}</lastmod>\n  </sitemap>`
+    )
+    .join('\n');
+  const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapIndexEntries}\n</sitemapindex>\n`;
+  await fs.writeFile(path.join(DIST_DIR, 'sitemap-index.xml'), sitemapIndexXml, 'utf8');
+
+  // 3. Emit dist/robots.txt listing active sitemaps for enabled languages ONLY
   const robotsTxt = [
     'User-agent: *',
     'Allow: /',
     '',
     `Sitemap: ${baseUrl}/sitemap.xml`,
+    `Sitemap: ${baseUrl}/sitemap-index.xml`,
+    ...enabledLangs.map((lang) => `Sitemap: ${baseUrl}/sitemap-${lang}.xml`),
     '',
   ].join('\n');
   await fs.writeFile(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8');
 
-  // 2. Emit dist/sitemap.xml matched to active baseUrl
-  const updatedSitemap = sitemapTemplateXml.replaceAll(DEFAULT_PRODUCTION_URL, baseUrl);
-  await fs.writeFile(path.join(DIST_DIR, 'sitemap.xml'), updatedSitemap, 'utf8');
-
-  // 3. Emit Google AdSense-only ads.txt without duplicating lines
+  // 4. Emit Google AdSense-only ads.txt without duplicating lines
   const publicAdsPath = path.join(ROOT_DIR, 'public', 'ads.txt');
   let existingAdsTxt = '';
   try {
@@ -486,6 +553,26 @@ async function run() {
 
   await fs.rm(SSR_OUT_DIR, { recursive: true, force: true });
 
+  const resolvedBuildDate =
+    cleanEnvValue(process.env.VITE_BUILD_DATE) ||
+    cleanEnvValue(process.env.BUILD_DATE) ||
+    new Date().toISOString().slice(0, 10);
+  const resolvedBuildSha =
+    cleanEnvValue(process.env.VITE_BUILD_SHA) ||
+    cleanEnvValue(process.env.VERCEL_GIT_COMMIT_SHA) ||
+    cleanEnvValue(process.env.BUILD_SHA) ||
+    '';
+  const resolvedGithubUrl = cleanEnvValue(process.env.VITE_GITHUB_URL) || '';
+  const resolvedEnabledLangs =
+    cleanEnvValue(process.env.VITE_ENABLED_LANGS) ||
+    cleanEnvValue(process.env.ENABLED_LANGS) ||
+    '';
+
+  process.env.VITE_BUILD_DATE = resolvedBuildDate;
+  if (resolvedBuildSha) process.env.VITE_BUILD_SHA = resolvedBuildSha;
+  if (resolvedGithubUrl) process.env.VITE_GITHUB_URL = resolvedGithubUrl;
+  if (resolvedEnabledLangs) process.env.VITE_ENABLED_LANGS = resolvedEnabledLangs;
+
   try {
     console.log(`[prerender] Compiling SSR bundle for static route generation (baseUrl=${baseUrl})...`);
     await viteBuild({
@@ -493,6 +580,13 @@ async function run() {
       root: ROOT_DIR,
       logLevel: 'warn',
       plugins: [ssrBrowserLibStubPlugin(), react()],
+      define: {
+        'import.meta.env.VITE_ADS_ENABLED': JSON.stringify(adsense.enabled ? 'true' : 'false'),
+        'import.meta.env.VITE_BUILD_DATE': JSON.stringify(resolvedBuildDate),
+        'import.meta.env.VITE_BUILD_SHA': JSON.stringify(resolvedBuildSha),
+        'import.meta.env.VITE_GITHUB_URL': JSON.stringify(resolvedGithubUrl),
+        'import.meta.env.VITE_ENABLED_LANGS': JSON.stringify(resolvedEnabledLangs),
+      },
       resolve: {
         alias: {
           '@': ROOT_DIR,
@@ -516,35 +610,70 @@ async function run() {
     });
 
     const serverModuleUrl = pathToFileURL(path.join(SSR_OUT_DIR, 'entry-server.mjs')).href;
-    const { CANONICAL_PRERENDER_ROUTES, renderRouteToHtml, SITE_COUNTS } = await import(serverModuleUrl);
+    const {
+      BASE_PRERENDER_ROUTES,
+      CANONICAL_PRERENDER_ROUTES,
+      NOINDEX_PRERENDER_ROUTES = [],
+      DISABLED_LANGUAGE_CODES = [],
+      getSitemapRoutesByLang,
+      renderRouteToHtml,
+      SITE_COUNTS,
+    } = await import(serverModuleUrl);
 
-    const sitemapTemplateXml = await verifySitemapParity(CANONICAL_PRERENDER_ROUTES);
+    await verifyCoreSitemapParity(BASE_PRERENDER_ROUTES);
 
     const seenTitles = new Map();
     const seenDescs = new Map();
+    const noindexSet = new Set(NOINDEX_PRERENDER_ROUTES);
+    const allRoutesToRender = [...CANONICAL_PRERENDER_ROUTES, ...NOINDEX_PRERENDER_ROUTES];
 
-    for (const routePath of CANONICAL_PRERENDER_ROUTES) {
+    for (const routePath of allRoutesToRender) {
+      const isNoindexRoute = noindexSet.has(routePath);
       const { appHtml, head } = renderRouteToHtml(routePath);
 
       const h1Count = (appHtml.match(/<h1[\s>]/gi) || []).length;
       if (h1Count !== 1) {
         throw new Error(`Expected exactly 1 <h1> on route ${routePath}, found ${h1Count}`);
       }
-      if (!head.title || !head.description || !head.canonicalHref) {
-        throw new Error(`Missing SEO title/description/canonical on route ${routePath}`);
+      if (!head.title || !head.description) {
+        throw new Error(`Missing SEO title/description on route ${routePath}`);
       }
-      if (seenTitles.has(head.title)) {
-        throw new Error(`Duplicate <title> "${head.title}" on ${routePath} and ${seenTitles.get(head.title)}`);
+      if (!isNoindexRoute && !head.canonicalHref) {
+        throw new Error(`Missing canonicalHref on indexable route ${routePath}`);
       }
-      if (seenDescs.has(head.description)) {
-        throw new Error(
-          `Duplicate <meta description> on ${routePath} and ${seenDescs.get(head.description)}`
-        );
+      if (isNoindexRoute && !head.noindex) {
+        throw new Error(`Expected noindex=true on route ${routePath}`);
       }
-      seenTitles.set(head.title, routePath);
-      seenDescs.set(head.description, routePath);
+      if (!isNoindexRoute) {
+        if (head.locale !== 'en' && head.locale !== 'ar') {
+          if (head.title.length > 60) {
+            throw new Error(
+              `SEO title exceeds 60 chars (${head.title.length}) on ${routePath}: "${head.title}"`
+            );
+          }
+          if (head.description.length > 160) {
+            throw new Error(
+              `SEO description exceeds 160 chars (${head.description.length}) on ${routePath}: "${head.description}"`
+            );
+          }
+        }
+        const titleKey = head.title;
+        const descKey = head.description;
+        if (seenTitles.has(titleKey)) {
+          throw new Error(
+            `Duplicate <title> "${head.title}" on ${routePath} and ${seenTitles.get(titleKey)}`
+          );
+        }
+        if (seenDescs.has(descKey)) {
+          throw new Error(
+            `Duplicate <meta description> on ${routePath} and ${seenDescs.get(descKey)}`
+          );
+        }
+        seenTitles.set(titleKey, routePath);
+        seenDescs.set(descKey, routePath);
+      }
 
-      const finalHtml = buildRouteHtmlDocument(templateHtml, routePath, appHtml, head);
+      const finalHtml = buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, baseUrl);
 
       const headCloseIdx = finalHtml.indexOf('</head>');
       const headSegment = headCloseIdx > -1 ? finalHtml.slice(0, headCloseIdx) : finalHtml;
@@ -570,13 +699,22 @@ async function run() {
       await fs.writeFile(outFile, finalHtml, 'utf8');
     }
 
-    await emitDomainAwareDistArtifacts(sitemapTemplateXml, baseUrl, adsense, SITE_COUNTS);
+    const sitemapRoutesByLang = getSitemapRoutesByLang();
+    await emitDomainAwareDistArtifacts(
+      baseUrl,
+      adsense,
+      SITE_COUNTS,
+      sitemapRoutesByLang,
+      resolvedBuildDate
+    );
 
-    console.log(`[prerender] Successfully pre-rendered ${CANONICAL_PRERENDER_ROUTES.length} static routes.`);
+    console.log(
+      `[prerender] Successfully pre-rendered ${CANONICAL_PRERENDER_ROUTES.length} indexable + ${NOINDEX_PRERENDER_ROUTES.length} noindex static routes.`
+    );
 
     // Rebuild custom sw.ts and inject Workbox precache manifest after writing prerendered HTML files
     // so precache revisions match 100%, each canonical route resolves to its own SSR HTML,
-    // and verification files / crawler-only assets / nonexistent routes are never precached.
+    // and verification files / disabled language noindex pages / crawler-only assets are never precached.
     const swTemplatePath = path.join(SSR_OUT_DIR, 'sw-template.js');
     await esbuildBuild({
       entryPoints: [SW_SRC_PATH],
@@ -592,6 +730,7 @@ async function run() {
     });
 
     const swDest = path.join(DIST_DIR, 'sw.js');
+    const disabledLangIgnores = DISABLED_LANGUAGE_CODES.map((lang) => `${lang}/**`);
     const { count, size } = await injectManifest({
       swSrc: swTemplatePath,
       swDest,
@@ -607,6 +746,7 @@ async function run() {
         '**/google*.html',
         'assets/aistudio/**',
         '**/*.map',
+        ...disabledLangIgnores,
       ],
       maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
     });

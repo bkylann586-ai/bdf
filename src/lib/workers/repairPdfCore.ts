@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from '../i18nConfig';
 import { PDFDocument } from 'pdf-lib';
 import { ProcessingFile, ProcessingResult } from '../../types';
 
@@ -18,7 +19,7 @@ function checkAborted(signal?: AbortSignal): void {
 
 export async function runRepairRebuildPdfCore(
   fileItem: ProcessingFile,
-  language: 'en' | 'ar' = 'en',
+  language: AllLanguageCode = 'en',
   onProgress?: RepairPdfProgressCallback,
   signal?: AbortSignal
 ): Promise<ProcessingResult> {

@@ -20,6 +20,56 @@
       "source": "/ar/banking/financial-document-privacy",
       "destination": "/ar/redact-pdf",
       "permanent": true
+    },
+    {
+      "source": "/banking/us-banks/chase",
+      "destination": "/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/banking/us-banks/bank-of-america",
+      "destination": "/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/banking/us-banks/wells-fargo",
+      "destination": "/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/banking/us-banks/citi",
+      "destination": "/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/banking/us-banks/us-bank",
+      "destination": "/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/banking/us-banks/chase",
+      "destination": "/ar/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/banking/us-banks/bank-of-america",
+      "destination": "/ar/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/banking/us-banks/wells-fargo",
+      "destination": "/ar/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/banking/us-banks/citi",
+      "destination": "/ar/banking/us-banks",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/banking/us-banks/us-bank",
+      "destination": "/ar/banking/us-banks",
+      "statusCode": 301
     }
   ],
   "headers": [

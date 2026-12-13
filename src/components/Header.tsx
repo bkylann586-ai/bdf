@@ -1,9 +1,10 @@
 import React, { Suspense, lazy, useState, useRef, useEffect } from 'react';
-import { ShieldCheck, Menu, X, ArrowRight, ChevronDown, Sun, Moon } from 'lucide-react';
+import { ShieldCheck, Menu, X, ArrowRight, ChevronDown, Globe, Sun, Moon } from 'lucide-react';
 import { Link } from './Link';
 import { BrandMark } from './BrandMark';
 import { PWAInstallButton } from './PWAInstallButton';
-import { useTranslation, LANGUAGES } from '../lib/i18n';
+import { useTranslation, getEnabledLanguages } from '../lib/i18n';
+import { getLanguageMeta } from '../lib/i18nConfig';
 import { isArabicPath, stripLocalePrefix } from '../lib/router';
 import { useTheme } from '../lib/theme';
 
@@ -26,9 +27,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
   const { mounted, resolvedTheme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreToolsOpen, setMoreToolsOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const moreToolsRef = useRef<HTMLDivElement>(null);
+  const langMenuRef = useRef<HTMLDivElement>(null);
   const isDarkActive = mounted && resolvedTheme === 'dark';
 
+  const enabledLanguages = getEnabledLanguages();
+  const currentLangMeta = getLanguageMeta(language);
   const normalizedRoute = stripLocalePrefix(currentPath);
   const isArabicRoute = isArabicPath(currentPath) || language === 'ar';
 
@@ -70,6 +75,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
     const handleClickOutside = (event: MouseEvent) => {
       if (moreToolsRef.current && !moreToolsRef.current.contains(event.target as Node)) {
         setMoreToolsOpen(false);
+      }
+      if (langMenuRef.current && !langMenuRef.current.contains(event.target as Node)) {
+        setLangMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -167,38 +175,91 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
           <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton />
 
-            {/* Prominent EN / AR Route Switcher */}
-            <nav
-              aria-label="Language switcher (English / Arabic)"
-              className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs font-bold shrink-0"
-            >
-              <Link
-                to={normalizedRoute}
-                locale="en"
-                onClick={() => setLanguage('en')}
-                aria-current={!isArabicRoute ? 'page' : undefined}
-                className={`inline-flex items-center px-2.5 py-1.5 min-h-[44px] rounded-lg transition-colors whitespace-nowrap ${
-                  !isArabicRoute
-                    ? 'bg-[#2563EB] text-white shadow-xs'
-                    : 'text-[#475569] hover:text-[#0F172A]'
-                }`}
+            {/* Feature-flagged Language Switcher (EN | AR pill by default, dropdown when extra languages enabled) */}
+            {enabledLanguages.length <= 2 ? (
+              <nav
+                aria-label="Language switcher (English / Arabic)"
+                className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-xs font-bold shrink-0"
               >
-                EN
-              </Link>
-              <Link
-                to={normalizedRoute}
-                locale="ar"
-                onClick={() => setLanguage('ar')}
-                aria-current={isArabicRoute ? 'page' : undefined}
-                className={`inline-flex items-center px-2.5 py-1.5 min-h-[44px] rounded-lg transition-colors whitespace-nowrap ${
-                  isArabicRoute
-                    ? 'bg-[#2563EB] text-white shadow-xs'
-                    : 'text-[#475569] hover:text-[#0F172A]'
-                }`}
-              >
-                العربية
-              </Link>
-            </nav>
+                <Link
+                  to={normalizedRoute}
+                  locale="en"
+                  onClick={() => setLanguage('en')}
+                  aria-current={!isArabicRoute && language === 'en' ? 'page' : undefined}
+                  className={`inline-flex items-center px-2.5 py-1.5 min-h-[44px] rounded-lg transition-colors whitespace-nowrap ${
+                    !isArabicRoute && language === 'en'
+                      ? 'bg-[#2563EB] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  EN
+                </Link>
+                <Link
+                  to={normalizedRoute}
+                  locale="ar"
+                  onClick={() => setLanguage('ar')}
+                  aria-current={isArabicRoute ? 'page' : undefined}
+                  className={`inline-flex items-center px-2.5 py-1.5 min-h-[44px] rounded-lg transition-colors whitespace-nowrap ${
+                    isArabicRoute
+                      ? 'bg-[#2563EB] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  العربية
+                </Link>
+              </nav>
+            ) : (
+              <nav aria-label="Language switcher" className="relative shrink-0" ref={langMenuRef}>
+                <button
+                  type="button"
+                  data-testid="language-switcher-trigger"
+                  onClick={() => setLangMenuOpen(!langMenuOpen)}
+                  aria-expanded={langMenuOpen}
+                  aria-haspopup="true"
+                  className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold text-[#0F172A] hover:text-[#2563EB] hover:border-[#2563EB]/40 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Globe className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>{currentLangMeta.shortLabel}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                      langMenuOpen ? 'rotate-180 text-[#2563EB]' : ''
+                    }`}
+                  />
+                </button>
+                {langMenuOpen && (
+                  <div
+                    role="menu"
+                    data-testid="language-switcher-menu"
+                    className="absolute end-0 mt-2 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-[0_16px_38px_rgba(15,23,42,0.12)] p-1.5 z-50"
+                  >
+                    {enabledLanguages.map((lang) => {
+                      const isSelected = lang.code === language;
+                      return (
+                        <Link
+                          key={lang.code}
+                          to={normalizedRoute}
+                          locale={lang.code}
+                          role="menuitem"
+                          aria-current={isSelected ? 'page' : undefined}
+                          onClick={() => {
+                            setLanguage(lang.code);
+                            setLangMenuOpen(false);
+                          }}
+                          className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${
+                            isSelected
+                              ? 'bg-[#EFF6FF] text-[#2563EB] font-bold'
+                              : 'text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#2563EB] font-medium'
+                          }`}
+                        >
+                          <span>{lang.name}</span>
+                          <span className="font-mono text-[11px] text-[#64748B]">{lang.shortLabel}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </nav>
+            )}
 
             {/* Dark / Light Theme Switcher */}
             <button
@@ -268,7 +329,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
               {t('header.language')}
             </span>
             <div className="grid grid-cols-2 gap-2">
-              {LANGUAGES.map((lang) => {
+              {enabledLanguages.map((lang) => {
                 const isSelected = lang.code === language;
                 return (
                   <button

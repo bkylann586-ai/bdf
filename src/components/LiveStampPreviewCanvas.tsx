@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type { AllLanguageCode } from '../lib/i18nConfig';
 import { ChevronLeft, ChevronRight, Eye, Loader2 } from 'lucide-react';
 import {
   PageNumberFormat,
@@ -27,7 +28,7 @@ export type LiveStampPreviewConfig =
       startNumber: number;
       fontSize: number;
       skipFirstPage: boolean;
-      language: 'en' | 'ar';
+      language: AllLanguageCode;
     }
   | {
       mode: 'header-footer';

@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from '../i18nConfig';
 import {
   PDFCheckBox,
   PDFDropdown,
@@ -33,7 +34,7 @@ function throwIfAborted(signal?: AbortSignal, isAr?: boolean): void {
 
 export async function runInspectPdfFormCore(
   fileItem: ProcessingFile,
-  language?: 'en' | 'ar',
+  language?: AllLanguageCode,
   onProgress?: FillFormProgressCallback,
   signal?: AbortSignal
 ): Promise<ProcessingResult> {

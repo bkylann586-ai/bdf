@@ -4,6 +4,8 @@
  * core UI shell never pull heavy engines into the initial bundle.
  */
 
+import type { AllLanguageCode } from './i18nConfig';
+
 export function formatBytes(bytes: number, decimals: number = 2): string {
   if (bytes === 0) return '0 B';
   const k = 1024;
@@ -81,7 +83,7 @@ export function normalizeNumericInput(input: string): string {
 export function parsePageRange(
   rangeStr: string,
   maxPages: number,
-  language?: 'en' | 'ar'
+  language?: AllLanguageCode
 ): number[] {
   const isAr = language === 'ar';
   const normalized = normalizeNumericInput(rangeStr);

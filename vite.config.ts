@@ -5,6 +5,29 @@ import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
+const ALL_OPTIONAL_LANGS = ['es', 'pt', 'id', 'de', 'hi', 'fr', 'ru', 'tr'] as const;
+
+function getDisabledLangGlobIgnores(): string[] {
+  const raw = process.env.VITE_ENABLED_LANGS ?? process.env.ENABLED_LANGS ?? '';
+  const enabledSet = new Set(
+    raw
+      .split(/[\s,;]+/)
+      .map((token) => {
+        const lower = token.trim().toLowerCase();
+        return lower === 'pt-br' || lower === 'pt_br' ? 'pt' : lower;
+      })
+      .filter(Boolean)
+  );
+  for (const lang of ALL_OPTIONAL_LANGS) {
+    const flag =
+      process.env[`VITE_ENABLE_LANG_${lang.toUpperCase()}`] ??
+      process.env[`ENABLE_LANG_${lang.toUpperCase()}`];
+    if (flag === 'true' || flag === '1') enabledSet.add(lang);
+    if (flag === 'false' || flag === '0') enabledSet.delete(lang);
+  }
+  return ALL_OPTIONAL_LANGS.filter((lang) => !enabledSet.has(lang)).map((lang) => `${lang}/**`);
+}
+
 function prerenderStaticRoutePreviewPlugin(): Plugin {
   return {
     name: 'pdfquick-prerender-preview',
@@ -36,6 +59,17 @@ function prerenderStaticRoutePreviewPlugin(): Plugin {
         if (normalized === '/ar/banking/financial-document-privacy') {
           res.statusCode = 301;
           res.setHeader('Location', '/ar/redact-pdf' + (search ? `?${search}` : ''));
+          res.end();
+          return;
+        }
+        if (
+          /^\/(ar\/)?banking\/us-banks\/(chase|bank-of-america|wells-fargo|citi|us-bank)$/.test(
+            normalized
+          )
+        ) {
+          const target = normalized.startsWith('/ar/') ? '/ar/banking/us-banks' : '/banking/us-banks';
+          res.statusCode = 301;
+          res.setHeader('Location', target + (search ? `?${search}` : ''));
           res.end();
           return;
         }
@@ -126,6 +160,7 @@ export default defineConfig(() => {
             '**/google*.html',
             'assets/aistudio/**',
             '**/*.map',
+            ...getDisabledLangGlobIgnores(),
           ],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         },
@@ -172,6 +207,16 @@ export default defineConfig(() => {
       ...(process.env.VITE_SITE_URL === undefined && process.env.SITE_URL !== undefined
         ? { 'import.meta.env.VITE_SITE_URL': JSON.stringify(process.env.SITE_URL) }
         : {}),
+      'import.meta.env.VITE_BUILD_DATE': JSON.stringify(
+        process.env.VITE_BUILD_DATE || process.env.BUILD_DATE || new Date().toISOString().slice(0, 10)
+      ),
+      'import.meta.env.VITE_BUILD_SHA': JSON.stringify(
+        process.env.VITE_BUILD_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.BUILD_SHA || ''
+      ),
+      'import.meta.env.VITE_GITHUB_URL': JSON.stringify(process.env.VITE_GITHUB_URL || ''),
+      'import.meta.env.VITE_ENABLED_LANGS': JSON.stringify(
+        process.env.VITE_ENABLED_LANGS ?? process.env.ENABLED_LANGS ?? ''
+      ),
     },
     resolve: {
       alias: {

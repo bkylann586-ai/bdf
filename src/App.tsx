@@ -7,7 +7,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { SwUpdatePrompt } from './components/SwUpdatePrompt';
 import { ConsentBanner } from './components/ConsentBanner';
 import { AdPlaceholder } from './components/AdPlaceholder';
-import { SsrRouterProvider, stripLocalePrefix, usePathname } from './lib/router';
+import { SsrRouterProvider, getPathLanguage, stripLocalePrefix, toLocalizedPath, usePathname } from './lib/router';
 import { SeoCollectorProvider, SeoHeadCollector } from './components/SeoMeta';
 import { LanguageProvider, useTranslation } from './lib/i18n';
 import { trackPageView } from './lib/analytics';
@@ -67,20 +67,18 @@ const routeLoaders = {
   '/protect-pdf': () => import('./pages/ProtectPdfPage').then((m) => ({ default: m.ProtectPdfPage })),
   '/sign-pdf': () => import('./pages/SignPdfPage').then((m) => ({ default: m.SignPdfPage })),
   '/verify': () => import('./pages/VerifyPrivacyPage').then((m) => ({ default: m.VerifyPrivacyPage })),
+  '/how-we-protect-privacy': () =>
+    import('./pages/PrivacyArchitecturePage').then((m) => ({ default: m.PrivacyArchitecturePage })),
+  '/compare/pdfquick-vs-ilovepdf': () =>
+    import('./pages/CompareCompetitorPage').then((m) => ({ default: m.CompareCompetitorPage })),
+  '/compare/pdfquick-vs-smallpdf': () =>
+    import('./pages/CompareCompetitorPage').then((m) => ({ default: m.CompareCompetitorPage })),
+  '/compare/pdfquick-vs-pdf24': () =>
+    import('./pages/CompareCompetitorPage').then((m) => ({ default: m.CompareCompetitorPage })),
   '/banking-finance': () =>
     import('./pages/BankingFinanceHubPage').then((m) => ({ default: m.BankingFinanceHubPage })),
   '/banking/us-banks': () =>
     import('./pages/UsBanksIndexPage').then((m) => ({ default: m.UsBanksIndexPage })),
-  '/banking/us-banks/chase': () =>
-    import('./pages/UsBankDetailPage').then((m) => ({ default: m.UsBankDetailPage })),
-  '/banking/us-banks/bank-of-america': () =>
-    import('./pages/UsBankDetailPage').then((m) => ({ default: m.UsBankDetailPage })),
-  '/banking/us-banks/wells-fargo': () =>
-    import('./pages/UsBankDetailPage').then((m) => ({ default: m.UsBankDetailPage })),
-  '/banking/us-banks/citi': () =>
-    import('./pages/UsBankDetailPage').then((m) => ({ default: m.UsBankDetailPage })),
-  '/banking/us-banks/us-bank': () =>
-    import('./pages/UsBankDetailPage').then((m) => ({ default: m.UsBankDetailPage })),
   '/banking/financial-templates': () =>
     import('./pages/FinancialTemplatesPage').then((m) => ({ default: m.FinancialTemplatesPage })),
   '/banking/financial-pdf-form-filler': () =>
@@ -151,9 +149,10 @@ const UnlockPdfPage = lazy(routeLoaders['/unlock-pdf']);
 const ProtectPdfPage = lazy(routeLoaders['/protect-pdf']);
 const SignPdfPage = lazy(routeLoaders['/sign-pdf']);
 const VerifyPrivacyPage = lazy(routeLoaders['/verify']);
+const PrivacyArchitecturePage = lazy(routeLoaders['/how-we-protect-privacy']);
+const CompareCompetitorPage = lazy(routeLoaders['/compare/pdfquick-vs-ilovepdf']);
 const BankingFinanceHubPage = lazy(routeLoaders['/banking-finance']);
 const UsBanksIndexPage = lazy(routeLoaders['/banking/us-banks']);
-const UsBankDetailPage = lazy(routeLoaders['/banking/us-banks/chase']);
 const FinancialTemplatesPage = lazy(routeLoaders['/banking/financial-templates']);
 const FinancialFormFillerPage = lazy(routeLoaders['/banking/financial-pdf-form-filler']);
 const RedactPdfPage = lazy(routeLoaders['/redact-pdf']);
@@ -162,6 +161,14 @@ const LandingConverterPage = lazy(routeLoaders['/jpg-to-pdf']);
 const LOADING_TOOL_LABEL: Record<string, string> = {
   en: 'Loading PDF tool...',
   ar: 'جارٍ تحميل الأداة...',
+  es: 'Cargando herramienta PDF...',
+  pt: 'Carregando ferramenta PDF...',
+  id: 'Memuat alat PDF...',
+  de: 'PDF-Werkzeug wird geladen...',
+  hi: 'PDF टूल लोड हो रहा है...',
+  fr: 'Chargement de l’outil PDF...',
+  ru: 'Загрузка PDF-инструмента...',
+  tr: 'PDF aracı yükleniyor...',
 };
 
 const ToolPageFallback: React.FC = () => {
@@ -193,15 +200,18 @@ function AppContent({ ssrPageElement }: AppContentProps) {
   }, []);
 
   useEffect(() => {
-    // Canonicalize /home -> / and /banking/financial-document-privacy -> /redact-pdf (EN & AR)
+    // Canonicalize /home -> /, /banking/financial-document-privacy -> /redact-pdf, and legacy bank pages across locales
     const stripped = stripLocalePrefix(currentPath);
+    const pathLang = getPathLanguage(currentPath);
     if (typeof window !== 'undefined') {
       if (stripped === '/home') {
-        const target = currentPath.startsWith('/ar') ? '/ar' : '/';
-        window.history.replaceState(null, '', target);
+        window.history.replaceState(null, '', toLocalizedPath('/', pathLang));
       } else if (stripped === '/banking/financial-document-privacy') {
-        const target = currentPath.startsWith('/ar') ? '/ar/redact-pdf' : '/redact-pdf';
-        window.history.replaceState(null, '', target);
+        window.history.replaceState(null, '', toLocalizedPath('/redact-pdf', pathLang));
+      } else if (
+        /^\/banking\/us-banks\/(chase|bank-of-america|wells-fargo|citi|us-bank)$/.test(stripped)
+      ) {
+        window.history.replaceState(null, '', toLocalizedPath('/banking/us-banks', pathLang));
       }
     }
     trackPageView(currentPath);
@@ -230,9 +240,12 @@ function AppContent({ ssrPageElement }: AppContentProps) {
     const normalized = baseRoutePath as keyof typeof routeLoaders;
     const PreloadedPage = preloadedComponents[normalized];
     if (PreloadedPage) {
-      if (normalized.startsWith('/banking/us-banks/')) {
-        const slug = normalized.replace('/banking/us-banks/', '');
-        return <PreloadedPage bankSlug={slug} />;
+      if (
+        normalized === '/compare/pdfquick-vs-ilovepdf' ||
+        normalized === '/compare/pdfquick-vs-smallpdf' ||
+        normalized === '/compare/pdfquick-vs-pdf24'
+      ) {
+        return <PreloadedPage comparisonId={normalized.replace('/compare/', '')} />;
       }
       if (
         normalized === '/jpg-to-pdf' ||
@@ -300,20 +313,23 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         return <SignPdfPage />;
       case '/verify':
         return <VerifyPrivacyPage />;
+      case '/how-we-protect-privacy':
+        return <PrivacyArchitecturePage />;
+      case '/compare/pdfquick-vs-ilovepdf':
+        return <CompareCompetitorPage comparisonId="pdfquick-vs-ilovepdf" />;
+      case '/compare/pdfquick-vs-smallpdf':
+        return <CompareCompetitorPage comparisonId="pdfquick-vs-smallpdf" />;
+      case '/compare/pdfquick-vs-pdf24':
+        return <CompareCompetitorPage comparisonId="pdfquick-vs-pdf24" />;
       case '/banking-finance':
         return <BankingFinanceHubPage />;
       case '/banking/us-banks':
-        return <UsBanksIndexPage />;
       case '/banking/us-banks/chase':
-        return <UsBankDetailPage bankSlug="chase" />;
       case '/banking/us-banks/bank-of-america':
-        return <UsBankDetailPage bankSlug="bank-of-america" />;
       case '/banking/us-banks/wells-fargo':
-        return <UsBankDetailPage bankSlug="wells-fargo" />;
       case '/banking/us-banks/citi':
-        return <UsBankDetailPage bankSlug="citi" />;
       case '/banking/us-banks/us-bank':
-        return <UsBankDetailPage bankSlug="us-bank" />;
+        return <UsBanksIndexPage />;
       case '/banking/financial-templates':
         return <FinancialTemplatesPage />;
       case '/banking/financial-pdf-form-filler':

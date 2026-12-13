@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from './i18nConfig';
 import {
   FillPdfFormOptions,
   InspectedPdfFormField,
@@ -20,7 +21,7 @@ export interface InspectedPdfFormResult {
 
 export async function inspectPdfFormFields(
   fileItem: ProcessingFile,
-  language?: 'en' | 'ar',
+  language?: AllLanguageCode,
   onProgress?: FillFormProgressCallback,
   signal?: AbortSignal
 ): Promise<InspectedPdfFormResult> {

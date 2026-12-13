@@ -2,12 +2,48 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App';
 import type { SeoHeadCollector, SeoHeadSnapshot } from './components/SeoMeta';
+import {
+  ALL_LANGUAGE_CODES,
+  getEnabledLanguageCodes,
+  type AllLanguageCode,
+} from './lib/i18nConfig';
+import {
+  BASE_CANONICAL_ROUTES,
+  BASE_NOINDEX_ROUTES,
+  buildFullLocalizedPath,
+} from './lib/localizedSlugs';
 import { stripLocalePrefix } from './lib/router';
-import { registerLocaleSync } from './lib/i18n';
+import { registerLocaleSync, registerLocalePagesSync } from './lib/i18n';
 import { arTranslations } from './lib/locales/ar';
+import { esTranslations } from './lib/locales/es';
+import { ptTranslations } from './lib/locales/pt';
+import { idTranslations } from './lib/locales/id';
+import { deTranslations } from './lib/locales/de';
+import { hiTranslations } from './lib/locales/hi';
+import { frTranslations } from './lib/locales/fr';
+import { ruTranslations } from './lib/locales/ru';
+import { trTranslations } from './lib/locales/tr';
+import { esPages } from './lib/locales/pages/es';
+import { ptPages } from './lib/locales/pages/pt';
+import { idPages } from './lib/locales/pages/id';
+import { dePages } from './lib/locales/pages/de';
+import { hiPages } from './lib/locales/pages/hi';
 export { SITE_COUNTS } from './lib/siteCounts';
 
 registerLocaleSync('ar', arTranslations);
+registerLocaleSync('es', esTranslations);
+registerLocaleSync('pt', ptTranslations);
+registerLocaleSync('id', idTranslations);
+registerLocaleSync('de', deTranslations);
+registerLocaleSync('hi', hiTranslations);
+registerLocaleSync('fr', frTranslations);
+registerLocaleSync('ru', ruTranslations);
+registerLocaleSync('tr', trTranslations);
+registerLocalePagesSync('es', esPages);
+registerLocalePagesSync('pt', ptPages);
+registerLocalePagesSync('id', idPages);
+registerLocalePagesSync('de', dePages);
+registerLocalePagesSync('hi', hiPages);
 
 import { HomePage } from './pages/HomePage';
 import { AllToolsPage } from './pages/AllToolsPage';
@@ -35,9 +71,10 @@ import { UnlockPdfPage } from './pages/UnlockPdfPage';
 import { ProtectPdfPage } from './pages/ProtectPdfPage';
 import { SignPdfPage } from './pages/SignPdfPage';
 import { VerifyPrivacyPage } from './pages/VerifyPrivacyPage';
+import { PrivacyArchitecturePage } from './pages/PrivacyArchitecturePage';
+import { CompareCompetitorPage } from './pages/CompareCompetitorPage';
 import { BankingFinanceHubPage } from './pages/BankingFinanceHubPage';
 import { UsBanksIndexPage } from './pages/UsBanksIndexPage';
-import { UsBankDetailPage } from './pages/UsBankDetailPage';
 import { FinancialTemplatesPage } from './pages/FinancialTemplatesPage';
 import { FinancialFormFillerPage } from './pages/FinancialFormFillerPage';
 import { RedactPdfPage } from './pages/RedactPdfPage';
@@ -50,60 +87,37 @@ import { LicensesPage } from './pages/LicensesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { LandingConverterPage } from './pages/LandingConverterPage';
 
-const BASE_PRERENDER_ROUTES: string[] = [
-  '/',
-  '/tools',
-  '/merge-pdf',
-  '/split-pdf',
-  '/extract-pdf-pages',
-  '/crop-pdf',
-  '/compress-pdf',
-  '/images-to-pdf',
-  '/pdf-to-images',
-  '/jpg-to-pdf',
-  '/png-to-pdf',
-  '/image-to-pdf',
-  '/pdf-to-jpg',
-  '/pdf-to-png',
-  '/rotate-pdf',
-  '/delete-pdf-pages',
-  '/reorder-pdf-pages',
-  '/add-page-numbers',
-  '/header-footer-pdf',
-  '/fill-pdf-form',
-  '/compare-pdfs',
-  '/repair-pdf',
-  '/markdown-to-pdf',
-  '/edit-pdf',
-  '/watermark-pdf',
-  '/ocr-pdf',
-  '/edit-pdf-metadata',
-  '/unlock-pdf',
-  '/protect-pdf',
-  '/sign-pdf',
-  '/verify',
-  '/banking-finance',
-  '/banking/us-banks',
-  '/banking/us-banks/chase',
-  '/banking/us-banks/bank-of-america',
-  '/banking/us-banks/wells-fargo',
-  '/banking/us-banks/citi',
-  '/banking/us-banks/us-bank',
-  '/banking/financial-templates',
-  '/banking/financial-pdf-form-filler',
-  '/redact-pdf',
-  '/about',
-  '/contact',
-  '/privacy',
-  '/terms',
-  '/dmca',
-  '/licenses',
+export const ENABLED_LANGUAGE_CODES: AllLanguageCode[] = getEnabledLanguageCodes();
+export const DISABLED_LANGUAGE_CODES: AllLanguageCode[] = ALL_LANGUAGE_CODES.filter(
+  (lang) => !ENABLED_LANGUAGE_CODES.includes(lang)
+);
+
+export const BASE_PRERENDER_ROUTES: string[] = [...BASE_CANONICAL_ROUTES];
+
+export const CANONICAL_PRERENDER_ROUTES: string[] = ENABLED_LANGUAGE_CODES.flatMap((lang) =>
+  BASE_CANONICAL_ROUTES.map((route) => buildFullLocalizedPath(route, lang))
+);
+
+export const NOINDEX_PRERENDER_ROUTES: string[] = [
+  ...ENABLED_LANGUAGE_CODES.flatMap((lang) =>
+    BASE_NOINDEX_ROUTES.map((route) => buildFullLocalizedPath(route, lang))
+  ),
+  ...DISABLED_LANGUAGE_CODES.flatMap((lang) => [
+    ...BASE_CANONICAL_ROUTES.map((route) => buildFullLocalizedPath(route, lang)),
+    ...BASE_NOINDEX_ROUTES.map((route) => buildFullLocalizedPath(route, lang)),
+  ]),
 ];
 
-export const CANONICAL_PRERENDER_ROUTES: string[] = [
-  ...BASE_PRERENDER_ROUTES,
-  ...BASE_PRERENDER_ROUTES.map((route) => (route === '/' ? '/ar' : `/ar${route}`)),
-];
+export function getSitemapRoutesByLang(): Record<string, { canonicalBase: string; localizedPath: string }[]> {
+  const byLang: Record<string, { canonicalBase: string; localizedPath: string }[]> = {};
+  for (const lang of ENABLED_LANGUAGE_CODES) {
+    byLang[lang] = BASE_CANONICAL_ROUTES.map((baseRoute) => ({
+      canonicalBase: baseRoute,
+      localizedPath: buildFullLocalizedPath(baseRoute, lang),
+    }));
+  }
+  return byLang;
+}
 
 function getServerPageElement(routePath: string): React.ReactNode {
   const normalizedPath = stripLocalePrefix(routePath);
@@ -170,20 +184,18 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <SignPdfPage />;
     case '/verify':
       return <VerifyPrivacyPage />;
+    case '/how-we-protect-privacy':
+      return <PrivacyArchitecturePage />;
+    case '/compare/pdfquick-vs-ilovepdf':
+      return <CompareCompetitorPage comparisonId="pdfquick-vs-ilovepdf" />;
+    case '/compare/pdfquick-vs-smallpdf':
+      return <CompareCompetitorPage comparisonId="pdfquick-vs-smallpdf" />;
+    case '/compare/pdfquick-vs-pdf24':
+      return <CompareCompetitorPage comparisonId="pdfquick-vs-pdf24" />;
     case '/banking-finance':
       return <BankingFinanceHubPage />;
     case '/banking/us-banks':
       return <UsBanksIndexPage />;
-    case '/banking/us-banks/chase':
-      return <UsBankDetailPage bankSlug="chase" />;
-    case '/banking/us-banks/bank-of-america':
-      return <UsBankDetailPage bankSlug="bank-of-america" />;
-    case '/banking/us-banks/wells-fargo':
-      return <UsBankDetailPage bankSlug="wells-fargo" />;
-    case '/banking/us-banks/citi':
-      return <UsBankDetailPage bankSlug="citi" />;
-    case '/banking/us-banks/us-bank':
-      return <UsBankDetailPage bankSlug="us-bank" />;
     case '/banking/financial-templates':
       return <FinancialTemplatesPage />;
     case '/banking/financial-pdf-form-filler':

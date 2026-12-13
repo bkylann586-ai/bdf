@@ -28,12 +28,12 @@ export const EXTRA_RELATED_AR: Record<
   { name: string; shortDescription: string }
 > = {
   'financial-document-privacy': {
-    name: 'حجب بيانات PDF الحساسة',
-    shortDescription: 'طمس أرقام الحسابات والبيانات الشخصية نهائياً ومسح البيانات الوصفية وXMP دون إنترنت.',
+    name: 'الطمس الآمن (يتم تسطيح الصفحات إلى صور)',
+    shortDescription: 'طمس أرقام الحسابات والبيانات الشخصية نهائياً بتسطيح الصفحات المحجوبة إلى صور ومسح Metadata/XMP.',
   },
   'redact-pdf': {
-    name: 'حجب بيانات PDF نهائياً',
-    shortDescription: 'طمس النصوص والأرقام الحساسة بشكل دائم وتحويل الصفحات إلى صور مسطحة داخل المتصفح.',
+    name: 'الطمس الآمن (يتم تسطيح الصفحات إلى صور)',
+    shortDescription: 'طمس النصوص والأرقام الحساسة نهائياً بتحويل الصفحات المحجوبة إلى صور مسطحة داخل المتصفح.',
   },
   'financial-pdf-form-filler': {
     name: 'تعبئة النماذج المالية PDF',

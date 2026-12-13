@@ -1,3 +1,5 @@
+import type { AllLanguageCode } from '../lib/i18nConfig';
+
 export type ToolId =
   | 'merge-pdf'
   | 'split-pdf'
@@ -93,7 +95,7 @@ export type CompressLevel = 'recommended' | 'extreme' | 'lossless' | 'flatten';
 
 export interface CompressOptions {
   level: CompressLevel;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export type PageSizeOption = 'a4' | 'letter' | 'fit';
@@ -145,7 +147,7 @@ export interface CropPdfOptions {
   left: number;
   pageSelection: 'all' | 'range';
   pageRange: string;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export interface ReorderPagesOptions {
@@ -168,7 +170,7 @@ export interface AddPageNumbersOptions {
   startNumber: number;
   skipFirstPage: boolean;
   fontSize: number;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export interface HeaderFooterPdfOptions {
@@ -184,7 +186,7 @@ export interface HeaderFooterPdfOptions {
   pageSelection: 'all' | 'range';
   pageRange: string;
   dateText?: string;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export type WatermarkPosition = 'diagonal' | 'center' | 'tiled';
@@ -198,7 +200,7 @@ export interface WatermarkOptions {
   color: WatermarkColor;
   pageSelection: 'all' | 'range';
   pageRange: string;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export type BankingServiceStatus = 'active';
@@ -372,7 +374,7 @@ export interface ProtectPdfOptions {
   ownerPassword?: string;
   allowPrint: boolean;
   allowExtract: boolean;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export interface SignaturePlacement {
@@ -387,7 +389,7 @@ export interface SignaturePlacement {
 export interface SignPdfOptions {
   signatureDataUrl: string;
   placements: SignaturePlacement[];
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export type PdfFormFieldKind = 'text' | 'checkbox' | 'dropdown' | 'option-list' | 'radio';
@@ -405,11 +407,11 @@ export interface InspectedPdfFormField {
 export interface FillPdfFormOptions {
   values: Record<string, string | boolean | string[]>;
   flattenForm: boolean;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export interface ComparePdfOptions {
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export interface CompareDiffLine {
@@ -440,7 +442,7 @@ export type RepairPdfMode = 'qpdf-recover' | 'qpdf-linearize' | 'pdflib-rebuild'
 
 export interface RepairPdfOptions {
   mode: RepairPdfMode;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export interface RepairPdfDiagnosticReport {
@@ -463,7 +465,7 @@ export interface MarkdownToPdfOptions {
   fontSize: number;
   documentTitle?: string;
   includePageNumbers: boolean;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 
 export type EditPdfLayerKind =
@@ -501,6 +503,6 @@ export interface EditPdfOverlayLayer {
 
 export interface EditPdfOptions {
   layers: EditPdfOverlayLayer[];
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
 }
 

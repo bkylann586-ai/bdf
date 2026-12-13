@@ -31,21 +31,23 @@ export const BASE_ROUTES = [
   '/sign-pdf',
   '/banking-finance',
   '/banking/us-banks',
-  '/banking/us-banks/chase',
-  '/banking/us-banks/bank-of-america',
-  '/banking/us-banks/wells-fargo',
-  '/banking/us-banks/citi',
-  '/banking/us-banks/us-bank',
   '/banking/financial-templates',
   '/banking/financial-pdf-form-filler',
   '/redact-pdf',
   '/verify',
+  '/how-we-protect-privacy',
   '/about',
   '/contact',
   '/privacy',
   '/terms',
   '/dmca',
   '/licenses',
+] as const;
+
+export const NOINDEX_COMPARE_BASE_ROUTES = [
+  '/compare/pdfquick-vs-ilovepdf',
+  '/compare/pdfquick-vs-smallpdf',
+  '/compare/pdfquick-vs-pdf24',
 ] as const;
 
 export const TOOL_WORKSPACE_BASE_ROUTES = [
@@ -86,10 +88,14 @@ export const CONTENT_SAMPLE_ROUTES = [
   '/',
   '/tools',
   '/banking-finance',
-  '/banking/us-banks/chase',
+  '/banking/us-banks',
+  '/how-we-protect-privacy',
+  '/compare/pdfquick-vs-ilovepdf',
   '/privacy',
   '/ar',
   '/ar/banking-finance',
+  '/ar/banking/us-banks',
+  '/ar/how-we-protect-privacy',
   '/ar/privacy',
 ] as const;
 
@@ -100,6 +106,11 @@ export function toArRoute(baseRoute: string): string {
 export const ALL_66_ROUTES: string[] = [
   ...BASE_ROUTES,
   ...BASE_ROUTES.map(toArRoute),
+];
+
+export const NOINDEX_COMPARE_ROUTES: string[] = [
+  ...NOINDEX_COMPARE_BASE_ROUTES,
+  ...NOINDEX_COMPARE_BASE_ROUTES.map(toArRoute),
 ];
 
 export const ALL_60_ROUTES = ALL_66_ROUTES;

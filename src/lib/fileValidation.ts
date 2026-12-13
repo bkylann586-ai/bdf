@@ -37,6 +37,7 @@ export interface FileValidationResult {
   appliedLimitMb?: number;
 }
 
+import type { AllLanguageCode } from './i18nConfig';
 const MB = 1024 * 1024;
 
 export function getDeviceAwareBrowserLimit(): DeviceMemoryLimitProfile {
@@ -143,7 +144,7 @@ export function estimateProcessingMemoryBytes(totalFileBytes: number): number {
 
 export function checkProcessingMemoryGuard(
   input: number | ReadonlyArray<{ size: number }>,
-  language?: 'en' | 'ar'
+  language?: AllLanguageCode
 ): MemoryGuardCheckResult {
   const inputBytes =
     typeof input === 'number'
@@ -193,7 +194,7 @@ export function checkProcessingMemoryGuard(
 
 export function assertProcessingMemoryGuard(
   input: number | ReadonlyArray<{ size: number }>,
-  language?: 'en' | 'ar'
+  language?: AllLanguageCode
 ): void {
   const guard = checkProcessingMemoryGuard(input, language);
   if (!guard.allowed && guard.message) {

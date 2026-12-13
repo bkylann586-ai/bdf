@@ -28,13 +28,26 @@ const BASE_CANONICAL_ROUTES: string[] = [
   '/tools',
   '/merge-pdf',
   '/split-pdf',
+  '/extract-pdf-pages',
+  '/crop-pdf',
   '/compress-pdf',
   '/images-to-pdf',
   '/pdf-to-images',
+  '/jpg-to-pdf',
+  '/png-to-pdf',
+  '/image-to-pdf',
+  '/pdf-to-jpg',
+  '/pdf-to-png',
   '/rotate-pdf',
   '/delete-pdf-pages',
   '/reorder-pdf-pages',
   '/add-page-numbers',
+  '/header-footer-pdf',
+  '/fill-pdf-form',
+  '/compare-pdfs',
+  '/repair-pdf',
+  '/markdown-to-pdf',
+  '/edit-pdf',
   '/watermark-pdf',
   '/ocr-pdf',
   '/edit-pdf-metadata',
@@ -43,21 +56,24 @@ const BASE_CANONICAL_ROUTES: string[] = [
   '/sign-pdf',
   '/banking-finance',
   '/banking/us-banks',
-  '/banking/us-banks/chase',
-  '/banking/us-banks/bank-of-america',
-  '/banking/us-banks/wells-fargo',
-  '/banking/us-banks/citi',
-  '/banking/us-banks/us-bank',
   '/banking/financial-templates',
   '/banking/financial-pdf-form-filler',
   '/redact-pdf',
   '/verify',
+  '/how-we-protect-privacy',
+  '/compare/pdfquick-vs-ilovepdf',
+  '/compare/pdfquick-vs-smallpdf',
+  '/compare/pdfquick-vs-pdf24',
   '/about',
   '/contact',
   '/privacy',
   '/terms',
   '/dmca',
+  '/licenses',
 ];
+
+const LEGACY_BANK_REDIRECT_RE =
+  /^\/(ar\/)?banking\/us-banks\/(chase|bank-of-america|wells-fargo|citi|us-bank)$/;
 
 const CANONICAL_ROUTES = new Set<string>([
   ...BASE_CANONICAL_ROUTES,
@@ -83,24 +99,43 @@ self.addEventListener('message', (event: SwMessageEvent) => {
 });
 
 // Serve each canonical route's own pre-rendered SSR HTML (online & offline),
-// leave /home network-first (preserving 308 -> / online, offline -> /index.html),
+// leave /home and legacy US bank sub-routes network-first (preserving 301 online, offline fallback),
 // and leave unknown routes / verification files untouched so server returns authentic 404 / static HTML.
 registerRoute(
   ({ request, url }) => {
     if (request.mode !== 'navigate') return false;
     if (url.origin !== self.location.origin) return false;
     const normalized = normalizeNavPath(url.pathname);
-    return CANONICAL_ROUTES.has(normalized) || normalized === '/home';
+    return (
+      CANONICAL_ROUTES.has(normalized) ||
+      normalized === '/home' ||
+      normalized === '/ar/home' ||
+      LEGACY_BANK_REDIRECT_RE.test(normalized)
+    );
   },
   async ({ request, url }) => {
     const normalized = normalizeNavPath(url.pathname);
 
-    if (normalized === '/home') {
+    if (normalized === '/home' || normalized === '/ar/home') {
       try {
         return await fetch(request);
       } catch {
-        const homeHtml = await matchPrecache('/index.html');
+        const targetHtml = normalized === '/ar/home' ? '/ar/index.html' : '/index.html';
+        const homeHtml = await matchPrecache(targetHtml);
         return homeHtml || Response.error();
+      }
+    }
+
+    if (LEGACY_BANK_REDIRECT_RE.test(normalized)) {
+      try {
+        return await fetch(request);
+      } catch {
+        const targetHtml = normalized.startsWith('/ar/')
+          ? '/ar/banking/us-banks/index.html'
+          : '/banking/us-banks/index.html';
+        const bankHtml =
+          (await matchPrecache(targetHtml)) || (await matchPrecache(targetHtml.replace(/^\//, '')));
+        return bankHtml || Response.error();
       }
     }
 

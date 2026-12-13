@@ -236,7 +236,7 @@ export const RotatePdfTool: React.FC = () => {
         onReset={handleReset}
         title={t('tool.rotate.successTitle')}
         relatedToolPath="/reorder-pdf-pages"
-        relatedToolName={t('tool.reorder.title')}
+        relatedToolName={t('tool.reorderPages.title')}
       />
     );
   }
@@ -244,12 +244,12 @@ export const RotatePdfTool: React.FC = () => {
   if (status === 'success' && batchItems) {
     return (
       <BatchSuccessDownload
-        title={isAr ? 'اكتمل تدوير الدفعة' : 'Batch Rotation Complete'}
+        title={t('tool.rotate.batchComplete')}
         items={batchItems}
         zipSummary={batchZip}
         onReset={handleReset}
         relatedToolPath="/reorder-pdf-pages"
-        relatedToolName={t('tool.reorder.title')}
+        relatedToolName={t('tool.reorderPages.title')}
       />
     );
   }

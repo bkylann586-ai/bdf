@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Lock,
   Cpu,
+  Github,
 } from 'lucide-react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { SeoMeta, buildBreadcrumbSchema, getProductionBaseUrl } from '../components/SeoMeta';
@@ -17,6 +18,7 @@ import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions
 import { DropZone } from '../components/DropZone';
 import { Link } from '../components/Link';
 import { useTranslation } from '../lib/i18n';
+import { getSiteConfig } from '../lib/siteConfig';
 import { FaqSchemaItem } from '../lib/faqSchema';
 import {
   checkProcessingMemoryGuard,
@@ -112,6 +114,7 @@ export const VerifyPrivacyPage: React.FC = () => {
   const { language } = useTranslation();
   const isAr = language === 'ar';
   const baseUrl = getProductionBaseUrl();
+  const { githubUrl } = getSiteConfig();
   const [deviceProfile, setDeviceProfile] = useState<DeviceMemoryLimitProfile>(
     SSR_DEFAULT_DEVICE_PROFILE
   );
@@ -632,20 +635,40 @@ export const VerifyPrivacyPage: React.FC = () => {
             </li>
           </ol>
 
-          <div className="pt-2 flex flex-wrap gap-3">
+          <div className="pt-2 flex flex-wrap gap-4 items-center">
+            <Link
+              to="/how-we-protect-privacy"
+              data-testid="verify-to-privacy-arch-link"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>{isAr ? 'كيف نحمي خصوصيتك (الشرح التقني الكامل)' : 'How We Protect Your Privacy'}</span>
+            </Link>
             <Link
               to="/privacy"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
             >
               <Lock className="w-3.5 h-3.5" />
               <span>{isAr ? 'قراءة سياسة الخصوصية الكاملة' : 'Read Full Privacy Policy'}</span>
             </Link>
             <Link
               to="/redact-pdf"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
             >
               <span>{isAr ? 'تجربة أداة الطمس الآمن لـ PDF' : 'Try Secure Redaction Tool'}</span>
             </Link>
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="verify-github-link"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
+              >
+                <Github className="w-3.5 h-3.5" />
+                <span>{isAr ? 'مستودع المشروع على GitHub' : 'Project on GitHub'}</span>
+              </a>
+            )}
           </div>
         </section>
 

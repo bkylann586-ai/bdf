@@ -1,4 +1,4 @@
-// UNVERIFIED: restored without git history
+// NEEDS_NATIVE_REVIEW
 import type { TranslationKey } from './en';
 
 export const frTranslations: Partial<Record<TranslationKey, string>> = {

@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from './i18nConfig';
 import { ProcessingFile, ProcessingResult } from '../types';
 import { formatBytes } from './fileHelpers';
 import { assertProcessingMemoryGuard } from './fileValidation';
@@ -8,7 +9,7 @@ export interface ProtectPdfRunOptions {
   ownerPassword?: string;
   allowPrint: boolean;
   allowExtract: boolean;
-  language?: 'en' | 'ar';
+  language?: AllLanguageCode;
   signal?: AbortSignal;
   onProgress?: (current: number, total: number, message: string) => void;
 }

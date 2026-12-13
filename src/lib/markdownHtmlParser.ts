@@ -1,3 +1,4 @@
+import type { AllLanguageCode } from './i18nConfig';
 import { TextPdfInputFormat } from '../types';
 
 export type StructuredDocBlock =
@@ -291,7 +292,7 @@ export function parseDocumentToBlocks(
 
 export function buildSampleSourceContent(
   inputFormat: TextPdfInputFormat,
-  language: 'en' | 'ar' = 'en'
+  language: AllLanguageCode = 'en'
 ): { title: string; content: string } {
   if (language === 'ar') {
     if (inputFormat === 'html') {
