@@ -1,4 +1,5 @@
 import { ToolCategory, ToolMeta } from '../types';
+import { enSeo } from './locales/seo/en';
 
 export const TOOLS: ToolMeta[] = [
   {
@@ -13,8 +14,8 @@ export const TOOLS: ToolMeta[] = [
     category: 'organize',
     acceptTypes: 'application/pdf,.pdf',
     supportsMultiple: true,
-    metaTitle: 'Merge PDF Online Free – Combine PDF Files | PDFQuick',
-    metaDescription: 'Merge PDF files into one organized document right in your browser. Combine multiple US Letter or A4 PDFs in any order with zero server uploads.',
+    metaTitle: enSeo['/merge-pdf'].title,
+    metaDescription: enSeo['/merge-pdf'].description,
     schemaType: 'WebApplication',
     keywords: ['merge pdf', 'merge pdf files online', 'combine pdf files free', 'join pdf pages together', 'merge multiple pdfs into one', 'us letter', 'uk a4', 'canada cra', 'australia ato'],
   },
@@ -30,8 +31,8 @@ export const TOOLS: ToolMeta[] = [
     category: 'organize',
     acceptTypes: 'application/pdf,.pdf',
     supportsMultiple: false,
-    metaTitle: 'Split PDF Online Free – Extract PDF Pages | PDFQuick',
-    metaDescription: 'Split PDF documents or extract specific page ranges into standalone PDFs or a ZIP archive. Fast browser-side processing with zero file uploads.',
+    metaTitle: enSeo['/split-pdf'].title,
+    metaDescription: enSeo['/split-pdf'].description,
     schemaType: 'WebApplication',
     keywords: ['split pdf', 'split pdf pages online', 'extract pages from pdf free', 'separate pdf into individual pages', 'page range', 'zip archive'],
   },

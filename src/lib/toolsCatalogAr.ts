@@ -6,6 +6,7 @@ import type {
   ToolTroubleshootingItem,
   ToolUseCase,
 } from '../components/ToolLayout';
+import { arSeo } from './locales/seo/ar';
 
 export interface ArabicToolPageContent {
   seoTitle: string;
@@ -43,8 +44,8 @@ export const EXTRA_RELATED_AR: Record<
 
 export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
   'merge-pdf': {
-    seoTitle: 'دمج ملفات PDF أونلاين مجاناً – جمع الملفات في المتصفح | PDFQuick',
-    seoDescription: 'ادمج ملفات PDF متعددة في مستند واحد مرتب مباشرة داخل متصفحك مجاناً وبدون رفع للخادم. يحافظ على جودة النصوص والخطوط العربية ومقاسات A4 وUS Letter.',
+    seoTitle: arSeo['/merge-pdf'].title,
+    seoDescription: arSeo['/merge-pdf'].description,
     seoH1: 'دمج ملفات PDF أونلاين مجاناً — جمع عدة ملفات في متصفحك',
     directAnswerHeading: 'كيف تدمج ملفات PDF أونلاين دون رفعها للخادم؟',
     directAnswer: 'لدمج عدة ملفات PDF بخصوصية تامة، اختر ملفين أو أكثر في أداة دمج PDF من PDFQuick، رتّب تسلسلها بالسحب والإفلات أو الأسهم، ثم اضغط دمج ملفات PDF الآن. ينسخ المتصفح الصفحات محلياً عبر مكتبة pdf-lib دون إرسال أي بيانات للخادم مع الحفاظ التام على النصوص والروابط ومقاسات A4 وUS Letter.',
@@ -157,8 +158,8 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'split-pdf': {
-    seoTitle: 'تقسيم ملف PDF أونلاين مجاناً – استخراج الصفحات | PDFQuick',
-    seoDescription: 'استخرج نطاق صفحات محددة أو قسّم ملف PDF إلى صفحات منفردة أو مجموعات في ملف ZIP محلياً داخل متصفحك مجاناً دون رفع الملفات.',
+    seoTitle: arSeo['/split-pdf'].title,
+    seoDescription: arSeo['/split-pdf'].description,
     seoH1: 'تقسيم ملف PDF أونلاين مجاناً — استخراج صفحات محددة أو تقسيم كامل',
     directAnswerHeading: 'كيف تقسّم ملف PDF أو تستخرج صفحات محددة دون رفعه؟',
     directAnswer: 'ارفع ملف PDF في أداة تقسيم PDF من PDFQuick، ثم اختر استخراج نطاق صفحات (مثل 1-3, 5) أو فصل كل صفحة إلى ملف مستقل أو تقسيم المستند إلى أجزاء متساوية داخل أرشيف ZIP. تجري العملية بالكامل في ذاكرة متصفحك دون رفع المستند.',

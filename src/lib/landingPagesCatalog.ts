@@ -11,6 +11,8 @@ import type { ImageFormatOption } from '../types';
 
 import type { LandingConverterId } from './landingConvertersMeta';
 export type { LandingConverterId } from './landingConvertersMeta';
+import { enSeo } from './locales/seo/en';
+import { arSeo } from './locales/seo/ar';
 
 export interface LandingConverterEntry {
   id: LandingConverterId;
@@ -63,9 +65,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       category: 'convert',
       acceptTypes: 'image/jpeg,.jpg,.jpeg',
       supportsMultiple: true,
-      metaTitle: 'JPG to PDF Converter Free – Photo & JPEG to PDF | PDFQuick',
-      metaDescription:
-        'Convert JPG and JPEG photos to PDF online for free inside your browser. Reorder camera scans, pick Letter, A4, or native size, and save locally with zero uploads.',
+      metaTitle: enSeo['/jpg-to-pdf'].title,
+      metaDescription: enSeo['/jpg-to-pdf'].description,
       schemaType: 'WebApplication',
       keywords: [
         'jpg to pdf',
@@ -226,9 +227,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       },
     ],
     arContent: {
-      seoTitle: 'تحويل JPG إلى PDF أونلاين مجاناً – دمج صور JPEG محلياً | PDFQuick',
-      seoDescription:
-        'حوّل صور JPG وJPEG من الكاميرا أو الماسح الضوئي إلى ملف PDF واحد بمقاس A4 أو US Letter مباشرة داخل متصفحك مجاناً وبدون رفع.',
+      seoTitle: arSeo['/jpg-to-pdf'].title,
+      seoDescription: arSeo['/jpg-to-pdf'].description,
       seoH1: 'تحويل JPG إلى PDF مجاناً — تجميع صور الكاميرا في ملف PDF',
       directAnswerHeading: 'كيف تحوّل صور JPG إلى ملف PDF متعدد الصفحات دون رفعها؟',
       directAnswer:
@@ -375,9 +375,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       category: 'convert',
       acceptTypes: 'image/png,.png',
       supportsMultiple: true,
-      metaTitle: 'PNG to PDF Converter Free – Lossless PNG to PDF | PDFQuick',
-      metaDescription:
-        'Convert PNG screenshots and diagrams to PDF online for free in browser RAM. Alpha channels flatten cleanly onto white pages with crisp lossless clarity.',
+      metaTitle: enSeo['/png-to-pdf'].title,
+      metaDescription: enSeo['/png-to-pdf'].description,
       schemaType: 'WebApplication',
       keywords: [
         'png to pdf',
@@ -538,9 +537,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       },
     ],
     arContent: {
-      seoTitle: 'تحويل PNG إلى PDF أونلاين مجاناً – لقطات شاشة حادة التفاصيل | PDFQuick',
-      seoDescription:
-        'حوّل صور ولقطات شاشة PNG الشفافة والرسوم البيانية إلى ملف PDF عالي الوضوح دون فقدان جودة أو تشويش للنصوص مباشرة داخل المتصفح.',
+      seoTitle: arSeo['/png-to-pdf'].title,
+      seoDescription: arSeo['/png-to-pdf'].description,
       seoH1: 'تحويل PNG إلى PDF مجاناً — لقطات الشاشة والرسوم بدقة تامة',
       directAnswerHeading: 'كيف تحوّل لقطات شاشة PNG إلى ملف PDF واضح دون ضبابية؟',
       directAnswer:
@@ -687,9 +685,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       category: 'convert',
       acceptTypes: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
       supportsMultiple: true,
-      metaTitle: 'Image to PDF Converter Free – Photo to PDF Online | PDFQuick',
-      metaDescription:
-        'Convert an image to PDF online free inside browser RAM. Supports JPG, PNG, and WebP photos with A4, US Letter, or exact Fit-to-Image framing and zero uploads.',
+      metaTitle: enSeo['/image-to-pdf'].title,
+      metaDescription: enSeo['/image-to-pdf'].description,
       schemaType: 'WebApplication',
       keywords: [
         'image to pdf',
@@ -850,9 +847,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       },
     ],
     arContent: {
-      seoTitle: 'تحويل صورة إلى PDF أونلاين مجاناً – JPG وPNG وWebP | PDFQuick',
-      seoDescription:
-        'حوّل أي صورة (هوية، فاتورة، WebP، JPG، PNG) إلى ملف PDF نظيف بمقاس A4 أو US Letter أو ملائمة تلقائية مجاناً داخل المتصفح دون رفع.',
+      seoTitle: arSeo['/image-to-pdf'].title,
+      seoDescription: arSeo['/image-to-pdf'].description,
       seoH1: 'تحويل صورة إلى PDF مجاناً — تحويل فوري لأي صورة إلى مستند PDF',
       directAnswerHeading: 'كيف تحوّل صورة واحدة إلى ملف PDF بسرعة وبخصوصية؟',
       directAnswer:
@@ -999,9 +995,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       category: 'convert',
       acceptTypes: 'application/pdf,.pdf',
       supportsMultiple: true,
-      metaTitle: 'PDF to JPG Converter Free – Save PDF Pages as JPEG | PDFQuick',
-      metaDescription:
-        'Convert PDF pages to compact JPG images online for free in your browser. Pick 1.5x–3.0x scale, extract custom page ranges, or batch export ZIPs locally.',
+      metaTitle: enSeo['/pdf-to-jpg'].title,
+      metaDescription: enSeo['/pdf-to-jpg'].description,
       schemaType: 'WebApplication',
       keywords: [
         'pdf to jpg',
@@ -1161,9 +1156,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       },
     ],
     arContent: {
-      seoTitle: 'تحويل PDF إلى JPG أونلاين مجاناً – صور JPEG خفيفة وعالية الوضوح | PDFQuick',
-      seoDescription:
-        'حوّل صفحات ملف PDF إلى صور JPG مضغوطة الحجم ومرتفعة الوضوح محلياً داخل متصفحك مجاناً مع خيار تصدير نطاق صفحات محدد أو أرشيف ZIP.',
+      seoTitle: arSeo['/pdf-to-jpg'].title,
+      seoDescription: arSeo['/pdf-to-jpg'].description,
       seoH1: 'تحويل PDF إلى JPG مجاناً — حفظ صفحات PDF كصور JPEG مدمجة',
       directAnswerHeading: 'كيف تحوّل صفحات PDF إلى صور JPG محلياً دون رفع المستند؟',
       directAnswer:
@@ -1310,9 +1304,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       category: 'convert',
       acceptTypes: 'application/pdf,.pdf',
       supportsMultiple: true,
-      metaTitle: 'PDF to PNG Converter Free – Lossless High-DPI PNG | PDFQuick',
-      metaDescription:
-        'Convert PDF pages to sharp, lossless PNG images locally inside your browser for free. Zero JPEG compression blur on text, charts, and floor plans.',
+      metaTitle: enSeo['/pdf-to-png'].title,
+      metaDescription: enSeo['/pdf-to-png'].description,
       schemaType: 'WebApplication',
       keywords: [
         'pdf to png',
@@ -1472,9 +1465,8 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       },
     ],
     arContent: {
-      seoTitle: 'تحويل PDF إلى PNG أونلاين مجاناً – صور نقية بدون فقدان جودة | PDFQuick',
-      seoDescription:
-        'حوّل صفحات PDF إلى صور PNG فائقة الوضوح وبدون تشويش للجداول والنصوص والمخططات الهندسية مجاناً داخل متصفحك دون رفع.',
+      seoTitle: arSeo['/pdf-to-png'].title,
+      seoDescription: arSeo['/pdf-to-png'].description,
       seoH1: 'تحويل PDF إلى PNG مجاناً — استخراج صفحات PDF بدقة عالية نقية',
       directAnswerHeading: 'كيف تستخرج صور PNG نقية وعالية الدقة من ملف PDF محلياً؟',
       directAnswer:

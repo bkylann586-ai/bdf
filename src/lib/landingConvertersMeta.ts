@@ -1,5 +1,6 @@
 import type { ToolCategory } from '../types';
 import type { AllLanguageCode } from './i18nConfig';
+import { enSeo } from './locales/seo/en';
 
 export type LandingConverterId =
   | 'jpg-to-pdf'
@@ -58,9 +59,8 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
       category: 'convert',
       acceptTypes: 'image/jpeg,.jpg,.jpeg',
       supportsMultiple: true,
-      metaTitle: 'JPG to PDF Converter Free – Photo & JPEG to PDF | PDFQuick',
-      metaDescription:
-        'Convert JPG and JPEG photos to PDF online for free inside your browser. Reorder camera scans, pick Letter, A4, or native size, and save locally with zero uploads.',
+      metaTitle: enSeo['/jpg-to-pdf'].title,
+      metaDescription: enSeo['/jpg-to-pdf'].description,
       schemaType: 'WebApplication',
       keywords: [
         'jpg to pdf',
@@ -100,9 +100,8 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
       category: 'convert',
       acceptTypes: 'image/png,.png',
       supportsMultiple: true,
-      metaTitle: 'PNG to PDF Converter Free – Lossless PNG to PDF | PDFQuick',
-      metaDescription:
-        'Convert PNG screenshots and diagrams to PDF online for free in browser RAM. Alpha channels flatten cleanly onto white pages with crisp lossless clarity.',
+      metaTitle: enSeo['/png-to-pdf'].title,
+      metaDescription: enSeo['/png-to-pdf'].description,
       schemaType: 'WebApplication',
       keywords: [
         'png to pdf',
@@ -142,9 +141,8 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
       category: 'convert',
       acceptTypes: 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp',
       supportsMultiple: true,
-      metaTitle: 'Image to PDF Converter Free – Photo to PDF Online | PDFQuick',
-      metaDescription:
-        'Convert an image to PDF online free inside browser RAM. Supports JPG, PNG, and WebP photos with A4, US Letter, or exact Fit-to-Image framing and zero uploads.',
+      metaTitle: enSeo['/image-to-pdf'].title,
+      metaDescription: enSeo['/image-to-pdf'].description,
       schemaType: 'WebApplication',
       keywords: [
         'image to pdf',
@@ -184,9 +182,8 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
       category: 'convert',
       acceptTypes: 'application/pdf,.pdf',
       supportsMultiple: true,
-      metaTitle: 'PDF to JPG Converter Free – Save PDF Pages as JPEG | PDFQuick',
-      metaDescription:
-        'Convert PDF pages to compact JPG images online for free in your browser. Pick 1.5x–3.0x scale, extract custom page ranges, or batch export ZIPs locally.',
+      metaTitle: enSeo['/pdf-to-jpg'].title,
+      metaDescription: enSeo['/pdf-to-jpg'].description,
       schemaType: 'WebApplication',
       keywords: [
         'pdf to jpg',
@@ -226,9 +223,8 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
       category: 'convert',
       acceptTypes: 'application/pdf,.pdf',
       supportsMultiple: true,
-      metaTitle: 'PDF to PNG Converter Free – Lossless High-DPI PNG | PDFQuick',
-      metaDescription:
-        'Convert PDF pages to sharp, lossless PNG images locally inside your browser for free. Zero JPEG compression blur on text, charts, and floor plans.',
+      metaTitle: enSeo['/pdf-to-png'].title,
+      metaDescription: enSeo['/pdf-to-png'].description,
       schemaType: 'WebApplication',
       keywords: [
         'pdf to png',

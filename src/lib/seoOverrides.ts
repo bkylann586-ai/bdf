@@ -5,8 +5,28 @@ import {
   BASE_NOINDEX_ROUTES,
   buildFullLocalizedPath,
 } from './localizedSlugs';
+import type { LocalizedSeoTable, PhaseZ2CanonicalPath } from './locales/seo/types';
+import { esSeo } from './locales/seo/es';
+import { ptSeo } from './locales/seo/pt';
+import { idSeo } from './locales/seo/id';
+import { deSeo } from './locales/seo/de';
+import { hiSeo } from './locales/seo/hi';
+import { frSeo } from './locales/seo/fr';
+import { ruSeo } from './locales/seo/ru';
+import { trSeo } from './locales/seo/tr';
 
 export type NonCoreLanguageCode = Exclude<AllLanguageCode, 'en' | 'ar'>;
+
+const VERIFIED_LOCALE_SEO_TABLES: Record<NonCoreLanguageCode, LocalizedSeoTable> = {
+  es: esSeo,
+  pt: ptSeo,
+  id: idSeo,
+  de: deSeo,
+  hi: hiSeo,
+  fr: frSeo,
+  ru: ruSeo,
+  tr: trSeo,
+};
 
 export const SEO_MAX_TITLE_LENGTH = 60;
 export const SEO_MAX_DESCRIPTION_LENGTH = 160;
@@ -422,9 +442,21 @@ function buildTodoSeoOverrides(): Record<NonCoreLanguageCode, Record<string, Seo
   for (const lang of NON_CORE_LANGS) {
     const langTable: Record<string, SeoOverrideEntry> = {};
     const labels = LOCAL_PAGE_LABELS[lang];
+    const seedTable = VERIFIED_LOCALE_SEO_TABLES[lang];
 
     for (const baseRoute of allBaseRoutes) {
       const slug = buildFullLocalizedPath(baseRoute, lang);
+      const seeded = seedTable[baseRoute as PhaseZ2CanonicalPath];
+      if (seeded) {
+        langTable[baseRoute] = {
+          slug,
+          title: seeded.title,
+          description: seeded.description,
+          todo: false,
+        };
+        continue;
+      }
+
       const entry = labels[baseRoute] || {
         name: baseRoute.replace(/^\//, '') || 'PDFQuick',
         summary: 'Local browser PDF utility.',

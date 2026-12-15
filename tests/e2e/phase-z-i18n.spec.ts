@@ -8,12 +8,14 @@ import {
   DEFAULT_ENABLED_LANGUAGES,
   getLanguageMeta,
   parseEnabledLangs,
+  type AllLanguageCode,
 } from '../../src/lib/i18nConfig';
 import {
   BASE_CANONICAL_ROUTES,
   BASE_NOINDEX_ROUTES,
   LOCALIZED_SUBPATHS,
   buildFullLocalizedPath,
+  getLocalizedSubPath,
 } from '../../src/lib/localizedSlugs';
 import {
   SEO_MAX_DESCRIPTION_LENGTH,
@@ -21,6 +23,17 @@ import {
   SEO_OVERRIDES,
   type NonCoreLanguageCode,
 } from '../../src/lib/seoOverrides';
+import type { LocalizedSeoTable, PhaseZ2CanonicalPath } from '../../src/lib/locales/seo/types';
+import { enSeo } from '../../src/lib/locales/seo/en';
+import { arSeo } from '../../src/lib/locales/seo/ar';
+import { esSeo } from '../../src/lib/locales/seo/es';
+import { ptSeo } from '../../src/lib/locales/seo/pt';
+import { idSeo } from '../../src/lib/locales/seo/id';
+import { deSeo } from '../../src/lib/locales/seo/de';
+import { hiSeo } from '../../src/lib/locales/seo/hi';
+import { frSeo } from '../../src/lib/locales/seo/fr';
+import { ruSeo } from '../../src/lib/locales/seo/ru';
+import { trSeo } from '../../src/lib/locales/seo/tr';
 
 function createStaticServer(distDir: string): Promise<{ server: http.Server; url: string }> {
   const MIME: Record<string, string> = {
@@ -407,7 +420,30 @@ test.describe('Phase ز1: Feature-Flagged Multi-Language Architecture, Localized
 });
 
 test.describe('Phase ز2: SEO Titles (<= 60 chars) & Descriptions (<= 160 chars) Guard', () => {
-  test('all localized SEO overrides enforce <=60 char titles, <=160 char descriptions, TODO markers, and global uniqueness', async () => {
+  const PHASE_Z2_TABLES: Record<AllLanguageCode, LocalizedSeoTable> = {
+    en: enSeo,
+    ar: arSeo,
+    es: esSeo,
+    pt: ptSeo,
+    id: idSeo,
+    de: deSeo,
+    hi: hiSeo,
+    fr: frSeo,
+    ru: ruSeo,
+    tr: trSeo,
+  };
+
+  const PHASE_Z2_PATHS: PhaseZ2CanonicalPath[] = [
+    '/jpg-to-pdf',
+    '/png-to-pdf',
+    '/image-to-pdf',
+    '/pdf-to-jpg',
+    '/pdf-to-png',
+    '/split-pdf',
+    '/merge-pdf',
+  ];
+
+  test('all localized SEO overrides and all 10 src/lib/locales/seo/{lang}.ts files enforce <=60 char titles, <=160 char descriptions, TODO markers, and global uniqueness', async () => {
     expect(SEO_MAX_TITLE_LENGTH).toBe(60);
     expect(SEO_MAX_DESCRIPTION_LENGTH).toBe(160);
 
@@ -415,6 +451,48 @@ test.describe('Phase ز2: SEO Titles (<= 60 chars) & Descriptions (<= 160 chars)
     const langs = Object.keys(SEO_OVERRIDES) as NonCoreLanguageCode[];
     const seenTitles = new Map<string, string>();
     const seenDescriptions = new Map<string, string>();
+
+    for (const [lang, table] of Object.entries(PHASE_Z2_TABLES)) {
+      if (lang !== 'en' && lang !== 'ar') {
+        const src = fs.readFileSync(
+          path.resolve(process.cwd(), `src/lib/locales/seo/${lang}.ts`),
+          'utf8'
+        );
+        expect(src.startsWith('// NEEDS_NATIVE_REVIEW'), `${lang}.ts header`).toBe(true);
+      }
+
+      for (const baseRoute of PHASE_Z2_PATHS) {
+        const item = table[baseRoute];
+        expect(item, `Missing locales/seo/${lang}.ts entry for ${baseRoute}`).toBeTruthy();
+        expect(item.slug, `Slug in locales/seo/${lang}.ts:${baseRoute} must match localizedSlugs.ts`).toBe(
+          getLocalizedSubPath(baseRoute, lang as AllLanguageCode).replace(/^\//, '')
+        );
+        expect(item.slug.length, `Empty slug in locales/seo/${lang}.ts:${baseRoute}`).toBeGreaterThan(2);
+        expect(
+          item.title.length,
+          `locales/seo/${lang}.ts title exceeds 60 chars (${item.title.length}) for ${baseRoute}: "${item.title}"`
+        ).toBeLessThanOrEqual(60);
+        expect(
+          item.description.length,
+          `locales/seo/${lang}.ts description exceeds 160 chars (${item.description.length}) for ${baseRoute}: "${item.description}"`
+        ).toBeLessThanOrEqual(160);
+        expect(item.title, `Unexpected PDFQuick brand suffix in ${lang}:${baseRoute}`).not.toContain('PDFQuick');
+        expect(item.title).not.toContain('TODO');
+        expect(item.description).not.toContain('TODO');
+
+        expect(
+          seenTitles.has(item.title),
+          `Duplicate Phase ز2 title "${item.title}" across ${seenTitles.get(item.title)} and ${lang}:${baseRoute}`
+        ).toBe(false);
+        seenTitles.set(item.title, `${lang}:${baseRoute}`);
+
+        expect(
+          seenDescriptions.has(item.description),
+          `Duplicate Phase ز2 description across ${seenDescriptions.get(item.description)} and ${lang}:${baseRoute}`
+        ).toBe(false);
+        seenDescriptions.set(item.description, `${lang}:${baseRoute}`);
+      }
+    }
 
     for (const lang of langs) {
       const table = SEO_OVERRIDES[lang];
@@ -437,23 +515,117 @@ test.describe('Phase ز2: SEO Titles (<= 60 chars) & Descriptions (<= 160 chars)
           entry.description.length,
           `Description exceeds 160 chars (${entry.description.length}) for ${lang}:${baseRoute}: "${entry.description}"`
         ).toBeLessThanOrEqual(160);
-        if (entry.todo) {
-          expect(entry.title).toContain('TODO');
-          expect(entry.description).toContain('TODO');
+
+        const seed = PHASE_Z2_TABLES[lang][baseRoute as PhaseZ2CanonicalPath];
+        if (seed) {
+          expect(entry.todo).toBe(false);
+          expect(entry.title).toBe(seed.title);
+          expect(entry.description).toBe(seed.description);
+        } else {
+          if (entry.todo) {
+            expect(entry.title).toContain('TODO');
+            expect(entry.description).toContain('TODO');
+          }
+          expect(
+            seenTitles.has(entry.title),
+            `Duplicate SEO title "${entry.title}" across ${seenTitles.get(entry.title)} and ${lang}:${baseRoute}`
+          ).toBe(false);
+          seenTitles.set(entry.title, `${lang}:${baseRoute}`);
+
+          expect(
+            seenDescriptions.has(entry.description),
+            `Duplicate SEO description across ${seenDescriptions.get(entry.description)} and ${lang}:${baseRoute}`
+          ).toBe(false);
+          seenDescriptions.set(entry.description, `${lang}:${baseRoute}`);
         }
-
-        expect(
-          seenTitles.has(entry.title),
-          `Duplicate SEO title "${entry.title}" across ${seenTitles.get(entry.title)} and ${lang}:${baseRoute}`
-        ).toBe(false);
-        seenTitles.set(entry.title, `${lang}:${baseRoute}`);
-
-        expect(
-          seenDescriptions.has(entry.description),
-          `Duplicate SEO description across ${seenDescriptions.get(entry.description)} and ${lang}:${baseRoute}`
-        ).toBe(false);
-        seenDescriptions.set(entry.description, `${lang}:${baseRoute}`);
       }
+    }
+  });
+
+  test('EN and AR current pages directly render exact Phase ز2 titles and descriptions without appending PDFQuick', async ({
+    page,
+  }) => {
+    for (const basePath of PHASE_Z2_PATHS) {
+      for (const locale of ['en', 'ar'] as const) {
+        const urlPath = locale === 'en' ? basePath : `/ar${basePath}`;
+        const expected = locale === 'en' ? enSeo[basePath] : arSeo[basePath];
+
+        await page.goto(urlPath, { waitUntil: 'domcontentloaded' });
+        const title = await page.title();
+        const desc =
+          (await page.locator('meta[name="description"]').getAttribute('content')) || '';
+
+        expect(title, `Exact title on ${urlPath}`).toBe(expected.title);
+        expect(title.length, `Title <= 60 on ${urlPath}`).toBeLessThanOrEqual(60);
+        expect(title).not.toContain('PDFQuick');
+        expect(desc, `Exact description on ${urlPath}`).toBe(expected.description);
+        expect(desc.length, `Description <= 160 on ${urlPath}`).toBeLessThanOrEqual(160);
+      }
+    }
+  });
+
+  test('all generated dist/**/*.html pages have unique <title>/<meta description> and zero TODO on indexable EN/AR pages', async () => {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    const htmlFiles: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith('.html')) htmlFiles.push(full);
+      }
+    };
+    walk(distDir);
+
+    const routeHtmlFiles = htmlFiles.filter((f) => !path.basename(f).startsWith('google'));
+    expect(routeHtmlFiles.length).toBeGreaterThanOrEqual(93);
+
+    const seenTitles = new Map<string, string>();
+    const seenDescriptions = new Map<string, string>();
+
+    for (const file of routeHtmlFiles) {
+      const rel = path.relative(distDir, file);
+      const html = fs.readFileSync(file, 'utf8');
+      const title = (html.match(/<title>([^<]*)<\/title>/i) || [])[1]?.trim() || '';
+      const desc =
+        (
+          html.match(/<meta\s+name="description"\s+content="([^"]*)"/i) ||
+          html.match(/<meta\s+content="([^"]*)"\s+name="description"/i) ||
+          []
+        )[1]?.trim() || '';
+      const robots =
+        (
+          html.match(/<meta\s+name="robots"\s+content="([^"]*)"/i) ||
+          html.match(/<meta\s+content="([^"]*)"\s+name="robots"/i) ||
+          []
+        )[1]?.toLowerCase() || '';
+      const visibleText = html
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ');
+
+      expect(title.length, `Missing <title> in dist/${rel}`).toBeGreaterThan(5);
+      expect(desc.length, `Missing <meta description> in dist/${rel}`).toBeGreaterThan(20);
+      expect(title, `Placeholder TODO in <title> for dist/${rel}`).not.toMatch(/\bTODO\b/i);
+
+      const isNoindexCompare = rel.includes('compare/pdfquick-vs-');
+      if (!isNoindexCompare) {
+        expect(desc, `Unexpected TODO in description for dist/${rel}`).not.toMatch(/\bTODO\b/i);
+        expect(visibleText, `Unexpected TODO in visible HTML for dist/${rel}`).not.toMatch(/\bTODO\b/i);
+      } else {
+        expect(robots, `Compare route dist/${rel} with TODO must stay noindex`).toContain('noindex');
+      }
+
+      expect(
+        seenTitles.has(title),
+        `Duplicate <title> "${title}" in dist/${rel} and dist/${seenTitles.get(title)}`
+      ).toBe(false);
+      seenTitles.set(title, rel);
+
+      expect(
+        seenDescriptions.has(desc),
+        `Duplicate <meta description> in dist/${rel} and dist/${seenDescriptions.get(desc)}`
+      ).toBe(false);
+      seenDescriptions.set(desc, rel);
     }
   });
 });
