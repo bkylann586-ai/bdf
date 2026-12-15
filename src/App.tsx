@@ -10,12 +10,13 @@ import { AdPlaceholder } from './components/AdPlaceholder';
 import { SsrRouterProvider, getPathLanguage, stripLocalePrefix, toLocalizedPath, usePathname } from './lib/router';
 import { SeoCollectorProvider, SeoHeadCollector } from './components/SeoMeta';
 import { LanguageProvider, useTranslation } from './lib/i18n';
+import { isLanguageEnabled } from './lib/i18nConfig';
 import { trackPageView } from './lib/analytics';
 import { GlobalDropProvider } from './lib/globalDrop';
 import { PerformanceMonitorProvider, usePerformanceMonitor } from './lib/performanceMonitor';
 import { getSavedConsentState, initConsentDefaults, type ConsentState } from './lib/consent';
 import {
-  isToolWorkspaceRoute,
+  isAdEligibleRoute,
   syncAdSenseAndCmpForRoute,
 } from './lib/ads/adsense';
 
@@ -236,6 +237,10 @@ function AppContent({ ssrPageElement }: AppContentProps) {
       return ssrPageElement;
     }
 
+    if (!isLanguageEnabled(getPathLanguage(currentPath))) {
+      return <NotFoundPage />;
+    }
+
     const baseRoutePath = stripLocalePrefix(currentPath);
     const normalized = baseRoutePath as keyof typeof routeLoaders;
     const PreloadedPage = preloadedComponents[normalized];
@@ -374,7 +379,7 @@ function AppContent({ ssrPageElement }: AppContentProps) {
           </Suspense>
         </ErrorBoundary>
       </main>
-      {!isToolWorkspaceRoute(currentPath) && (
+      {isAdEligibleRoute(currentPath) && (
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
           <AdPlaceholder placement="pre-footer" className="my-6" />
         </div>

@@ -79,11 +79,33 @@ export function buildCanonicalHref(path: string, baseUrl = getProductionBaseUrl(
   return trimmed === '/' ? `${baseUrl}/` : `${baseUrl}${trimmed}`;
 }
 
+const ORG_DESCRIPTIONS: Partial<Record<AllLanguageCode, string>> = {
+  en: 'Independent browser-based PDF tools and financial document privacy utilities processed 100% locally inside browser memory.',
+  ar: 'أدوات PDF مستقلة وأدوات خصوصية المستندات المالية تعمل 100% محلياً داخل ذاكرة المتصفح.',
+  es: 'Herramientas PDF independientes en el navegador y utilidades de privacidad documental ejecutadas 100% en memoria local.',
+  pt: 'Ferramentas de PDF independentes no navegador e utilitários de privacidade documental executados 100% na memória local.',
+  id: 'Alat PDF independen berbasis browser dan utilitas privasi dokumen keuangan yang diproses 100% secara lokal di memori browser.',
+  de: 'Unabhängige browserbasierte PDF-Tools und Datenschutzfunktionen mit lokaler Verarbeitung im Arbeitsspeicher des Browsers.',
+  hi: 'स्वतंत्र ब्राउज़र-आधारित PDF टूल्स और वित्तीय दस्तावेज़ गोपनीयता उपयोगिताएँ जो 100% स्थानीय ब्राउज़र मेमोरी में चलती हैं।',
+};
+
+const OG_IMAGE_ALTS: Partial<Record<AllLanguageCode, string>> = {
+  en: 'PDFQuick – Free, Private Online PDF and Financial Document Tools',
+  ar: 'PDFQuick – أدوات PDF والمستندات المالية مجاناً وبخصوصية تامة داخل المتصفح',
+  es: 'PDFQuick – Herramientas PDF gratuitas y privadas directo en tu navegador',
+  pt: 'PDFQuick – Ferramentas de PDF gratuitas e privadas direto no navegador',
+  id: 'PDFQuick – Alat PDF online gratis dan privat langsung di browser Anda',
+  de: 'PDFQuick – Kostenlose, private PDF-Tools direkt im Browser',
+  hi: 'PDFQuick – आपके ब्राउज़र में मुफ़्त और निजी ऑनलाइन PDF टूल्स',
+};
+
 export function buildOrganizationSchema(
   baseUrl = getProductionBaseUrl(),
-  isAr = false
+  language: AllLanguageCode | boolean = false
 ): Record<string, any> {
   const { operator } = getSiteConfig();
+  const langCode: AllLanguageCode =
+    typeof language === 'boolean' ? (language ? 'ar' : 'en') : language;
   const org: Record<string, any> = {
     '@type': 'Organization',
     '@id': `${baseUrl}/#organization`,
@@ -93,9 +115,7 @@ export function buildOrganizationSchema(
       '@type': 'ImageObject',
       url: `${baseUrl}/icon.svg`,
     },
-    description: isAr
-      ? 'أدوات PDF مستقلة وأدوات خصوصية المستندات المالية تعمل 100% محلياً داخل ذاكرة المتصفح.'
-      : 'Independent browser-based PDF tools and financial document privacy utilities processed 100% locally inside browser memory.',
+    description: ORG_DESCRIPTIONS[langCode] || ORG_DESCRIPTIONS.en,
   };
   if (operator.supportEmail) {
     org.email = operator.supportEmail;
@@ -255,9 +275,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
     upsertMetaByProp('og:image:width', '1200');
     upsertMetaByProp('og:image:height', '630');
     upsertMetaByProp('og:image:type', 'image/png');
-    const imageAltText = inArabicRoute
-      ? 'PDFQuick – أدوات PDF والمستندات المالية مجاناً وبخصوصية تامة داخل المتصفح'
-      : 'PDFQuick – Free, Private Online PDF and Financial Document Tools';
+    const imageAltText = OG_IMAGE_ALTS[routeLang] || OG_IMAGE_ALTS.en!;
     upsertMetaByProp('og:image:alt', imageAltText);
 
     // 5. Canonical URL & OpenGraph URL (removed cleanly on 404/noindex/disabled-language pages)

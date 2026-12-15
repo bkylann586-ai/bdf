@@ -147,7 +147,7 @@ export async function preloadLocale(lang: SupportedLanguage): Promise<void> {
 }
 
 export function getLocalizedToolMeta(
-  tool: ToolMeta,
+  tool: Pick<ToolMeta, 'name' | 'shortDescription' | 'tagline'> & { id: string },
   t: (key: TranslationKey | string, params?: Record<string, string | number>) => string
 ) {
   const nameKey = `tool.meta.${tool.id}.name`;

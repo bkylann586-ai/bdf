@@ -200,12 +200,22 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, baseUrl 
   const dir = head.dir === 'rtl' ? 'rtl' : 'ltr';
   const ogLocale = head.ogLocale || (head.locale === 'ar' ? 'ar_SA' : 'en_US');
   const isArabic = head.locale === 'ar' || routePath === '/ar' || routePath.startsWith('/ar/');
+  const isHindi = head.locale === 'hi' || routePath === '/hi' || routePath.startsWith('/hi/');
   const ogImageUrl = `${head.canonicalHref ? new URL(head.canonicalHref).origin : baseUrl}/og-image.png`;
   const escapedTitle = escapeHtmlText(head.title);
   const escapedTitleAttr = escapeHtmlAttr(head.title);
   const escapedDescAttr = escapeHtmlAttr(head.description);
 
-  let html = templateHtml;
+  let html = templateHtml.replace(
+    /<script\b[^>]*src=["']https:\/\/pagead2\.googlesyndication\.com\/[^"']*["'][^>]*>[\s\S]*?<\/script>\s*/gi,
+    ''
+  );
+  if (!/<meta\s+name=["']google-adsense-account["'][^>]*>/i.test(html)) {
+    html = html.replace(
+      '</head>',
+      () => '    <meta name="google-adsense-account" content="ca-pub-1175958520157388" />\n  </head>'
+    );
+  }
 
   // Set dynamic <html lang="..." dir="..."> matching route language metadata
   html = html.replace(
@@ -340,6 +350,17 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, baseUrl 
     }
   }
 
+  if (isHindi && !html.includes('href="/fonts/NotoSansDevanagari-Regular.woff2"')) {
+    const firstCssRe = /<link\b[^>]*rel=["']stylesheet["'][^>]*>/i;
+    const fontPreload =
+      '<link rel="preload" as="font" type="font/woff2" href="/fonts/NotoSansDevanagari-Regular.woff2" crossorigin />';
+    if (firstCssRe.test(html)) {
+      html = html.replace(firstCssRe, (cssTag) => `${fontPreload}\n    ${cssTag}`);
+    } else {
+      headInjections.push(fontPreload);
+    }
+  }
+
   // Inject JSON-LD structured data cleanly before </head>
   if (!head.noindex && head.schema) {
     headInjections.push(
@@ -454,13 +475,13 @@ async function emitDomainAwareDistArtifacts(
   const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapIndexEntries}\n</sitemapindex>\n`;
   await fs.writeFile(path.join(DIST_DIR, 'sitemap-index.xml'), sitemapIndexXml, 'utf8');
 
-  // 3. Emit dist/robots.txt listing active sitemaps for enabled languages ONLY
+  // 3. Emit dist/robots.txt pointing to sitemap-index.xml (and enabled per-language sitemaps)
   const robotsTxt = [
     'User-agent: *',
     'Allow: /',
     '',
-    `Sitemap: ${baseUrl}/sitemap.xml`,
     `Sitemap: ${baseUrl}/sitemap-index.xml`,
+    `Sitemap: ${baseUrl}/sitemap.xml`,
     ...enabledLangs.map((lang) => `Sitemap: ${baseUrl}/sitemap-${lang}.xml`),
     '',
   ].join('\n');

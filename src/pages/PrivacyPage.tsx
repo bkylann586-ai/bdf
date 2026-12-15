@@ -25,14 +25,18 @@ import {
   resetConsentPreference,
   saveConsentPreference,
 } from '../lib/consent';
-import { useTranslation } from '../lib/i18n';
+import { useLocalizedPages, useTranslation } from '../lib/i18n';
+import { getLanguageMeta } from '../lib/i18nConfig';
 import { toLocalizedPath } from '../lib/router';
 
 export const PrivacyPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation();
+  const localizedPages = useLocalizedPages();
+  const pp = localizedPages?.privacyPolicy;
   const isAr = language === 'ar';
+  const langMeta = getLanguageMeta(language);
   const baseUrl = getProductionBaseUrl();
-  const localizedPath = toLocalizedPath('/privacy', isAr ? 'ar' : 'en');
+  const localizedPath = toLocalizedPath('/privacy', language);
   const pageUrl = `${baseUrl}${localizedPath}`;
   const { operator, cmp, adsense } = getSiteConfig();
 
@@ -121,12 +125,16 @@ export const PrivacyPage: React.FC = () => {
       (cmpStatus.isExternalCmpActive && cmpStatus.tcfCmpId)
   );
 
-  const pageTitle = isAr
-    ? 'سياسة الخصوصية – حماية البيانات داخل المتصفح | PDFQuick'
-    : 'Privacy Policy – Client-Side Data Protection | PDFQuick';
-  const pageDescription = isAr
-    ? 'سياسة الخصوصية لـ PDFQuick: تعرّف على بقاء مستنداتك داخل متصفحك، وإدارة الذاكرة المؤقتة، وضوابط الموافقة على الإعلانات (EEA/UK).'
-    : 'Comprehensive privacy policy for PDFQuick. Learn how documents remain on your device, how browser memory is handled, and our EEA/UK consent controls.';
+  const pageTitle =
+    pp?.seoTitle ||
+    (isAr
+      ? 'سياسة الخصوصية – حماية البيانات داخل المتصفح | PDFQuick'
+      : 'Privacy Policy – Client-Side Data Protection | PDFQuick');
+  const pageDescription =
+    pp?.seoDescription ||
+    (isAr
+      ? 'سياسة الخصوصية لـ PDFQuick: تعرّف على بقاء مستنداتك داخل متصفحك، وإدارة الذاكرة المؤقتة، وضوابط الموافقة على الإعلانات (EEA/UK).'
+      : 'Comprehensive privacy policy for PDFQuick. Learn how documents remain on your device, how browser memory is handled, and our EEA/UK consent controls.');
 
   const schema = {
     '@context': 'https://schema.org',
@@ -136,19 +144,24 @@ export const PrivacyPage: React.FC = () => {
         '@id': `${pageUrl}#webpage`,
         name: pageTitle,
         url: pageUrl,
-        inLanguage: isAr ? ['ar', 'ar-SA'] : ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        inLanguage: langMeta.schemaInLanguage,
         description: pageDescription,
       },
       buildBreadcrumbSchema(
-        isAr
+        pp
           ? [
-              { name: 'الرئيسية', path: '/ar' },
-              { name: 'سياسة الخصوصية', path: '/ar/privacy' },
+              { name: t('breadcrumbs.home'), path: toLocalizedPath('/', language) },
+              { name: pp.seoH1, path: localizedPath },
             ]
-          : [
-              { name: 'Home', path: '/' },
-              { name: 'Privacy Policy', path: '/privacy' },
-            ],
+          : isAr
+            ? [
+                { name: 'الرئيسية', path: '/ar' },
+                { name: 'سياسة الخصوصية', path: '/ar/privacy' },
+              ]
+            : [
+                { name: 'Home', path: '/' },
+                { name: 'Privacy Policy', path: '/privacy' },
+              ],
         baseUrl
       ),
     ],
@@ -183,20 +196,22 @@ export const PrivacyPage: React.FC = () => {
       {/* Editorial Header Band */}
       <div className="bg-pq-hero border-b border-[#E2E8F0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-10">
-          <Breadcrumbs items={[{ label: isAr ? 'سياسة الخصوصية' : 'Privacy Policy' }]} />
+          <Breadcrumbs items={[{ label: pp ? pp.seoH1 : isAr ? 'سياسة الخصوصية' : 'Privacy Policy' }]} />
 
           <div className="pt-5 text-start">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] mb-2">
               <ShieldCheck className="w-4 h-4 text-[#047857]" />
-              <span>{isAr ? 'معمارية الخصوصية أولاً' : 'Privacy-First Architecture'}</span>
+              <span>{pp ? pp.badge : isAr ? 'معمارية الخصوصية أولاً' : 'Privacy-First Architecture'}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-2">
-              {isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
+              {pp ? pp.seoH1 : isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}
             </h1>
             <p className="text-xs text-[#475569] font-mono">
-              {isAr
-                ? `تاريخ السريان: ${operator.effectiveDate} · إفصاحات الخصوصية وضوابط الموافقة (EEA/UK)`
-                : `Effective Date: ${operator.effectiveDate} · Plain Language Privacy & EEA/UK Consent Disclosures`}
+              {pp
+                ? pp.effectiveDate.replace('{date}', operator.effectiveDate)
+                : isAr
+                  ? `تاريخ السريان: ${operator.effectiveDate} · إفصاحات الخصوصية وضوابط الموافقة (EEA/UK)`
+                  : `Effective Date: ${operator.effectiveDate} · Plain Language Privacy & EEA/UK Consent Disclosures`}
             </p>
           </div>
         </div>
@@ -204,6 +219,134 @@ export const PrivacyPage: React.FC = () => {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-start">
         <div className="pq-card p-6 sm:p-10 space-y-8 text-sm text-[#0F172A] leading-relaxed">
+          {pp ? (
+            <>
+              <div className="p-5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                <h2 className="text-base font-bold text-[#102A56] mb-2 flex items-center gap-2">
+                  <EyeOff className="w-4 h-4 text-[#2563EB]" />
+                  {pp.summaryHeading}
+                </h2>
+                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">{pp.summaryBody}</p>
+              </div>
+
+              {pp.sections.map((section) => (
+                <section key={section.heading}>
+                  <h2 className="text-lg font-bold text-[#102A56] mb-3">{section.heading}</h2>
+                  {section.paragraphs.map((p, idx) => (
+                    <p key={idx} className={idx > 0 ? 'mt-2 text-[#475569]' : 'text-[#475569]'}>
+                      {p}
+                    </p>
+                  ))}
+                  {section.bullets && section.bullets.length > 0 && (
+                    <ul className="list-disc ps-5 space-y-1.5 mt-2 text-[#475569]">
+                      {section.bullets.map((b, bIdx) => (
+                        <li key={bIdx}>{b}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {section.afterParagraph && (
+                    <p className="mt-2 text-[#475569]">{section.afterParagraph}</p>
+                  )}
+                </section>
+              ))}
+
+              <section id="consent-settings" className="scroll-mt-20">
+                <h2 className="text-lg font-bold text-[#102A56] mb-3">{pp.consentHeading}</h2>
+                <p className="text-[#475569]">{pp.consentBody}</p>
+
+                <div className="mt-4 p-5 bg-[#F4F7FB] border border-[#E2E8F0] rounded-2xl space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                    <div className="flex items-center gap-2">
+                      <SlidersHorizontal className="w-4 h-4 text-[#2563EB]" />
+                      <h3 className="text-sm font-bold text-[#102A56]">{pp.consentHeading}</h3>
+                    </div>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-[#102A56]">
+                      {pp.consentUpdatedPrefix} {consentState.ad_storage}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                    <div className="bg-white border border-[#E2E8F0] rounded-xl p-3">
+                      <div className="text-[#475569] text-[11px]">ad_storage</div>
+                      <div className="font-mono font-bold text-[#102A56] mt-0.5">
+                        {consentState.ad_storage}
+                      </div>
+                    </div>
+                    <div className="bg-white border border-[#E2E8F0] rounded-xl p-3">
+                      <div className="text-[#475569] text-[11px]">ad_user_data</div>
+                      <div className="font-mono font-bold text-[#102A56] mt-0.5">
+                        {consentState.ad_user_data}
+                      </div>
+                    </div>
+                    <div className="bg-white border border-[#E2E8F0] rounded-xl p-3">
+                      <div className="text-[#475569] text-[11px]">ad_personalization</div>
+                      <div className="font-mono font-bold text-[#102A56] mt-0.5">
+                        {consentState.ad_personalization}
+                      </div>
+                    </div>
+                    <div className="bg-white border border-[#E2E8F0] rounded-xl p-3">
+                      <div className="text-[#475569] text-[11px]">analytics_storage</div>
+                      <div className="font-mono font-bold text-[#102A56] mt-0.5">
+                        {consentState.analytics_storage}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleRejectAll}
+                      className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-[#102A56] text-white hover:bg-[#1A3C75] transition-colors cursor-pointer"
+                    >
+                      {pp.consentEssentialBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAcceptEssential}
+                      className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-white border border-[#E2E8F0] text-[#17243A] hover:border-[#2563EB] transition-colors cursor-pointer"
+                    >
+                      {pp.consentAcceptBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetDefault}
+                      className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-white border border-[#E2E8F0] text-[#475569] hover:text-[#102A56] transition-colors cursor-pointer"
+                    >
+                      {t('consent.decline')}
+                    </button>
+                    {hasExternalCmp && (
+                      <button
+                        type="button"
+                        onClick={handleOpenExternalCmp}
+                        className="px-4 min-h-[40px] text-xs font-semibold rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] hover:bg-[#DBEAFE] transition-colors cursor-pointer"
+                      >
+                        {t('consent.settings')}
+                      </button>
+                    )}
+                  </div>
+
+                  {savedNotice && (
+                    <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-semibold">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>{consentState.ad_storage === 'granted' ? pp.consentAcceptBtn : pp.consentEssentialBtn}</span>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <section>
+                <h2 className="text-lg font-bold text-[#102A56] mb-3">{pp.contactHeading}</h2>
+                <p className="text-[#475569]">
+                  {pp.contactBody}{' '}
+                  <Link to="/contact" className="text-[#2563EB] font-semibold hover:underline">
+                    {t('footer.contact')}
+                  </Link>
+                  {operator.privacyEmail ? ` (${operator.privacyEmail})` : ''}
+                </p>
+              </section>
+            </>
+          ) : (
+            <>
           {/* Executive Summary Card */}
           <div className="p-5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
             <h2 className="text-base font-bold text-[#102A56] mb-2.5 flex items-center gap-2">
@@ -740,6 +883,8 @@ export const PrivacyPage: React.FC = () => {
               </p>
             )}
           </section>
+            </>
+          )}
         </div>
       </div>
     </div>

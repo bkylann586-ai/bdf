@@ -21,7 +21,6 @@ import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from
 
 export const MergePdfTool: React.FC = () => {
   const { t, language } = useTranslation();
-  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [files, setFiles] = useState<ProcessingFile[]>([]);
   const [outputName, setOutputName] = useState('pdfquick-merged.pdf');
@@ -82,7 +81,7 @@ export const MergePdfTool: React.FC = () => {
         });
       } catch (e: any) {
         errorParts.push(
-          `"${file.name}": ${e?.message || (isAr ? 'تعذّرت قراءة ملف PDF.' : 'Failed to read PDF.')}`
+          `"${file.name}": ${e?.message || t('tool.merge.errReadPdf')}`
         );
       }
     }
@@ -124,11 +123,7 @@ export const MergePdfTool: React.FC = () => {
       const sample2 = await createSamplePdf('Appendix Part B', 2);
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
-      setErrorMessage(
-        isAr
-          ? `تعذّر إنشاء ملفات العينة: ${err.message}`
-          : `Could not create sample files: ${err.message}`
-      );
+      setErrorMessage(t('tool.merge.sampleError', { error: err.message }));
     }
   };
 
@@ -226,17 +221,11 @@ export const MergePdfTool: React.FC = () => {
       if (err?.name === 'AbortError') {
         setStatus('idle');
         setBatchProgressItems([]);
-        setErrorMessage(
-          isAr
-            ? 'تم إلغاء دمج الدفعة. لا تزال ملفات PDF في القائمة جاهزة.'
-            : 'Merge batch was cancelled. Your queued PDFs remain ready.'
-        );
+        setErrorMessage(t('tool.merge.cancelled'));
         return;
       }
       setStatus('error');
-      setErrorMessage(
-        err.message || (isAr ? 'تعذّر دمج المستندات.' : 'Failed to merge documents.')
-      );
+      setErrorMessage(err.message || t('tool.merge.errFailed'));
       trackToolError('merge-pdf', err.name || 'MergeError');
     }
   };
@@ -273,7 +262,7 @@ export const MergePdfTool: React.FC = () => {
         batchItems={batchProgressItems}
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
-        itemLabel={isAr ? 'ملف PDF' : 'PDF'}
+        itemLabel={t('tool.merge.itemLabel')}
         onCancel={handleCancelMerge}
       />
     );
@@ -304,14 +293,12 @@ export const MergePdfTool: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
             <div>
               <h3 className="text-base font-bold text-[#102A56]">
-                {isAr
-                  ? `${files.length} ${files.length === 1 ? 'مستند في القائمة' : 'مستندات في القائمة'}`
-                  : `${files.length} ${files.length === 1 ? 'Document' : 'Documents'} Queued`}
+                {files.length === 1
+                  ? t('tool.merge.docQueuedSingle')
+                  : t('tool.merge.docsQueued', { count: files.length })}
               </h3>
               <p className="text-xs text-[#64748B] font-mono tabular-nums mt-0.5">
-                {isAr
-                  ? `الحجم الإجمالي: ${formatBytes(totalBytes)} · إجمالي الصفحات: ${totalPages}`
-                  : `Total size: ${formatBytes(totalBytes)} · Total pages: ${totalPages}`}
+                {t('tool.merge.totalsSummary', { size: formatBytes(totalBytes), pages: totalPages })}
               </p>
             </div>
 
@@ -346,27 +333,27 @@ export const MergePdfTool: React.FC = () => {
             presets={[
               {
                 id: 'merge-sort-az',
-                label: isAr ? 'ترتيب أبجدي (أ–ي / A–Z)' : 'Sort A → Z',
+                label: t('tool.merge.sortAz'),
                 disabled: files.length < 2,
                 onSelect: () =>
                   setFiles((prev) => [...prev].sort((a, b) => a.name.localeCompare(b.name))),
               },
               {
                 id: 'merge-sort-za',
-                label: isAr ? 'ترتيب عكسي (ي–أ / Z–A)' : 'Sort Z → A',
+                label: t('tool.merge.sortZa'),
                 disabled: files.length < 2,
                 onSelect: () =>
                   setFiles((prev) => [...prev].sort((a, b) => b.name.localeCompare(a.name))),
               },
               {
                 id: 'merge-reverse',
-                label: isAr ? 'عكس الترتيب الحالي' : 'Reverse Order',
+                label: t('tool.merge.reverse'),
                 disabled: files.length < 2,
                 onSelect: () => setFiles((prev) => [...prev].reverse()),
               },
               {
                 id: 'merge-name-clean',
-                label: isAr ? 'اسم قياسي (merged-document.pdf)' : 'Standard Name (merged.pdf)',
+                label: t('tool.merge.standardName'),
                 active: outputName === 'merged-document.pdf',
                 onSelect: () => setOutputName('merged-document.pdf'),
               },
@@ -374,7 +361,7 @@ export const MergePdfTool: React.FC = () => {
           />
 
           {/* Files List */}
-          <div className="space-y-2.5 max-h-96 overflow-y-auto pe-1" role="list" aria-label={isAr ? 'قائمة ملفات PDF للدمج' : 'Queued PDF files to merge'}>
+          <div className="space-y-2.5 max-h-96 overflow-y-auto pe-1" role="list" aria-label={t('tool.merge.queueAria')}>
             {(() => {
               let runningOffset = 0;
               return files.map((file, idx) => {
@@ -385,12 +372,8 @@ export const MergePdfTool: React.FC = () => {
                 const pageSpanText =
                   count > 0
                     ? spanStart === spanEnd
-                      ? isAr
-                        ? `صفحة ${spanStart} في الناتج`
-                        : `out p.${spanStart}`
-                      : isAr
-                        ? `صفحات ${spanStart}–${spanEnd} في الناتج`
-                        : `out pp.${spanStart}–${spanEnd}`
+                      ? t('tool.merge.outPage', { page: spanStart })
+                      : t('tool.merge.outPages', { start: spanStart, end: spanEnd })
                     : null;
 
                 const isDragging = draggedIndex === idx;
@@ -445,7 +428,7 @@ export const MergePdfTool: React.FC = () => {
                     {files.length > 1 && (
                       <span
                         className="text-[#94A3B8] hover:text-[#102A56] shrink-0"
-                        title={isAr ? 'اسحب لإعادة الترتيب' : 'Drag to reorder'}
+                        title={t('tool.merge.dragReorder')}
                         aria-hidden="true"
                       >
                         <GripVertical className="w-4 h-4" />
@@ -456,7 +439,7 @@ export const MergePdfTool: React.FC = () => {
                     </span>
                     <PdfPageThumb
                       file={file.file}
-                      alt={isAr ? `معاينة الصفحة الأولى من ${file.name}` : `Page 1 thumbnail of ${file.name}`}
+                      alt={t('tool.merge.thumbAlt', { name: file.name })}
                     />
                     <div className="min-w-0">
                       <p className="text-xs sm:text-sm font-semibold text-[#17243A] truncate">
@@ -465,7 +448,7 @@ export const MergePdfTool: React.FC = () => {
                       <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
                         {formatBytes(file.size)}
                         {file.pageCount &&
-                          (isAr ? ` · ${file.pageCount} صفحة` : ` · ${file.pageCount} pages`)}
+                          ` · ${file.pageCount} ${file.pageCount === 1 ? t('batchQueue.pageSingular') : t('batchQueue.pagePlural')}`}
                         {pageSpanText && (
                           <span data-merge-page-span="true" className="text-[#2563EB] font-semibold">
                             {' '}· {pageSpanText}
@@ -481,8 +464,8 @@ export const MergePdfTool: React.FC = () => {
                       onClick={() => moveItem(idx, 'up')}
                       disabled={idx === 0}
                       className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#102A56] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-white cursor-pointer"
-                      title={isAr ? 'تحريك للأعلى في ترتيب الدمج' : 'Move up in merge sequence'}
-                      aria-label={isAr ? `تحريك ${file.name} للأعلى` : `Move ${file.name} up`}
+                      title={t('tool.merge.moveUp')}
+                      aria-label={t('tool.merge.moveUpAria', { name: file.name })}
                     >
                       <ArrowUp className="w-4 h-4" />
                     </button>
@@ -491,8 +474,8 @@ export const MergePdfTool: React.FC = () => {
                       onClick={() => moveItem(idx, 'down')}
                       disabled={idx === files.length - 1}
                       className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-[#102A56] disabled:opacity-30 disabled:cursor-not-allowed rounded-lg hover:bg-white cursor-pointer"
-                      title={isAr ? 'تحريك للأسفل في ترتيب الدمج' : 'Move down in merge sequence'}
-                      aria-label={isAr ? `تحريك ${file.name} للأسفل` : `Move ${file.name} down`}
+                      title={t('tool.merge.moveDown')}
+                      aria-label={t('tool.merge.moveDownAria', { name: file.name })}
                     >
                       <ArrowDown className="w-4 h-4" />
                     </button>
@@ -500,8 +483,8 @@ export const MergePdfTool: React.FC = () => {
                       type="button"
                       onClick={() => removeItem(file.id)}
                       className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[#64748B] hover:text-red-600 rounded-lg hover:bg-red-50 ms-1 cursor-pointer"
-                      title={isAr ? 'إزالة المستند من القائمة' : 'Remove document from queue'}
-                      aria-label={isAr ? `إزالة ${file.name}` : `Remove ${file.name}`}
+                      title={t('tool.merge.removeDoc')}
+                      aria-label={t('batchQueue.removeFileAria', { name: file.name })}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -515,16 +498,8 @@ export const MergePdfTool: React.FC = () => {
           <InlineDropTarget
             accept="application/pdf,.pdf"
             multiple={true}
-            label={
-              isAr
-                ? 'اسحب وأفلت المزيد من ملفات PDF هنا أو انقر للإضافة'
-                : 'Drag and drop more PDFs here or click to add'
-            }
-            dragActiveLabel={
-              isAr
-                ? 'أفلت لإضافة ملفات PDF إلى قائمة الدمج'
-                : 'Release to append PDFs to merge queue'
-            }
+            label={t('tool.merge.inlineLabel')}
+            dragActiveLabel={t('tool.merge.inlineActive')}
             onFilesSelected={handleFilesSelected}
           />
 
@@ -532,7 +507,7 @@ export const MergePdfTool: React.FC = () => {
           <div className="pt-4 border-t border-[#E2E8F0]">
             <div className="max-w-md">
               <label htmlFor="outputName" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                {isAr ? 'اسم الملف الناتج' : 'Output File Name'}
+                {t('tool.merge.outputNameLabel')}
               </label>
               <input
                 id="outputName"
@@ -549,11 +524,7 @@ export const MergePdfTool: React.FC = () => {
 
           {/* Action Row */}
           <ToolActionBar
-            statusNote={
-              isAr
-                ? `دمج ${files.length} ملفات (${totalPages} صفحة إجمالاً) وفق الترتيب أعلاه.`
-                : `Merging ${files.length} PDFs (${totalPages} total pages) in the order shown above.`
-            }
+            statusNote={t('tool.merge.statusMerging', { count: files.length, pages: totalPages })}
           >
             <button
               type="button"

@@ -1,3 +1,4 @@
+import 'regenerator-runtime/runtime';
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, RGB, degrees } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import bidiFactory from 'bidi-js';
@@ -10,6 +11,8 @@ export interface PdfFontByteBundle {
   latinBold: Uint8Array;
   arabicRegular: Uint8Array;
   arabicBold: Uint8Array;
+  devanagariRegular?: Uint8Array;
+  devanagariBold?: Uint8Array;
 }
 
 export interface EmbeddedPdfFonts {
@@ -17,7 +20,10 @@ export interface EmbeddedPdfFonts {
   latinBold: PDFFont;
   arabicRegular: PDFFont | null;
   arabicBold: PDFFont | null;
+  devanagariRegular: PDFFont | null;
+  devanagariBold: PDFFont | null;
   arabicSet: Set<number>;
+  devanagariSet: Set<number>;
   latinSet: Set<number>;
   hasUnicodeFonts: boolean;
 }
@@ -34,9 +40,26 @@ function isArabicCodePoint(cp: number): boolean {
   );
 }
 
+function isDevanagariCodePoint(cp: number): boolean {
+  return (
+    (cp >= 0x0900 && cp <= 0x097f) ||
+    (cp >= 0x1cd0 && cp <= 0x1cff) ||
+    (cp >= 0xa8e0 && cp <= 0xa8ff)
+  );
+}
+
 export function containsArabicScript(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
     if (isArabicCodePoint(text.charCodeAt(i))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function containsDevanagariScript(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    if (isDevanagariCodePoint(text.charCodeAt(i))) {
       return true;
     }
   }
@@ -87,6 +110,8 @@ export async function loadNotoFontBytes(): Promise<PdfFontByteBundle | null> {
     latinBold: '/fonts/NotoSans-Bold.ttf',
     arabicRegular: '/fonts/NotoSansArabic-Regular.ttf',
     arabicBold: '/fonts/NotoSansArabic-Bold.ttf',
+    devanagariRegular: '/fonts/NotoSansDevanagari-Regular.ttf',
+    devanagariBold: '/fonts/NotoSansDevanagari-Bold.ttf',
   };
 
   // Browser main-thread or Web Worker environment (cached offline by Workbox PWA)
@@ -103,14 +128,24 @@ export async function loadNotoFontBytes(): Promise<PdfFontByteBundle | null> {
         return new Uint8Array(await res.arrayBuffer());
       };
 
-      const [latinRegular, latinBold, arabicRegular, arabicBold] = await Promise.all([
-        fetchBin(paths.latinRegular),
-        fetchBin(paths.latinBold),
-        fetchBin(paths.arabicRegular),
-        fetchBin(paths.arabicBold),
-      ]);
+      const [latinRegular, latinBold, arabicRegular, arabicBold, devanagariRegular, devanagariBold] =
+        await Promise.all([
+          fetchBin(paths.latinRegular),
+          fetchBin(paths.latinBold),
+          fetchBin(paths.arabicRegular),
+          fetchBin(paths.arabicBold),
+          fetchBin(paths.devanagariRegular),
+          fetchBin(paths.devanagariBold),
+        ]);
 
-      cachedFontBytes = { latinRegular, latinBold, arabicRegular, arabicBold };
+      cachedFontBytes = {
+        latinRegular,
+        latinBold,
+        arabicRegular,
+        arabicBold,
+        devanagariRegular,
+        devanagariBold,
+      };
       return cachedFontBytes;
     } catch {
       return null;
@@ -129,6 +164,8 @@ export async function loadNotoFontBytes(): Promise<PdfFontByteBundle | null> {
       latinBold: resolveFont(paths.latinBold),
       arabicRegular: resolveFont(paths.arabicRegular),
       arabicBold: resolveFont(paths.arabicBold),
+      devanagariRegular: resolveFont(paths.devanagariRegular),
+      devanagariBold: resolveFont(paths.devanagariBold),
     };
     return cachedFontBytes;
   } catch {
@@ -145,19 +182,29 @@ export async function embedMultilingualPdfFonts(
   if (bundle) {
     try {
       pdfDoc.registerFontkit(fontkit as any);
-      const [latinRegular, latinBold, arabicRegular, arabicBold] = await Promise.all([
-        pdfDoc.embedFont(bundle.latinRegular, { subset: true }),
-        pdfDoc.embedFont(bundle.latinBold, { subset: true }),
-        pdfDoc.embedFont(bundle.arabicRegular, { subset: true }),
-        pdfDoc.embedFont(bundle.arabicBold, { subset: true }),
-      ]);
+      const [latinRegular, latinBold, arabicRegular, arabicBold, devanagariRegular, devanagariBold] =
+        await Promise.all([
+          pdfDoc.embedFont(bundle.latinRegular, { subset: true }),
+          pdfDoc.embedFont(bundle.latinBold, { subset: true }),
+          pdfDoc.embedFont(bundle.arabicRegular, { subset: true }),
+          pdfDoc.embedFont(bundle.arabicBold, { subset: true }),
+          bundle.devanagariRegular
+            ? pdfDoc.embedFont(bundle.devanagariRegular, { subset: true })
+            : Promise.resolve(null),
+          bundle.devanagariBold
+            ? pdfDoc.embedFont(bundle.devanagariBold, { subset: true })
+            : Promise.resolve(null),
+        ]);
 
       return {
         latinRegular,
         latinBold,
         arabicRegular,
         arabicBold,
+        devanagariRegular,
+        devanagariBold,
         arabicSet: new Set(arabicRegular.getCharacterSet()),
+        devanagariSet: devanagariRegular ? new Set(devanagariRegular.getCharacterSet()) : new Set(),
         latinSet: new Set(latinRegular.getCharacterSet()),
         hasUnicodeFonts: true,
       };
@@ -175,7 +222,10 @@ export async function embedMultilingualPdfFonts(
     latinBold,
     arabicRegular: null,
     arabicBold: null,
+    devanagariRegular: null,
+    devanagariBold: null,
     arabicSet: new Set(),
+    devanagariSet: new Set(),
     latinSet: new Set(latinRegular.getCharacterSet()),
     hasUnicodeFonts: false,
   };
@@ -198,7 +248,7 @@ function filterEncodable(str: string, fonts: EmbeddedPdfFonts): string {
   for (const ch of str) {
     const cp = ch.codePointAt(0)!;
     if (isControlOrIsolate(cp)) continue;
-    if (fonts.arabicSet.has(cp) || fonts.latinSet.has(cp)) {
+    if (fonts.arabicSet.has(cp) || fonts.devanagariSet.has(cp) || fonts.latinSet.has(cp)) {
       out += ch;
     } else {
       out += ' ';
@@ -287,6 +337,7 @@ function splitIntoFontRuns(
 ): TextRun[] {
   const latinFont = bold ? fonts.latinBold : fonts.latinRegular;
   const arabicFont = (bold ? fonts.arabicBold : fonts.arabicRegular) ?? latinFont;
+  const devanagariFont = (bold ? fonts.devanagariBold : fonts.devanagariRegular) ?? latinFont;
 
   if (!fonts.hasUnicodeFonts) {
     return [{ text: visualLine, font: latinFont }];
@@ -294,21 +345,32 @@ function splitIntoFontRuns(
 
   const runs: TextRun[] = [];
   let curText = '';
-  let curUseArabic = false;
+  let curScript: 'latin' | 'arabic' | 'devanagari' = 'latin';
 
   const flush = () => {
     if (!curText) return;
-    runs.push({ text: curText, font: curUseArabic ? arabicFont : latinFont });
+    const font =
+      curScript === 'arabic'
+        ? arabicFont
+        : curScript === 'devanagari'
+          ? devanagariFont
+          : latinFont;
+    runs.push({ text: curText, font });
     curText = '';
   };
 
   for (const ch of visualLine) {
     const cp = ch.codePointAt(0)!;
-    const useArabic = isArabicCodePoint(cp) && fonts.arabicSet.has(cp);
-    if (curText && useArabic !== curUseArabic) {
+    const script: 'latin' | 'arabic' | 'devanagari' =
+      isArabicCodePoint(cp) && fonts.arabicSet.has(cp)
+        ? 'arabic'
+        : isDevanagariCodePoint(cp) && fonts.devanagariSet.has(cp)
+          ? 'devanagari'
+          : 'latin';
+    if (curText && script !== curScript) {
       flush();
     }
-    curUseArabic = useArabic;
+    curScript = script;
     curText += ch;
   }
   flush();

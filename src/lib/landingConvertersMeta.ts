@@ -1,4 +1,5 @@
 import type { ToolCategory } from '../types';
+import type { AllLanguageCode } from './i18nConfig';
 
 export type LandingConverterId =
   | 'jpg-to-pdf'
@@ -30,6 +31,15 @@ export interface LandingConverterNavItem {
     shortDescription: string;
     tagline: string;
   };
+  localizedNames: Partial<Record<AllLanguageCode, string>>;
+}
+
+export function getLocalizedConverterName(
+  item: LandingConverterNavItem,
+  language: AllLanguageCode
+): string {
+  if (language === 'ar') return item.arMeta.name;
+  return item.localizedNames[language] || item.tool.name;
 }
 
 export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
@@ -67,6 +77,13 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
       tagline:
         'اجمع صور JPG وJPEG في ملف PDF واحد مباشرة داخل ذاكرة متصفحك دون رفع الصور.',
     },
+    localizedNames: {
+      es: 'JPG a PDF',
+      pt: 'JPG para PDF',
+      id: 'JPG ke PDF',
+      de: 'JPG in PDF',
+      hi: 'JPG से PDF',
+    },
   },
   {
     id: 'png-to-pdf',
@@ -101,6 +118,13 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
         'حوّل لقطات الشاشة والرسوم البيانية بصيغة PNG إلى ملف PDF حاد التفاصيل محلياً دون تشويش JPEG.',
       tagline:
         'حافظ على دقة النصوص والرسوم ودمج الخلفية الشفافة بسلاسة عند تحويل PNG إلى PDF.',
+    },
+    localizedNames: {
+      es: 'PNG a PDF',
+      pt: 'PNG para PDF',
+      id: 'PNG ke PDF',
+      de: 'PNG in PDF',
+      hi: 'PNG से PDF',
     },
   },
   {
@@ -137,6 +161,13 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
       tagline:
         'تحويل فوري لصورة واحدة أو مجموعة صور إلى ملف PDF بمقاس A4 أو Letter أو الأبعاد الأصلية محلياً.',
     },
+    localizedNames: {
+      es: 'Imagen a PDF',
+      pt: 'Imagem para PDF',
+      id: 'Gambar ke PDF',
+      de: 'Bild in PDF',
+      hi: 'इमेज से PDF',
+    },
   },
   {
     id: 'pdf-to-jpg',
@@ -172,6 +203,13 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
       tagline:
         'تصدير صفحات PDF إلى صور JPEG مدمجة الحجم ومناسبة للمشاركة والمنصات داخل متصفحك.',
     },
+    localizedNames: {
+      es: 'PDF a JPG',
+      pt: 'PDF para JPG',
+      id: 'PDF ke JPG',
+      de: 'PDF in JPG',
+      hi: 'PDF से JPG',
+    },
   },
   {
     id: 'pdf-to-png',
@@ -206,6 +244,13 @@ export const LANDING_CONVERTER_LINKS: LandingConverterNavItem[] = [
         'حوّل صفحات PDF إلى صور PNG عديمة الفقد تحافظ على حدة الخطوط والجداول والمخططات محلياً داخل المتصفح.',
       tagline:
         'استخراج صور PNG نقية وفائقة الدقة من ملفات PDF دون أي تشويش JPEG محلياً.',
+    },
+    localizedNames: {
+      es: 'PDF a PNG',
+      pt: 'PDF para PNG',
+      id: 'PDF ke PNG',
+      de: 'PDF in PNG',
+      hi: 'PDF से PNG',
     },
   },
 ];

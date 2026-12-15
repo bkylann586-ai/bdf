@@ -1,5 +1,6 @@
 import { notifyCmpStatusChanged, syncExternalCmpListeners, type ConsentState } from '../consent';
-import { stripLocalePrefix } from '../router';
+import { isLanguageEnabled } from '../i18nConfig';
+import { getPathLanguage, stripLocalePrefix } from '../router';
 import { getSiteConfig } from '../siteConfig';
 
 export const ADSENSE_PUBLISHER_ID = 'pub-1175958520157388';
@@ -40,9 +41,32 @@ export const TOOL_WORKSPACE_ROUTES = new Set<string>([
   '/banking/financial-document-privacy',
 ]);
 
+export const CONTENT_AD_ELIGIBLE_ROUTES = new Set<string>([
+  '/',
+  '/tools',
+  '/banking-finance',
+  '/banking/us-banks',
+  '/banking/financial-templates',
+  '/how-we-protect-privacy',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
+  '/dmca',
+  '/licenses',
+]);
+
 export function isToolWorkspaceRoute(pathname: string): boolean {
   const base = stripLocalePrefix(pathname);
   return TOOL_WORKSPACE_ROUTES.has(base);
+}
+
+export function isAdEligibleRoute(pathname: string): boolean {
+  const routeLang = getPathLanguage(pathname);
+  if (!isLanguageEnabled(routeLang)) return false;
+  const base = stripLocalePrefix(pathname);
+  if (TOOL_WORKSPACE_ROUTES.has(base)) return false;
+  return CONTENT_AD_ELIGIBLE_ROUTES.has(base);
 }
 
 export function hasResolvedAdConsent(consent: ConsentState): boolean {
@@ -108,7 +132,7 @@ function isEmbeddedCrossOriginFrame(): boolean {
 export function syncAdSenseAndCmpForRoute(pathname: string, consent: ConsentState): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-  if (isToolWorkspaceRoute(pathname)) {
+  if (!isAdEligibleRoute(pathname)) {
     removeInjectedAdTags();
     removeInjectedCmpTags();
     return;

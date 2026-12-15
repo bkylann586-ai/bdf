@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { TOOLS } from '../lib/toolsCatalog';
-import { LANDING_CONVERTER_LINKS } from '../lib/landingConvertersMeta';
+import { LANDING_CONVERTER_LINKS, getLocalizedConverterName } from '../lib/landingConvertersMeta';
 import { SITE_COUNTS } from '../lib/siteCounts';
 import { Link } from './Link';
 import { BrandMark } from './BrandMark';
@@ -10,7 +10,6 @@ import { getSiteConfig } from '../lib/siteConfig';
 
 export const Footer: React.FC = () => {
   const { t, language } = useTranslation();
-  const isAr = language === 'ar';
   const { operator, githubUrl, buildInfo } = getSiteConfig();
 
   return (
@@ -74,7 +73,7 @@ export const Footer: React.FC = () => {
                   to="/banking/us-banks"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
-                  {isAr ? 'دليل كشوف البنوك الأمريكية' : 'US Bank Statement Guide'}
+                  {t('footer.usBankGuide')}
                 </Link>
               </li>
               <li>
@@ -98,7 +97,7 @@ export const Footer: React.FC = () => {
                   to="/banking/financial-templates"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
-                  {isAr ? 'نماذج مالية مساعدة' : 'Financial Helper Templates'}
+                  {t('footer.financialTemplates')}
                 </Link>
               </li>
             </ul>
@@ -124,7 +123,7 @@ export const Footer: React.FC = () => {
                   data-testid="footer-privacy-arch-link"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
-                  {isAr ? 'كيف نحمي خصوصيتك' : 'How We Protect Your Privacy'}
+                  {t('footer.privacyArch')}
                 </Link>
               </li>
               <li>
@@ -164,7 +163,7 @@ export const Footer: React.FC = () => {
                   to="/licenses"
                   className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                 >
-                  {isAr ? 'تراخيص المصادر المفتوحة' : 'Open-Source Licenses'}
+                  {t('footer.licenses')}
                 </Link>
               </li>
               <li>
@@ -184,7 +183,7 @@ export const Footer: React.FC = () => {
                     data-testid="footer-github-link"
                     className="hover:text-[#60A5FA] transition-colors text-xs font-semibold text-slate-200"
                   >
-                    {isAr ? 'مستودع المشروع على GitHub' : 'Project on GitHub'}
+                    {t('footer.githubRepo')}
                   </a>
                 </li>
               )}
@@ -200,7 +199,7 @@ export const Footer: React.FC = () => {
               )}
               <li className="pt-2.5 border-t border-white/10">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block mb-1.5">
-                  {isAr ? 'محولات الصيغ المخصصة' : 'Format Converters'}
+                  {t('footer.formatConverters')}
                 </span>
               </li>
               {LANDING_CONVERTER_LINKS.map((entry) => (
@@ -209,7 +208,7 @@ export const Footer: React.FC = () => {
                     to={entry.tool.path}
                     className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
                   >
-                    {isAr ? entry.arMeta.name : entry.tool.name}
+                    {getLocalizedConverterName(entry, language)}
                   </Link>
                 </li>
               ))}
@@ -242,14 +241,14 @@ export const Footer: React.FC = () => {
                 className="font-mono text-[11px] text-slate-300"
                 title={buildInfo.commitSha || buildInfo.buildDate || undefined}
               >
-                · {isAr ? 'بصمة البناء:' : 'Build:'}{' '}
+                · {t('footer.buildPrefix')}{' '}
                 {[buildInfo.shortSha, buildInfo.buildDate].filter(Boolean).join(' · ')}
               </span>
             )}
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link to="/how-we-protect-privacy" className="hover:text-white transition-colors">
-              {isAr ? 'حماية الخصوصية' : 'Privacy Architecture'}
+              {t('footer.privacyArchitectureShort')}
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/privacy" className="hover:text-white transition-colors">
@@ -257,7 +256,7 @@ export const Footer: React.FC = () => {
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/privacy#consent-settings" className="hover:text-white transition-colors">
-              {isAr ? 'إعدادات الموافقة' : 'Consent Settings'}
+              {t('footer.consentSettings')}
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/terms" className="hover:text-white transition-colors">
@@ -269,7 +268,7 @@ export const Footer: React.FC = () => {
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/licenses" className="hover:text-white transition-colors">
-              {isAr ? 'التراخيص' : 'Licenses'}
+              {t('footer.licensesShort')}
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/contact" className="hover:text-white transition-colors">

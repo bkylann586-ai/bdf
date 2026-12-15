@@ -17,7 +17,9 @@ import { SeoMeta, buildBreadcrumbSchema, getProductionBaseUrl } from '../compone
 import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions';
 import { DropZone } from '../components/DropZone';
 import { Link } from '../components/Link';
-import { useTranslation } from '../lib/i18n';
+import { useLocalizedPages, useTranslation } from '../lib/i18n';
+import { getLanguageMeta } from '../lib/i18nConfig';
+import { toLocalizedPath } from '../lib/router';
 import { getSiteConfig } from '../lib/siteConfig';
 import { FaqSchemaItem } from '../lib/faqSchema';
 import {
@@ -111,8 +113,11 @@ const VERIFY_FAQS_AR: FaqSchemaItem[] = [
 ];
 
 export const VerifyPrivacyPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation();
+  const localizedPages = useLocalizedPages();
+  const vp = localizedPages?.verifyPrivacy;
   const isAr = language === 'ar';
+  const langMeta = getLanguageMeta(language);
   const baseUrl = getProductionBaseUrl();
   const { githubUrl } = getSiteConfig();
   const [deviceProfile, setDeviceProfile] = useState<DeviceMemoryLimitProfile>(
@@ -144,7 +149,7 @@ export const VerifyPrivacyPage: React.FC = () => {
 
     try {
       if (file) {
-        const guard = checkProcessingMemoryGuard(file.size, isAr ? 'ar' : 'en');
+        const guard = checkProcessingMemoryGuard(file.size, language);
         if (!guard.allowed && guard.message) {
           setErrorMsg(guard.message);
           setRunning(false);
@@ -268,13 +273,19 @@ export const VerifyPrivacyPage: React.FC = () => {
     }
   };
 
-  const faqs = isAr ? VERIFY_FAQS_AR : VERIFY_FAQS_EN;
-  const pageTitle = isAr
-    ? 'تحقق بنفسك من الخصوصية ومراقبة الشبكة والـ Workers | PDFQuick'
-    : 'Verify Local Processing Live (Page + Worker Network Monitor) | PDFQuick';
-  const pageDescription = isAr
-    ? 'راقب طلبات الشبكة في الصفحة وداخل كل Web Worker أثناء معالجة ملفات PDF داخل متصفحك، واختبر وضع الطيران مع خطوات DevTools.'
-    : 'Observe live network calls from both this tab and Web Workers while PDFQuick processes a PDF locally in your browser, run an offline Airplane Mode check, and verify in DevTools.';
+  const faqs = vp?.faqs?.length ? vp.faqs : isAr ? VERIFY_FAQS_AR : VERIFY_FAQS_EN;
+  const pageTitle =
+    vp?.seoTitle ||
+    (isAr
+      ? 'تحقق بنفسك من الخصوصية ومراقبة الشبكة والـ Workers | PDFQuick'
+      : 'Verify Local Processing Live (Page + Worker Network Monitor) | PDFQuick');
+  const pageDescription =
+    vp?.seoDescription ||
+    (isAr
+      ? 'راقب طلبات الشبكة في الصفحة وداخل كل Web Worker أثناء معالجة ملفات PDF داخل متصفحك، واختبر وضع الطيران مع خطوات DevTools.'
+      : 'Observe live network calls from both this tab and Web Workers while PDFQuick processes a PDF locally in your browser, run an offline Airplane Mode check, and verify in DevTools.');
+  const verifyPath = toLocalizedPath('/verify', language);
+  const homePath = toLocalizedPath('/', language);
 
   const schema = {
     '@context': 'https://schema.org',
@@ -283,13 +294,19 @@ export const VerifyPrivacyPage: React.FC = () => {
         '@type': 'WebPage',
         name: pageTitle,
         description: pageDescription,
-        inLanguage: isAr ? 'ar' : 'en',
-        url: isAr ? `${baseUrl}/ar/verify` : `${baseUrl}/verify`,
+        inLanguage: langMeta.schemaInLanguage,
+        url: `${baseUrl}${verifyPath}`,
       },
       buildBreadcrumbSchema(
         [
-          { name: isAr ? 'الرئيسية' : 'Home', path: isAr ? '/ar' : '/' },
-          { name: isAr ? 'تحقق بنفسك' : 'Verify Zero Uploads', path: isAr ? '/ar/verify' : '/verify' },
+          {
+            name: vp ? t('breadcrumbs.home') : isAr ? 'الرئيسية' : 'Home',
+            path: homePath,
+          },
+          {
+            name: vp ? vp.seoH1 : isAr ? 'تحقق بنفسك' : 'Verify Zero Uploads',
+            path: verifyPath,
+          },
         ],
         baseUrl
       ),
@@ -312,28 +329,34 @@ export const VerifyPrivacyPage: React.FC = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] dark:bg-emerald-950/60 border border-[#10B981]/30 text-[#047857] dark:text-emerald-300 text-xs font-semibold mb-4">
             <ShieldCheck className="w-4 h-4" />
             <span>
-              {isAr
-                ? 'صفحة تحقق شفافة · مستبعدة بالكامل من الإعلانات ومنصات الموافقة'
-                : 'Transparent Verification Bench · Excluded from Ads & CMP'}
+              {vp
+                ? vp.badge
+                : isAr
+                  ? 'صفحة تحقق شفافة · مستبعدة بالكامل من الإعلانات ومنصات الموافقة'
+                  : 'Transparent Verification Bench · Excluded from Ads & CMP'}
             </span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--pq-text)] tracking-tight mb-3">
-            {isAr
-              ? 'تحقق بنفسك: مراقبة طلبات الشبكة داخل الصفحة والـ Workers'
-              : 'Verify Yourself: Live Tab & Web Worker Network Monitor'}
+            {vp
+              ? vp.seoH1
+              : isAr
+                ? 'تحقق بنفسك: مراقبة طلبات الشبكة داخل الصفحة والـ Workers'
+                : 'Verify Yourself: Live Tab & Web Worker Network Monitor'}
           </h1>
 
           <p className="text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
-            {isAr
-              ? 'تراقب هذه الصفحة دوال fetch وXMLHttpRequest وsendBeacon وPerformanceObserver على مستوى الصفحة وداخل كل Web Worker لحظياً أثناء معالجة ملف PDF داخل ذاكرة متصفحك، مع إمكانية تشغيل اختبار الطيران والتحقق مباشرة من DevTools.'
-              : 'This page instruments fetch, XMLHttpRequest, sendBeacon, and PerformanceObserver on both the active tab and spawned Web Workers while processing a real PDF in browser memory—so you can inspect observed requests live alongside DevTools.'}
+            {vp
+              ? vp.heroSubtitle
+              : isAr
+                ? 'تراقب هذه الصفحة دوال fetch وXMLHttpRequest وsendBeacon وPerformanceObserver على مستوى الصفحة وداخل كل Web Worker لحظياً أثناء معالجة ملف PDF داخل ذاكرة متصفحك، مع إمكانية تشغيل اختبار الطيران والتحقق مباشرة من DevTools.'
+                : 'This page instruments fetch, XMLHttpRequest, sendBeacon, and PerformanceObserver on both the active tab and spawned Web Workers while processing a real PDF in browser memory—so you can inspect observed requests live alongside DevTools.'}
           </p>
         </header>
 
         {/* Live Counter Banner */}
         <section
-          aria-label={isAr ? 'عدّاد طلبات الشبكة الحي' : 'Live Network Request Counter'}
+          aria-label={vp ? vp.monitorTitle : isAr ? 'عدّاد طلبات الشبكة الحي' : 'Live Network Request Counter'}
           className={`rounded-2xl border-2 p-6 shadow-sm ${
             monitor.processingExternalRequestCount === 0
               ? 'border-[#10B981]/40 bg-[#ECFDF5]/80 dark:bg-emerald-950/35'
@@ -355,20 +378,26 @@ export const VerifyPrivacyPage: React.FC = () => {
                   className="text-base sm:text-lg font-extrabold text-[#065F46] dark:text-emerald-200 font-mono tabular-nums"
                 >
                   {monitor.processingExternalRequestCount === 0
-                    ? isAr
-                      ? 'لم يُرصد أي طلب خارجي من هذه الصفحة أثناء المعالجة (0)'
-                      : 'No outgoing external requests detected from this page during processing (0)'
-                    : isAr
-                      ? `تم رصد ${monitor.processingExternalRequestCount} طلب/طلبات خارجية من هذه الصفحة أثناء المعالجة`
-                      : `Detected ${monitor.processingExternalRequestCount} outgoing external request(s) from this page during processing`}
+                    ? vp
+                      ? `${vp.counterLabel}: 0`
+                      : isAr
+                        ? 'لم يُرصد أي طلب خارجي من هذه الصفحة أثناء المعالجة (0)'
+                        : 'No outgoing external requests detected from this page during processing (0)'
+                    : vp
+                      ? `${vp.counterLabel}: ${monitor.processingExternalRequestCount}`
+                      : isAr
+                        ? `تم رصد ${monitor.processingExternalRequestCount} طلب/طلبات خارجية من هذه الصفحة أثناء المعالجة`
+                        : `Detected ${monitor.processingExternalRequestCount} outgoing external request(s) from this page during processing`}
                 </p>
                 <p
                   data-testid="verify-worker-counter"
                   className="text-xs text-[#047857] dark:text-emerald-300 mt-1"
                 >
-                  {isAr
-                    ? `المراقب الحي مفعّل (التبويب + كل Web Worker: Fetch وXHR وSendBeacon وPerformanceObserver) · طلبات نفس المصدر أثناء المعالجة: ${monitor.processingSameOriginRequestCount} · طلبات Workers المرصودة: ${monitor.workerRequestCount} · إجمالي الجلسة: ${monitor.sessionRequestCount}`
-                    : `Live monitor active (Tab + Web Workers: Fetch, XHR, SendBeacon & PerformanceObserver) · Same-origin calls during run: ${monitor.processingSameOriginRequestCount} · Worker calls observed: ${monitor.workerRequestCount} · Session total: ${monitor.sessionRequestCount}`}
+                  {vp
+                    ? `${vp.monitorSubtitle} · ${vp.engineLabel}: ${vp.engineLocal} · Worker: ${monitor.workerRequestCount} · Total: ${monitor.sessionRequestCount}`
+                    : isAr
+                      ? `المراقب الحي مفعّل (التبويب + كل Web Worker: Fetch وXHR وSendBeacon وPerformanceObserver) · طلبات نفس المصدر أثناء المعالجة: ${monitor.processingSameOriginRequestCount} · طلبات Workers المرصودة: ${monitor.workerRequestCount} · إجمالي الجلسة: ${monitor.sessionRequestCount}`
+                      : `Live monitor active (Tab + Web Workers: Fetch, XHR, SendBeacon & PerformanceObserver) · Same-origin calls during run: ${monitor.processingSameOriginRequestCount} · Worker calls observed: ${monitor.workerRequestCount} · Session total: ${monitor.sessionRequestCount}`}
                 </p>
               </div>
             </div>
@@ -383,7 +412,7 @@ export const VerifyPrivacyPage: React.FC = () => {
               className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] rounded-xl bg-[var(--pq-card)] hover:bg-[var(--pq-bg-subtle)] border border-[#10B981]/40 text-xs font-semibold text-[#065F46] dark:text-emerald-200 cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>{isAr ? 'تصفير العدّاد' : 'Reset Counter'}</span>
+              <span>{vp ? vp.resetBtn : isAr ? 'تصفير العدّاد' : 'Reset Counter'}</span>
             </button>
           </div>
 
@@ -397,12 +426,16 @@ export const VerifyPrivacyPage: React.FC = () => {
               <FileCheck2 className="w-4 h-4" />
               <span>
                 {running
-                  ? isAr
-                    ? 'جاري الفحص المحلي...'
-                    : 'Running Local Check...'
-                  : isAr
-                    ? 'تشغيل معالجة PDF محلية الآن'
-                    : 'Run Local PDF Processing Check'}
+                  ? vp
+                    ? vp.runningLabel
+                    : isAr
+                      ? 'جاري الفحص المحلي...'
+                      : 'Running Local Check...'
+                  : vp
+                    ? vp.runAuditBtn
+                    : isAr
+                      ? 'تشغيل معالجة PDF محلية الآن'
+                      : 'Run Local PDF Processing Check'}
               </span>
             </button>
 
@@ -413,7 +446,9 @@ export const VerifyPrivacyPage: React.FC = () => {
               className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#0F172A] hover:bg-[#1E293B] dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer disabled:opacity-60"
             >
               <WifiOff className="w-4 h-4" />
-              <span>{isAr ? 'اختبار الطيران' : 'Airplane Mode Test'}</span>
+              <span>
+                {vp ? 'Offline / Airplane' : isAr ? 'اختبار الطيران' : 'Airplane Mode Test'}
+              </span>
             </button>
           </div>
         </section>
@@ -422,14 +457,18 @@ export const VerifyPrivacyPage: React.FC = () => {
         <section className="pq-card p-6 sm:p-8 space-y-5">
           <div>
             <h2 className="text-lg font-bold text-[var(--pq-text)] mb-1">
-              {isAr
-                ? 'اختبر بأي ملف PDF من جهازك (تحت حارس الذاكرة 4×)'
-                : 'Test With Your Own PDF File (Enforces Unified 4× Memory Guard)'}
+              {vp
+                ? vp.dropTitle
+                : isAr
+                  ? 'اختبر بأي ملف PDF من جهازك (تحت حارس الذاكرة 4×)'
+                  : 'Test With Your Own PDF File (Enforces Unified 4× Memory Guard)'}
             </h2>
             <p className="text-xs sm:text-sm text-[var(--pq-text-muted)]">
-              {isAr
-                ? `يُقرأ ملفك في ذاكرة المتصفح والـ Web Worker فقط (الحد الأقصى الحالي لهذا الجهاز ${deviceProfile.hardLimitMb} MB / ${deviceProfile.maxProcessingMemoryMb} MB RAM عند 4×) ويُختم محلياً.`
-                : `Your file is read into browser and Web Worker RAM only (current device cap ${deviceProfile.hardLimitMb} MB / ${deviceProfile.maxProcessingMemoryMb} MB RAM @ 4×) and stamped locally.`}
+              {vp
+                ? `${vp.dropSubtitle} (${deviceProfile.hardLimitMb} MB / ${deviceProfile.maxProcessingMemoryMb} MB RAM @ 4×)`
+                : isAr
+                  ? `يُقرأ ملفك في ذاكرة المتصفح والـ Web Worker فقط (الحد الأقصى الحالي لهذا الجهاز ${deviceProfile.hardLimitMb} MB / ${deviceProfile.maxProcessingMemoryMb} MB RAM عند 4×) ويُختم محلياً.`
+                  : `Your file is read into browser and Web Worker RAM only (current device cap ${deviceProfile.hardLimitMb} MB / ${deviceProfile.maxProcessingMemoryMb} MB RAM @ 4×) and stamped locally.`}
             </p>
           </div>
 
@@ -443,7 +482,13 @@ export const VerifyPrivacyPage: React.FC = () => {
               }
             }}
             onSampleRequested={() => executeLocalPdfCheck(null, 'sample')}
-            sampleLabel={isAr ? 'إنشاء وفحص عينة PDF فورية' : 'Generate & verify sample PDF'}
+            sampleLabel={
+              vp
+                ? vp.dropSampleBtn
+                : isAr
+                  ? 'إنشاء وفحص عينة PDF فورية'
+                  : 'Generate & verify sample PDF'
+            }
           />
 
           {errorMsg && (
@@ -468,30 +513,40 @@ export const VerifyPrivacyPage: React.FC = () => {
               <div className="flex items-center gap-2 font-bold text-sm sm:text-base">
                 <CheckCircle2 className="w-5 h-5 shrink-0 text-[#059669] dark:text-emerald-400" />
                 <span>
-                  {result.passed
-                    ? result.mode === 'airplane'
-                      ? isAr
-                        ? `نتيجة اختبار الطيران${result.executedInWorker ? ' (Web Worker)' : ''}: لم يُرصد أي طلب خارجي من هذه الصفحة أثناء المعالجة (${result.externalDuringRun})`
-                        : `Airplane Mode Test Complete${result.executedInWorker ? ' (Web Worker)' : ''}: No outgoing external requests detected from this page during processing (${result.externalDuringRun})`
+                  {vp
+                    ? result.passed
+                      ? vp.resultSuccessTitle
+                      : `${vp.resultWarningTitle} (${result.externalDuringRun})`
+                    : result.passed
+                      ? result.mode === 'airplane'
+                        ? isAr
+                          ? `نتيجة اختبار الطيران${result.executedInWorker ? ' (Web Worker)' : ''}: لم يُرصد أي طلب خارجي من هذه الصفحة أثناء المعالجة (${result.externalDuringRun})`
+                          : `Airplane Mode Test Complete${result.executedInWorker ? ' (Web Worker)' : ''}: No outgoing external requests detected from this page during processing (${result.externalDuringRun})`
+                        : isAr
+                          ? `اكتملت المعالجة المحلية${result.executedInWorker ? ' (Web Worker)' : ''}: لم يُرصد أي طلب خارجي من هذه الصفحة أثناء المعالجة (${result.externalDuringRun})`
+                          : `Local PDF Check Complete${result.executedInWorker ? ' (Web Worker)' : ''}: No outgoing external requests detected from this page during processing (${result.externalDuringRun})`
                       : isAr
-                        ? `اكتملت المعالجة المحلية${result.executedInWorker ? ' (Web Worker)' : ''}: لم يُرصد أي طلب خارجي من هذه الصفحة أثناء المعالجة (${result.externalDuringRun})`
-                        : `Local PDF Check Complete${result.executedInWorker ? ' (Web Worker)' : ''}: No outgoing external requests detected from this page during processing (${result.externalDuringRun})`
-                    : isAr
-                      ? `رصد المراقب ${result.externalDuringRun} طلبات خارجية أثناء التشغيل`
-                      : `Monitor observed ${result.externalDuringRun} external request(s) during this run`}
+                        ? `رصد المراقب ${result.externalDuringRun} طلبات خارجية أثناء التشغيل`
+                        : `Monitor observed ${result.externalDuringRun} external request(s) during this run`}
                 </span>
               </div>
+
+              {vp && (
+                <p className="text-xs leading-relaxed">
+                  {result.passed ? vp.resultSuccessBody : vp.resultWarningBody}
+                </p>
+              )}
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono tabular-nums pt-1">
                 <div className="bg-[var(--pq-card)] rounded-lg p-2.5 border border-[#10B981]/20">
                   <div className="text-[var(--pq-text-muted)] font-sans mb-0.5">
-                    {isAr ? 'الملف المختبر' : 'Tested File'}
+                    {vp ? vp.tableHeaders.endpoint : isAr ? 'الملف المختبر' : 'Tested File'}
                   </div>
                   <div className="font-bold truncate">{result.fileName}</div>
                 </div>
                 <div className="bg-[var(--pq-card)] rounded-lg p-2.5 border border-[#10B981]/20">
                   <div className="text-[var(--pq-text-muted)] font-sans mb-0.5">
-                    {isAr ? 'الصفحات / المدة' : 'Pages / Time'}
+                    {vp ? vp.tableHeaders.size : isAr ? 'الصفحات / المدة' : 'Pages / Time'}
                   </div>
                   <div className="font-bold">
                     {result.pageCount}p · {result.durationMs} ms
@@ -499,7 +554,7 @@ export const VerifyPrivacyPage: React.FC = () => {
                 </div>
                 <div className="bg-[var(--pq-card)] rounded-lg p-2.5 border border-[#10B981]/20">
                   <div className="text-[var(--pq-text-muted)] font-sans mb-0.5">
-                    {isAr ? 'طلبات خارجية / Worker' : 'External / Worker'}
+                    {vp ? vp.tableHeaders.type : isAr ? 'طلبات خارجية / Worker' : 'External / Worker'}
                   </div>
                   <div className="font-bold">
                     {result.externalDuringRun} ext · {result.workerCallsObserved} wrk
@@ -507,7 +562,7 @@ export const VerifyPrivacyPage: React.FC = () => {
                 </div>
                 <div className="bg-[var(--pq-card)] rounded-lg p-2.5 border border-[#10B981]/20">
                   <div className="text-[var(--pq-text-muted)] font-sans mb-0.5">
-                    {isAr ? 'الحجم / حالة الشبكة' : 'Size / Network'}
+                    {vp ? vp.tableHeaders.status : isAr ? 'الحجم / حالة الشبكة' : 'Size / Network'}
                   </div>
                   <div className="font-bold">
                     {formatBytes(result.outputBytes)} ·{' '}
@@ -532,9 +587,11 @@ export const VerifyPrivacyPage: React.FC = () => {
             <h2 className="text-base sm:text-lg font-bold text-[var(--pq-text)] flex items-center gap-2">
               <Cpu className="w-5 h-5 text-[#2563EB]" />
               <span>
-                {isAr
-                  ? 'سجل نشاط الشبكة اللحظي (الصفحة + Web Workers)'
-                  : 'Live Network Activity Log (Tab + Web Workers)'}
+                {vp
+                  ? vp.telemetryHeading
+                  : isAr
+                    ? 'سجل نشاط الشبكة اللحظي (الصفحة + Web Workers)'
+                    : 'Live Network Activity Log (Tab + Web Workers)'}
               </span>
             </h2>
             <span className="text-xs font-mono text-[var(--pq-text-muted)] tabular-nums">
@@ -544,9 +601,11 @@ export const VerifyPrivacyPage: React.FC = () => {
 
           {monitor.events.length === 0 ? (
             <div className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] text-xs sm:text-sm text-[var(--pq-text-muted)]">
-              {isAr
-                ? 'لم يُرصد أي طلب شبكة صادر من الصفحة أو الـ Workers حتى الآن. اضغط «تشغيل معالجة PDF محلية الآن» أو «اختبار الطيران» للتحقق.'
-                : 'No outgoing Fetch, XHR, or SendBeacon calls observed from this tab or its Web Workers so far. Click "Run Local PDF Processing Check" or "Airplane Mode Test" above to test.'}
+              {vp
+                ? vp.telemetryEmpty
+                : isAr
+                  ? 'لم يُرصد أي طلب شبكة صادر من الصفحة أو الـ Workers حتى الآن. اضغط «تشغيل معالجة PDF محلية الآن» أو «اختبار الطيران» للتحقق.'
+                  : 'No outgoing Fetch, XHR, or SendBeacon calls observed from this tab or its Web Workers so far. Click "Run Local PDF Processing Check" or "Airplane Mode Test" above to test.'}
             </div>
           ) : (
             <div className="overflow-x-auto border border-[var(--pq-border)] rounded-xl">
@@ -554,10 +613,10 @@ export const VerifyPrivacyPage: React.FC = () => {
                 <thead className="bg-[var(--pq-bg-subtle)] text-[var(--pq-text-muted)] border-b border-[var(--pq-border)]">
                   <tr>
                     <th className="py-2 px-3">{isAr ? 'الوقت' : 'Time'}</th>
-                    <th className="py-2 px-3">{isAr ? 'المصدر' : 'Origin'}</th>
-                    <th className="py-2 px-3">{isAr ? 'النوع' : 'API'}</th>
-                    <th className="py-2 px-3">{isAr ? 'الرابط' : 'Target URL'}</th>
-                    <th className="py-2 px-3">{isAr ? 'النطاق' : 'Scope'}</th>
+                    <th className="py-2 px-3">{vp ? vp.tableHeaders.type : isAr ? 'المصدر' : 'Origin'}</th>
+                    <th className="py-2 px-3">API</th>
+                    <th className="py-2 px-3">{vp ? vp.tableHeaders.endpoint : isAr ? 'الرابط' : 'Target URL'}</th>
+                    <th className="py-2 px-3">{vp ? vp.tableHeaders.status : isAr ? 'النطاق' : 'Scope'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--pq-border)] font-mono">
@@ -583,56 +642,72 @@ export const VerifyPrivacyPage: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <Terminal className="w-5 h-5 text-[#2563EB]" />
             <h2 className="text-lg sm:text-xl font-bold text-[var(--pq-text)]">
-              {isAr
-                ? 'خطوات التحقق المستقل عبر أدوات المطورين (DevTools Network)'
-                : 'How to Independently Audit PDFQuick Using Browser DevTools'}
+              {vp
+                ? vp.devtoolsHeading
+                : isAr
+                  ? 'خطوات التحقق المستقل عبر أدوات المطورين (DevTools Network)'
+                  : 'How to Independently Audit PDFQuick Using Browser DevTools'}
             </h2>
           </div>
 
           <ol className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-[var(--pq-text-muted)]">
-            <li className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1">
-              <div className="font-bold text-[var(--pq-text)]">
-                {isAr ? '1. افتح لوحة الشبكة (Network)' : '1. Open the DevTools Network Tab'}
-              </div>
-              <p className="leading-relaxed">
-                {isAr
-                  ? 'اضغط F12 (أو Ctrl+Shift+I في ويندوز / Cmd+Option+I في ماك) ثم اختر تبويب Network، وحدد خيار Fetch/XHR لعزل طلبات البيانات من التبويب والـ Workers.'
-                  : 'Press F12 (Ctrl+Shift+I on Windows/Linux or Cmd+Option+I on macOS), select the Network tab, and filter by Fetch/XHR to observe requests from both the tab and Web Workers.'}
-              </p>
-            </li>
+            {vp ? (
+              vp.devtoolsSteps.map((step) => (
+                <li
+                  key={step.title}
+                  className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1"
+                >
+                  <div className="font-bold text-[var(--pq-text)]">{step.title}</div>
+                  <p className="leading-relaxed">{step.desc}</p>
+                </li>
+              ))
+            ) : (
+              <>
+                <li className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1">
+                  <div className="font-bold text-[var(--pq-text)]">
+                    {isAr ? '1. افتح لوحة الشبكة (Network)' : '1. Open the DevTools Network Tab'}
+                  </div>
+                  <p className="leading-relaxed">
+                    {isAr
+                      ? 'اضغط F12 (أو Ctrl+Shift+I في ويندوز / Cmd+Option+I في ماك) ثم اختر تبويب Network، وحدد خيار Fetch/XHR لعزل طلبات البيانات من التبويب والـ Workers.'
+                      : 'Press F12 (Ctrl+Shift+I on Windows/Linux or Cmd+Option+I on macOS), select the Network tab, and filter by Fetch/XHR to observe requests from both the tab and Web Workers.'}
+                  </p>
+                </li>
 
-            <li className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1">
-              <div className="font-bold text-[var(--pq-text)]">
-                {isAr ? '2. امسح السجل وافحص أي أداة' : '2. Clear Existing Requests & Process Any File'}
-              </div>
-              <p className="leading-relaxed">
-                {isAr
-                  ? 'اضغط زر Clear لمسح طلبات تحميل الصفحة الأولى، ثم ادمج أو وقّع أو شفّر ملفاً. لن يُرصد أي طلب رفع صادر أثناء المعالجة والتنزيل.'
-                  : 'Click the Clear icon after initial assets load, then merge, compress, protect, redact, or sign a file and inspect the Network table directly.'}
-              </p>
-            </li>
+                <li className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1">
+                  <div className="font-bold text-[var(--pq-text)]">
+                    {isAr ? '2. امسح السجل وافحص أي أداة' : '2. Clear Existing Requests & Process Any File'}
+                  </div>
+                  <p className="leading-relaxed">
+                    {isAr
+                      ? 'اضغط زر Clear لمسح طلبات تحميل الصفحة الأولى، ثم ادمج أو وقّع أو شفّر ملفاً. لن يُرصد أي طلب رفع صادر أثناء المعالجة والتنزيل.'
+                      : 'Click the Clear icon after initial assets load, then merge, compress, protect, redact, or sign a file and inspect the Network table directly.'}
+                  </p>
+                </li>
 
-            <li className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1">
-              <div className="font-bold text-[var(--pq-text)]">
-                {isAr ? '3. فعّل وضع Offline في DevTools' : '3. Toggle Offline Throttling / Airplane Mode'}
-              </div>
-              <p className="leading-relaxed">
-                {isAr
-                  ? 'في قائمة Network Throttling اختر Offline (أو افصل الواي فاي كلياً) ثم شغّل «اختبار الطيران» أعلاه أو أي أداة PDF؛ ستكتمل المعالجة بدون اتصال.'
-                  : 'Set Network throttling to Offline (or turn off Wi-Fi) and click Airplane Mode Test above or open any core workspace tool—operations complete without connectivity.'}
-              </p>
-            </li>
+                <li className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1">
+                  <div className="font-bold text-[var(--pq-text)]">
+                    {isAr ? '3. فعّل وضع Offline في DevTools' : '3. Toggle Offline Throttling / Airplane Mode'}
+                  </div>
+                  <p className="leading-relaxed">
+                    {isAr
+                      ? 'في قائمة Network Throttling اختر Offline (أو افصل الواي فاي كلياً) ثم شغّل «اختبار الطيران» أعلاه أو أي أداة PDF؛ ستكتمل المعالجة بدون اتصال.'
+                      : 'Set Network throttling to Offline (or turn off Wi-Fi) and click Airplane Mode Test above or open any core workspace tool—operations complete without connectivity.'}
+                  </p>
+                </li>
 
-            <li className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1">
-              <div className="font-bold text-[var(--pq-text)]">
-                {isAr ? '4. سياسة أمان صارمة واستبعاد الإعلانات' : '4. Enforced Zero-Inline CSP & Ad-Free Workspaces'}
-              </div>
-              <p className="leading-relaxed">
-                {isAr
-                  ? 'تفرض ترويسات Vercel سياسة Content-Security-Policy صارمة، كما تُمنع جميع نصوص الإعلانات ومنصات الموافقة داخل كل صفحات الأدوات بما فيها Protect وSign وهذه الصفحة.'
-                  : 'Production Vercel headers enforce strict Content-Security-Policy directives, and AdSense/CMP scripts stay blocked across all tool workspaces including /protect-pdf, /sign-pdf, and /verify.'}
-              </p>
-            </li>
+                <li className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)] space-y-1">
+                  <div className="font-bold text-[var(--pq-text)]">
+                    {isAr ? '4. سياسة أمان صارمة واستبعاد الإعلانات' : '4. Enforced Zero-Inline CSP & Ad-Free Workspaces'}
+                  </div>
+                  <p className="leading-relaxed">
+                    {isAr
+                      ? 'تفرض ترويسات Vercel سياسة Content-Security-Policy صارمة، كما تُمنع جميع نصوص الإعلانات ومنصات الموافقة داخل كل صفحات الأدوات بما فيها Protect وSign وهذه الصفحة.'
+                      : 'Production Vercel headers enforce strict Content-Security-Policy directives, and AdSense/CMP scripts stay blocked across all tool workspaces including /protect-pdf, /sign-pdf, and /verify.'}
+                  </p>
+                </li>
+              </>
+            )}
           </ol>
 
           <div className="pt-2 flex flex-wrap gap-4 items-center">
@@ -642,20 +717,34 @@ export const VerifyPrivacyPage: React.FC = () => {
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{isAr ? 'كيف نحمي خصوصيتك (الشرح التقني الكامل)' : 'How We Protect Your Privacy'}</span>
+              <span>
+                {vp
+                  ? vp.archLinkLabel
+                  : isAr
+                    ? 'كيف نحمي خصوصيتك (الشرح التقني الكامل)'
+                    : 'How We Protect Your Privacy'}
+              </span>
             </Link>
             <Link
               to="/privacy"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
             >
               <Lock className="w-3.5 h-3.5" />
-              <span>{isAr ? 'قراءة سياسة الخصوصية الكاملة' : 'Read Full Privacy Policy'}</span>
+              <span>
+                {vp
+                  ? vp.policyLinkLabel
+                  : isAr
+                    ? 'قراءة سياسة الخصوصية الكاملة'
+                    : 'Read Full Privacy Policy'}
+              </span>
             </Link>
             <Link
               to="/redact-pdf"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
             >
-              <span>{isAr ? 'تجربة أداة الطمس الآمن لـ PDF' : 'Try Secure Redaction Tool'}</span>
+              <span>
+                {vp ? t('nav.redactPdf') : isAr ? 'تجربة أداة الطمس الآمن لـ PDF' : 'Try Secure Redaction Tool'}
+              </span>
             </Link>
             {githubUrl && (
               <a
@@ -666,7 +755,7 @@ export const VerifyPrivacyPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
               >
                 <Github className="w-3.5 h-3.5" />
-                <span>{isAr ? 'مستودع المشروع على GitHub' : 'Project on GitHub'}</span>
+                <span>{t('footer.githubRepo')}</span>
               </a>
             )}
           </div>
@@ -674,7 +763,10 @@ export const VerifyPrivacyPage: React.FC = () => {
 
         <FrequentlyAskedQuestions
           faqs={faqs}
-          title={isAr ? 'الأسئلة الشائعة حول التحقق من الخصوصية' : 'Privacy Verification FAQ'}
+          title={
+            vp?.faqsHeading ||
+            (isAr ? 'الأسئلة الشائعة حول التحقق من الخصوصية' : 'Privacy Verification FAQ')
+          }
           idPrefix="verify-faq"
           resetKey={`verify-${language}`}
         />

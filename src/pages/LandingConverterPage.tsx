@@ -6,7 +6,7 @@ import {
   getLandingConverterById,
   type LandingConverterId,
 } from '../lib/landingPagesCatalog';
-import { useTranslation } from '../lib/i18n';
+import { useLocalizedPages, useTranslation } from '../lib/i18n';
 
 interface LandingConverterPageProps {
   converterId: LandingConverterId;
@@ -14,8 +14,10 @@ interface LandingConverterPageProps {
 
 export const LandingConverterPage: React.FC<LandingConverterPageProps> = ({ converterId }) => {
   const { language } = useTranslation();
+  const localizedPages = useLocalizedPages();
   const isAr = language === 'ar';
   const entry = getLandingConverterById(converterId);
+  const localizedConverter = localizedPages?.landingConverters?.[converterId];
 
   return (
     <ToolLayout
@@ -39,8 +41,10 @@ export const LandingConverterPage: React.FC<LandingConverterPageProps> = ({ conv
           acceptedFormats={entry.toolProps.acceptedFormats}
           defaultOutputName={entry.toolProps.defaultOutputName}
           defaultSampleFormats={entry.toolProps.defaultSampleFormats}
+          helperText={localizedConverter?.helperText}
           helperTextEn={entry.toolProps.helperTextEn}
           helperTextAr={entry.toolProps.helperTextAr}
+          sampleLabel={localizedConverter?.sampleLabel}
           sampleLabelEn={entry.toolProps.sampleLabelEn}
           sampleLabelAr={entry.toolProps.sampleLabelAr}
           toolAnalyticsId={entry.id}
@@ -49,8 +53,10 @@ export const LandingConverterPage: React.FC<LandingConverterPageProps> = ({ conv
         <PdfToImagesTool
           defaultFormat={entry.toolProps.defaultFormat}
           defaultScale={entry.toolProps.defaultScale}
+          helperText={localizedConverter?.helperText}
           helperTextEn={entry.toolProps.helperTextEn}
           helperTextAr={entry.toolProps.helperTextAr}
+          sampleLabel={localizedConverter?.sampleLabel}
           sampleLabelEn={entry.toolProps.sampleLabelEn}
           sampleLabelAr={entry.toolProps.sampleLabelAr}
           toolAnalyticsId={entry.id}

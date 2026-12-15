@@ -30,8 +30,7 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
   originalFile,
   previewDefaultOpen = true,
 }) => {
-  const { t, language } = useTranslation();
-  const isAr = language === 'ar';
+  const { t } = useTranslation();
   const [autoDownloadEnabled] = useAutoDownload();
   const didAutoDownload = useAutoDownloadOnce(
     result.blob,
@@ -142,9 +141,9 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
                   <span className="text-[#059669]">{t('success.sizeReduction')}</span>
                   <span className="text-[#059669] font-mono tabular-nums">
                     -{percentSaved}% (
-                    {isAr
-                      ? `وفر ${formatBytes(result.originalSize! - result.fileSize)}`
-                      : `${formatBytes(result.originalSize! - result.fileSize)} saved`}
+                    {t('success.savedAmount', {
+                      amount: formatBytes(result.originalSize! - result.fileSize),
+                    })}
                     )
                   </span>
                 </div>
@@ -155,14 +154,14 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
                   <div className="flex items-center justify-between font-semibold mb-1">
                     <span>{t('success.sizeDifference')}</span>
                     <span className="font-mono tabular-nums">
-                      +{percentIncreased}% (+{formatBytes(result.fileSize - result.originalSize!)}{' '}
-                      {isAr ? 'أكبر' : 'larger'})
+                      {t('success.largerAmount', {
+                        pct: percentIncreased,
+                        amount: formatBytes(result.fileSize - result.originalSize!),
+                      })}
                     </span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-amber-900/85">
-                    {isAr
-                      ? 'المستند الأصلي مضغوط بالفعل أو مهيكل بكفاءة، ولم تحقق المعالجة حجماً أصغر. يُنصح بالاحتفاظ بالملف الأصلي.'
-                      : 'The original document was already compactly compressed or structured. Processing did not yield a smaller file. Your original file is recommended.'}
+                    {t('success.alreadySmallerAdvice')}
                   </p>
                 </div>
               )}
@@ -172,12 +171,8 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
                   <span>{t('success.sizeDifference')}</span>
                   <span>
                     {result.alreadyCompressed
-                      ? isAr
-                        ? 'الملف مضغوط أصلاً (أُعيد الأصل 100%)'
-                        : 'Already compressed (original returned)'
-                      : isAr
-                        ? 'حجم مطابق (تغيير 0%)'
-                        : 'Identical size (0% change)'}
+                      ? t('success.alreadyCompressedNote')
+                      : t('success.identicalSizeNote')}
                   </span>
                 </div>
               )}
@@ -197,6 +192,7 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full justify-center">
           <button
             type="button"
+            data-testid="download-result-btn"
             onClick={handleDownload}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 min-h-[44px] text-sm font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#7C3AED] rounded-xl shadow-sm transition-all whitespace-nowrap cursor-pointer"
           >
@@ -220,9 +216,7 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
             role="status"
             className="mt-3 text-xs font-semibold text-[#047857]"
           >
-            {isAr
-              ? '✓ بدأ التنزيل التلقائي لملفك فور انتهاء المعالجة.'
-              : '✓ Auto-download started automatically.'}
+            {t('success.autoDownloaded')}
           </p>
         )}
 
@@ -245,16 +239,16 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
           <Suspense
             fallback={
               <div className="border border-[#E2E8F0] rounded-xl p-6 text-center text-xs text-[#64748B] bg-[#F4F7FB]">
-                {isAr ? 'جاري تحميل معاينة PDF...' : 'Loading PDF preview...'}
+                {t('success.loadingPreview')}
               </div>
             }
           >
             <LazyPdfPreview
               file={result.blob}
               compareFile={originalFile ?? undefined}
-              title={isAr ? 'معاينة ملف PDF الناتج' : 'Processed PDF Preview'}
-              beforeLabel={isAr ? 'الأصل (قبل)' : 'Original (Before)'}
-              afterLabel={isAr ? 'النتيجة (بعد)' : 'Result (After)'}
+              title={t('success.previewTitle')}
+              beforeLabel={t('success.beforeLabel')}
+              afterLabel={t('success.afterLabel')}
               defaultViewMode="single"
               collapsible={true}
               defaultOpen={previewDefaultOpen}

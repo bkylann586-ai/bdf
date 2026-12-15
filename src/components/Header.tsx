@@ -267,24 +267,8 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
               data-testid="theme-toggle"
               onClick={toggleTheme}
               aria-pressed={isDarkActive}
-              aria-label={
-                isArabicRoute
-                  ? isDarkActive
-                    ? 'التبديل إلى الوضع الفاتح'
-                    : 'التبديل إلى الوضع الداكن'
-                  : isDarkActive
-                    ? 'Switch to light mode'
-                    : 'Switch to dark mode'
-              }
-              title={
-                isArabicRoute
-                  ? isDarkActive
-                    ? 'الوضع الفاتح'
-                    : 'الوضع الداكن'
-                  : isDarkActive
-                    ? 'Light mode'
-                    : 'Dark mode'
-              }
+              aria-label={t(isDarkActive ? 'header.switchToLight' : 'header.switchToDark')}
+              title={t(isDarkActive ? 'header.lightMode' : 'header.darkMode')}
               className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:text-[#2563EB] hover:border-[#2563EB]/40 transition-colors cursor-pointer shrink-0"
             >
               {isDarkActive ? (
@@ -311,7 +295,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="inline-flex items-center justify-center w-11 h-11 text-[#0F172A] hover:text-[#2563EB] rounded-xl hover:bg-[#F8FAFC] border border-transparent hover:border-[#E2E8F0] transition-colors cursor-pointer"
-                aria-label="Toggle navigation menu"
+                aria-label={t('header.toggleMenu')}
                 aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

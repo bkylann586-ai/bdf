@@ -56,7 +56,7 @@ export const LicensesPage: React.FC = () => {
         {
           question: 'ما هي تراخيص خطوط Noto وملفات التعرف الضوئي Tesseract وtessdata المضمّنة؟',
           answer:
-            'خطوط Noto Sans وNoto Sans Arabic المضمّنة محلياً مرخّصة بموجب SIL Open Font License 1.1 (OFL-1.1)، بينما محرك Tesseract.js ومترجم WebAssembly وملفات بيانات اللغات tessdata_fast (بما في ذلك العربية والإنجليزية) وكذلك محرك QPDF WebAssembly مرخّصة بموجب Apache License 2.0.',
+            'خطوط Noto Sans وNoto Sans Arabic وNoto Sans Devanagari المضمّنة محلياً مرخّصة بموجب SIL Open Font License 1.1 (OFL-1.1)، بينما محرك Tesseract.js ومترجم WebAssembly وملفات بيانات اللغات tessdata_fast (بما في ذلك العربية والإنجليزية) وكذلك محرك QPDF WebAssembly مرخّصة بموجب Apache License 2.0.',
         },
         {
           question: 'لماذا استُبدلت مكتبة arabic-reshaper وما البديل المستخدم حالياً؟',
@@ -78,7 +78,7 @@ export const LicensesPage: React.FC = () => {
         {
           question: 'Which licenses govern the bundled Noto fonts and Tesseract OCR / tessdata files?',
           answer:
-            'Bundled Noto Sans and Noto Sans Arabic fonts are licensed under the SIL Open Font License 1.1 (OFL-1.1). The self-hosted Tesseract.js worker, WebAssembly cores, tessdata_fast language models (including Arabic and English), and QPDF WebAssembly engine are licensed under Apache-2.0.',
+            'Bundled Noto Sans, Noto Sans Arabic, and Noto Sans Devanagari fonts are licensed under the SIL Open Font License 1.1 (OFL-1.1). The self-hosted Tesseract.js worker, WebAssembly cores, tessdata_fast language models (including Arabic and English), and QPDF WebAssembly engine are licensed under Apache-2.0.',
         },
         {
           question: 'How is Arabic PDF shaping handled without GPL-licensed libraries?',
@@ -195,8 +195,8 @@ export const LicensesPage: React.FC = () => {
               </h1>
               <p className="text-sm text-[#475569] max-w-2xl leading-relaxed">
                 {isAr
-                  ? 'إفصاح كامل ومولّد آلياً لجميع مكتبات الإنتاج وخطوط Noto Sans / Noto Sans Arabic ومحرك Tesseract وبيانات اللغات tessdata المضمّنة لتشغيل أدوات PDF محلياً في متصفحك.'
-                  : 'Complete auto-generated inventory of every production npm library, bundled Noto fonts, self-hosted Tesseract OCR engine, and tessdata models powering local in-browser PDF processing.'}
+                  ? 'إفصاح كامل ومولّد آلياً لجميع مكتبات الإنتاج وخطوط Noto (اللاتينية والعربية والهندية Devanagari) ومحرك Tesseract وبيانات اللغات tessdata المضمّنة لتشغيل أدوات PDF محلياً في متصفحك.'
+                  : 'Complete auto-generated inventory of every production npm library, bundled Noto fonts (Latin, Arabic, Devanagari), self-hosted Tesseract OCR engine, and tessdata models powering local in-browser PDF processing.'}
               </p>
             </div>
 

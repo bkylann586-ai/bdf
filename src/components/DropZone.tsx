@@ -33,7 +33,6 @@ export const DropZone: React.FC<DropZoneProps> = ({
   delegateValidation = false,
 }) => {
   const { t, language } = useTranslation();
-  const isAr = language === 'ar';
   const [isDragOver, setIsDragOver] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
@@ -240,9 +239,13 @@ export const DropZone: React.FC<DropZoneProps> = ({
               <span>{multiple ? t('dropzone.batchFiles') : t('dropzone.singleFile')}</span>
               <span aria-hidden="true">·</span>
               <span>
-                {isAr
-                  ? `حتى ${memoryLimit.hardLimitMb} MB (${memoryLimit.maxProcessingMemoryMb} MB RAM عند 4× · ${memoryLimit.isMobileDevice ? 'هاتف' : 'حاسوب'})`
-                  : `Up to ${memoryLimit.hardLimitMb} MB (${memoryLimit.maxProcessingMemoryMb} MB RAM @ 4× · ${memoryLimit.isMobileDevice ? 'Mobile' : 'Desktop'})`}
+                {t('dropzone.ramLimitCap', {
+                  mb: memoryLimit.hardLimitMb,
+                  ram: memoryLimit.maxProcessingMemoryMb,
+                  device: memoryLimit.isMobileDevice
+                    ? t('dropzone.deviceMobile')
+                    : t('dropzone.deviceDesktop'),
+                })}
               </span>
             </div>
 

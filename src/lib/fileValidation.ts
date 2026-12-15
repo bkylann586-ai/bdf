@@ -142,6 +142,202 @@ export function estimateProcessingMemoryBytes(totalFileBytes: number): number {
   return Math.round(totalFileBytes) * ESTIMATED_PROCESSING_MEMORY_MULTIPLIER;
 }
 
+interface ValidationLocaleStrings {
+  mobileLabel: string;
+  deviceLabel: string;
+  memoryGuard: (estMb: number, inputMb: string, deviceLabel: string, limitMb: number) => string;
+  unnamedFile: string;
+  unknownSig: (label: string, expected: string) => string;
+  wrongSig: (label: string, actual: string, accepted: string) => string;
+  extMismatch: (label: string, ext: string, actual: string) => string;
+  mimeMismatch: (label: string, mime: string, actual: string) => string;
+  emptyFiles: (list: string) => string;
+  moreCount: (n: number) => string;
+  invalidSigPrefix: (shown: string, more: string) => string;
+  unsupportedType: (list: string, more: string, accepted: string) => string;
+  oversized: (limitStr: string, maxRamMb: number, list: string) => string;
+  cumulativeLimit: (limitStr: string, maxRamMb: number, remainingMb: string) => string;
+  memoryWarning: (totalStr: string, limitStr: string, maxRamMb: number) => string;
+}
+
+const VALIDATION_MESSAGES: Partial<Record<AllLanguageCode, ValidationLocaleStrings>> = {
+  en: {
+    mobileLabel: 'mobile device',
+    deviceLabel: 'device',
+    memoryGuard: (estMb, inputMb, deviceLabel, limitMb) =>
+      `Memory guard: Processing is estimated to require ~${estMb} MB of browser RAM (${inputMb} MB × 4), exceeding the safe ${limitMb} MB limit for this ${deviceLabel}. Please split the PDF or process fewer files at once to prevent a browser crash.`,
+    unnamedFile: 'Unnamed file',
+    unknownSig: (label, expected) =>
+      `"${label}" (unrecognized binary header — expected ${expected})`,
+    wrongSig: (label, actual, accepted) =>
+      `"${label}" (detected ${actual} content; accepted: ${accepted})`,
+    extMismatch: (label, ext, actual) =>
+      `"${label}" (extension suggests ${ext}, but file signature is ${actual})`,
+    mimeMismatch: (label, mime, actual) =>
+      `"${label}" (MIME type "${mime}" mismatches actual ${actual} content)`,
+    emptyFiles: (list) => `Empty file skipped (${list}).`,
+    moreCount: (n) => ` (+${n} more)`,
+    invalidSigPrefix: (shown, more) => `Invalid or mismatched file content rejected: ${shown}${more}.`,
+    unsupportedType: (list, more, accepted) =>
+      `Unsupported file type skipped (${list}${more}). Accepted formats: ${accepted}.`,
+    oversized: (limitStr, maxRamMb, list) =>
+      `Exceeds this device's ${limitStr} per-file browser memory limit (up to ${maxRamMb} MB RAM @ 4×): ${list}.`,
+    cumulativeLimit: (limitStr, maxRamMb, remainingMb) =>
+      `Cumulative queue limit for this device is ${limitStr} (up to ${maxRamMb} MB RAM @ 4× — ${remainingMb} MB remaining in current queue).`,
+    memoryWarning: (totalStr, limitStr, maxRamMb) =>
+      `Memory notice: Total payload (${totalStr}) approaches this device's ${limitStr} browser cap (${maxRamMb} MB RAM @ 4×). Close unused tabs or split large batches if processing slows down.`,
+  },
+  ar: {
+    mobileLabel: 'الجوال',
+    deviceLabel: 'الجهاز',
+    memoryGuard: (estMb, inputMb, deviceLabel, limitMb) =>
+      `حماية الذاكرة: يُقدّر استهلاك الذاكرة قبل المعالجة بنحو ${estMb} MB (${inputMb} MB × 4)، وهو يتجاوز الحد الآمن لهذا ${deviceLabel} (${limitMb} MB). يرجى تقسيم الملف أو معالجة دفعة أصغر لتجنب انهيار المتصفح.`,
+    unnamedFile: 'ملف غير مسمى',
+    unknownSig: (label, expected) => `"${label}" (ترويسة ثنائية غير معروفة — المتوقع ${expected})`,
+    wrongSig: (label, actual, accepted) =>
+      `"${label}" (المحتوى الفعلي ${actual}؛ المقبول: ${accepted})`,
+    extMismatch: (label, ext, actual) =>
+      `"${label}" (الامتداد يوحي بـ ${ext} لكن البصمة الفعلية هي ${actual})`,
+    mimeMismatch: (label, mime, actual) =>
+      `"${label}" (نوع MIME "${mime}" لا يطابق محتوى ${actual})`,
+    emptyFiles: (list) => `تم تخطي ملف فارغ (${list}).`,
+    moreCount: (n) => ` (+${n} أخرى)`,
+    invalidSigPrefix: (shown, more) => `تم رفض محتوى غير صالح أو غير متطابق: ${shown}${more}.`,
+    unsupportedType: (list, more, accepted) =>
+      `تم تخطي صيغة غير مدعومة (${list}${more}). الصيغ المقبولة: ${accepted}.`,
+    oversized: (limitStr, maxRamMb, list) =>
+      `يتجاوز حد ذاكرة هذا الجهاز (${limitStr} للملف — حتى ${maxRamMb} MB RAM عند 4×): ${list}.`,
+    cumulativeLimit: (limitStr, maxRamMb, remainingMb) =>
+      `الحد التراكمي لقائمة هذا الجهاز هو ${limitStr} (حتى ${maxRamMb} MB RAM عند 4× — المتبقي حالياً ${remainingMb} MB).`,
+    memoryWarning: (totalStr, limitStr, maxRamMb) =>
+      `تنبيه الذاكرة: إجمالي الحجم (${totalStr}) كبير نسبياً على هذا الجهاز (الحد الأقصى ${limitStr} / ${maxRamMb} MB RAM عند 4×). يُنصح بإغلاق التبويبات الثقيلة أو تقسيم الدفعات الكبيرة.`,
+  },
+  es: {
+    mobileLabel: 'dispositivo móvil',
+    deviceLabel: 'dispositivo',
+    memoryGuard: (estMb, inputMb, deviceLabel, limitMb) =>
+      `Protección de memoria: el procesamiento requiere aprox. ${estMb} MB de RAM (${inputMb} MB × 4), superando el límite seguro de ${limitMb} MB para este ${deviceLabel}. Divide el PDF o procesa menos archivos a la vez.`,
+    unnamedFile: 'Archivo sin nombre',
+    unknownSig: (label, expected) => `"${label}" (cabecera binaria desconocida — esperado ${expected})`,
+    wrongSig: (label, actual, accepted) => `"${label}" (contenido ${actual}; admitido: ${accepted})`,
+    extMismatch: (label, ext, actual) =>
+      `"${label}" (la extensión indica ${ext}, pero la firma real es ${actual})`,
+    mimeMismatch: (label, mime, actual) =>
+      `"${label}" (el tipo MIME "${mime}" no coincide con el contenido ${actual})`,
+    emptyFiles: (list) => `Archivo vacío omitido (${list}).`,
+    moreCount: (n) => ` (+${n} más)`,
+    invalidSigPrefix: (shown, more) => `Contenido inválido o discordante rechazado: ${shown}${more}.`,
+    unsupportedType: (list, more, accepted) =>
+      `Formato no admitido omitido (${list}${more}). Formatos aceptados: ${accepted}.`,
+    oversized: (limitStr, maxRamMb, list) =>
+      `Supera el límite de memoria por archivo de este dispositivo (${limitStr} · hasta ${maxRamMb} MB RAM @ 4×): ${list}.`,
+    cumulativeLimit: (limitStr, maxRamMb, remainingMb) =>
+      `El límite acumulado para la cola es ${limitStr} (hasta ${maxRamMb} MB RAM @ 4× — quedan ${remainingMb} MB).`,
+    memoryWarning: (totalStr, limitStr, maxRamMb) =>
+      `Aviso de memoria: el tamaño total (${totalStr}) se acerca al tope del dispositivo (${limitStr} / ${maxRamMb} MB RAM @ 4×). Cierra pestañas o divide el lote si notas lentitud.`,
+  },
+  pt: {
+    mobileLabel: 'dispositivo móvel',
+    deviceLabel: 'dispositivo',
+    memoryGuard: (estMb, inputMb, deviceLabel, limitMb) =>
+      `Proteção de memória: o processamento estima ~${estMb} MB de RAM (${inputMb} MB × 4), acima do limite seguro de ${limitMb} MB para este ${deviceLabel}. Divida o PDF ou processe menos arquivos por vez.`,
+    unnamedFile: 'Arquivo sem nome',
+    unknownSig: (label, expected) => `"${label}" (cabeçalho binário desconhecido — esperado ${expected})`,
+    wrongSig: (label, actual, accepted) => `"${label}" (conteúdo ${actual}; aceito: ${accepted})`,
+    extMismatch: (label, ext, actual) =>
+      `"${label}" (a extensão indica ${ext}, mas a assinatura real é ${actual})`,
+    mimeMismatch: (label, mime, actual) =>
+      `"${label}" (tipo MIME "${mime}" diverge do conteúdo real ${actual})`,
+    emptyFiles: (list) => `Arquivo vazio ignorado (${list}).`,
+    moreCount: (n) => ` (+${n} mais)`,
+    invalidSigPrefix: (shown, more) => `Conteúdo inválido ou incompatível rejeitado: ${shown}${more}.`,
+    unsupportedType: (list, more, accepted) =>
+      `Tipo não suportado ignorado (${list}${more}). Formatos aceitos: ${accepted}.`,
+    oversized: (limitStr, maxRamMb, list) =>
+      `Excede o limite por arquivo deste dispositivo (${limitStr} · até ${maxRamMb} MB RAM @ 4×): ${list}.`,
+    cumulativeLimit: (limitStr, maxRamMb, remainingMb) =>
+      `O limite acumulado da fila é ${limitStr} (até ${maxRamMb} MB RAM @ 4× — ${remainingMb} MB restantes).`,
+    memoryWarning: (totalStr, limitStr, maxRamMb) =>
+      `Aviso de memória: a carga total (${totalStr}) se aproxima do teto de ${limitStr} (${maxRamMb} MB RAM @ 4×). Feche abas ou divida lotes grandes.`,
+  },
+  id: {
+    mobileLabel: 'perangkat seluler',
+    deviceLabel: 'perangkat',
+    memoryGuard: (estMb, inputMb, deviceLabel, limitMb) =>
+      `Penjaga memori: pemrosesan diperkirakan memerlukan ~${estMb} MB RAM (${inputMb} MB × 4), melebihi batas aman ${limitMb} MB untuk ${deviceLabel} ini. Bagi PDF atau proses lebih sedikit file sekaligus.`,
+    unnamedFile: 'File tanpa nama',
+    unknownSig: (label, expected) => `"${label}" (header biner tidak dikenal — diharapkan ${expected})`,
+    wrongSig: (label, actual, accepted) => `"${label}" (konten ${actual}; diterima: ${accepted})`,
+    extMismatch: (label, ext, actual) =>
+      `"${label}" (ekstensi menunjukkan ${ext}, tetapi tanda tangan file adalah ${actual})`,
+    mimeMismatch: (label, mime, actual) =>
+      `"${label}" (tipe MIME "${mime}" tidak cocok dengan konten ${actual})`,
+    emptyFiles: (list) => `File kosong dilewati (${list}).`,
+    moreCount: (n) => ` (+${n} lagi)`,
+    invalidSigPrefix: (shown, more) => `Konten file tidak valid atau tidak cocok ditolak: ${shown}${more}.`,
+    unsupportedType: (list, more, accepted) =>
+      `Format tidak didukung dilewati (${list}${more}). Format diterima: ${accepted}.`,
+    oversized: (limitStr, maxRamMb, list) =>
+      `Melebihi batas memori per file perangkat (${limitStr} · hingga ${maxRamMb} MB RAM @ 4×): ${list}.`,
+    cumulativeLimit: (limitStr, maxRamMb, remainingMb) =>
+      `Batas total antrean perangkat adalah ${limitStr} (hingga ${maxRamMb} MB RAM @ 4× — tersisa ${remainingMb} MB).`,
+    memoryWarning: (totalStr, limitStr, maxRamMb) =>
+      `Peringatan memori: total ukuran (${totalStr}) mendekati batas ${limitStr} (${maxRamMb} MB RAM @ 4×). Tutup tab lain atau bagi batch besar jika melambat.`,
+  },
+  de: {
+    mobileLabel: 'Mobilgerät',
+    deviceLabel: 'Gerät',
+    memoryGuard: (estMb, inputMb, deviceLabel, limitMb) =>
+      `Speicherschutz: Die Verarbeitung benötigt geschätzt ~${estMb} MB Browser-RAM (${inputMb} MB × 4) und überschreitet das sichere ${limitMb}-MB-Limit für dieses ${deviceLabel}. Teilen Sie das PDF oder verarbeiten Sie weniger Dateien gleichzeitig.`,
+    unnamedFile: 'Unbenannte Datei',
+    unknownSig: (label, expected) => `"${label}" (unbekannter Binär-Header — erwartet ${expected})`,
+    wrongSig: (label, actual, accepted) => `"${label}" (erkannt: ${actual}; akzeptiert: ${accepted})`,
+    extMismatch: (label, ext, actual) =>
+      `"${label}" (Dateiendung verweist auf ${ext}, Signatur ist jedoch ${actual})`,
+    mimeMismatch: (label, mime, actual) =>
+      `"${label}" (MIME-Typ "${mime}" stimmt nicht mit ${actual}-Inhalt überein)`,
+    emptyFiles: (list) => `Leere Datei übersprungen (${list}).`,
+    moreCount: (n) => ` (+${n} weitere)`,
+    invalidSigPrefix: (shown, more) => `Ungültiger oder widersprüchlicher Dateiinhalt abgelehnt: ${shown}${more}.`,
+    unsupportedType: (list, more, accepted) =>
+      `Nicht unterstützter Dateityp übersprungen (${list}${more}). Akzeptiert: ${accepted}.`,
+    oversized: (limitStr, maxRamMb, list) =>
+      `Überschreitet das ${limitStr}-Dateilimit dieses Geräts (bis zu ${maxRamMb} MB RAM @ 4×): ${list}.`,
+    cumulativeLimit: (limitStr, maxRamMb, remainingMb) =>
+      `Das Gesamtlimit der Warteschlange beträgt ${limitStr} (bis zu ${maxRamMb} MB RAM @ 4× — noch ${remainingMb} MB frei).`,
+    memoryWarning: (totalStr, limitStr, maxRamMb) =>
+      `Speicherhinweis: Gesamtgröße (${totalStr}) nähert sich dem ${limitStr}-Limit (${maxRamMb} MB RAM @ 4×). Schließen Sie ungenutzte Tabs oder teilen Sie große Stapel.`,
+  },
+  hi: {
+    mobileLabel: 'मोबाइल डिवाइस',
+    deviceLabel: 'डिवाइस',
+    memoryGuard: (estMb, inputMb, deviceLabel, limitMb) =>
+      `मेमोरी सुरक्षा: इस प्रोसेसिंग में लगभग ${estMb} MB ब्राउज़र RAM (${inputMb} MB × 4) लगने का अनुमान है, जो इस ${deviceLabel} की सुरक्षित ${limitMb} MB सीमा से अधिक है। कृपया PDF को विभाजित करें या कम फ़ाइलें चुनें।`,
+    unnamedFile: 'बेनाम फ़ाइल',
+    unknownSig: (label, expected) => `"${label}" (अज्ञात बाइनरी हेडर — अपेक्षित ${expected})`,
+    wrongSig: (label, actual, accepted) => `"${label}" (फ़ाइल प्रकार ${actual}; स्वीकृत: ${accepted})`,
+    extMismatch: (label, ext, actual) =>
+      `"${label}" (एक्सटेंशन ${ext} बताता है, लेकिन फ़ाइल सिग्नेचर ${actual} है)`,
+    mimeMismatch: (label, mime, actual) =>
+      `"${label}" (MIME प्रकार "${mime}" वास्तविक ${actual} सामग्री से मेल नहीं खाता)`,
+    emptyFiles: (list) => `खाली फ़ाइल छोड़ी गई (${list})।`,
+    moreCount: (n) => ` (+${n} और)`,
+    invalidSigPrefix: (shown, more) => `अमान्य या असंगत फ़ाइल सामग्री अस्वीकृत: ${shown}${more}।`,
+    unsupportedType: (list, more, accepted) =>
+      `असमर्थित फ़ाइल प्रकार छोड़ा गया (${list}${more})। स्वीकृत प्रारूप: ${accepted}।`,
+    oversized: (limitStr, maxRamMb, list) =>
+      `इस डिवाइस की प्रति-फ़ाइल ${limitStr} मेमोरी सीमा (4× पर ${maxRamMb} MB RAM तक) से अधिक है: ${list}।`,
+    cumulativeLimit: (limitStr, maxRamMb, remainingMb) =>
+      `इस डिवाइस की कुल कतार सीमा ${limitStr} है (4× पर ${maxRamMb} MB RAM तक — ${remainingMb} MB शेष)।`,
+    memoryWarning: (totalStr, limitStr, maxRamMb) =>
+      `मेमोरी सूचना: कुल आकार (${totalStr}) इस डिवाइस की ${limitStr} सीमा (${maxRamMb} MB RAM @ 4×) के करीब है। गति धीमी हो तो अतिरिक्त टैब बंद करें।`,
+  },
+};
+
+function getValidationLocale(language?: string): ValidationLocaleStrings {
+  return (language && VALIDATION_MESSAGES[language as AllLanguageCode]) || VALIDATION_MESSAGES.en!;
+}
+
 export function checkProcessingMemoryGuard(
   input: number | ReadonlyArray<{ size: number }>,
   language?: AllLanguageCode
@@ -166,21 +362,12 @@ export function checkProcessingMemoryGuard(
     };
   }
 
-  const isAr = language === 'ar';
+  const msgLocale = getValidationLocale(language);
   const inputMb = (inputBytes / MB).toFixed(1);
   const estMb = Math.round(estimatedBytes / MB);
   const limitMb = Math.round(limitBytes / MB);
-  const deviceLabel = isAr
-    ? profile.isMobileDevice
-      ? 'الجوال'
-      : 'الجهاز'
-    : profile.isMobileDevice
-      ? 'mobile device'
-      : 'device';
-
-  const message = isAr
-    ? `حماية الذاكرة: يُقدّر استهلاك الذاكرة قبل المعالجة بنحو ${estMb} MB (${inputMb} MB × 4)، وهو يتجاوز الحد الآمن لهذا ${deviceLabel} (${limitMb} MB). يرجى تقسيم الملف أو معالجة دفعة أصغر لتجنب انهيار المتصفح.`
-    : `Memory guard: Processing is estimated to require ~${estMb} MB of browser RAM (${inputMb} MB × 4), exceeding the safe ${limitMb} MB limit for this ${deviceLabel}. Please split the PDF or process fewer files at once to prevent a browser crash.`;
+  const deviceLabel = profile.isMobileDevice ? msgLocale.mobileLabel : msgLocale.deviceLabel;
+  const message = msgLocale.memoryGuard(estMb, inputMb, deviceLabel, limitMb);
 
   return {
     allowed: false,
@@ -392,7 +579,7 @@ export async function validateSelectedFiles(
     return { validFiles: [], errorMessage: null, warningMessage: null };
   }
 
-  const isAr = options.language === 'ar';
+  const msgLocale = getValidationLocale(options.language);
   const profile = getDeviceAwareBrowserLimit();
   const maxBytes = options.maxTotalBytes ?? profile.hardLimitBytes;
   const softWarningBytes =
@@ -413,7 +600,7 @@ export async function validateSelectedFiles(
   let runningTotalBytes = existingBytes;
 
   for (const file of candidates) {
-    const fileLabel = file.name || (isAr ? 'ملف غير مسمى' : 'Unnamed file');
+    const fileLabel = file.name || msgLocale.unnamedFile;
 
     if (file.size === 0) {
       emptyFileNames.push(fileLabel);
@@ -438,36 +625,32 @@ export async function validateSelectedFiles(
 
     if (actualSignature === 'unknown') {
       invalidSignatureDetails.push(
-        isAr
-          ? `"${fileLabel}" (ترويسة ثنائية غير معروفة — المتوقع ${Array.from(allowedSignatures).join('/').toUpperCase()})`
-          : `"${fileLabel}" (unrecognized binary header — expected ${Array.from(allowedSignatures).join('/').toUpperCase()})`
+        msgLocale.unknownSig(fileLabel, Array.from(allowedSignatures).join('/').toUpperCase())
       );
       continue;
     }
 
     if (!allowedSignatures.has(actualSignature)) {
       invalidSignatureDetails.push(
-        isAr
-          ? `"${fileLabel}" (المحتوى الفعلي ${actualSignature.toUpperCase()}؛ المقبول: ${Array.from(allowedSignatures).join(', ').toUpperCase()})`
-          : `"${fileLabel}" (detected ${actualSignature.toUpperCase()} content; accepted: ${Array.from(allowedSignatures).join(', ').toUpperCase()})`
+        msgLocale.wrongSig(
+          fileLabel,
+          actualSignature.toUpperCase(),
+          Array.from(allowedSignatures).join(', ').toUpperCase()
+        )
       );
       continue;
     }
 
     if (declaredExtFormat && declaredExtFormat !== actualSignature) {
       invalidSignatureDetails.push(
-        isAr
-          ? `"${fileLabel}" (الامتداد يوحي بـ ${declaredExtFormat.toUpperCase()} لكن البصمة الفعلية هي ${actualSignature.toUpperCase()})`
-          : `"${fileLabel}" (extension suggests ${declaredExtFormat.toUpperCase()}, but file signature is ${actualSignature.toUpperCase()})`
+        msgLocale.extMismatch(fileLabel, declaredExtFormat.toUpperCase(), actualSignature.toUpperCase())
       );
       continue;
     }
 
     if (declaredMimeFormat && declaredMimeFormat !== actualSignature) {
       invalidSignatureDetails.push(
-        isAr
-          ? `"${fileLabel}" (نوع MIME "${file.type}" لا يطابق محتوى ${actualSignature.toUpperCase()})`
-          : `"${fileLabel}" (MIME type "${file.type}" mismatches actual ${actualSignature.toUpperCase()} content)`
+        msgLocale.mimeMismatch(fileLabel, file.type, actualSignature.toUpperCase())
       );
       continue;
     }
@@ -489,65 +672,50 @@ export async function validateSelectedFiles(
   const errorParts: string[] = [];
 
   if (emptyFileNames.length > 0) {
-    errorParts.push(
-      isAr
-        ? `تم تخطي ملف فارغ (${emptyFileNames.slice(0, 3).join(', ')}).`
-        : `Empty file skipped (${emptyFileNames.slice(0, 3).join(', ')}).`
-    );
+    errorParts.push(msgLocale.emptyFiles(emptyFileNames.slice(0, 3).join(', ')));
   }
 
   if (invalidSignatureDetails.length > 0) {
     const shown = invalidSignatureDetails.slice(0, 2).join('; ');
     const more =
       invalidSignatureDetails.length > 2
-        ? isAr
-          ? ` (+${invalidSignatureDetails.length - 2} أخرى)`
-          : ` (+${invalidSignatureDetails.length - 2} more)`
+        ? msgLocale.moreCount(invalidSignatureDetails.length - 2)
         : '';
-    errorParts.push(
-      isAr
-        ? `تم رفض محتوى غير صالح أو غير متطابق: ${shown}${more}.`
-        : `Invalid or mismatched file content rejected: ${shown}${more}.`
-    );
+    errorParts.push(msgLocale.invalidSigPrefix(shown, more));
   }
 
   if (invalidTypeNames.length > 0) {
     const label = invalidTypeNames.slice(0, 3).join(', ');
-    const more =
-      invalidTypeNames.length > 3
-        ? isAr
-          ? ` (+${invalidTypeNames.length - 3} أخرى)`
-          : ` (+${invalidTypeNames.length - 3} more)`
-        : '';
+    const more = invalidTypeNames.length > 3 ? msgLocale.moreCount(invalidTypeNames.length - 3) : '';
     errorParts.push(
-      isAr
-        ? `تم تخطي صيغة غير مدعومة (${label}${more}). الصيغ المقبولة: ${options.accept.replace(/\./g, ' ').toUpperCase()}.`
-        : `Unsupported file type skipped (${label}${more}). Accepted formats: ${options.accept.replace(/\./g, ' ').toUpperCase()}.`
+      msgLocale.unsupportedType(label, more, options.accept.replace(/\./g, ' ').toUpperCase())
     );
   }
 
   if (oversizedNames.length > 0) {
     errorParts.push(
-      isAr
-        ? `يتجاوز حد ذاكرة هذا الجهاز (${formatLimitMb(maxBytes)} للملف — حتى ${profile.maxProcessingMemoryMb} MB RAM عند 4×): ${oversizedNames.slice(0, 2).join(', ')}.`
-        : `Exceeds this device's ${formatLimitMb(maxBytes)} per-file browser memory limit (up to ${profile.maxProcessingMemoryMb} MB RAM @ 4×): ${oversizedNames.slice(0, 2).join(', ')}.`
+      msgLocale.oversized(
+        formatLimitMb(maxBytes),
+        profile.maxProcessingMemoryMb,
+        oversizedNames.slice(0, 2).join(', ')
+      )
     );
   }
 
   if (cumulativeExceeded) {
     const remainingMb = Math.max(0, (maxBytes - existingBytes) / MB).toFixed(1);
     errorParts.push(
-      isAr
-        ? `الحد التراكمي لقائمة هذا الجهاز هو ${formatLimitMb(maxBytes)} (حتى ${profile.maxProcessingMemoryMb} MB RAM عند 4× — المتبقي حالياً ${remainingMb} MB).`
-        : `Cumulative queue limit for this device is ${formatLimitMb(maxBytes)} (up to ${profile.maxProcessingMemoryMb} MB RAM @ 4× — ${remainingMb} MB remaining in current queue).`
+      msgLocale.cumulativeLimit(formatLimitMb(maxBytes), profile.maxProcessingMemoryMb, remainingMb)
     );
   }
 
   let warningMessage: string | null = null;
   if (validFiles.length > 0 && runningTotalBytes >= softWarningBytes) {
-    warningMessage = isAr
-      ? `تنبيه الذاكرة: إجمالي الحجم (${formatSizeMb(runningTotalBytes)}) كبير نسبياً على هذا الجهاز (الحد الأقصى ${formatLimitMb(maxBytes)} / ${profile.maxProcessingMemoryMb} MB RAM عند 4×). يُنصح بإغلاق التبويبات الثقيلة أو تقسيم الدفعات الكبيرة.`
-      : `Memory notice: Total payload (${formatSizeMb(runningTotalBytes)}) approaches this device's ${formatLimitMb(maxBytes)} browser cap (${profile.maxProcessingMemoryMb} MB RAM @ 4×). Close unused tabs or split large batches if processing slows down.`;
+    warningMessage = msgLocale.memoryWarning(
+      formatSizeMb(runningTotalBytes),
+      formatLimitMb(maxBytes),
+      profile.maxProcessingMemoryMb
+    );
   }
 
   return {

@@ -44,7 +44,9 @@ import {
   getToolAccentTone,
   ToolAccentTone,
 } from '../components/illustrations/PdfIllustrations';
-import { useTranslation, getLocalizedToolMeta } from '../lib/i18n';
+import { useTranslation, useLocalizedPages, getLocalizedToolMeta } from '../lib/i18n';
+import { getLanguageMeta } from '../lib/i18nConfig';
+import { toLocalizedPath } from '../lib/router';
 import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions';
 import { FaqSchemaItem } from '../lib/faqSchema';
 const HOME_FAQS: FaqSchemaItem[] = [
@@ -130,7 +132,10 @@ const TONE_STYLES: Record<
 
 export const HomePage: React.FC = () => {
   const { t, language } = useTranslation();
+  const localizedPages = useLocalizedPages();
+  const hp = localizedPages?.home;
   const isAr = language === 'ar';
+  const langMeta = getLanguageMeta(language);
   const { setPendingDropFiles, clearPendingDropFiles } = useGlobalDrop();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -154,7 +159,13 @@ export const HomePage: React.FC = () => {
       setQuickDropError(
         isAr
           ? `يتجاوز الحجم حد ذاكرة هذا الجهاز (${limit.hardLimitMb} MB للملف — حتى ${limit.maxProcessingMemoryMb} MB RAM عند 4×).`
-          : `File selection exceeds this device's ${limit.hardLimitMb} MB browser memory limit (${limit.maxProcessingMemoryMb} MB RAM @ 4×).`
+          : language === 'en'
+            ? `File selection exceeds this device's ${limit.hardLimitMb} MB browser memory limit (${limit.maxProcessingMemoryMb} MB RAM @ 4×).`
+            : `${t('dropzone.sizeLimit')} (${t('dropzone.ramLimitCap', {
+                hard: limit.hardLimitMb,
+                ram: limit.maxProcessingMemoryMb,
+                device: limit.isMobileDevice ? t('dropzone.deviceMobile') : t('dropzone.deviceDesktop'),
+              })})`
       );
       return;
     }
@@ -284,21 +295,24 @@ export const HomePage: React.FC = () => {
   ];
 
   const displayFaqs: FaqSchemaItem[] =
-    language === 'en'
-      ? HOME_FAQS
-      : [
-          { question: t('home.faq1Q'), answer: t('home.faq1A') },
-          { question: t('home.faq2Q'), answer: t('home.faq2A') },
-          { question: t('home.faq3Q'), answer: t('home.faq3A') },
-          { question: t('home.faq4Q'), answer: t('home.faq4A') },
-          { question: t('home.faq5Q'), answer: t('home.faq5A') },
-          { question: t('home.faq6Q'), answer: t('home.faq6A') },
-          { question: t('home.faq7Q'), answer: t('home.faq7A') },
-          { question: t('home.faq8Q'), answer: t('home.faq8A') },
-        ];
+    hp?.faqs?.length
+      ? hp.faqs
+      : language === 'en'
+        ? HOME_FAQS
+        : [
+            { question: t('home.faq1Q'), answer: t('home.faq1A') },
+            { question: t('home.faq2Q'), answer: t('home.faq2A') },
+            { question: t('home.faq3Q'), answer: t('home.faq3A') },
+            { question: t('home.faq4Q'), answer: t('home.faq4A') },
+            { question: t('home.faq5Q'), answer: t('home.faq5A') },
+            { question: t('home.faq6Q'), answer: t('home.faq6A') },
+            { question: t('home.faq7Q'), answer: t('home.faq7A') },
+            { question: t('home.faq8Q'), answer: t('home.faq8A') },
+          ];
 
   const baseUrl = getProductionBaseUrl();
-  const homeUrl = isAr ? `${baseUrl}/ar` : `${baseUrl}/`;
+  const localizedHomePath = toLocalizedPath('/', language);
+  const homeUrl = localizedHomePath === '/' ? `${baseUrl}/` : `${baseUrl}${localizedHomePath}`;
 
   const schema = {
     '@context': 'https://schema.org',
@@ -310,19 +324,23 @@ export const HomePage: React.FC = () => {
         name: 'PDFQuick',
         url: homeUrl,
         publisher: { '@id': `${baseUrl}/#organization` },
-        inLanguage: isAr ? ['ar'] : ['en-US', 'en-GB', 'en-CA', 'en-AU'],
+        inLanguage: langMeta.schemaInLanguage,
       },
       {
         '@type': 'WebApplication',
         '@id': `${homeUrl}#webapp`,
-        name: 'PDFQuick',
+        name: hp?.schemaName || 'PDFQuick',
         url: homeUrl,
         publisher: { '@id': `${baseUrl}/#organization` },
-        description: isAr
-          ? 'أدوات PDF مجانية تعمل داخل متصفحك بالكامل دون رفع الملفات: دمج وتقسيم وضغط وOCR العربية والإنجليزية وحجب البيانات وتعديل البيانات الوصفية وفتح القفل.'
-          : 'Free browser PDF tools for US, UK, Canada, and Australia users. Merge, split, compress, OCR scanned PDFs, redact sensitive information, edit metadata, unlock, rotate, number pages, watermark, and convert PDFs locally.',
+        inLanguage: langMeta.schemaInLanguage,
+        description:
+          hp?.schemaDescription ||
+          (isAr
+            ? 'أدوات PDF مجانية تعمل داخل متصفحك بالكامل دون رفع الملفات: دمج وتقسيم وضغط وOCR العربية والإنجليزية وحجب البيانات وتعديل البيانات الوصفية وفتح القفل.'
+            : 'Free browser PDF tools for US, UK, Canada, and Australia users. Merge, split, compress, OCR scanned PDFs, redact sensitive information, edit metadata, unlock, rotate, number pages, watermark, and convert PDFs locally.'),
         applicationCategory: 'UtilityApplication',
         operatingSystem: 'All web browsers',
+        ...(hp?.schemaFeatures?.length ? { featureList: hp.schemaFeatures } : {}),
         offers: {
           '@type': 'Offer',
           price: '0',
@@ -397,17 +415,19 @@ export const HomePage: React.FC = () => {
               {/* Clean unboxed typographic specification bar */}
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-[#64748B]">
                 <span className="font-semibold text-[#0F172A]">
-                  {isAr
-                    ? `${SITE_COUNTS.totalTools} أداة (${SITE_COUNTS.coreTools} أساسية + ${SITE_COUNTS.financialWorkflows} مالية)`
-                    : `${SITE_COUNTS.totalTools} Tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial)`}
+                  {hp
+                    ? t('home.toolkitTitle')
+                    : isAr
+                      ? `${SITE_COUNTS.totalTools} أداة (${SITE_COUNTS.coreTools} أساسية + ${SITE_COUNTS.financialWorkflows} مالية)`
+                      : `${SITE_COUNTS.totalTools} Tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial)`}
                 </span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span>{isAr ? 'ذاكرة محلية 100%' : '100% Local RAM'}</span>
+                <span>{hp ? hp.specRamTitle : isAr ? 'ذاكرة محلية 100%' : '100% Local RAM'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span>{isAr ? 'يعمل دون إنترنت' : 'Offline Ready PWA'}</span>
+                <span>{hp ? hp.specOfflineTitle : isAr ? 'يعمل دون إنترنت' : 'Offline Ready PWA'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
                 <Link to="/privacy" className="font-sans font-semibold text-[#2563EB] hover:underline">
-                  {isAr ? 'كيف نحمي خصوصيتك' : 'How We Protect Privacy'}
+                  {hp ? t('footer.privacyArch') : isAr ? 'كيف نحمي خصوصيتك' : 'How We Protect Privacy'}
                 </Link>
               </div>
             </div>
@@ -594,26 +614,28 @@ export const HomePage: React.FC = () => {
         <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 text-start flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="max-w-3xl">
             <h2 className="text-sm sm:text-base font-bold text-[#0F172A] mb-1">
-              {isAr ? 'كيف يعالج PDFQuick ملفاتك؟' : 'How PDFQuick Works'}
+              {hp ? hp.aeoHeading : isAr ? 'كيف يعالج PDFQuick ملفاتك؟' : 'How PDFQuick Works'}
             </h2>
             <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-              {isAr
-                ? `${SITE_COUNTS.totalTools} أداة (${SITE_COUNTS.coreTools} أساسية + مسارا عمل ماليان) تعمل داخل ذاكرة متصفحك عبر pdf-lib وPDF.js وTesseract.js وqpdf WASM دون رفع لأي خادم.`
-                : `${SITE_COUNTS.totalTools} browser-native tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial) powered by pdf-lib, PDF.js, Tesseract.js & qpdf WASM—so files stay strictly in local device RAM.`}
+              {hp
+                ? hp.aeoDirectAnswer
+                : isAr
+                  ? `${SITE_COUNTS.totalTools} أداة (${SITE_COUNTS.coreTools} أساسية + مسارا عمل ماليان) تعمل داخل ذاكرة متصفحك عبر pdf-lib وPDF.js وTesseract.js وqpdf WASM دون رفع لأي خادم.`
+                  : `${SITE_COUNTS.totalTools} browser-native tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial) powered by pdf-lib, PDF.js, Tesseract.js & qpdf WASM—so files stay strictly in local device RAM.`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold shrink-0">
             <Link to="/compress-pdf" className="text-[#2563EB] hover:underline">
-              {isAr ? `${t('nav.compress')} ←` : 'Compress PDF →'}
+              {isAr ? `${t('nav.compress')} ←` : language === 'en' ? 'Compress PDF →' : `${t('nav.compress')} →`}
             </Link>
             <Link to="/ocr-pdf" className="text-[#2563EB] hover:underline">
-              {isAr ? `${t('nav.ocrPdf')} ←` : 'OCR PDF →'}
+              {isAr ? `${t('nav.ocrPdf')} ←` : language === 'en' ? 'OCR PDF →' : `${t('nav.ocrPdf')} →`}
             </Link>
             <Link to="/unlock-pdf" className="text-[#2563EB] hover:underline">
-              {isAr ? `${t('nav.unlockPdf')} ←` : 'Unlock PDF →'}
+              {isAr ? `${t('nav.unlockPdf')} ←` : language === 'en' ? 'Unlock PDF →' : `${t('nav.unlockPdf')} →`}
             </Link>
             <Link to="/redact-pdf" className="text-[#7C3AED] hover:underline">
-              {isAr ? `${t('nav.redactPdf')} ←` : 'Redact PDF →'}
+              {isAr ? `${t('nav.redactPdf')} ←` : language === 'en' ? 'Redact PDF →' : `${t('nav.redactPdf')} →`}
             </Link>
           </div>
         </div>
@@ -958,7 +980,13 @@ export const HomePage: React.FC = () => {
                 to="/banking/us-banks"
                 className="inline-flex items-center gap-2 px-4 min-h-[42px] text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 text-white border border-white/15 rounded-xl transition-colors"
               >
-                <span>{isAr ? 'أدلة البنوك الأمريكية' : 'US Bank Guides'}</span>
+                <span>
+                  {hp
+                    ? t('footer.usBankGuide')
+                    : isAr
+                      ? 'أدلة البنوك الأمريكية'
+                      : 'US Bank Guides'}
+                </span>
               </Link>
             </div>
           </div>
@@ -968,24 +996,30 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center gap-2 text-[#34D399] font-bold mb-2">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  {isAr
-                    ? `مسارا عمل ماليان + ${SITE_COUNTS.bankingGuides} أدلة إرشادية`
-                    : `${SITE_COUNTS.financialWorkflows} Financial Workflows + ${SITE_COUNTS.bankingGuides} Guides`}
+                  {hp
+                    ? t('tools.cat.bankingTab')
+                    : isAr
+                      ? `مسارا عمل ماليان + ${SITE_COUNTS.bankingGuides} أدلة إرشادية`
+                      : `${SITE_COUNTS.financialWorkflows} Financial Workflows + ${SITE_COUNTS.bankingGuides} Guides`}
                 </span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
-                {isAr
-                  ? 'ادمج كشوف الحسابات، قسّم الملفات، اضغط مسوحات الشيكات، ورقّم أو اختم نسخ البنوك محلياً.'
-                  : 'Merge monthly statements, split annual PDFs, shrink check scans, paginate binders, and watermark copies locally.'}
+                {hp
+                  ? hp.bankingOverviewDesc
+                  : isAr
+                    ? 'ادمج كشوف الحسابات، قسّم الملفات، اضغط مسوحات الشيكات، ورقّم أو اختم نسخ البنوك محلياً.'
+                    : 'Merge monthly statements, split annual PDFs, shrink check scans, paginate binders, and watermark copies locally.'}
               </p>
               <Link
                 to="/banking-finance"
                 className="text-[#38BDF8] hover:text-white font-semibold inline-flex items-center gap-1"
               >
                 <span>
-                  {isAr
-                    ? `استعرض مسارَي العمل والأدلة الإرشادية الـ ${SITE_COUNTS.bankingGuides}`
-                    : `Explore ${SITE_COUNTS.financialWorkflows} financial tools & ${SITE_COUNTS.bankingGuides} guides`}
+                  {hp
+                    ? t('home.bankingExplore')
+                    : isAr
+                      ? `استعرض مسارَي العمل والأدلة الإرشادية الـ ${SITE_COUNTS.bankingGuides}`
+                      : `Explore ${SITE_COUNTS.financialWorkflows} financial tools & ${SITE_COUNTS.bankingGuides} guides`}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
               </Link>
@@ -995,15 +1029,19 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center gap-2 text-[#38BDF8] font-bold mb-2">
                 <Landmark className="w-4 h-4" />
                 <span>
-                  {isAr
-                    ? `${SITE_COUNTS.usBankGuides} أدلة لكشوف البنوك الأمريكية`
-                    : `${SITE_COUNTS.usBankGuides} US Bank Statement Guides`}
+                  {hp
+                    ? t('footer.usBankGuide')
+                    : isAr
+                      ? `${SITE_COUNTS.usBankGuides} أدلة لكشوف البنوك الأمريكية`
+                      : `${SITE_COUNTS.usBankGuides} US Bank Statement Guides`}
                 </span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
-                {isAr
-                  ? `إرشادات مستقلة لكشوف ${US_BANK_GUIDES.map((b) => b.bankName).join(' و')} دون تسجيل دخول.`
-                  : `Independent guides for PDFs from ${US_BANK_GUIDES.map((b) => b.bankName).join(', ')}—no logins or affiliation.`}
+                {hp
+                  ? t('banking.subtitle')
+                  : isAr
+                    ? `إرشادات مستقلة لكشوف ${US_BANK_GUIDES.map((b) => b.bankName).join(' و')} دون تسجيل دخول.`
+                    : `Independent guides for PDFs from ${US_BANK_GUIDES.map((b) => b.bankName).join(', ')}—no logins or affiliation.`}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {US_BANK_GUIDES.map((bank) => (
@@ -1022,27 +1060,37 @@ export const HomePage: React.FC = () => {
               <div className="flex items-center gap-2 text-[#34D399] font-bold mb-2">
                 <FileSpreadsheet className="w-4 h-4" />
                 <span>
-                  {isAr ? 'تعبئة النماذج والحجب الفعلي' : 'Form Filler & True Redaction'}
+                  {hp
+                    ? `${t('banking.formFillerTitle')} · ${t('nav.redactPdf')}`
+                    : isAr
+                      ? 'تعبئة النماذج والحجب الفعلي'
+                      : 'Form Filler & True Redaction'}
                 </span>
               </div>
               <p className="text-slate-300 leading-relaxed mb-3">
-                {isAr
-                  ? `أنشئ ${SITE_COUNTS.financialTemplates} نماذج بمقاس US Letter وA4، أو اطمس الحقول الحساسة وامسح XMP دون إنترنت.`
-                  : `Build ${SITE_COUNTS.financialTemplates} printable US Letter/A4 worksheets or redact sensitive boxes and XMP metadata offline.`}
+                {hp
+                  ? t('banking.privacyDesc')
+                  : isAr
+                    ? `أنشئ ${SITE_COUNTS.financialTemplates} نماذج بمقاس US Letter وA4، أو اطمس الحقول الحساسة وامسح XMP دون إنترنت.`
+                    : `Build ${SITE_COUNTS.financialTemplates} printable US Letter/A4 worksheets or redact sensitive boxes and XMP metadata offline.`}
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link
                   to="/banking/financial-pdf-form-filler"
                   className="text-[#38BDF8] hover:text-white font-semibold inline-flex items-center gap-1"
                 >
-                  <span>{isAr ? 'تعبئة النماذج' : 'Form Filler'}</span>
+                  <span>
+                    {hp ? t('banking.formFillerTitle') : isAr ? 'تعبئة النماذج' : 'Form Filler'}
+                  </span>
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
                 <Link
                   to="/redact-pdf"
                   className="text-[#38BDF8] hover:text-white font-semibold inline-flex items-center gap-1"
                 >
-                  <span>{isAr ? 'حجب البيانات' : 'Privacy Redaction'}</span>
+                  <span>
+                    {hp ? t('nav.redactPdf') : isAr ? 'حجب البيانات' : 'Privacy Redaction'}
+                  </span>
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </Link>
               </div>
@@ -1057,7 +1105,7 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-12">
             <div className="lg:col-span-6 text-start">
               <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB] block mb-1.5">
-                {isAr ? 'بنية أصلية داخل المتصفح' : 'Browser-Native Architecture'}
+                {hp ? hp.specsBadge : isAr ? 'بنية أصلية داخل المتصفح' : 'Browser-Native Architecture'}
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight mb-3">
                 {t('home.whyTitle')}
@@ -1079,12 +1127,13 @@ export const HomePage: React.FC = () => {
                 <HardDrive className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold text-[#0F172A] mb-2">
-                {isAr ? 'دون أي رفع سحابي' : 'Zero Cloud Uploads'}
+                {hp?.whyCards?.[0]?.title || (isAr ? 'دون أي رفع سحابي' : 'Zero Cloud Uploads')}
               </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                {isAr
-                  ? 'يعالج PDFQuick كل بايت في ذاكرة متصفحك دون إرسال ملفاتك إلى أي خادم خارجي.'
-                  : 'PDFQuick processes every byte inside your browser RAM without uploading files to external servers.'}
+                {hp?.whyCards?.[0]?.desc ||
+                  (isAr
+                    ? 'يعالج PDFQuick كل بايت في ذاكرة متصفحك دون إرسال ملفاتك إلى أي خادم خارجي.'
+                    : 'PDFQuick processes every byte inside your browser RAM without uploading files to external servers.')}
               </p>
             </div>
 
@@ -1093,12 +1142,13 @@ export const HomePage: React.FC = () => {
                 <Zap className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold text-[#0F172A] mb-2">
-                {isAr ? 'تنفيذ فوري داخل المتصفح' : 'Fast In-Browser Execution'}
+                {hp?.whyCards?.[1]?.title || (isAr ? 'تنفيذ فوري داخل المتصفح' : 'Fast In-Browser Execution')}
               </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                {isAr
-                  ? 'تنفيذ فوري عبر WebAssembly وWeb Workers وCanvas دون انتظار رفع أو طوابير.'
-                  : 'WebAssembly, Web Workers, and HTML5 Canvas finish jobs directly on your device with no upload delay.'}
+                {hp?.whyCards?.[1]?.desc ||
+                  (isAr
+                    ? 'تنفيذ فوري عبر WebAssembly وWeb Workers وCanvas دون انتظار رفع أو طوابير.'
+                    : 'WebAssembly, Web Workers, and HTML5 Canvas finish jobs directly on your device with no upload delay.')}
               </p>
             </div>
 
@@ -1107,12 +1157,13 @@ export const HomePage: React.FC = () => {
                 <Cpu className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold text-[#0F172A] mb-2">
-                {isAr ? 'نتائج صادقة وشفافة' : 'Honest, Real Results'}
+                {hp?.whyCards?.[2]?.title || (isAr ? 'نتائج صادقة وشفافة' : 'Honest, Real Results')}
               </h3>
               <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-                {isAr
-                  ? 'بلا وعود مضللة؛ نعرض مقارنات الأحجام الفعلية وحدود الجهاز بكل وضوح.'
-                  : 'No inflated compression promises—only real byte comparisons and transparent device limits.'}
+                {hp?.whyCards?.[2]?.desc ||
+                  (isAr
+                    ? 'بلا وعود مضللة؛ نعرض مقارنات الأحجام الفعلية وحدود الجهاز بكل وضوح.'
+                    : 'No inflated compression promises—only real byte comparisons and transparent device limits.')}
               </p>
             </div>
           </div>
@@ -1122,14 +1173,16 @@ export const HomePage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-lg font-bold text-[#0F172A]">
-                  {isAr
-                    ? 'متوافق مع مقاسات A4 وUS Letter ومعايير البوابات العالمية'
-                    : 'US, UK, Canada & Australia Paper Standards'}
+                  {hp?.regionalStandardsTitle ||
+                    (isAr
+                      ? 'متوافق مع مقاسات A4 وUS Letter ومعايير البوابات العالمية'
+                      : 'US, UK, Canada & Australia Paper Standards')}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#64748B]">
-                  {isAr
-                    ? 'دعم ISO A4 وUS Letter وLegal للمستندات الضريبية والبنكية محلياً.'
-                    : 'Local US Letter (8.5 × 11 in), Legal, and ISO A4 workflows with zero uploads.'}
+                  {hp?.aeoOutputDesc ||
+                    (isAr
+                      ? 'دعم ISO A4 وUS Letter وLegal للمستندات الضريبية والبنكية محلياً.'
+                      : 'Local US Letter (8.5 × 11 in), Legal, and ISO A4 workflows with zero uploads.')}
                 </p>
               </div>
               <Link
@@ -1137,69 +1190,99 @@ export const HomePage: React.FC = () => {
                 className="text-xs font-semibold text-[#7C3AED] hover:underline shrink-0 inline-flex items-center gap-1"
               >
                 <span>
-                  {isAr ? 'حجب المعلومات الحساسة في PDF' : 'Redact Sensitive Information in PDF'}
+                  {hp
+                    ? t('nav.redactPdf')
+                    : isAr
+                      ? 'حجب المعلومات الحساسة في PDF'
+                      : 'Redact Sensitive Information in PDF'}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
-                <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] mb-2">
-                  {isAr ? 'الولايات المتحدة' : 'United States'}
-                </span>
-                <p className="font-bold text-[#0F172A] mb-1">
-                  {isAr ? 'ملفات US Letter والضرائب والتمويل' : 'US Letter, IRS & Mortgage Packets'}
-                </p>
-                <p className="text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'دمج الكشوف، تحويل الإيصالات إلى 8.5 × 11 إنش، وطمس SSN محلياً.'
-                    : 'Merge bank statements, convert photos to 8.5 × 11 in PDFs, and redact SSNs offline.'}
-                </p>
+            {hp?.regionalStandards?.length ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                {hp.regionalStandards.map((item, idx) => {
+                  const badgeStyles = [
+                    'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
+                    'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]',
+                    'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
+                    'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+                  ];
+                  return (
+                    <div key={item.title} className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                      <span
+                        className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded border mb-2 ${
+                          badgeStyles[idx % badgeStyles.length]
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                      <p className="font-bold text-[#0F172A] mb-1">{item.title}</p>
+                      <p className="text-[#64748B] leading-relaxed">{item.desc}</p>
+                    </div>
+                  );
+                })}
               </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                  <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] mb-2">
+                    {isAr ? 'الولايات المتحدة' : 'United States'}
+                  </span>
+                  <p className="font-bold text-[#0F172A] mb-1">
+                    {isAr ? 'ملفات US Letter والضرائب والتمويل' : 'US Letter, IRS & Mortgage Packets'}
+                  </p>
+                  <p className="text-[#64748B] leading-relaxed">
+                    {isAr
+                      ? 'دمج الكشوف، تحويل الإيصالات إلى 8.5 × 11 إنش، وطمس SSN محلياً.'
+                      : 'Merge bank statements, convert photos to 8.5 × 11 in PDFs, and redact SSNs offline.'}
+                  </p>
+                </div>
 
-              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
-                <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] mb-2">
-                  {isAr ? 'المملكة المتحدة' : 'United Kingdom'}
-                </span>
-                <p className="font-bold text-[#0F172A] mb-1">
-                  {isAr ? 'مقاس UK A4 والمستندات القانونية' : 'UK A4, HMRC & Solicitor Bundles'}
-                </p>
-                <p className="text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'ترقيم حزم A4، إضافة علامة مائية، وضغط الملفات لحدود الرفع.'
-                    : 'Paginate A4 court bundles, stamp watermarks, and compress files for UK portals.'}
-                </p>
-              </div>
+                <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                  <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] mb-2">
+                    {isAr ? 'المملكة المتحدة' : 'United Kingdom'}
+                  </span>
+                  <p className="font-bold text-[#0F172A] mb-1">
+                    {isAr ? 'مقاس UK A4 والمستندات القانونية' : 'UK A4, HMRC & Solicitor Bundles'}
+                  </p>
+                  <p className="text-[#64748B] leading-relaxed">
+                    {isAr
+                      ? 'ترقيم حزم A4، إضافة علامة مائية، وضغط الملفات لحدود الرفع.'
+                      : 'Paginate A4 court bundles, stamp watermarks, and compress files for UK portals.'}
+                  </p>
+                </div>
 
-              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
-                <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] mb-2">
-                  {isAr ? 'كندا' : 'Canada'}
-                </span>
-                <p className="font-bold text-[#0F172A] mb-1">
-                  {isAr ? 'بوابات الضرائب والهجرة (IRCC)' : 'CRA, IRCC & Bilingual Docs'}
-                </p>
-                <p className="text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'ضغط المسوحات لحدود بوابات IRCC وCRA وفك تشفير الإشعارات الضريبية محلياً.'
-                    : 'Shrink scans for IRCC/CRA upload limits and decrypt locked tax slips locally.'}
-                </p>
-              </div>
+                <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                  <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] mb-2">
+                    {isAr ? 'كندا' : 'Canada'}
+                  </span>
+                  <p className="font-bold text-[#0F172A] mb-1">
+                    {isAr ? 'بوابات الضرائب والهجرة (IRCC)' : 'CRA, IRCC & Bilingual Docs'}
+                  </p>
+                  <p className="text-[#64748B] leading-relaxed">
+                    {isAr
+                      ? 'ضغط المسوحات لحدود بوابات IRCC وCRA وفك تشفير الإشعارات الضريبية محلياً.'
+                      : 'Shrink scans for IRCC/CRA upload limits and decrypt locked tax slips locally.'}
+                  </p>
+                </div>
 
-              <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
-                <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] mb-2">
-                  {isAr ? 'أستراليا' : 'Australia'}
-                </span>
-                <p className="font-bold text-[#0F172A] mb-1">
-                  {isAr ? 'ملفات ATO والتأشيرات بصيغة A4' : 'ATO, myGov & Visa Applications'}
-                </p>
-                <p className="text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'دمج مستندات A4، استخراج النصوص بـ OCR، ومسح البيانات الوصفية محلياً.'
-                    : 'Merge A4 ID packets, run OCR on scans, and scrub PDF metadata locally.'}
-                </p>
+                <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+                  <span className="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] mb-2">
+                    {isAr ? 'أستراليا' : 'Australia'}
+                  </span>
+                  <p className="font-bold text-[#0F172A] mb-1">
+                    {isAr ? 'ملفات ATO والتأشيرات بصيغة A4' : 'ATO, myGov & Visa Applications'}
+                  </p>
+                  <p className="text-[#64748B] leading-relaxed">
+                    {isAr
+                      ? 'دمج مستندات A4، استخراج النصوص بـ OCR، ومسح البيانات الوصفية محلياً.'
+                      : 'Merge A4 ID packets, run OCR on scans, and scrub PDF metadata locally.'}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -1210,50 +1293,89 @@ export const HomePage: React.FC = () => {
           <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-3">
             {t('home.limitsTitle')}
           </h2>
-          <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-4">
-            {isAr
-              ? 'يعتمد الأداء داخل المتصفح على معالج جهازك وسعة الذاكرة (RAM):'
-              : 'Because everything runs inside your browser sandbox, capacity scales with your device RAM:'}
-          </p>
-          <ul className="space-y-3 text-xs sm:text-sm text-[#64748B]">
-            <li className="flex items-start gap-2.5">
-              <CheckCircle className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-[#0F172A]">
-                  {isAr ? 'حدود حجم موحدة (حارس الذاكرة 4×):' : 'Device-aware file size limits (4× memory guard):'}
-                </strong>{' '}
-                {isAr
-                  ? 'حتى 150–250 MB على الحاسوب (600–1000 MB RAM عند 4×) و40–80 MB على الهاتف (160–320 MB RAM عند 4×) مطابقة تماماً لما يظهر في منطقة الإفلات لحماية استقرار التبويب.'
-                  : 'Up to 150–250 MB on desktop (600–1000 MB RAM @ 4×) and 40–80 MB on mobile (160–320 MB RAM @ 4×), enforced identically in DropZone validation and pre-processing workers.'}
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <CheckCircle className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-[#0F172A]">
-                  {isAr ? 'الصيغ المدعومة:' : 'Standard formats:'}
-                </strong>{' '}
-                {isAr
-                  ? 'يعمل مع مستندات PDF القياسية (1.3 إلى 2.0) وصور JPG وPNG وWebP بمقاسات ISO A4 وUS Letter وLegal.'
-                  : 'Works with standard PDF specifications (1.3 through 2.0), JPG, PNG, and WebP raster imagery across US Letter, Legal, and ISO A4 paper geometries.'}
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <CheckCircle className="w-4 h-4 text-[#7C3AED] shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-[#0F172A]">
-                  {isAr ? 'الملفات المشفرة:' : 'Encrypted files:'}
-                </strong>{' '}
-                {isAr ? 'يمكن فك تشفير ملفات PDF المحمية محلياً عبر ' : 'Password-locked PDFs can be decrypted locally in your browser using '}
+          {hp ? (
+            <>
+              <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-4">
+                {hp.specsSubtitle}
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-[#64748B]">
+                <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl space-y-2">
+                  <h3 className="font-bold text-[#0F172A]">{hp.limitsDesktopTitle}</h3>
+                  <ul className="space-y-2">
+                    {hp.limitsDesktopLines.map((line) => (
+                      <li key={line} className="flex items-start gap-2">
+                        <CheckCircle className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl space-y-2">
+                  <h3 className="font-bold text-[#0F172A]">{hp.limitsMobileTitle}</h3>
+                  <ul className="space-y-2">
+                    {hp.limitsMobileLines.map((line) => (
+                      <li key={line} className="flex items-start gap-2">
+                        <CheckCircle className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className="mt-4 text-xs">
                 <Link to="/unlock-pdf" className="text-[#2563EB] hover:underline font-semibold">
-                  {t('nav.unlockPdf')}
+                  {t('nav.unlockPdf')} →
                 </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed mb-4">
                 {isAr
-                  ? ' بإدخال كلمة المرور الصحيحة قبل المعالجة.'
-                  : ' with your valid password before processing.'}
-              </span>
-            </li>
-          </ul>
+                  ? 'يعتمد الأداء داخل المتصفح على معالج جهازك وسعة الذاكرة (RAM):'
+                  : 'Because everything runs inside your browser sandbox, capacity scales with your device RAM:'}
+              </p>
+              <ul className="space-y-3 text-xs sm:text-sm text-[#64748B]">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#0F172A]">
+                      {isAr ? 'حدود حجم موحدة (حارس الذاكرة 4×):' : 'Device-aware file size limits (4× memory guard):'}
+                    </strong>{' '}
+                    {isAr
+                      ? 'حتى 150–250 MB على الحاسوب (600–1000 MB RAM عند 4×) و40–80 MB على الهاتف (160–320 MB RAM عند 4×) مطابقة تماماً لما يظهر في منطقة الإفلات لحماية استقرار التبويب.'
+                      : 'Up to 150–250 MB on desktop (600–1000 MB RAM @ 4×) and 40–80 MB on mobile (160–320 MB RAM @ 4×), enforced identically in DropZone validation and pre-processing workers.'}
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#0F172A]">
+                      {isAr ? 'الصيغ المدعومة:' : 'Standard formats:'}
+                    </strong>{' '}
+                    {isAr
+                      ? 'يعمل مع مستندات PDF القياسية (1.3 إلى 2.0) وصور JPG وPNG وWebP بمقاسات ISO A4 وUS Letter وLegal.'
+                      : 'Works with standard PDF specifications (1.3 through 2.0), JPG, PNG, and WebP raster imagery across US Letter, Legal, and ISO A4 paper geometries.'}
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle className="w-4 h-4 text-[#7C3AED] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#0F172A]">
+                      {isAr ? 'الملفات المشفرة:' : 'Encrypted files:'}
+                    </strong>{' '}
+                    {isAr ? 'يمكن فك تشفير ملفات PDF المحمية محلياً عبر ' : 'Password-locked PDFs can be decrypted locally in your browser using '}
+                    <Link to="/unlock-pdf" className="text-[#2563EB] hover:underline font-semibold">
+                      {t('nav.unlockPdf')}
+                    </Link>
+                    {isAr
+                      ? ' بإدخال كلمة المرور الصحيحة قبل المعالجة.'
+                      : ' with your valid password before processing.'}
+                  </span>
+                </li>
+              </ul>
+            </>
+          )}
         </div>
       </section>
 

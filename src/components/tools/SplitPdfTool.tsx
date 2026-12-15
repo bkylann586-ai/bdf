@@ -24,7 +24,6 @@ import { trackToolStart, trackToolSuccess, trackToolError, trackSampleUse } from
 
 export const SplitPdfTool: React.FC = () => {
   const { t, language } = useTranslation();
-  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [file, setFile] = useState<ProcessingFile | null>(null);
   const [mode, setMode] = useState<SplitMode>('range');
@@ -77,7 +76,7 @@ export const SplitPdfTool: React.FC = () => {
     try {
       pageCount = await getPdfPageCount(selected);
     } catch (e: any) {
-      errorParts.push(`${e?.message || (isAr ? 'تعذّرت قراءة ملف PDF.' : 'Failed to read PDF.')}`);
+      errorParts.push(`${e?.message || t('tool.merge.errReadPdf')}`);
       setErrorMessage(errorParts.join(' '));
       return;
     }
@@ -124,11 +123,7 @@ export const SplitPdfTool: React.FC = () => {
       const sample = await createSamplePdf('Quarterly Report', 5);
       await handleFileSelected([sample]);
     } catch (err: any) {
-      setErrorMessage(
-        isAr
-          ? `تعذّر إنشاء ملف PDF التجريبي: ${err.message}`
-          : `Could not create sample PDF: ${err.message}`
-      );
+      setErrorMessage(t('tool.split.sampleError', { error: err.message }));
     }
   };
 
@@ -176,15 +171,11 @@ export const SplitPdfTool: React.FC = () => {
     } catch (err: any) {
       if (err?.name === 'AbortError') {
         setStatus('idle');
-        setErrorMessage(
-          isAr
-            ? 'تم إلغاء تقسيم المستند. لا يزال ملفك المحدد جاهزاً.'
-            : 'Document split was cancelled. Your selected PDF remains ready.'
-        );
+        setErrorMessage(t('tool.split.cancelled'));
         return;
       }
       setStatus('error');
-      setErrorMessage(err.message || (isAr ? 'تعذّر تقسيم المستند.' : 'Failed to split document.'));
+      setErrorMessage(err.message || t('tool.split.errFailed'));
       trackToolError('split-pdf', err.name || 'SplitError');
     } finally {
       abortControllerRef.current = null;
@@ -235,16 +226,8 @@ export const SplitPdfTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFileSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel={
-              isAr
-                ? 'تحميل ملف PDF تجريبي من 5 صفحات للاختبار'
-                : 'Load a 5-page sample PDF for testing'
-            }
-            helperText={
-              isAr
-                ? 'اختر ملف PDF واحداً لاستخراج صفحات محددة أو تقسيمه إلى ملفات منفصلة محلياً في المتصفح.'
-                : 'Select 1 PDF file to extract pages or divide into separate files locally in your browser.'
-            }
+            sampleLabel={t('tool.split.sampleLabel')}
+            helperText={t('tool.split.helperText')}
           />
           <ToolErrorBanner message={errorMessage} />
         </div>
@@ -260,9 +243,13 @@ export const SplitPdfTool: React.FC = () => {
                 <p className="text-sm font-bold text-[#17243A] truncate">{file.name}</p>
                 <p className="text-xs text-[#64748B] font-mono tabular-nums">
                   {formatBytes(file.size)} ·{' '}
-                  {isAr
-                    ? `${file.pageCount} ${file.pageCount === 1 ? 'صفحة' : 'صفحات'} إجمالاً`
-                    : `${file.pageCount} ${file.pageCount === 1 ? 'page' : 'pages'} total`}
+                  {t('batchQueue.pagesTotalSummary', {
+                    count: file.pageCount ?? 1,
+                    noun:
+                      (file.pageCount ?? 1) === 1
+                        ? t('batchQueue.pageSingular')
+                        : t('batchQueue.pagePlural'),
+                  })}
                 </p>
               </div>
             </div>
@@ -271,7 +258,7 @@ export const SplitPdfTool: React.FC = () => {
               onClick={handleReset}
               className="px-3 py-1.5 min-h-[36px] text-xs font-semibold text-[#64748B] hover:text-[#102A56] bg-white border border-[#E2E8F0] hover:border-[#2563EB]/40 rounded-lg shrink-0 cursor-pointer transition-colors"
             >
-              {isAr ? 'اختر ملفاً آخر' : 'Choose different file'}
+              {t('tool.split.chooseAnother')}
             </button>
           </div>
 
@@ -279,7 +266,7 @@ export const SplitPdfTool: React.FC = () => {
             presets={[
               {
                 id: 'split-cover',
-                label: isAr ? 'صفحة الغلاف فقط (1)' : 'Cover Only (p.1)',
+                label: t('tool.split.presetCover'),
                 active: mode === 'range' && pageRange === '1',
                 onSelect: () => {
                   setMode('range');
@@ -288,7 +275,7 @@ export const SplitPdfTool: React.FC = () => {
               },
               {
                 id: 'split-first-half',
-                label: isAr ? 'النصف الأول' : 'First Half',
+                label: t('tool.split.presetFirstHalf'),
                 disabled: (file.pageCount || 1) < 2,
                 active:
                   mode === 'range' &&
@@ -301,9 +288,7 @@ export const SplitPdfTool: React.FC = () => {
               },
               {
                 id: 'split-last',
-                label: isAr
-                  ? `الصفحة الأخيرة (${file.pageCount || 1})`
-                  : `Last Page (${file.pageCount || 1})`,
+                label: t('tool.split.presetLastPage', { total: file.pageCount || 1 }),
                 active: mode === 'range' && pageRange === String(file.pageCount || 1),
                 onSelect: () => {
                   setMode('range');
@@ -312,13 +297,13 @@ export const SplitPdfTool: React.FC = () => {
               },
               {
                 id: 'split-all',
-                label: isAr ? 'كل صفحة منفردة (ZIP)' : 'Every Page (ZIP)',
+                label: t('tool.split.presetEveryPage'),
                 active: mode === 'all',
                 onSelect: () => setMode('all'),
               },
               {
                 id: 'split-every-2',
-                label: isAr ? 'كل صفحتين في ملف (ZIP)' : 'Every 2 Pages (ZIP)',
+                label: t('tool.split.presetEveryTwo'),
                 active: mode === 'chunk' && chunkSize === 2,
                 onSelect: () => {
                   setMode('chunk');
@@ -331,7 +316,7 @@ export const SplitPdfTool: React.FC = () => {
           {/* Mode Selector */}
           <div>
             <label className="block text-xs font-semibold text-[#17243A] mb-2">
-              {isAr ? 'وضع التقسيم' : 'Split Mode'}
+              {t('tool.split.modeLabel')}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
@@ -346,13 +331,11 @@ export const SplitPdfTool: React.FC = () => {
                 <div className="flex items-center gap-2 mb-1">
                   <Scissors className={`w-4 h-4 ${mode === 'range' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
                   <span className="text-xs font-bold text-[#17243A]">
-                    {isAr ? 'نطاق صفحات مخصص' : 'Custom Page Range'}
+                    {t('tool.split.customRangeLabel')}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'استخرج صفحات محددة (مثل 1-3، 5) في ملف PDF واحد.'
-                    : 'Extract specific pages (e.g. 1-3, 5) into 1 PDF.'}
+                  {t('tool.split.customRangeDesc')}
                 </p>
               </button>
 
@@ -368,13 +351,11 @@ export const SplitPdfTool: React.FC = () => {
                 <div className="flex items-center gap-2 mb-1">
                   <Layers className={`w-4 h-4 ${mode === 'all' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
                   <span className="text-xs font-bold text-[#17243A]">
-                    {isAr ? 'فصل كل صفحة' : 'Separate Every Page'}
+                    {t('tool.split.allPagesLabel')}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'قسّم المستند إلى ملفات PDF فردية داخل أرشيف ZIP.'
-                    : 'Split into individual 1-page PDFs packaged in a ZIP.'}
+                  {t('tool.split.allPagesDesc')}
                 </p>
               </button>
 
@@ -390,13 +371,11 @@ export const SplitPdfTool: React.FC = () => {
                 <div className="flex items-center gap-2 mb-1">
                   <FileCheck className={`w-4 h-4 ${mode === 'chunk' ? 'text-[#2563EB]' : 'text-[#64748B]'}`} />
                   <span className="text-xs font-bold text-[#17243A]">
-                    {isAr ? 'تقسيم حسب مجموعات الصفحات' : 'Split by Page Groups'}
+                    {t('tool.split.chunkLabel')}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'قسّم كل N صفحات إلى أجزاء متساوية داخل ملف ZIP.'
-                    : 'Split every N pages into equal sized parts in a ZIP.'}
+                  {t('tool.split.chunkDesc')}
                 </p>
               </button>
             </div>
@@ -409,12 +388,12 @@ export const SplitPdfTool: React.FC = () => {
               let previewPages: number[] = [];
               let previewError: string | null = null;
               if (!pageRange.trim()) {
-                previewError = isAr ? 'أدخل رقم صفحة واحد على الأقل.' : 'Enter at least one page number.';
+                previewError = t('tool.split.enterOnePage');
               } else {
                 try {
                   previewPages = parsePageRange(pageRange, totalDocPages, language).map((i) => i + 1);
                 } catch (e: any) {
-                  previewError = e?.message || (isAr ? 'نطاق غير صالح.' : 'Invalid range.');
+                  previewError = e?.message || t('tool.split.invalidRange');
                 }
               }
               const oddList = Array.from({ length: totalDocPages }, (_, i) => i + 1)
@@ -427,9 +406,7 @@ export const SplitPdfTool: React.FC = () => {
               return (
                 <div>
                   <label htmlFor="pageRangeInput" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                    {isAr
-                      ? `أدخل أرقام الصفحات أو النطاقات للاستخراج (الإجمالي: ${file.pageCount})`
-                      : `Enter Pages or Ranges to Extract (Total Pages: ${file.pageCount})`}
+                    {t('tool.split.rangeInputLabel', { total: file.pageCount ?? 1 })}
                   </label>
                   <input
                     id="pageRangeInput"
@@ -437,16 +414,16 @@ export const SplitPdfTool: React.FC = () => {
                     value={pageRange}
                     onChange={(e) => setPageRange(e.target.value)}
                     className="w-full min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
-                    placeholder={isAr ? 'مثال: 1-2, 4 أو 2, 5' : 'e.g. 1-2, 4 or 2, 5'}
+                    placeholder={t('tool.split.rangePlaceholder')}
                   />
                   <div className="flex flex-wrap items-center gap-2 mt-2.5 text-[11px] text-[#64748B]">
-                    <span>{isAr ? 'تحديد سريع:' : 'Quick fill:'}</span>
+                    <span>{t('tool.split.quickFill')}</span>
                     <button
                       type="button"
                       onClick={() => setPageRange('1')}
                       className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
                     >
-                      {isAr ? 'الصفحة 1' : 'Page 1'}
+                      {t('tool.split.pageOne')}
                     </button>
                     <span>·</span>
                     <button
@@ -462,7 +439,7 @@ export const SplitPdfTool: React.FC = () => {
                       onClick={() => setPageRange(`1-${totalDocPages}`)}
                       className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
                     >
-                      {isAr ? `كل الصفحات (1-${totalDocPages})` : `All pages (1-${totalDocPages})`}
+                      {t('tool.split.allPagesOpt', { total: totalDocPages })}
                     </button>
                     {totalDocPages >= 2 && (
                       <>
@@ -472,7 +449,7 @@ export const SplitPdfTool: React.FC = () => {
                           onClick={() => setPageRange(oddList)}
                           className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
                         >
-                          {isAr ? 'الصفحات الفردية' : 'Odd Pages'}
+                          {t('tool.split.oddPages')}
                         </button>
                         <span>·</span>
                         <button
@@ -480,7 +457,7 @@ export const SplitPdfTool: React.FC = () => {
                           onClick={() => setPageRange(evenList)}
                           className="text-[#2563EB] font-semibold hover:underline cursor-pointer"
                         >
-                          {isAr ? 'الصفحات الزوجية' : 'Even Pages'}
+                          {t('tool.split.evenPages')}
                         </button>
                       </>
                     )}
@@ -493,9 +470,16 @@ export const SplitPdfTool: React.FC = () => {
                   >
                     {previewError
                       ? previewError
-                      : isAr
-                        ? `سيتم استخراج ${previewPages.length} ${previewPages.length === 1 ? 'صفحة' : 'صفحات'} في ملف PDF واحد (${previewPages.slice(0, 8).join('، ')}${previewPages.length > 8 ? '…' : ''}).`
-                        : `Will extract ${previewPages.length} ${previewPages.length === 1 ? 'page' : 'pages'} into 1 PDF (${previewPages.slice(0, 8).join(', ')}${previewPages.length > 8 ? '…' : ''}).`}
+                      : t('tool.split.willExtract', {
+                          count: previewPages.length,
+                          unit:
+                            previewPages.length === 1
+                              ? t('batchQueue.pageSingular')
+                              : t('batchQueue.pagePlural'),
+                          preview:
+                            previewPages.slice(0, 8).join(language === 'ar' ? '، ' : ', ') +
+                            (previewPages.length > 8 ? '…' : ''),
+                        })}
                   </p>
                 </div>
               );
@@ -504,18 +488,10 @@ export const SplitPdfTool: React.FC = () => {
             {mode === 'all' && (
               <div className="text-xs text-[#64748B]">
                 <p className="font-bold text-[#17243A] mb-1">
-                  {isAr ? 'استخراج كل صفحة في ملف مستقل' : 'Single page extraction'}
+                  {t('tool.split.singleExtractTitle')}
                 </p>
                 <p>
-                  {isAr ? (
-                    <>
-                      سيتم إنشاء <strong className="font-mono tabular-nums text-[#102A56]">{file.pageCount}</strong> ملف PDF منفرد (صفحة واحدة لكل ملف) وتجميعها داخل أرشيف ZIP قابل للتنزيل.
-                    </>
-                  ) : (
-                    <>
-                      This will generate <strong className="font-mono tabular-nums text-[#102A56]">{file.pageCount}</strong> individual PDF documents (one per page) and package them neatly into a downloadable ZIP archive.
-                    </>
-                  )}
+                  {t('tool.split.singleExtractDesc', { count: file.pageCount ?? 1 })}
                 </p>
               </div>
             )}
@@ -523,7 +499,7 @@ export const SplitPdfTool: React.FC = () => {
             {mode === 'chunk' && (
               <div>
                 <label htmlFor="chunkSizeInput" className="block text-xs font-semibold text-[#17243A] mb-1.5">
-                  {isAr ? 'عدد الصفحات في كل مستند' : 'Number of Pages per Document'}
+                  {t('tool.split.pagesPerDoc')}
                 </label>
                 <div className="flex items-center gap-3">
                   <input
@@ -537,9 +513,9 @@ export const SplitPdfTool: React.FC = () => {
                     className="w-32 min-h-[42px] text-xs sm:text-sm px-3.5 py-2 bg-white border border-[#E2E8F0] rounded-xl text-[#17243A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none font-mono"
                   />
                   <span className="text-xs text-[#64748B] font-mono tabular-nums">
-                    {isAr
-                      ? `ينتج تقريباً ${Math.ceil((file.pageCount || 1) / Math.max(1, chunkSize))} ملفاً منفصلاً`
-                      : `Yields approx. ${Math.ceil((file.pageCount || 1) / Math.max(1, chunkSize))} separate files`}
+                    {t('tool.split.yieldsFiles', {
+                      count: Math.ceil((file.pageCount || 1) / Math.max(1, chunkSize)),
+                    })}
                   </span>
                 </div>
               </div>
@@ -548,15 +524,18 @@ export const SplitPdfTool: React.FC = () => {
 
           <LazyPdfPreview
             file={file.file}
-            title={isAr ? 'فحص صفحات PDF' : 'Inspect PDF Pages'}
+            title={t('tool.split.inspectPages')}
             subtitle={
               mode === 'range'
-                ? isAr
-                  ? 'انقر على الصفحات لإضافتها أو استبعادها من نطاق الاستخراج'
-                  : 'Click pages to include/exclude them in your extract range'
-                : isAr
-                  ? `${file.pageCount} صفحة في ${file.name}`
-                  : `${file.pageCount} page(s) in ${file.name}`
+                ? t('tool.split.inspectSubtitle')
+                : t('tool.split.pageMeta', {
+                    count: file.pageCount ?? 1,
+                    unit:
+                      (file.pageCount ?? 1) === 1
+                        ? t('batchQueue.pageSingular')
+                        : t('batchQueue.pagePlural'),
+                    name: file.name,
+                  })
             }
             markedPageNumbers={(() => {
               if (mode !== 'range' || !pageRange.trim() || !file.pageCount) return [];
@@ -567,7 +546,7 @@ export const SplitPdfTool: React.FC = () => {
               }
             })()}
             markVariant="select"
-            markBadgeText={isAr ? 'استخراج' : 'Extract'}
+            markBadgeText={t('tool.split.markExtract')}
             onPageClick={
               mode === 'range' && file.pageCount
                 ? (pageNum) =>
@@ -586,13 +565,11 @@ export const SplitPdfTool: React.FC = () => {
           <ToolActionBar
             statusNote={
               mode === 'all'
-                ? isAr
-                  ? `الناتج: ${file.pageCount || 1} ملفات PDF منفردة في أرشيف ZIP.`
-                  : `Output: ${file.pageCount || 1} single-page PDFs inside 1 ZIP archive.`
+                ? t('tool.split.outputAllNote', { count: file.pageCount || 1 })
                 : mode === 'chunk'
-                  ? isAr
-                    ? `الناتج: ${Math.ceil((file.pageCount || 1) / Math.max(1, chunkSize))} أجزاء في أرشيف ZIP.`
-                    : `Output: ${Math.ceil((file.pageCount || 1) / Math.max(1, chunkSize))} split PDFs inside 1 ZIP.`
+                  ? t('tool.split.outputChunkNote', {
+                      count: Math.ceil((file.pageCount || 1) / Math.max(1, chunkSize)),
+                    })
                   : undefined
             }
           >
@@ -602,12 +579,8 @@ export const SplitPdfTool: React.FC = () => {
               className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#102A56] rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
             >
               {mode === 'range'
-                ? isAr
-                  ? 'استخراج الصفحات المحددة'
-                  : 'Extract Selected Pages'
-                : isAr
-                  ? 'تقسيم المستند والتنزيل'
-                  : 'Split Document & Download'}
+                ? t('tool.split.extractSelectedBtn')
+                : t('tool.split.splitDownloadBtn')}
             </button>
           </ToolActionBar>
         </div>

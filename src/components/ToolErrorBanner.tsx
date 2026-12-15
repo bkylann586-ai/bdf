@@ -12,12 +12,15 @@ export const ToolErrorBanner: React.FC<ToolErrorBannerProps> = ({
   message,
   hideUnlockLink = false,
 }) => {
-  const { language } = useTranslation();
-  const isAr = language === 'ar';
+  const { t } = useTranslation();
 
   if (!message) return null;
 
-  const isEncryptedError = !hideUnlockLink && /encrypted|password|مشفّر|مشفر|كلمة مرور/i.test(message);
+  const isEncryptedError =
+    !hideUnlockLink &&
+    /encrypted|password|مشفّر|مشفر|كلمة مرور|contraseña|cifrado|senha|criptografado|kata sandi|terenkripsi|passwort|verschlüsselt|पासवर्ड|एन्क्रिप्टेड/i.test(
+      message
+    );
 
   return (
     <div
@@ -34,7 +37,7 @@ export const ToolErrorBanner: React.FC<ToolErrorBannerProps> = ({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-red-200 text-[#102A56] hover:text-[#2563EB] hover:border-[#2563EB]/40 font-semibold whitespace-nowrap shrink-0 shadow-xs transition-colors"
         >
           <Unlock className="w-3.5 h-3.5 text-[#2563EB]" />
-          <span>{isAr ? 'فتح أداة إزالة قفل PDF' : 'Unlock PDF Tool'}</span>
+          <span>{t('errorBanner.unlockTool')}</span>
         </Link>
       )}
     </div>

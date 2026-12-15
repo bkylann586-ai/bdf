@@ -8,8 +8,7 @@ interface AutoDownloadToggleProps {
 }
 
 export const AutoDownloadToggle: React.FC<AutoDownloadToggleProps> = ({ className = '' }) => {
-  const { language } = useTranslation();
-  const isAr = language === 'ar';
+  const { t } = useTranslation();
   const [autoDownload, setAutoDownload] = useAutoDownload();
 
   return (
@@ -25,13 +24,11 @@ export const AutoDownloadToggle: React.FC<AutoDownloadToggleProps> = ({ classNam
         type="checkbox"
         checked={autoDownload}
         onChange={(e) => setAutoDownload(e.target.checked)}
-        aria-label={isAr ? 'تنزيل تلقائي عند الانتهاء' : 'Auto-download when complete'}
+        aria-label={t('autoDownload.label')}
         className="w-4 h-4 accent-[#2563EB] rounded border-[#CBD5E1] cursor-pointer shrink-0"
       />
       <Download className="w-3.5 h-3.5 text-[#2563EB] shrink-0" aria-hidden="true" />
-      <span className="whitespace-nowrap">
-        {isAr ? 'تنزيل تلقائي عند الانتهاء' : 'Auto-download when complete'}
-      </span>
+      <span className="whitespace-nowrap">{t('autoDownload.label')}</span>
     </label>
   );
 };

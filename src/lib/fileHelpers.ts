@@ -80,12 +80,82 @@ export function normalizeNumericInput(input: string): string {
  * Parse page range string like "1-3, 5, 7-9" into an array of 0-based page indices.
  * Supports Arabic-Indic numerals (١-٣، ٥) and strictly validates bounds against maxPages.
  */
+const PAGE_RANGE_ERRORS: Partial<
+  Record<
+    AllLanguageCode,
+    {
+      invalidToken: (part: string) => string;
+      outOfBounds: (part: string, maxPages: number) => string;
+      invalidNumber: (part: string, maxPages: number) => string;
+      emptySelection: string;
+    }
+  >
+> = {
+  en: {
+    invalidToken: (part) => `Invalid page range token: "${part}". Format should be e.g. 1-4`,
+    outOfBounds: (part, maxPages) =>
+      `Page range "${part}" is out of bounds. Valid pages are 1 to ${maxPages}.`,
+    invalidNumber: (part, maxPages) =>
+      `Invalid page number: "${part}". Must be between 1 and ${maxPages}`,
+    emptySelection: 'Please specify at least one valid page number',
+  },
+  ar: {
+    invalidToken: (part) => `صيغة نطاق الصفحات غير صالحة: "${part}". استخدم صيغة مثل 1-4.`,
+    outOfBounds: (part, maxPages) =>
+      `نطاق الصفحات "${part}" خارج الحدود المتاحة (1 إلى ${maxPages}).`,
+    invalidNumber: (part, maxPages) =>
+      `رقم الصفحة غير صالح: "${part}". يجب أن يكون بين 1 و ${maxPages}.`,
+    emptySelection: 'يرجى تحديد رقم صفحة صالح واحد على الأقل.',
+  },
+  es: {
+    invalidToken: (part) =>
+      `Formato de rango no válido: "${part}". Usa un formato como 1-4.`,
+    outOfBounds: (part, maxPages) =>
+      `El rango "${part}" está fuera de los límites (páginas válidas de 1 a ${maxPages}).`,
+    invalidNumber: (part, maxPages) =>
+      `Número de página no válido: "${part}". Debe estar entre 1 y ${maxPages}.`,
+    emptySelection: 'Indica al menos un número de página válido.',
+  },
+  pt: {
+    invalidToken: (part) => `Intervalo de páginas inválido: "${part}". Use o formato 1-4.`,
+    outOfBounds: (part, maxPages) =>
+      `O intervalo "${part}" está fora do limite (páginas válidas de 1 a ${maxPages}).`,
+    invalidNumber: (part, maxPages) =>
+      `Número de página inválido: "${part}". Deve estar entre 1 e ${maxPages}.`,
+    emptySelection: 'Informe pelo menos um número de página válido.',
+  },
+  id: {
+    invalidToken: (part) => `Format rentang halaman tidak valid: "${part}". Contoh: 1-4.`,
+    outOfBounds: (part, maxPages) =>
+      `Rentang "${part}" di luar batas. Halaman yang valid adalah 1 hingga ${maxPages}.`,
+    invalidNumber: (part, maxPages) =>
+      `Nomor halaman tidak valid: "${part}". Harus antara 1 dan ${maxPages}.`,
+    emptySelection: 'Masukkan minimal satu nomor halaman yang valid.',
+  },
+  de: {
+    invalidToken: (part) => `Ungültiger Seitenbereich: "${part}". Format z. B. 1-4.`,
+    outOfBounds: (part, maxPages) =>
+      `Seitenbereich "${part}" liegt außerhalb des gültigen Bereichs (1 bis ${maxPages}).`,
+    invalidNumber: (part, maxPages) =>
+      `Ungültige Seitenzahl: "${part}". Muss zwischen 1 und ${maxPages} liegen.`,
+    emptySelection: 'Bitte geben Sie mindestens eine gültige Seitenzahl an.',
+  },
+  hi: {
+    invalidToken: (part) => `अमान्य पृष्ठ सीमा: "${part}"। उदाहरण के लिए 1-4 प्रारूप उपयोग करें।`,
+    outOfBounds: (part, maxPages) =>
+      `पृष्ठ सीमा "${part}" मान्य श्रेणी (1 से ${maxPages}) से बाहर है।`,
+    invalidNumber: (part, maxPages) =>
+      `अमान्य पृष्ठ संख्या: "${part}"। यह 1 से ${maxPages} के बीच होनी चाहिए।`,
+    emptySelection: 'कृपया कम से कम एक मान्य पृष्ठ संख्या दर्ज करें।',
+  },
+};
+
 export function parsePageRange(
   rangeStr: string,
   maxPages: number,
   language?: AllLanguageCode
 ): number[] {
-  const isAr = language === 'ar';
+  const errMsgs = (language && PAGE_RANGE_ERRORS[language]) || PAGE_RANGE_ERRORS.en!;
   const normalized = normalizeNumericInput(rangeStr);
   const pagesSet = new Set<number>();
   const parts = normalized
@@ -101,22 +171,14 @@ export function parsePageRange(
         !/^\d+$/.test(segments[0]) ||
         !/^\d+$/.test(segments[1])
       ) {
-        throw new Error(
-          isAr
-            ? `صيغة نطاق الصفحات غير صالحة: "${part}". استخدم صيغة مثل 1-4.`
-            : `Invalid page range token: "${part}". Format should be e.g. 1-4`
-        );
+        throw new Error(errMsgs.invalidToken(part));
       }
 
       const start = parseInt(segments[0], 10);
       const end = parseInt(segments[1], 10);
 
       if (start < 1 || end < start || end > maxPages) {
-        throw new Error(
-          isAr
-            ? `نطاق الصفحات "${part}" خارج الحدود المتاحة (1 إلى ${maxPages}).`
-            : `Page range "${part}" is out of bounds. Valid pages are 1 to ${maxPages}.`
-        );
+        throw new Error(errMsgs.outOfBounds(part, maxPages));
       }
 
       for (let p = start; p <= end; p++) {
@@ -124,19 +186,11 @@ export function parsePageRange(
       }
     } else {
       if (!/^\d+$/.test(part)) {
-        throw new Error(
-          isAr
-            ? `رقم الصفحة غير صالح: "${part}". يجب أن يكون بين 1 و ${maxPages}.`
-            : `Invalid page number: "${part}". Must be between 1 and ${maxPages}`
-        );
+        throw new Error(errMsgs.invalidNumber(part, maxPages));
       }
       const p = parseInt(part, 10);
       if (p < 1 || p > maxPages) {
-        throw new Error(
-          isAr
-            ? `رقم الصفحة غير صالح: "${part}". يجب أن يكون بين 1 و ${maxPages}.`
-            : `Invalid page number: "${part}". Must be between 1 and ${maxPages}`
-        );
+        throw new Error(errMsgs.invalidNumber(part, maxPages));
       }
       pagesSet.add(p - 1);
     }
@@ -144,11 +198,7 @@ export function parsePageRange(
 
   const sorted = Array.from(pagesSet).sort((a, b) => a - b);
   if (sorted.length === 0) {
-    throw new Error(
-      isAr
-        ? 'يرجى تحديد رقم صفحة صالح واحد على الأقل.'
-        : 'Please specify at least one valid page number'
-    );
+    throw new Error(errMsgs.emptySelection);
   }
   return sorted;
 }

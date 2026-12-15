@@ -26,7 +26,9 @@ import {
   getToolAccentTone,
   ToolAccentTone,
 } from '../components/illustrations/PdfIllustrations';
-import { useTranslation, getLocalizedToolMeta } from '../lib/i18n';
+import { useTranslation, useLocalizedPages, getLocalizedToolMeta } from '../lib/i18n';
+import { getLanguageMeta } from '../lib/i18nConfig';
+import { toLocalizedPath } from '../lib/router';
 
 const TONE_ACCENTS: Record<ToolAccentTone, { borderHover: string; linkText: string; stripe: string }> = {
   blue: { borderHover: 'hover:border-[#2563EB]', linkText: 'text-[#2563EB]', stripe: 'bg-[#2563EB]' },
@@ -39,7 +41,10 @@ type ToolCardItem = Omit<ToolMeta, 'id'> & { id: string };
 
 export const AllToolsPage: React.FC = () => {
   const { t, language } = useTranslation();
+  const localizedPages = useLocalizedPages();
+  const at = localizedPages?.allTools;
   const isAr = language === 'ar';
+  const langMeta = getLanguageMeta(language);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<ToolCategory | 'all' | 'financial' | 'banking'>('all');
 
@@ -110,22 +115,32 @@ export const AllToolsPage: React.FC = () => {
     activeCategory === 'all' || activeCategory === 'convert'
       ? LANDING_CONVERTER_LINKS.filter((entry) => {
           if (!normalizedQuery) return true;
+          const localizedMeta = getLocalizedToolMeta(entry.tool, t);
           const haystack = [
             entry.tool.name,
             entry.tool.shortDescription,
             entry.arMeta.name,
             entry.arMeta.shortDescription,
+            localizedMeta.name,
+            localizedMeta.shortDescription,
             ...entry.tool.keywords,
           ]
             .join(' ')
             .toLowerCase();
           return normalizedQuery.split(/\s+/).every((term) => haystack.includes(term));
-        }).map((entry) => ({
-          ...entry.tool,
-          name: isAr ? entry.arMeta.name : entry.tool.name,
-          shortDescription: isAr ? entry.arMeta.shortDescription : entry.tool.shortDescription,
-          tagline: isAr ? entry.arMeta.tagline : entry.tool.tagline,
-        }))
+        }).map((entry) => {
+          const localizedMeta = getLocalizedToolMeta(entry.tool, t);
+          return {
+            ...entry.tool,
+            name: isAr ? entry.arMeta.name : at ? localizedMeta.name : entry.tool.name,
+            shortDescription: isAr
+              ? entry.arMeta.shortDescription
+              : at
+                ? localizedMeta.shortDescription
+                : entry.tool.shortDescription,
+            tagline: isAr ? entry.arMeta.tagline : at ? localizedMeta.tagline : entry.tool.tagline,
+          };
+        })
       : [];
   const filteredFinancialWorkflows =
     activeCategory === 'all' || activeCategory === 'financial'
@@ -233,31 +248,50 @@ export const AllToolsPage: React.FC = () => {
   };
 
   const baseUrl = getProductionBaseUrl();
-  const pageUrl = isAr ? `${baseUrl}/ar/tools` : `${baseUrl}/tools`;
+  const localizedToolsPath = toLocalizedPath('/tools', language);
+  const localizedHomePath = toLocalizedPath('/', language);
+  const pageUrl = `${baseUrl}${localizedToolsPath}`;
+  const pageTitle =
+    at?.pageTitle ||
+    (isAr
+      ? `كل أدوات PDF الـ ${SITE_COUNTS.totalTools} مجاناً – دمج وتقسيم وضغط وOCR | PDFQuick`
+      : `All ${SITE_COUNTS.totalTools} Free PDF Tools – Merge, Split, OCR | PDFQuick`);
+  const pageDescription =
+    at?.pageDescription ||
+    (isAr
+      ? `استعرض جميع الأدوات الـ ${SITE_COUNTS.totalTools} المجانية في المتصفح: ${SITE_COUNTS.coreTools} أداة PDF أساسية (الدمج، التقسيم، الضغط، OCR، فتح القفل، البيانات الوصفية) ومسارا عمل ماليان.`
+      : `Explore all ${SITE_COUNTS.totalTools} free client-side PDF tools: ${SITE_COUNTS.coreTools} Core PDF Tools (Merge, Split, Compress, OCR, Unlock, Metadata, Convert) plus ${SITE_COUNTS.financialWorkflows} Financial Workflows.`);
+
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'CollectionPage',
         '@id': `${pageUrl}#webpage`,
-        name: isAr
-          ? `جميع أدوات PDF الـ ${SITE_COUNTS.totalTools} – ${SITE_COUNTS.coreTools} أداة أساسية ومسارا عمل ماليان | PDFQuick`
-          : `All ${SITE_COUNTS.totalTools} PDF Tools – ${SITE_COUNTS.coreTools} Core PDF Tools & ${SITE_COUNTS.financialWorkflows} Financial Workflows | PDFQuick`,
+        name:
+          at?.seoH1 ||
+          (isAr
+            ? `جميع أدوات PDF الـ ${SITE_COUNTS.totalTools} – ${SITE_COUNTS.coreTools} أداة أساسية ومسارا عمل ماليان | PDFQuick`
+            : `All ${SITE_COUNTS.totalTools} PDF Tools – ${SITE_COUNTS.coreTools} Core PDF Tools & ${SITE_COUNTS.financialWorkflows} Financial Workflows | PDFQuick`),
         url: pageUrl,
-        description: isAr
-          ? `استكشف جميع أدوات PDFQuick الـ ${SITE_COUNTS.totalTools} داخل المتصفح: ${SITE_COUNTS.coreTools} أداة أساسية بالإضافة إلى مسارَي العمل الماليين (تعبئة النماذج وحجب البيانات).`
-          : `Explore all ${SITE_COUNTS.totalTools} free in-browser tools: ${SITE_COUNTS.coreTools} Core PDF Tools (Merge, Split, Compress, OCR, Edit Metadata, Unlock, Rotate, Delete, Reorder, Convert, Page Numbers, Watermark) plus ${SITE_COUNTS.financialWorkflows} Financial PDF Workflows (Form Filler & Privacy Redaction).`,
+        inLanguage: langMeta.schemaInLanguage,
+        description: pageDescription,
       },
       buildBreadcrumbSchema(
-        isAr
+        at
           ? [
-              { name: t('breadcrumbs.home'), path: '/ar' },
-              { name: t('nav.allTools'), path: '/ar/tools' },
+              { name: t('breadcrumbs.home'), path: localizedHomePath },
+              { name: t('nav.allTools'), path: localizedToolsPath },
             ]
-          : [
-              { name: 'Home', path: '/' },
-              { name: 'All Tools', path: '/tools' },
-            ],
+          : isAr
+            ? [
+                { name: t('breadcrumbs.home'), path: '/ar' },
+                { name: t('nav.allTools'), path: '/ar/tools' },
+              ]
+            : [
+                { name: 'Home', path: '/' },
+                { name: 'All Tools', path: '/tools' },
+              ],
         baseUrl
       ),
     ],
@@ -266,16 +300,8 @@ export const AllToolsPage: React.FC = () => {
   return (
     <div className="flex-1 bg-[#F8FAFC] pb-16">
       <SeoMeta
-        title={
-          isAr
-            ? `كل أدوات PDF الـ ${SITE_COUNTS.totalTools} مجاناً – دمج وتقسيم وضغط وOCR | PDFQuick`
-            : `All ${SITE_COUNTS.totalTools} Free PDF Tools – Merge, Split, OCR | PDFQuick`
-        }
-        description={
-          isAr
-            ? `استعرض جميع الأدوات الـ ${SITE_COUNTS.totalTools} المجانية في المتصفح: ${SITE_COUNTS.coreTools} أداة PDF أساسية (الدمج، التقسيم، الضغط، OCR، فتح القفل، البيانات الوصفية) ومسارا عمل ماليان.`
-            : `Explore all ${SITE_COUNTS.totalTools} free client-side PDF tools: ${SITE_COUNTS.coreTools} Core PDF Tools (Merge, Split, Compress, OCR, Unlock, Metadata, Convert) plus ${SITE_COUNTS.financialWorkflows} Financial Workflows.`
-        }
+        title={pageTitle}
+        description={pageDescription}
         path="/tools"
         schema={schema}
       />
@@ -288,14 +314,14 @@ export const AllToolsPage: React.FC = () => {
           <div className="text-center pt-4 max-w-3xl mx-auto">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] mb-3">
               <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-              <span>{t('header.privacyBadge')}</span>
+              <span>{at ? at.badge : t('header.privacyBadge')}</span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-3">
-              {t('nav.allTools')} — PDFQuick
+              {at ? at.seoH1 : `${t('nav.allTools')} — PDFQuick`}
             </h1>
             <p className="text-sm sm:text-base text-[#64748B] mb-7">
-              {t('home.toolkitSubtitle')}
+              {at ? at.heroSubtitle : t('home.toolkitSubtitle')}
             </p>
 
             {/* Search Bar & Category Filter */}
@@ -347,34 +373,53 @@ export const AllToolsPage: React.FC = () => {
         {/* Concise AEO Overview Card */}
         <section className="pq-card p-5 sm:p-6 mb-8 text-start">
           <h2 className="text-sm sm:text-base font-bold text-[#0F172A] mb-1.5">
-            {isAr
-              ? 'أي أداة PDF مجانية تناسب مهمتك الآن؟'
-              : 'Which Free Browser PDF Tool Should You Choose?'}
+            {at
+              ? at.aeoTitle
+              : isAr
+                ? 'أي أداة PDF مجانية تناسب مهمتك الآن؟'
+                : 'Which Free Browser PDF Tool Should You Choose?'}
           </h2>
-          <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-            {isAr ? (
-              <>
-                ينظّم PDFQuick {SITE_COUNTS.totalTools} أداة محلية ({SITE_COUNTS.coreTools} أداة أساسية + مسارا عمل ماليان): التنظيم (
-                <Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.merge')}</Link>،{' '}
-                <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.split')}</Link>،{' '}
-                <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.rotate')}</Link>، حذف وترتيب الصفحات)، التحرير (
-                <Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.pageNumbers')}</Link>،{' '}
-                <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.watermark')}</Link>،{' '}
-                <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.editMetadata')}</Link>،{' '}
-                <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.unlockPdf')}</Link>)، التحسين (
-                <Link to="/compress-pdf" className="text-[#047857] font-semibold hover:underline">{t('nav.compress')}</Link>)، التحويل وOCR (
-                <Link to="/images-to-pdf" className="text-[#B45309] font-semibold hover:underline">{t('nav.imagesToPdf')}</Link>،{' '}
-                <Link to="/pdf-to-images" className="text-[#B45309] font-semibold hover:underline">{t('nav.pdfToImages')}</Link>،{' '}
-                <Link to="/ocr-pdf" className="text-[#B45309] font-semibold hover:underline">{t('nav.ocrPdf')}</Link>)، ومساري العمل الماليين (
-                <Link to="/banking/financial-pdf-form-filler" className="text-[#047857] font-semibold hover:underline">{t('banking.formFillerTitle')}</Link> و
-                <Link to="/redact-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.redactPdf')}</Link>).
-              </>
-            ) : (
-              <>
-                PDFQuick organizes {SITE_COUNTS.totalTools} local-only tools ({SITE_COUNTS.coreTools} Core PDF Tools + {SITE_COUNTS.financialWorkflows} Financial Workflows): Organize (<Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">Merge</Link>, <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">Split</Link>, <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">Rotate</Link>, Delete, Reorder), Edit (<Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">Page Numbers</Link>, <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">Watermark</Link>, <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">Metadata</Link>, <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">Unlock</Link>), Optimize (<Link to="/compress-pdf" className="text-[#047857] font-semibold hover:underline">Compress</Link>), Convert &amp; OCR (<Link to="/images-to-pdf" className="text-[#B45309] font-semibold hover:underline">Images to PDF</Link>, <Link to="/pdf-to-images" className="text-[#B45309] font-semibold hover:underline">PDF to Images</Link>, <Link to="/ocr-pdf" className="text-[#B45309] font-semibold hover:underline">OCR PDF</Link>), and {SITE_COUNTS.financialWorkflows} Financial Workflows (<Link to="/banking/financial-pdf-form-filler" className="text-[#047857] font-semibold hover:underline">Form Filler</Link> &amp; <Link to="/redact-pdf" className="text-[#7C3AED] font-semibold hover:underline">Privacy Redaction</Link>).
-              </>
-            )}
-          </p>
+          {at ? (
+            <div className="space-y-3">
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">{at.aeoSubtitle}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                {at.aeoCards.map((card) => (
+                  <div
+                    key={card.title}
+                    className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]"
+                  >
+                    <div className="font-bold text-[#0F172A] mb-1">{card.title}</div>
+                    <p className="text-xs text-[#475569] leading-relaxed">{card.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+              {isAr ? (
+                <>
+                  ينظّم PDFQuick {SITE_COUNTS.totalTools} أداة محلية ({SITE_COUNTS.coreTools} أداة أساسية + مسارا عمل ماليان): التنظيم (
+                  <Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.merge')}</Link>،{' '}
+                  <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.split')}</Link>،{' '}
+                  <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">{t('nav.rotate')}</Link>، حذف وترتيب الصفحات)، التحرير (
+                  <Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.pageNumbers')}</Link>،{' '}
+                  <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.watermark')}</Link>،{' '}
+                  <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.editMetadata')}</Link>،{' '}
+                  <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.unlockPdf')}</Link>)، التحسين (
+                  <Link to="/compress-pdf" className="text-[#047857] font-semibold hover:underline">{t('nav.compress')}</Link>)، التحويل وOCR (
+                  <Link to="/images-to-pdf" className="text-[#B45309] font-semibold hover:underline">{t('nav.imagesToPdf')}</Link>،{' '}
+                  <Link to="/pdf-to-images" className="text-[#B45309] font-semibold hover:underline">{t('nav.pdfToImages')}</Link>،{' '}
+                  <Link to="/ocr-pdf" className="text-[#B45309] font-semibold hover:underline">{t('nav.ocrPdf')}</Link>)، ومساري العمل الماليين (
+                  <Link to="/banking/financial-pdf-form-filler" className="text-[#047857] font-semibold hover:underline">{t('banking.formFillerTitle')}</Link> و
+                  <Link to="/redact-pdf" className="text-[#7C3AED] font-semibold hover:underline">{t('nav.redactPdf')}</Link>).
+                </>
+              ) : (
+                <>
+                  PDFQuick organizes {SITE_COUNTS.totalTools} local-only tools ({SITE_COUNTS.coreTools} Core PDF Tools + {SITE_COUNTS.financialWorkflows} Financial Workflows): Organize (<Link to="/merge-pdf" className="text-[#2563EB] font-semibold hover:underline">Merge</Link>, <Link to="/split-pdf" className="text-[#2563EB] font-semibold hover:underline">Split</Link>, <Link to="/rotate-pdf" className="text-[#2563EB] font-semibold hover:underline">Rotate</Link>, Delete, Reorder), Edit (<Link to="/add-page-numbers" className="text-[#7C3AED] font-semibold hover:underline">Page Numbers</Link>, <Link to="/watermark-pdf" className="text-[#7C3AED] font-semibold hover:underline">Watermark</Link>, <Link to="/edit-pdf-metadata" className="text-[#7C3AED] font-semibold hover:underline">Metadata</Link>, <Link to="/unlock-pdf" className="text-[#7C3AED] font-semibold hover:underline">Unlock</Link>), Optimize (<Link to="/compress-pdf" className="text-[#047857] font-semibold hover:underline">Compress</Link>), Convert &amp; OCR (<Link to="/images-to-pdf" className="text-[#B45309] font-semibold hover:underline">Images to PDF</Link>, <Link to="/pdf-to-images" className="text-[#B45309] font-semibold hover:underline">PDF to Images</Link>, <Link to="/ocr-pdf" className="text-[#B45309] font-semibold hover:underline">OCR PDF</Link>), and {SITE_COUNTS.financialWorkflows} Financial Workflows (<Link to="/banking/financial-pdf-form-filler" className="text-[#047857] font-semibold hover:underline">Form Filler</Link> &amp; <Link to="/redact-pdf" className="text-[#7C3AED] font-semibold hover:underline">Privacy Redaction</Link>).
+                </>
+              )}
+            </p>
+          )}
         </section>
         {filteredTools.length === 0 && filteredFinancialWorkflows.length === 0 && matchedBankingServices.length === 0 ? (
           <div className="pq-card p-10 text-center max-w-xl mx-auto mb-12">
@@ -404,16 +449,16 @@ export const AllToolsPage: React.FC = () => {
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
                     <Link to="/banking-finance" className="text-[#2563EB] hover:underline">
-                      {isAr ? 'دخول قسم البنوك' : 'Open Banking Hub'}
+                      {at ? t('home.bankingExplore') : isAr ? 'دخول قسم البنوك' : 'Open Banking Hub'}
                     </Link>
                     <Link to="/banking/us-banks" className="text-[#64748B] hover:text-[#2563EB]">
-                      {isAr ? 'أدلة البنوك الأمريكية' : 'US Bank Guides'}
+                      {at ? t('footer.usBankGuide') : isAr ? 'أدلة البنوك الأمريكية' : 'US Bank Guides'}
                     </Link>
                     <Link
                       to="/banking/financial-templates"
                       className="text-[#64748B] hover:text-[#2563EB]"
                     >
-                      {isAr ? 'النماذج المالية' : 'Financial Templates'}
+                      {at ? t('footer.financialTemplates') : isAr ? 'النماذج المالية' : 'Financial Templates'}
                     </Link>
                   </div>
                 </div>
@@ -497,7 +542,11 @@ export const AllToolsPage: React.FC = () => {
             {renderCategorySection(t('tools.cat.optimize'), optimizeTools, 'text-[#047857]')}
             {renderCategorySection(t('tools.cat.convert'), convertTools, 'text-[#B45309]')}
             {renderCategorySection(
-              isAr ? 'محولات الصيغ المخصصة' : 'Dedicated Format Converters',
+              at
+                ? at.convertersHeading
+                : isAr
+                  ? 'محولات الصيغ المخصصة'
+                  : 'Dedicated Format Converters',
               filteredLandingConverters,
               'text-[#B45309]'
             )}
@@ -509,17 +558,63 @@ export const AllToolsPage: React.FC = () => {
         <section className="pq-card p-6 sm:p-8 my-10 text-start">
           <div className="mb-6">
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-2">
-              {isAr
-                ? `مقارنة أدوات PDFQuick الـ ${SITE_COUNTS.totalTools} وقدراتها التقنية`
-                : 'PDFQuick Tool Comparison & Technical Capabilities'}
+              {at
+                ? at.matrixTitle
+                : isAr
+                  ? `مقارنة أدوات PDFQuick الـ ${SITE_COUNTS.totalTools} وقدراتها التقنية`
+                  : 'PDFQuick Tool Comparison & Technical Capabilities'}
             </h2>
             <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
-              {isAr
-                ? `قارن بين جميع الأدوات الـ ${SITE_COUNTS.totalTools} داخل المتصفح (${SITE_COUNTS.coreTools} أداة أساسية + مسارَي العمل الماليين) والمقاسات والصيغ المدعومة:`
-                : `Compare all ${SITE_COUNTS.totalTools} client-side tools (${SITE_COUNTS.coreTools} Core PDF Tools and ${SITE_COUNTS.financialWorkflows} Financial PDF Workflows), supported US Letter & UK/CA/AU A4 paper geometries, and browser execution modes:`}
+              {at
+                ? at.matrixSubtitle
+                : isAr
+                  ? `قارن بين جميع الأدوات الـ ${SITE_COUNTS.totalTools} داخل المتصفح (${SITE_COUNTS.coreTools} أداة أساسية + مسارَي العمل الماليين) والمقاسات والصيغ المدعومة:`
+                  : `Compare all ${SITE_COUNTS.totalTools} client-side tools (${SITE_COUNTS.coreTools} Core PDF Tools and ${SITE_COUNTS.financialWorkflows} Financial PDF Workflows), supported US Letter & UK/CA/AU A4 paper geometries, and browser execution modes:`}
             </p>
           </div>
 
+          {at ? (
+            <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0]">
+              <table className="w-full text-start border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] bg-[#0F172A] text-white">
+                    <th className="py-3 px-3.5 font-semibold">{at.matrixHeaders.tool}</th>
+                    <th className="py-3 px-3.5 font-semibold">{at.matrixHeaders.purpose}</th>
+                    <th className="py-3 px-3.5 font-semibold">{at.matrixHeaders.input}</th>
+                    <th className="py-3 px-3.5 font-semibold">{at.matrixHeaders.privacy}</th>
+                    <th className="py-3 px-3.5 font-semibold">{at.matrixHeaders.offline}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] text-[#64748B]">
+                  {[...TOOLS, ...financialWorkflowTools].map((item) => {
+                    const rowMeta = at.matrixRows[item.id];
+                    const localizedMeta = getLocalizedToolMeta(item as ToolMeta, t);
+                    const defaultPrivacy =
+                      Object.values(at.matrixRows)[0]?.privacy || t('header.privacyBadge');
+                    return (
+                      <tr key={item.id} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="py-3 px-3.5 font-semibold text-[#0F172A]">
+                          <Link to={item.path} className="text-[#2563EB] hover:underline">
+                            {localizedMeta.name}
+                          </Link>
+                        </td>
+                        <td className="py-3 px-3.5">
+                          {rowMeta?.purpose || localizedMeta.shortDescription}
+                        </td>
+                        <td className="py-3 px-3.5 font-mono text-[11px]">
+                          {rowMeta?.input || item.acceptTypes}
+                        </td>
+                        <td className="py-3 px-3.5">{rowMeta?.privacy || defaultPrivacy}</td>
+                        <td className="py-3 px-3.5 font-medium text-[#047857]">
+                          {at.matrixOfflineYes}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
           <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0]">
             <table className="w-full text-start border-collapse text-xs">
               <thead>
@@ -953,6 +1048,7 @@ export const AllToolsPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+          )}
         </section>
 
         {/* Advertising Placement - Between Catalog Table and Workflow Guides */}
@@ -961,6 +1057,48 @@ export const AllToolsPage: React.FC = () => {
         </div>
 
         {/* Practical Workflow & Decision Guides */}
+        {at ? (
+          <section className="pq-card p-6 sm:p-8 my-10 text-start space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-1">
+                  {at.bankingGuidesBannerTitle}
+                </h2>
+                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+                  {at.bankingGuidesBannerDesc}
+                </p>
+                <p className="text-xs text-[#64748B] mt-1">{at.financialWorkflowsSubtitle}</p>
+              </div>
+              <Link
+                to="/banking/us-banks"
+                className="inline-flex items-center gap-2 px-4 min-h-[42px] text-xs sm:text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-xl transition-colors shrink-0"
+              >
+                <span>{at.bankingGuidesBannerCta}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-3 text-xs font-semibold pt-2 border-t border-[#E2E8F0]">
+              <Link to="/merge-pdf" className="text-[#2563EB] hover:underline">
+                {t('nav.merge')}
+              </Link>
+              <Link to="/split-pdf" className="text-[#2563EB] hover:underline">
+                {t('nav.split')}
+              </Link>
+              <Link to="/compress-pdf" className="text-[#047857] hover:underline">
+                {t('nav.compress')}
+              </Link>
+              <Link to="/images-to-pdf" className="text-[#B45309] hover:underline">
+                {t('nav.imagesToPdf')}
+              </Link>
+              <Link to="/pdf-to-images" className="text-[#B45309] hover:underline">
+                {t('nav.pdfToImages')}
+              </Link>
+              <Link to="/redact-pdf" className="text-[#7C3AED] hover:underline">
+                {t('nav.redactPdf')}
+              </Link>
+            </div>
+          </section>
+        ) : (
         <section className="pq-card p-6 sm:p-8 my-10 text-start">
           <h2 className="text-lg sm:text-xl font-bold text-[#0F172A] mb-5">
             {isAr
@@ -1054,6 +1192,7 @@ export const AllToolsPage: React.FC = () => {
             </div>
           </div>
         </section>
+        )}
       </div>
     </div>
   );

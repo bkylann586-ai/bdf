@@ -27,7 +27,7 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
   outputBytes: outputBytesOverride,
   className = '',
 }) => {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const { metrics } = usePerformanceMonitor();
 
   const resolvedDurationMs =
@@ -111,9 +111,7 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
                 {totalBufferBytes > 0
                   ? formatBytes(totalBufferBytes)
                   : typeof metrics.deviceMemoryGb === 'number'
-                    ? language === 'ar'
-                      ? `${metrics.deviceMemoryGb} غيغابايت RAM`
-                      : `${metrics.deviceMemoryGb} GB RAM`
+                    ? t('perf.gbRam', { gb: metrics.deviceMemoryGb })
                     : t('perf.browserManaged')}
               </div>
               <p className="text-[11px] text-[#64748B] truncate mt-0.5">

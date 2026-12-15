@@ -16,6 +16,7 @@ import { formatBytes, readFileAsArrayBuffer } from '../fileHelpers';
 import { loadUnencryptedPdf } from '../pdfUtils';
 import {
   containsArabicScript,
+  containsDevanagariScript,
   embedMultilingualPdfFonts,
   shapeLogicalLineForPdf,
 } from '../arabicPdfText';
@@ -173,10 +174,12 @@ export async function runFillPdfFormCore(
 
   let touchedNonAscii = false;
   let touchedArabic = false;
+  let touchedDevanagari = false;
   for (const val of Object.values(options.values || {})) {
     if (typeof val === 'string') {
       if (/[^\x20-\x7e\r\n]/.test(val)) touchedNonAscii = true;
       if (containsArabicScript(val)) touchedArabic = true;
+      if (containsDevanagariScript(val)) touchedDevanagari = true;
     }
   }
 
@@ -197,6 +200,9 @@ export async function runFillPdfFormCore(
         const shaped = shapeLogicalLineForPdf(strVal, 'rtl', unicodeFonts);
         field.setText(shaped);
         field.updateAppearances(unicodeFonts.arabicRegular);
+      } else if (unicodeFonts && containsDevanagariScript(strVal) && unicodeFonts.devanagariRegular) {
+        field.setText(strVal);
+        field.updateAppearances(unicodeFonts.devanagariRegular);
       } else if (unicodeFonts && /[^\x20-\x7e\r\n]/.test(strVal)) {
         field.setText(strVal);
         field.updateAppearances(unicodeFonts.latinRegular);
@@ -239,6 +245,8 @@ export async function runFillPdfFormCore(
     try {
       if (touchedArabic && unicodeFonts?.arabicRegular) {
         form.updateFieldAppearances(unicodeFonts.arabicRegular);
+      } else if (touchedDevanagari && unicodeFonts?.devanagariRegular) {
+        form.updateFieldAppearances(unicodeFonts.devanagariRegular);
       } else if (touchedNonAscii && unicodeFonts?.latinRegular) {
         form.updateFieldAppearances(unicodeFonts.latinRegular);
       }

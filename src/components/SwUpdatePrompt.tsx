@@ -5,7 +5,7 @@ import { useTranslation } from '../lib/i18n';
 
 export const SwUpdatePrompt: React.FC = () => {
   const { updateAvailable, isUpdating } = useSwUpdatePrompt();
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
 
   if (!updateAvailable) return null;
 
@@ -31,7 +31,7 @@ export const SwUpdatePrompt: React.FC = () => {
       </button>
       <button
         type="button"
-        aria-label={language === 'ar' ? 'إغلاق إشعار التحديث' : 'Dismiss update notification'}
+        aria-label={t('sw.dismissUpdate')}
         onClick={dismissSwUpdate}
         className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
       >

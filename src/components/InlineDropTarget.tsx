@@ -24,12 +24,8 @@ export const InlineDropTarget: React.FC<InlineDropTargetProps> = ({
   onFilesSelected,
   disabled = false,
 }) => {
-  const { language } = useTranslation();
-  const resolvedDragActiveLabel =
-    dragActiveLabel ??
-    (language === 'ar'
-      ? 'أفلت الملفات هنا لإضافتها إلى القائمة'
-      : 'Drop files here to add to queue');
+  const { t } = useTranslation();
+  const resolvedDragActiveLabel = dragActiveLabel ?? t('inlineDrop.dragActive');
   const [isDragOver, setIsDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dragCounterRef = useRef(0);

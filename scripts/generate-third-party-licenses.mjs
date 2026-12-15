@@ -18,7 +18,7 @@ const LICENSE_FILE_CANDIDATES = [
   'NOTICE',
 ];
 
-const SIL_OFL_1_1_NOTICE = `Copyright 2015-2020 Google LLC (Noto Sans & Noto Sans Arabic Fonts).
+const SIL_OFL_1_1_NOTICE = `Copyright 2015-2020 Google LLC (Noto Sans, Noto Sans Arabic & Noto Sans Devanagari Fonts).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -217,11 +217,25 @@ function collectEmbeddedAssets(rootDir) {
       license: 'OFL-1.1',
       upstream: 'https://fonts.google.com/noto',
       copyright: 'Copyright 2015-2020 Google LLC',
-      files: fontFiles,
+      files: fontFiles.filter((f) => !f.toLowerCase().includes('devanagari')),
       purposeEn:
         'Embedded client-side typography and PDF Unicode/Arabic glyph embedding without downloading external CDN font files.',
       purposeAr:
         'خطوط مدمجة محلياً لواجهة التطبيق وتضمين الحروف العربية واللاتينية داخل ملفات PDF دون أي اتصال بخوادم خارجية.',
+      text: SIL_OFL_1_1_NOTICE,
+    },
+    {
+      id: 'noto-sans-devanagari',
+      name: 'Noto Sans Devanagari Font',
+      nameAr: 'خط Noto Sans Devanagari',
+      license: 'OFL-1.1',
+      upstream: 'https://fonts.google.com/noto/specimen/Noto+Sans+Devanagari',
+      copyright: 'Copyright 2015-2020 Google LLC',
+      files: fontFiles.filter((f) => f.toLowerCase().includes('devanagari')),
+      purposeEn:
+        'Embedded Devanagari font asset for Hindi UI rendering and Unicode Devanagari PDF output generation.',
+      purposeAr:
+        'خط مدمج محلياً لدعم عرض النصوص الهندية (Devanagari) في الواجهة وتضمينها داخل ملفات PDF.',
       text: SIL_OFL_1_1_NOTICE,
     },
     {

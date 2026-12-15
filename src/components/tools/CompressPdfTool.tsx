@@ -25,7 +25,6 @@ import { checkProcessingMemoryGuard } from '../../lib/fileValidation';
 
 export const CompressPdfTool: React.FC = () => {
   const { t, language } = useTranslation();
-  const isAr = language === 'ar';
   const { registerDropHandler } = useGlobalDrop();
   const [files, setFiles] = useState<ProcessingFile[]>([]);
   const [level, setLevel] = useState<CompressLevel>('recommended');
@@ -103,11 +102,7 @@ export const CompressPdfTool: React.FC = () => {
       setFiles([]);
       await handleFilesSelected([sample1, sample2]);
     } catch (err: any) {
-      setErrorMessage(
-        isAr
-          ? `تعذّر إنشاء ملفات PDF التجريبية: ${err.message}`
-          : `Could not create sample PDFs: ${err.message}`
-      );
+      setErrorMessage(t('tool.compress.sampleError', { error: err.message }));
     }
   };
 
@@ -158,21 +153,14 @@ export const CompressPdfTool: React.FC = () => {
 
       if (summary.cancelled) {
         setStatus('idle');
-        setErrorMessage(
-          isAr
-            ? 'تم إلغاء معالجة الدفعة. لا تزال ملفاتك في القائمة جاهزة.'
-            : 'Batch processing was cancelled. Your queued files remain ready.'
-        );
+        setErrorMessage(t('tool.compress.cancelled'));
         return;
       }
 
       if (summary.successCount === 0) {
         const firstError = summary.items.find((item) => item.error)?.error;
         setStatus('error');
-        setErrorMessage(
-          firstError ||
-            (isAr ? 'تعذّر ضغط مستندات PDF المحددة.' : 'Failed to compress selected PDF documents.')
-        );
+        setErrorMessage(firstError || t('tool.compress.errBatchFailed'));
         trackToolError('compress-pdf', 'BatchCompressFailed');
         return;
       }
@@ -191,9 +179,7 @@ export const CompressPdfTool: React.FC = () => {
         setProgress({
           current: files.length * 100,
           total: files.length * 100,
-          message: isAr
-            ? 'جارٍ تجميع ملفات PDF المضغوطة في أرشيف ZIP...'
-            : 'Packaging compressed PDFs into ZIP archive...',
+          message: t('tool.compress.packagingZip'),
         });
         const zipSummary = await packageBatchPdfsToZip(summary.items, 'compressed-pdfs-batch.zip');
         setResult(null);
@@ -209,7 +195,7 @@ export const CompressPdfTool: React.FC = () => {
     } catch (err: any) {
       abortControllerRef.current = null;
       setStatus('error');
-      setErrorMessage(err.message || (isAr ? 'تعذّر ضغط المستند.' : 'Failed to compress document.'));
+      setErrorMessage(err.message || t('tool.compress.errFailed'));
       trackToolError('compress-pdf', err.name || 'CompressError');
     }
   };
@@ -228,9 +214,7 @@ export const CompressPdfTool: React.FC = () => {
   if (status === 'success' && result) {
     const isSmaller = typeof result.originalSize === 'number' && result.fileSize < result.originalSize;
     const titleText = result.alreadyCompressed
-      ? isAr
-        ? 'الملف مضغوط أصلاً'
-        : 'File is already compressed'
+      ? t('tool.compress.alreadyCompressed')
       : isSmaller
         ? t('tool.compress.successTitle')
         : t('tool.compress.reportTitle');
@@ -249,7 +233,7 @@ export const CompressPdfTool: React.FC = () => {
   if (status === 'success' && batchItems) {
     return (
       <BatchSuccessDownload
-        title={isAr ? 'اكتمل ضغط الدفعة' : 'Batch Compression Complete'}
+        title={t('tool.compress.batchComplete')}
         items={batchItems}
         zipSummary={batchZip}
         onReset={handleReset}
@@ -270,7 +254,7 @@ export const CompressPdfTool: React.FC = () => {
         batchItems={batchProgressItems}
         currentFileIndex={currentFileIndex}
         totalFiles={files.length}
-        itemLabel={isAr ? 'ملف PDF' : 'PDF'}
+        itemLabel={t('tool.merge.itemLabel')}
         onCancel={handleCancelBatch}
       />
     );
@@ -286,16 +270,8 @@ export const CompressPdfTool: React.FC = () => {
             delegateValidation={true}
             onFilesSelected={handleFilesSelected}
             onSampleRequested={handleLoadSample}
-            sampleLabel={
-              isAr
-                ? 'تحميل ملفي PDF تجريبيين لاختبار الضغط الدفعي'
-                : 'Load 2 sample PDFs for batch compression'
-            }
-            helperText={
-              isAr
-                ? 'اختر ملف PDF واحداً أو أكثر لضغطها تباعاً داخل المتصفح دون رفع أي ملفات.'
-                : 'Select 1 or more PDF files to compress sequentially inside your browser.'
-            }
+            sampleLabel={t('tool.compress.sampleLabel')}
+            helperText={t('tool.compress.helperText')}
           />
           <ToolErrorBanner message={errorMessage} />
         </div>
@@ -313,11 +289,9 @@ export const CompressPdfTool: React.FC = () => {
             <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
             <div className="leading-relaxed">
               <strong className="text-[#102A56]">
-                {isAr ? 'كيف يعمل الضغط داخل المتصفح: ' : 'How browser compression works: '}
+                {t('tool.compress.noticeTitle')}{' '}
               </strong>
-              {isAr
-                ? 'وضعا «متوازن» و«أقصى تقليل للحجم» يعيدان ضغط الصور المضمّنة فقط مع إبقاء النصوص والروابط والخطوط سليمة وقابلة للتحديد. وإذا لم يصغر الحجم، يُعاد ملفك الأصلي تلقائياً دون زيادة. اما التحويل إلى صور مسطّحة فأصبح وضعاً مستقلاً أدناه.'
-                : 'Balanced and Maximum Reduction recompress embedded images only, leaving all selectable text, links, and fonts untouched. If a document cannot be shrunk further, your original file is returned unchanged. Full-page rasterization is kept separate in Flatten mode below.'}
+              {t('tool.compress.noticeBody')}
             </div>
           </div>
 
@@ -326,25 +300,25 @@ export const CompressPdfTool: React.FC = () => {
             presets={[
               {
                 id: 'compress-recommended',
-                label: isAr ? 'توازن ذكي (نصوص قابلة للتحديد)' : 'Balanced · Text Safe',
+                label: t('tool.compress.presetBalanced'),
                 active: level === 'recommended',
                 onSelect: () => setLevel('recommended'),
               },
               {
                 id: 'compress-extreme',
-                label: isAr ? 'أقصى تقليل مع إبقاء النص' : 'Max Reduction · Text Safe',
+                label: t('tool.compress.presetExtreme'),
                 active: level === 'extreme',
                 onSelect: () => setLevel('extreme'),
               },
               {
                 id: 'compress-lossless',
-                label: isAr ? 'بدون فقدان جودة 100%' : 'Lossless Structure Only',
+                label: t('tool.compress.presetLossless'),
                 active: level === 'lossless',
                 onSelect: () => setLevel('lossless'),
               },
               {
                 id: 'compress-flatten',
-                label: isAr ? 'تسطيح مسح ضوئي كصور' : 'Flatten Scans to JPEG',
+                label: t('tool.compress.presetFlatten'),
                 active: level === 'flatten',
                 onSelect: () => setLevel('flatten'),
               },
@@ -354,12 +328,8 @@ export const CompressPdfTool: React.FC = () => {
           {/* Optimization Options */}
           <div className="space-y-3">
             <label className="block text-xs font-semibold text-[#17243A]">
-              {isAr ? 'مستوى الضغط' : 'Compression Level'}{' '}
-              {files.length > 1
-                ? isAr
-                  ? '(يُطبّق على جميع ملفات PDF في القائمة)'
-                  : '(applied to all queued PDFs)'
-                : ''}
+              {t('tool.compress.levelLabel')}{' '}
+              {files.length > 1 ? t('tool.compress.appliedAll') : ''}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
@@ -373,13 +343,11 @@ export const CompressPdfTool: React.FC = () => {
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold text-[#17243A]">
-                    {isAr ? 'متوازن (موصى به)' : 'Balanced (Recommended)'}
+                    {t('tool.compress.modeBalanced')}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'يعيد ضغط الصور المضمّنة فقط بجودة متوازنة مع الحفاظ التام على النصوص والروابط والخطوط كما هي.'
-                    : 'Recompresses embedded images only with balanced quality while preserving selectable text, links, and fonts intact.'}
+                  {t('tool.compress.balancedDesc')}
                 </p>
               </button>
 
@@ -394,13 +362,11 @@ export const CompressPdfTool: React.FC = () => {
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold text-[#17243A]">
-                    {isAr ? 'أقصى تقليل للحجم' : 'Maximum Reduction'}
+                    {t('tool.compress.extremeTitle')}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'ضغط قوي وتقليص أبعاد للصور المضمّنة فقط؛ تبقى النصوص والروابط والخطوط قابلة للتحديد دون تحويل الصفحات إلى صور.'
-                    : 'Stronger JPEG compression and downscaling on embedded images only; text, links, and fonts remain selectable.'}
+                  {t('tool.compress.extremeDesc')}
                 </p>
               </button>
 
@@ -415,13 +381,11 @@ export const CompressPdfTool: React.FC = () => {
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold text-[#17243A]">
-                    {isAr ? 'إعادة ترميز دون فقدان' : 'Lossless Re-encode'}
+                    {t('tool.compress.losslessTitle')}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#64748B] leading-relaxed">
-                  {isAr
-                    ? 'يحافظ على الصور والمتجهات بنسبة 100% مع ضغط تدفقات العناصر وإزالة البيانات الزائدة.'
-                    : 'Preserves images and vectors 100%. Re-encodes object streams and strips obsolete catalog objects.'}
+                  {t('tool.compress.losslessDesc')}
                 </p>
               </button>
             </div>
@@ -444,14 +408,10 @@ export const CompressPdfTool: React.FC = () => {
                 />
                 <div className="space-y-1">
                   <span className="block text-xs font-bold text-[#17243A]">
-                    {isAr
-                      ? 'Flatten (Max compression, text not selectable) — تسطيح الصفحات كصور'
-                      : 'Flatten (Max compression, text not selectable)'}
+                    {t('tool.compress.flattenTitle')}
                   </span>
                   <p className="text-[11px] text-amber-900 leading-relaxed">
-                    {isAr
-                      ? 'تحذير: يحوّل هذا الوضع كل صفحة بالكامل إلى صورة JPEG؛ لن يكون النص قابلاً للتحديد أو النسخ وستفقد الروابط القابلة للنقر. استخدمه فقط للملفات الممسوحة ضوئياً التي لم يتقلص حجمها بالأوضاع الأخرى.'
-                      : 'Warning: Renders every full page into a JPEG image. Text will NOT be selectable or searchable and clickable links will be removed. Use only when embedded-image compression cannot reduce heavy scans.'}
+                    {t('tool.compress.flattenDesc')}
                   </p>
                 </div>
               </div>
@@ -470,12 +430,8 @@ export const CompressPdfTool: React.FC = () => {
               <Minimize2 className="w-4 h-4" />
               <span>
                 {files.length > 1
-                  ? isAr
-                    ? `ضغط ${files.length} ملفات PDF تباعاً`
-                    : `Compress ${files.length} PDFs Sequentially`
-                  : isAr
-                    ? 'ضغط ملف PDF الآن'
-                    : 'Compress PDF Now'}
+                  ? t('tool.compress.buttonBatch', { count: files.length })
+                  : t('tool.compress.button')}
               </span>
             </button>
           </ToolActionBar>

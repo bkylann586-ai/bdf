@@ -19,7 +19,7 @@ import { TOOLS } from '../lib/toolsCatalog';
 import { EXTRA_RELATED_AR, TOOLS_AR, type ArabicToolPageContent } from '../lib/toolsCatalogAr';
 import { Link } from './Link';
 import { ToolIcon } from './illustrations/PdfIllustrations';
-import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
+import { getLocalizedToolMeta, useLocalizedPages, useTranslation } from '../lib/i18n';
 import { getLanguageMeta } from '../lib/i18nConfig';
 import { getSeoOverride } from '../lib/seoOverrides';
 import { toLocalizedPath } from '../lib/router';
@@ -89,13 +89,7 @@ const REGION_BADGE_CLASSES: Record<ToolUseCase['region'], string> = {
   Global: 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]',
 };
 
-const REGION_LABELS_AR: Record<ToolUseCase['region'], string> = {
-  US: 'الولايات المتحدة',
-  UK: 'بريطانيا',
-  Canada: 'كندا',
-  Australia: 'أستراليا',
-  Global: 'عالمي',
-};
+
 
 export const ToolLayout: React.FC<ToolLayoutProps> = ({
   tool,
@@ -116,33 +110,37 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   exactFaqsOnly = false,
 }) => {
   const { t, language } = useTranslation();
+  const localizedPages = useLocalizedPages();
   const isAr = language === 'ar';
   const arData = isAr
     ? arOverride ?? (TOOLS_AR as Record<string, ArabicToolPageContent | undefined>)[tool.id]
     : undefined;
+  const lpTool = !isAr ? localizedPages?.toolPages?.[tool.id] : undefined;
+  const contentData = arData ?? lpTool;
   const localizedTool = localizedOverride ?? getLocalizedToolMeta(tool as ToolMeta, t);
 
-  const effectiveSteps = arData ? arData.howToSteps : howToSteps;
-  const effectiveTechDetails = arData ? arData.technicalDetails : technicalDetails;
-  const effectiveTechIntro = arData ? arData.technicalIntro : technicalIntro;
-  const effectiveDirectHeading = arData ? arData.directAnswerHeading : directAnswerHeading;
-  const effectiveDirectAnswer = arData ? arData.directAnswer : directAnswer;
-  const effectiveCapabilities = arData ? arData.capabilities : capabilities;
-  const effectiveUseCases = arData ? arData.useCases : useCases;
-  const effectiveSpecsSummary = arData ? arData.specsSummary : specsSummary;
-  const effectiveTroubleshooting = arData ? arData.troubleshooting : troubleshooting;
-  const rawFaqs = arData ? arData.faqs : faqs;
+  const effectiveSteps = contentData ? contentData.howToSteps : howToSteps;
+  const effectiveTechDetails = contentData ? contentData.technicalDetails : technicalDetails;
+  const effectiveTechIntro = contentData ? contentData.technicalIntro : technicalIntro;
+  const effectiveDirectHeading = contentData ? contentData.directAnswerHeading : directAnswerHeading;
+  const effectiveDirectAnswer = contentData ? contentData.directAnswer : directAnswer;
+  const effectiveCapabilities = contentData ? contentData.capabilities : capabilities;
+  const effectiveUseCases = contentData ? contentData.useCases : useCases;
+  const effectiveSpecsSummary = contentData ? contentData.specsSummary : specsSummary;
+  const effectiveTroubleshooting = contentData ? contentData.troubleshooting : troubleshooting;
+  const rawFaqs = contentData ? contentData.faqs : faqs;
+  const skipPrivacyFaqMerge = exactFaqsOnly || Boolean(lpTool);
 
   const resolvedFaqs = useMemo(
     () =>
-      exactFaqsOnly
+      skipPrivacyFaqMerge
         ? rawFaqs
         : mergePrivacySafetyFaqs(rawFaqs, {
             subject: isAr ? localizedTool.name : tool.name,
             scope: 'tool',
             language,
           }),
-    [exactFaqsOnly, rawFaqs, isAr, localizedTool.name, tool.name, language]
+    [skipPrivacyFaqMerge, rawFaqs, isAr, localizedTool.name, tool.name, language]
   );
 
   const others = TOOLS.filter((item) => item.id !== tool.id);
@@ -165,9 +163,26 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     ...(extraRelatedTools
       ? extraRelatedTools.slice(0, 2).map((extra) => {
           const arExtra = isAr ? EXTRA_RELATED_AR[extra.id] : undefined;
-          return arExtra
-            ? { ...extra, name: arExtra.name, shortDescription: arExtra.shortDescription }
-            : extra;
+          if (arExtra) {
+            return { ...extra, name: arExtra.name, shortDescription: arExtra.shortDescription };
+          }
+          if (language !== 'en' && !isAr) {
+            if (extra.id === 'redact-pdf') {
+              return {
+                ...extra,
+                name: t('tool.meta.redact-pdf.name'),
+                shortDescription: t('tool.meta.redact-pdf.desc'),
+              };
+            }
+            if (extra.id === 'financial-pdf-form-filler') {
+              return {
+                ...extra,
+                name: t('banking.formFillerTitle'),
+                shortDescription: t('banking.formFillerDesc'),
+              };
+            }
+          }
+          return extra;
         })
       : []),
   ];
@@ -177,11 +192,15 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   const resolvedToolPath = toLocalizedPath(tool.path || `/${tool.id}`, language);
   const toolCanonicalUrl = `${baseUrl}${resolvedToolPath}`;
   const seoOverride = getSeoOverride(language, tool.path || `/${tool.id}`);
-  const seoTitle = seoOverride ? seoOverride.title : arData ? arData.seoTitle : tool.metaTitle;
+  const seoTitle = seoOverride
+    ? seoOverride.title
+    : contentData?.seoTitle
+      ? contentData.seoTitle
+      : tool.metaTitle;
   const seoDescription = seoOverride
     ? seoOverride.description
-    : arData
-      ? arData.seoDescription
+    : contentData?.seoDescription
+      ? contentData.seoDescription
       : tool.metaDescription;
 
   const schemaGraph: any[] = [
@@ -209,7 +228,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         {
           '@type': 'ListItem',
           position: 1,
-          name: isAr ? t('breadcrumbs.home') : t('breadcrumbs.home'),
+          name: t('breadcrumbs.home'),
           item: language === 'en' ? `${baseUrl}/` : `${baseUrl}${toLocalizedPath('/', language)}`,
         },
         {
@@ -232,9 +251,10 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
     schemaGraph.push({
       '@type': 'HowTo',
       '@id': `${toolCanonicalUrl}#howto`,
-      name: isAr
-        ? t('toolLayout.howTo', { tool: localizedTool.name })
-        : `How to Use ${tool.name}`,
+      name:
+        language === 'en'
+          ? `How to Use ${tool.name}`
+          : t('toolLayout.howTo', { tool: localizedTool.name }),
       description: localizedTool.tagline,
       step: effectiveSteps.map((s, idx) => ({
         '@type': 'HowToStep',
@@ -253,9 +273,11 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
 
   const displayH1 = isAr
     ? arData?.seoH1 || localizedTool.name
-    : language === 'en' && tool.seoH1
-      ? tool.seoH1
-      : localizedTool.name;
+    : lpTool?.seoH1
+      ? lpTool.seoH1
+      : language === 'en' && tool.seoH1
+        ? tool.seoH1
+        : localizedTool.name;
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-16">
@@ -303,7 +325,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
         {/* Concise AEO Direct Answer Card */}
         {effectiveDirectAnswer && (
           <section
-            aria-label={isAr ? 'إجابة مختصرة' : 'Direct Answer'}
+            aria-label={t('toolLayout.directAnswerAria')}
             className="pq-card p-6 sm:p-7 my-8 max-w-4xl mx-auto text-start border-s-4 border-s-[#2563EB]"
           >
             <div className="flex items-center gap-2.5 mb-2.5">
@@ -312,9 +334,9 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </div>
               <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
                 {effectiveDirectHeading ||
-                  (isAr
-                    ? `ماذا تفعل أداة ${localizedTool.name} محلياً؟`
-                    : `What Does ${tool.name} Do Online Without Uploading Files?`)}
+                  (language === 'en'
+                    ? `What Does ${tool.name} Do Online Without Uploading Files?`
+                    : t('toolLayout.directAnswerFallback', { tool: localizedTool.name }))}
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
@@ -332,7 +354,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
               {language === 'en'
                 ? `How Do I Use ${tool.name} Locally in 3 Steps?`
-                : t('toolLayout.howTo', { tool: localizedTool.name })}
+                : t('toolLayout.howToSteps', { tool: localizedTool.name })}
             </h2>
           </div>
 
@@ -364,9 +386,9 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 <Globe2 className="w-4 h-4" />
               </div>
               <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
-                {isAr
-                  ? `متى تستخدم أداة ${localizedTool.name} عملياً؟`
-                  : `Where Is ${tool.name} Used Across the US, UK, Canada & Australia?`}
+                {language === 'en'
+                  ? `Where Is ${tool.name} Used Across the US, UK, Canada & Australia?`
+                  : t('toolLayout.useCasesToolHeading', { tool: localizedTool.name })}
               </h2>
             </div>
 
@@ -382,7 +404,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                         REGION_BADGE_CLASSES[uc.region]
                       }`}
                     >
-                      {isAr ? REGION_LABELS_AR[uc.region] : uc.region}
+                      {t(`region.${uc.region}`)}
                     </span>
                     <h3 className="text-xs sm:text-sm font-bold text-[#0F172A]">{uc.title}</h3>
                   </div>
@@ -402,7 +424,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
               {language === 'en'
                 ? `How Does ${tool.name} Work Technically & What Are Its Limits?`
-                : t('toolLayout.techTitle')}
+                : t('toolLayout.techTitleTool', { tool: localizedTool.name })}
             </h2>
           </div>
 
@@ -414,7 +436,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-5 p-4 rounded-xl bg-[#EFF6FF]/60 border border-[#DBEAFE]">
               <div>
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">
-                  {isAr ? 'الصيغ والملفات المدعومة' : 'Supported File Types'}
+                  {t('toolLayout.supportedInputs')}
                 </h3>
                 <p className="text-xs text-[#0F172A] leading-relaxed">
                   {effectiveSpecsSummary.supportedInputs}
@@ -422,7 +444,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </div>
               <div>
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] mb-1">
-                  {isAr ? 'حدود الحجم والذاكرة' : 'Size & Memory Limits'}
+                  {t('toolLayout.sizeMemoryLimit')}
                 </h3>
                 <p className="text-xs text-[#0F172A] leading-relaxed">
                   {effectiveSpecsSummary.sizeAndMemoryLimit}
@@ -430,7 +452,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               </div>
               <div>
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#047857] mb-1">
-                  {isAr ? 'ضمان الخصوصية' : 'Privacy Guarantee'}
+                  {t('toolLayout.privacyGuarantee')}
                 </h3>
                 <p className="text-xs text-[#0F172A] leading-relaxed">
                   {effectiveSpecsSummary.privacyGuarantee}
@@ -445,9 +467,9 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 <h3 className="text-xs font-bold text-[#065F46] mb-2 flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
                   <span>
-                    {isAr
-                      ? `ما تدعمه أداة ${localizedTool.name}`
-                      : `What ${tool.name} Supports`}
+                    {language === 'en'
+                      ? `What ${tool.name} Supports`
+                      : t('toolLayout.whatSupportsTool', { tool: localizedTool.name })}
                   </span>
                 </h3>
                 <ul className="space-y-1.5 text-xs text-[#0F172A] leading-relaxed">
@@ -462,9 +484,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
               <div className="p-4 rounded-xl bg-[#FFFBEB]/70 border border-[#FDE68A]">
                 <h3 className="text-xs font-bold text-[#92400E] mb-2 flex items-center gap-1.5">
                   <AlertCircle className="w-4 h-4 text-[#D97706] shrink-0" />
-                  <span>
-                    {isAr ? 'الحدود والقيود الصريحة' : 'Honest Boundaries & Limitations'}
-                  </span>
+                  <span>{t('toolLayout.limitations')}</span>
                 </h3>
                 <ul className="space-y-1.5 text-xs text-[#0F172A] leading-relaxed">
                   {effectiveCapabilities.limitations.map((item, idx) => (
@@ -499,9 +519,9 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
                 <Wrench className="w-4 h-4" />
               </div>
               <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
-                {isAr
-                  ? `أخطاء شائعة وحلولها في ${localizedTool.name}`
-                  : `How Can I Fix Common ${tool.name} Mistakes?`}
+                {language === 'en'
+                  ? `How Can I Fix Common ${tool.name} Mistakes?`
+                  : t('toolLayout.troubleshootingTool', { tool: localizedTool.name })}
               </h2>
             </div>
 
@@ -529,9 +549,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
           title={
             language === 'en'
               ? `Frequently Asked Questions About ${tool.name}`
-              : isAr
-                ? `الأسئلة الشائعة حول ${localizedTool.name}`
-                : t('toolLayout.faqsTitle')
+              : t('toolLayout.faqsAboutTool', { tool: localizedTool.name })
           }
         />
 

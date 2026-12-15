@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { getSiteConfig } from '../lib/siteConfig';
 import { usePathname } from '../lib/router';
 import { getSavedConsentState, type ConsentState } from '../lib/consent';
-import { hasResolvedAdConsent, isToolWorkspaceRoute } from '../lib/ads/adsense';
+import { hasResolvedAdConsent, isAdEligibleRoute } from '../lib/ads/adsense';
 
 export type AdPlacement =
   | 'home-between-groups'
@@ -33,7 +33,7 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
   const pushedRef = useRef(false);
   const [consented, setConsented] = useState(false);
 
-  const inToolWorkspace = isToolWorkspaceRoute(pathname);
+  const canRenderAdRoute = isAdEligibleRoute(pathname);
 
   useEffect(() => {
     setConsented(hasResolvedAdConsent(getSavedConsentState()));
@@ -49,7 +49,7 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
 
   useEffect(() => {
     if (
-      inToolWorkspace ||
+      !canRenderAdRoute ||
       !consented ||
       !adsense.isConfigured ||
       !adsense.clientId ||
@@ -64,10 +64,10 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
     } catch {
       // Ignore AdSense initialization errors if blocked or deferred
     }
-  }, [inToolWorkspace, consented, adsense.isConfigured, adsense.clientId, adSlot]);
+  }, [canRenderAdRoute, consented, adsense.isConfigured, adsense.clientId, adSlot]);
 
-  // Never render ad containers inside tool workspaces, before consent, or without explicit slot ID
-  if (inToolWorkspace || !consented || !adsense.isConfigured || !adsense.clientId || !adSlot) {
+  // Never render ad containers inside tool workspaces, 404/disabled pages, before consent, or without explicit slot ID
+  if (!canRenderAdRoute || !consented || !adsense.isConfigured || !adsense.clientId || !adSlot) {
     return null;
   }
 

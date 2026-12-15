@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bdf-mufv.vercel.app/sitemap.xml
+Sitemap: https://bdf-mufv.vercel.app/sitemap-index.xml

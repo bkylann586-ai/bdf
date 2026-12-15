@@ -10,36 +10,17 @@ import {
 import { useTranslation } from '../lib/i18n';
 import { getSiteConfig } from '../lib/siteConfig';
 import { usePathname } from '../lib/router';
-import { isToolWorkspaceRoute } from '../lib/ads/adsense';
-
-const BANNER_COPY = {
-  en: {
-    title: 'Privacy & Advertising Consent (EEA / UK / Global)',
-    body: 'Your PDF files are processed 100% locally in your browser and never leave your device. Choose whether to allow Google AdSense on guide and content pages (ad tools never run on PDF tool pages).',
-    acceptPersonalized: 'Accept All',
-    acceptNonPersonalized: 'Non-Personalized Only',
-    decline: 'Decline',
-    settings: 'Privacy & Consent Settings',
-  },
-  ar: {
-    title: 'الخصوصية والموافقة على الإعلانات',
-    body: 'تُعالج ملفات PDF محلياً بنسبة 100% داخل متصفحك ولا تغادر جهازك أبداً. اختر ما إذا كنت توافق على تشغيل إعلانات Google AdSense في صفحات الأدلة والمحتوى (لا تُحمَّل الإعلانات أبداً داخل صفحات الأدوات).',
-    acceptPersonalized: 'قبول الكل',
-    acceptNonPersonalized: 'إعلانات غير مخصّصة',
-    decline: 'رفض',
-    settings: 'إعدادات الخصوصية',
-  },
-} as const;
+import { isAdEligibleRoute } from '../lib/ads/adsense';
 
 export const ConsentBanner: React.FC = () => {
-  const { language, dir } = useTranslation();
+  const { t, dir } = useTranslation();
   const pathname = usePathname();
-  const isToolRoute = isToolWorkspaceRoute(pathname);
+  const adEligible = isAdEligibleRoute(pathname);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const syncVisibility = (detail?: ConsentState) => {
-      if (isToolRoute) {
+      if (!adEligible) {
         setVisible(false);
         return;
       }
@@ -77,11 +58,18 @@ export const ConsentBanner: React.FC = () => {
       window.removeEventListener('pdfquick:consent-updated', handleConsentUpdate);
       window.removeEventListener('pdfquick:cmp-status-changed', handleCmpStatusChange);
     };
-  }, [isToolRoute]);
+  }, [adEligible]);
 
-  if (!visible || isToolRoute) return null;
+  if (!visible || !adEligible) return null;
 
-  const copy = language === 'ar' ? BANNER_COPY.ar : BANNER_COPY.en;
+  const copy = {
+    title: t('consent.title'),
+    body: t('consent.body'),
+    acceptPersonalized: t('consent.acceptPersonalized'),
+    acceptNonPersonalized: t('consent.acceptNonPersonalized'),
+    decline: t('consent.decline'),
+    settings: t('consent.settings'),
+  };
 
   const handleAcceptPersonalized = () => {
     saveConsentPreference(

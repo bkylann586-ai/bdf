@@ -94,10 +94,8 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
   totalFiles,
   itemLabel,
 }) => {
-  const { t, language } = useTranslation();
-  const isAr = language === 'ar';
-  const resolvedItemLabel =
-    itemLabel ?? (isAr ? 'ملف' : 'File');
+  const { t } = useTranslation();
+  const resolvedItemLabel = itemLabel ?? t('progress.itemFile');
   const { startRun, finishRun } = usePerformanceMonitor();
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
@@ -165,9 +163,7 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
           <h3 className="text-lg font-bold text-[#102A56] tracking-tight">{displayTitle}</h3>
           {isBatchMode && resolvedTotalFiles > 1 && (
             <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#F4F7FB] text-[#2563EB] border border-[#E2E8F0] font-mono tabular-nums">
-              {isAr
-                ? `تمت معالجة ${completedCount}/${resolvedTotalFiles}`
-                : `${completedCount}/${resolvedTotalFiles} done`}
+              {t('progress.doneCount', { done: completedCount, total: resolvedTotalFiles })}
             </span>
           )}
         </div>
@@ -219,7 +215,7 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
         {/* Live Per-File Batch Queue Status List */}
         {batchItems && batchItems.length > 1 && (
           <div
-            aria-label={isAr ? 'قائمة تقدم معالجة الملفات' : 'Batch file progress list'}
+            aria-label={t('progress.batchListLabel')}
             className="w-full mt-4 text-start border border-[#E2E8F0] rounded-xl bg-[#F4F7FB]/60 divide-y divide-[#E2E8F0] max-h-56 overflow-y-auto"
           >
             {batchItems.map((item, idx) => {
@@ -293,18 +289,12 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
                       }`}
                     >
                       {isCompleted
-                        ? isAr
-                          ? 'مكتمل'
-                          : 'Done'
+                        ? t('progress.statusDone')
                         : isError
-                          ? isAr
-                            ? 'خطأ'
-                            : 'Error'
+                          ? t('progress.statusError')
                           : isActive
                             ? `${itemPct}%`
-                            : isAr
-                              ? 'في الانتظار'
-                              : 'Queued'}
+                            : t('progress.statusQueued')}
                     </span>
                   </div>
 

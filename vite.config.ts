@@ -38,6 +38,12 @@ function prerenderStaticRoutePreviewPlugin(): Plugin {
         }
         const [pathname, search] = req.url.split('?');
         const normalized = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+        if (normalized === '/sitemap.xml') {
+          res.statusCode = 301;
+          res.setHeader('Location', '/sitemap-index.xml' + (search ? `?${search}` : ''));
+          res.end();
+          return;
+        }
         if (normalized === '/home') {
           res.statusCode = 301;
           res.setHeader('Location', '/' + (search ? `?${search}` : ''));

@@ -36,8 +36,7 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
   relatedToolPath,
   relatedToolName,
 }) => {
-  const { t, language } = useTranslation();
-  const isAr = language === 'ar';
+  const { t } = useTranslation();
   const [autoDownloadEnabled] = useAutoDownload();
   const successItems = items.filter((item) => item.status === 'success' && item.result);
   const didAutoDownload = useAutoDownloadOnce(
@@ -75,26 +74,20 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
           <div>
             <h3 className="text-lg sm:text-xl font-bold text-[#0F172A]">{title}</h3>
             <p className="text-xs text-[#64748B] font-mono tabular-nums mt-0.5">
-              {isAr
-                ? `نجح ${successItems.length} من أصل ${items.length} ملفات`
-                : `${successItems.length} of ${items.length} files succeeded`}
+              {t('success.batchSummaryCount', { done: successItems.length, total: items.length })}
               {errorItems.length > 0
-                ? isAr
-                  ? ` · فشل ${errorItems.length}`
-                  : ` · ${errorItems.length} failed`
+                ? t('success.batchFailedCount', { failed: errorItems.length })
                 : ''}
               {zipSummary
-                ? isAr
-                  ? ` · أرشيف ZIP بحجم ${formatBytes(zipSummary.zipBlob.size)}`
-                  : ` · ZIP archive ${formatBytes(zipSummary.zipBlob.size)}`
+                ? t('success.batchZipSize', { size: formatBytes(zipSummary.zipBlob.size) })
                 : ''}
             </p>
             {showSizeComparison && totalOrig > 0 && (
               <p className="text-xs text-[#0F172A] font-mono tabular-nums mt-1">
-                {isAr ? 'الإجمالي:' : 'Total:'} {formatBytes(totalOrig)} → {formatBytes(totalProc)}
+                {t('success.totalLabel')} {formatBytes(totalOrig)} → {formatBytes(totalProc)}
                 {isSmaller && (
                   <span className="text-[#059669] font-semibold ms-1.5">
-                    ({isAr ? `-${percentSaved}% وفر` : `-${percentSaved}% saved`})
+                    (-{t('success.savedAmount', { amount: `${percentSaved}%` })})
                   </span>
                 )}
               </p>
@@ -130,9 +123,7 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
           role="status"
           className="mt-3 text-xs font-semibold text-[#047857]"
         >
-          {isAr
-            ? '✓ بدأ التنزيل التلقائي لأرشيف ZIP فور انتهاء المعالجة.'
-            : '✓ Auto-download of your ZIP archive started automatically.'}
+          {t('success.autoDownloadedZip')}
         </p>
       )}
 
@@ -187,8 +178,7 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
                     </p>
                   ) : (
                     <p className="text-[11px] text-red-700 mt-0.5">
-                      {item.error ||
-                        (isAr ? 'تعذّرت معالجة هذا الملف.' : 'Could not process this file.')}
+                      {item.error || t('success.fallbackError')}
                     </p>
                   )}
                 </div>

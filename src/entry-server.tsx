@@ -5,6 +5,7 @@ import type { SeoHeadCollector, SeoHeadSnapshot } from './components/SeoMeta';
 import {
   ALL_LANGUAGE_CODES,
   getEnabledLanguageCodes,
+  isLanguageEnabled,
   type AllLanguageCode,
 } from './lib/i18nConfig';
 import {
@@ -12,7 +13,7 @@ import {
   BASE_NOINDEX_ROUTES,
   buildFullLocalizedPath,
 } from './lib/localizedSlugs';
-import { stripLocalePrefix } from './lib/router';
+import { getPathLanguage, stripLocalePrefix } from './lib/router';
 import { registerLocaleSync, registerLocalePagesSync } from './lib/i18n';
 import { arTranslations } from './lib/locales/ar';
 import { esTranslations } from './lib/locales/es';
@@ -102,10 +103,6 @@ export const NOINDEX_PRERENDER_ROUTES: string[] = [
   ...ENABLED_LANGUAGE_CODES.flatMap((lang) =>
     BASE_NOINDEX_ROUTES.map((route) => buildFullLocalizedPath(route, lang))
   ),
-  ...DISABLED_LANGUAGE_CODES.flatMap((lang) => [
-    ...BASE_CANONICAL_ROUTES.map((route) => buildFullLocalizedPath(route, lang)),
-    ...BASE_NOINDEX_ROUTES.map((route) => buildFullLocalizedPath(route, lang)),
-  ]),
 ];
 
 export function getSitemapRoutesByLang(): Record<string, { canonicalBase: string; localizedPath: string }[]> {
@@ -120,6 +117,9 @@ export function getSitemapRoutesByLang(): Record<string, { canonicalBase: string
 }
 
 function getServerPageElement(routePath: string): React.ReactNode {
+  if (!isLanguageEnabled(getPathLanguage(routePath))) {
+    return <NotFoundPage />;
+  }
   const normalizedPath = stripLocalePrefix(routePath);
   switch (normalizedPath) {
     case '/':

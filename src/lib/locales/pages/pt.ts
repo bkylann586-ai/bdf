@@ -757,7 +757,7 @@ export const ptPages: LocalizedPageBundle = {
       seoH1: 'PNG para PDF grátis — Capturas e diagramas com nitidez total',
       directAnswerHeading: 'Como converter capturas de tela PNG em PDF sem borrões?',
       directAnswer:
-        'Adicione um ou vários arquivos .png em PNG para PDF, escolha Ajuste à imagem para telas widescreen ou A4/Carta para impressão e clique em «Convertir imagens para PDF». Pixels sem perda e fundos transparentes vão para fundo branco limpo localmente.',
+        'Adicione um ou vários arquivos .png em PNG para PDF, escolha Ajuste à imagem para telas widescreen ou A4/Carta para impressão e clique em «Converter imagens para PDF». Pixels sem perda e fundos transparentes vão para fundo branco limpo localmente.',
       steps: [
         'Solte seus arquivos PNG',
         'Carregue capturas de sistema, planilhas ou assinaturas transparentes verificadas localmente.',

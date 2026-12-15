@@ -22,8 +22,7 @@ export const QuickPresetBar: React.FC<QuickPresetBarProps> = ({
   title,
   className = '',
 }) => {
-  const { language } = useTranslation();
-  const isAr = language === 'ar';
+  const { t } = useTranslation();
 
   if (presets.length === 0) return null;
 
@@ -34,7 +33,7 @@ export const QuickPresetBar: React.FC<QuickPresetBarProps> = ({
     >
       <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#475569]">
         <SlidersHorizontal className="w-3.5 h-3.5 text-[#2563EB] shrink-0" aria-hidden="true" />
-        <span>{title || (isAr ? 'إعدادات سريعة بنقرة واحدة' : '1-Click Quick Presets')}</span>
+        <span>{title || t('quickPresets.title')}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
