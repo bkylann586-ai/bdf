@@ -87,40 +87,96 @@ import { DmcaPage } from './pages/DmcaPage';
 import { LicensesPage } from './pages/LicensesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { LandingConverterPage } from './pages/LandingConverterPage';
+import { GuidesIndexPage } from './pages/GuidesIndexPage';
+import { GuideArticlePage } from './pages/GuideArticlePage';
+import {
+  PENDING_GUIDES,
+  PUBLISHED_GUIDES,
+  getGuidesBuildReport,
+} from './lib/guidesCatalog';
+
+export { getGuidesBuildReport };
 
 export const ENABLED_LANGUAGE_CODES: AllLanguageCode[] = getEnabledLanguageCodes();
 export const DISABLED_LANGUAGE_CODES: AllLanguageCode[] = ALL_LANGUAGE_CODES.filter(
   (lang) => !ENABLED_LANGUAGE_CODES.includes(lang)
 );
 
-export const BASE_PRERENDER_ROUTES: string[] = [...BASE_CANONICAL_ROUTES];
+const GUIDE_INDEX_AND_PUBLISHED_ROUTES: string[] = [
+  '/guides',
+  ...PUBLISHED_GUIDES.map((g) => `/guides/${g.slug}`),
+];
 
-export const CANONICAL_PRERENDER_ROUTES: string[] = ENABLED_LANGUAGE_CODES.flatMap((lang) =>
-  BASE_CANONICAL_ROUTES.map((route) => buildFullLocalizedPath(route, lang))
+const GUIDE_PENDING_ROUTES: string[] = PENDING_GUIDES.map((g) => `/guides/${g.slug}`);
+
+const EN_AR_ENABLED_LANGS: AllLanguageCode[] = ENABLED_LANGUAGE_CODES.filter(
+  (lang): lang is 'en' | 'ar' => lang === 'en' || lang === 'ar'
 );
+
+export const BASE_PRERENDER_ROUTES: string[] = [
+  ...BASE_CANONICAL_ROUTES,
+  ...GUIDE_INDEX_AND_PUBLISHED_ROUTES,
+];
+
+export const CANONICAL_PRERENDER_ROUTES: string[] = [
+  ...ENABLED_LANGUAGE_CODES.flatMap((lang) =>
+    BASE_CANONICAL_ROUTES.map((route) => buildFullLocalizedPath(route, lang))
+  ),
+  ...EN_AR_ENABLED_LANGS.flatMap((lang) =>
+    GUIDE_INDEX_AND_PUBLISHED_ROUTES.map((route) =>
+      lang === 'ar' ? `/ar${route}` : route
+    )
+  ),
+];
 
 export const NOINDEX_PRERENDER_ROUTES: string[] = [
   ...ENABLED_LANGUAGE_CODES.flatMap((lang) =>
     BASE_NOINDEX_ROUTES.map((route) => buildFullLocalizedPath(route, lang))
+  ),
+  ...EN_AR_ENABLED_LANGS.flatMap((lang) =>
+    GUIDE_PENDING_ROUTES.map((route) => (lang === 'ar' ? `/ar${route}` : route))
   ),
 ];
 
 export function getSitemapRoutesByLang(): Record<string, { canonicalBase: string; localizedPath: string }[]> {
   const byLang: Record<string, { canonicalBase: string; localizedPath: string }[]> = {};
   for (const lang of ENABLED_LANGUAGE_CODES) {
-    byLang[lang] = BASE_CANONICAL_ROUTES.map((baseRoute) => ({
+    const baseEntries = BASE_CANONICAL_ROUTES.map((baseRoute) => ({
       canonicalBase: baseRoute,
       localizedPath: buildFullLocalizedPath(baseRoute, lang),
     }));
+    if (lang === 'en' || lang === 'ar') {
+      const guideEntries = GUIDE_INDEX_AND_PUBLISHED_ROUTES.map((baseRoute) => ({
+        canonicalBase: baseRoute,
+        localizedPath: lang === 'ar' ? `/ar${baseRoute}` : baseRoute,
+      }));
+      byLang[lang] = [...baseEntries, ...guideEntries];
+    } else {
+      byLang[lang] = baseEntries;
+    }
   }
   return byLang;
 }
 
 function getServerPageElement(routePath: string): React.ReactNode {
-  if (!isLanguageEnabled(getPathLanguage(routePath))) {
+  const pathLang = getPathLanguage(routePath);
+  if (!isLanguageEnabled(pathLang)) {
     return <NotFoundPage />;
   }
   const normalizedPath = stripLocalePrefix(routePath);
+  if (normalizedPath === '/guides' || normalizedPath.startsWith('/guides/')) {
+    if (pathLang !== 'en' && pathLang !== 'ar') {
+      return <NotFoundPage />;
+    }
+    if (normalizedPath === '/guides') {
+      return <GuidesIndexPage />;
+    }
+    const slug = normalizedPath.slice('/guides/'.length).replace(/\/+$/, '');
+    if (!slug || slug.includes('/')) {
+      return <NotFoundPage />;
+    }
+    return <GuideArticlePage slug={slug} />;
+  }
   switch (normalizedPath) {
     case '/':
       return <HomePage />;

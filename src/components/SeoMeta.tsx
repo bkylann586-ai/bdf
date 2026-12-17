@@ -30,6 +30,7 @@ interface SeoMetaProps {
   schema?: Record<string, any>;
   faqs?: FaqSchemaItem[];
   noindex?: boolean;
+  enArOnly?: boolean;
 }
 
 export interface HreflangEntry {
@@ -145,13 +146,16 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
   schema,
   faqs,
   noindex = false,
+  enArOnly = false,
 }) => {
   const collector = useContext(SeoCollectorContext);
   const currentPathname = usePathname();
   const baseUrl = getProductionBaseUrl();
   const routeLang = getPathLanguage(currentPathname || path);
   const langMeta = getLanguageMeta(routeLang);
-  const effectiveNoindex = Boolean(noindex || !isLanguageEnabled(routeLang));
+  const effectiveNoindex = Boolean(
+    noindex || !isLanguageEnabled(routeLang) || (enArOnly && routeLang !== 'en' && routeLang !== 'ar')
+  );
   const inArabicRoute = !effectiveNoindex && routeLang === 'ar';
 
   const enBasePath = stripLocalePrefix(path);
@@ -160,6 +164,9 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
   const resolvedDescription = seoOverride ? seoOverride.description : description;
   const activePath = toLocalizedPath(enBasePath, routeLang);
   const enabledLangs = getEnabledLanguageCodes();
+  const hreflangCandidates: AllLanguageCode[] = enArOnly
+    ? enabledLangs.filter((code): code is 'en' | 'ar' => code === 'en' || code === 'ar')
+    : enabledLangs;
 
   const canonicalHref = effectiveNoindex ? null : buildCanonicalHref(activePath, baseUrl);
   const enHref = effectiveNoindex ? null : buildCanonicalHref(enBasePath, baseUrl);
@@ -170,7 +177,7 @@ export const SeoMeta: React.FC<SeoMetaProps> = ({
   const hreflangs: HreflangEntry[] = effectiveNoindex
     ? []
     : [
-        ...enabledLangs.map((code) => ({
+        ...hreflangCandidates.map((code) => ({
           hreflang: getLanguageMeta(code).hreflang,
           href: buildCanonicalHref(toLocalizedPath(enBasePath, code), baseUrl),
         })),

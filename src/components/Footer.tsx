@@ -126,6 +126,17 @@ export const Footer: React.FC = () => {
                   {t('footer.privacyArch')}
                 </Link>
               </li>
+              {(language === 'en' || language === 'ar') && (
+                <li>
+                  <Link
+                    to="/guides"
+                    data-testid="footer-guides-link"
+                    className="hover:text-[#60A5FA] transition-colors text-xs text-slate-300"
+                  >
+                    {t('footer.guides')}
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   to="/privacy"

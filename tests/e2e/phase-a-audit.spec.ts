@@ -3,6 +3,7 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { SITE_COUNTS } from '../../src/lib/siteCounts';
 import { TOOLS } from '../../src/lib/toolsCatalog';
+import { PUBLISHED_GUIDES } from '../../src/lib/guidesCatalog';
 import { ALL_66_ROUTES, NOINDEX_COMPARE_ROUTES } from './helpers/routes';
 
 function walkHtmlFiles(dir: string): string[] {
@@ -340,7 +341,7 @@ test.describe('Phase أ Audit Verification', () => {
       });
     }
 
-    expect(pagesWithFaq).toBe(74);
+    expect(pagesWithFaq).toBe(74 + PUBLISHED_GUIDES.length * 2);
     expect(totalFaqItems).toBeGreaterThanOrEqual(360);
   });
 

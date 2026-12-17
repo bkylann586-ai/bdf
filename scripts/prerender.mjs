@@ -419,6 +419,8 @@ function resolveSitemapPriority(canonicalBase) {
   if (canonicalBase === '/tools' || canonicalBase === '/banking-finance') {
     return { changefreq: 'weekly', priority: '0.9' };
   }
+  if (canonicalBase === '/guides') return { changefreq: 'weekly', priority: '0.8' };
+  if (canonicalBase.startsWith('/guides/')) return { changefreq: 'monthly', priority: '0.7' };
   if (canonicalBase === '/about' || canonicalBase === '/contact' || canonicalBase === '/privacy' || canonicalBase === '/terms' || canonicalBase === '/licenses') {
     return { changefreq: 'monthly', priority: '0.5' };
   }
@@ -637,6 +639,7 @@ async function run() {
       NOINDEX_PRERENDER_ROUTES = [],
       DISABLED_LANGUAGE_CODES = [],
       getSitemapRoutesByLang,
+      getGuidesBuildReport,
       renderRouteToHtml,
       SITE_COUNTS,
     } = await import(serverModuleUrl);
@@ -729,6 +732,28 @@ async function run() {
       resolvedBuildDate
     );
 
+    const guidesBuildReport =
+      typeof getGuidesBuildReport === 'function'
+        ? getGuidesBuildReport(resolvedBuildDate)
+        : null;
+    if (guidesBuildReport) {
+      await fs.writeFile(
+        path.join(DIST_DIR, 'guides-build-report.json'),
+        JSON.stringify(guidesBuildReport, null, 2) + '\n',
+        'utf8'
+      );
+      console.log(
+        `[guides-build-report] Published: ${guidesBuildReport.publishedCount}/${guidesBuildReport.totalGuides} (${guidesBuildReport.publishedSlugs.join(', ')})`
+      );
+      if (guidesBuildReport.pendingGuides.length > 0) {
+        for (const pending of guidesBuildReport.pendingGuides) {
+          console.log(
+            `[guides-build-report] Pending (noindex, excluded from sitemap/index): ${pending.slug} -> ${pending.missingItems.join(' | ')}`
+          );
+        }
+      }
+    }
+
     console.log(
       `[prerender] Successfully pre-rendered ${CANONICAL_PRERENDER_ROUTES.length} indexable + ${NOINDEX_PRERENDER_ROUTES.length} noindex static routes.`
     );
@@ -763,6 +788,7 @@ async function run() {
         '404.html',
         'og-image.png',
         'vercel-redirects.json',
+        'guides-build-report.json',
         'google*.html',
         '**/google*.html',
         'assets/aistudio/**',

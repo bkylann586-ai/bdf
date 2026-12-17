@@ -653,6 +653,7 @@ export const enTranslations = {
   'footer.githubRepo': 'Project on GitHub',
   'footer.usBankGuide': 'US Bank Statement Guide',
   'footer.financialTemplates': 'Financial Helper Templates',
+  'footer.guides': 'Practical PDF Guides',
   'footer.formatConverters': 'Format Converters',
   'footer.buildPrefix': 'Build:',
   'footer.terms': 'Terms of Use',

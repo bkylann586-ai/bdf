@@ -638,6 +638,7 @@ export const arTranslations: Partial<Record<TranslationKey, string>> = {
   'footer.githubRepo': 'المشروع على GitHub',
   'footer.usBankGuide': 'دليل كشوف البنوك الأمريكية',
   'footer.financialTemplates': 'النماذج المالية المساعدة',
+  'footer.guides': 'الأدلة الإرشادية العملية',
   'footer.formatConverters': 'محوّلات الصيغ والصور',
   'footer.buildPrefix': 'البناء:',
   'footer.terms': 'شروط الاستخدام',

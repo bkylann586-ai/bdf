@@ -70,6 +70,15 @@ const BASE_CANONICAL_ROUTES: string[] = [
   '/terms',
   '/dmca',
   '/licenses',
+  '/guides',
+  '/guides/merge-pdf-without-uploading',
+  '/guides/jpg-to-pdf-step-by-step',
+  '/guides/redact-pdf-what-happens',
+  '/guides/local-vs-cloud-pdf-tools',
+  '/guides/financial-documents-privacy',
+  '/guides/split-large-pdf',
+  '/guides/extract-pages-from-pdf',
+  '/guides/rotate-reorder-pdf-pages',
 ];
 
 const LEGACY_BANK_REDIRECT_RE =

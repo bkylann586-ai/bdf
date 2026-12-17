@@ -100,17 +100,22 @@ const routeLoaders = {
     import('./pages/LandingConverterPage').then((m) => ({ default: m.LandingConverterPage })),
   '/pdf-to-png': () =>
     import('./pages/LandingConverterPage').then((m) => ({ default: m.LandingConverterPage })),
+  '/guides': () =>
+    import('./pages/GuidesIndexPage').then((m) => ({ default: m.GuidesIndexPage })),
+  '/guides/:slug': () =>
+    import('./pages/GuideArticlePage').then((m) => ({ default: m.GuideArticlePage })),
 } as const;
 
 type LoadedPageComponent = React.ComponentType<any>;
 const preloadedComponents: Partial<Record<keyof typeof routeLoaders, LoadedPageComponent>> = {};
 
 export async function preloadRouteComponent(path: string): Promise<void> {
-  const normalized = stripLocalePrefix(path) as keyof typeof routeLoaders;
-  const loader = routeLoaders[normalized];
+  const stripped = stripLocalePrefix(path);
+  const key = (stripped.startsWith('/guides/') ? '/guides/:slug' : stripped) as keyof typeof routeLoaders;
+  const loader = routeLoaders[key];
   if (loader) {
     const mod = await loader();
-    preloadedComponents[normalized] = mod.default;
+    preloadedComponents[key] = mod.default;
   }
 }
 
@@ -158,6 +163,8 @@ const FinancialTemplatesPage = lazy(routeLoaders['/banking/financial-templates']
 const FinancialFormFillerPage = lazy(routeLoaders['/banking/financial-pdf-form-filler']);
 const RedactPdfPage = lazy(routeLoaders['/redact-pdf']);
 const LandingConverterPage = lazy(routeLoaders['/jpg-to-pdf']);
+const GuidesIndexPage = lazy(routeLoaders['/guides']);
+const GuideArticlePage = lazy(routeLoaders['/guides/:slug']);
 
 const LOADING_TOOL_LABEL: Record<string, string> = {
   en: 'Loading PDF tool...',
@@ -237,11 +244,30 @@ function AppContent({ ssrPageElement }: AppContentProps) {
       return ssrPageElement;
     }
 
-    if (!isLanguageEnabled(getPathLanguage(currentPath))) {
+    const pathLang = getPathLanguage(currentPath);
+    if (!isLanguageEnabled(pathLang)) {
       return <NotFoundPage />;
     }
 
     const baseRoutePath = stripLocalePrefix(currentPath);
+    if ((baseRoutePath === '/guides' || baseRoutePath.startsWith('/guides/')) && pathLang !== 'en' && pathLang !== 'ar') {
+      return <NotFoundPage />;
+    }
+
+    if (baseRoutePath === '/guides') {
+      const PreloadedGuides = preloadedComponents['/guides'];
+      return PreloadedGuides ? <PreloadedGuides /> : <GuidesIndexPage />;
+    }
+
+    if (baseRoutePath.startsWith('/guides/')) {
+      const slug = baseRoutePath.slice('/guides/'.length).replace(/\/+$/, '');
+      if (!slug || slug.includes('/')) {
+        return <NotFoundPage />;
+      }
+      const PreloadedArticle = preloadedComponents['/guides/:slug'];
+      return PreloadedArticle ? <PreloadedArticle slug={slug} /> : <GuideArticlePage slug={slug} />;
+    }
+
     const normalized = baseRoutePath as keyof typeof routeLoaders;
     const PreloadedPage = preloadedComponents[normalized];
     if (PreloadedPage) {
