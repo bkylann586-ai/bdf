@@ -457,7 +457,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'Automated Tests in Our Project',
       testedSummary:
-        'Automated Chromium E2E tests in this project (`tests/e2e/repair-pdf.spec.ts`) verified synthetic XRef repair and invalid header rejection. The fixture is synthetic; recovery on a particular damaged real-world file cannot be guaranteed:',
+        'Automated Chromium E2E tests in this project (`tests/e2e/repair-pdf.spec.ts`) verified synthetic XRef repair and invalid header rejection. The fixture is synthetic; recovery on a particular damaged real-world file depends on how much of its original data remains:',
       testedSteps: [
         'In `tests/e2e/repair-pdf.spec.ts`, a synthetic PDF with corrupted `startxref` and object offsets ran through QPDF Recovery on `/repair-pdf` and displayed `repair-diagnostics`.',
         'The exported fixture loaded via `PDFDocument.load` with matching 2-page count and readable `REPAIR_OK` text verified via `pdftotext`.',
@@ -541,7 +541,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
-        'تحقق الاختبار الآلي في مشروعنا (`tests/e2e/repair-pdf.spec.ts`) على عينات اختبار اصطناعية من إصلاح `xref` ورفض الملفات المبتورة. العينة اصطناعية، ولا يمكن ضمان نجاح الإصلاح مع كل ملف حقيقي تالف:',
+        'تحقق الاختبار الآلي في مشروعنا (`tests/e2e/repair-pdf.spec.ts`) على عينات اختبار اصطناعية من إصلاح `xref` ورفض الملفات المبتورة. العينة اصطناعية، ويعتمد نجاح الإصلاح مع الملف الحقيقي التالف على مقدار البيانات الأصلية التي ما زالت موجودة:',
       testedSteps: [
         'في `tests/e2e/repair-pdf.spec.ts`، مُررت عينة أُفسد مؤشر `startxref` ومواضع `xref` فيها إلى `/repair-pdf` وعُرضت لوحة التشخيص `repair-diagnostics`.',
         'قرأت `PDFDocument.load` الناتج المكوّن من صفحتين وأثبتت `pdftotext` بقاء نص `REPAIR_OK` مقروءاً.',
