@@ -2,6 +2,7 @@ import { notifyCmpStatusChanged, syncExternalCmpListeners, type ConsentState } f
 import { isLanguageEnabled } from '../i18nConfig';
 import { getPathLanguage, stripLocalePrefix } from '../router';
 import { getSiteConfig } from '../siteConfig';
+import { getGuideBySlug, isGuidePublishable } from '../guidesCatalog';
 
 export const ADSENSE_PUBLISHER_ID = 'pub-1175958520157388';
 export const ADSENSE_CLIENT_ID = 'ca-pub-1175958520157388';
@@ -45,11 +46,8 @@ export const TOOL_WORKSPACE_ROUTES = new Set<string>([
 // tool-discovery/navigation surface, so it remains ad-free with all workspaces,
 // directories, legal/support pages, and other task-focused screens.
 export const CONTENT_AD_ELIGIBLE_ROUTES = new Set<string>([
-  '/banking-finance',
-  '/banking/us-banks',
-  '/banking/financial-templates',
+  // Substantial standalone educational content only. Hub and directory pages are excluded.
   '/how-we-protect-privacy',
-  '/guides',
 ]);
 
 export function isToolWorkspaceRoute(pathname: string): boolean {
@@ -62,7 +60,11 @@ export function isAdEligibleRoute(pathname: string): boolean {
   if (!isLanguageEnabled(routeLang)) return false;
   const base = stripLocalePrefix(pathname);
   if (TOOL_WORKSPACE_ROUTES.has(base)) return false;
-  if (base.startsWith('/guides/')) return true;
+  if (base.startsWith('/guides/')) {
+    const slug = base.slice('/guides/'.length);
+    const guide = getGuideBySlug(slug);
+    return Boolean(guide && isGuidePublishable(guide));
+  }
   return CONTENT_AD_ELIGIBLE_ROUTES.has(base);
 }
 
