@@ -266,7 +266,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'Automated Tests in Our Project',
       testedSummary:
-        'Automated Chromium E2E tests in this project (`tests/e2e/compression-5types.spec.ts` and `tests/e2e/phase2-workers.spec.ts`) verified five synthetic PDF fixture types. These tests do not establish a guaranteed reduction percentage or a benchmark for every real-world device/document:',
+        'Automated Chromium E2E tests in this project (`tests/e2e/compression-5types.spec.ts` and `tests/e2e/phase2-workers.spec.ts`) verified five synthetic PDF fixture types. These tests do not establish a fixed reduction percentage or a benchmark for every real-world device/document:',
       testedSteps: [
         'In `tests/e2e/compression-5types.spec.ts`, synthetic scanned fixtures were compressed across Balanced, Extreme, and Flatten modes while verifying byte reductions and unchanged page counts.',
         'Pure vector text fixtures passed through Lossless and Balanced modes and retained exact strings when checked with `pdftotext`.',
@@ -642,7 +642,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'Automated Tests in Our Project',
       testedSummary:
-        'Automated Chromium E2E tests in this project (`tests/e2e/phase3-protect.spec.ts` and `tests/e2e/phase4-features.spec.ts`) verified `qpdf-wasm` AES-256 locking and unlocking on synthetic PDFs. They do not constitute a cross-reader compatibility study; permission-flag behavior can differ between PDF viewers:',
+        'Automated Chromium E2E tests in this project (`tests/e2e/phase3-protect.spec.ts` and `tests/e2e/phase4-features.spec.ts`) verified `qpdf-wasm` AES-256 locking and unlocking on synthetic PDFs. They are not a cross-reader compatibility study; permission-flag behavior can differ between PDF viewers:',
       testedSteps: [
         'In `tests/e2e/phase3-protect.spec.ts`, `/protect-pdf` and `/ar/protect-pdf` rejected mismatched passphrases before encrypting synthetic fixtures with AES-256 and disabled Print/Copy permission flags.',
         'In `tests/e2e/phase4-features.spec.ts`, the unrecoverable-password banner appeared, passphrase inputs cleared on completion, and zero secret values leaked into `localStorage`, `sessionStorage`, or URL parameters.',
@@ -730,7 +730,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
-        'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/phase3-protect.spec.ts` و`tests/e2e/phase4-features.spec.ts`) من تشفير وفك تشفير `qpdf-wasm` على عينات اختبار آلية. لكنها ليست دراسة توافق بين جميع قارئات PDF؛ فقد تختلف استجابة قارئات الملفات لقيود الصلاحيات:',
+        'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/phase3-protect.spec.ts` و`tests/e2e/phase4-features.spec.ts`) من تشفير وفك تشفير `qpdf-wasm` على عينات اختبار آلية. ولا تمثل دراسة توافق بين جميع قارئات PDF؛ فقد تختلف استجابة قارئات الملفات لقيود الصلاحيات:',
       testedSteps: [
         'في `tests/e2e/phase3-protect.spec.ts`، رفضت `/protect-pdf` و`/ar/protect-pdf` رمزين غير متطابقين ثم شفرت عينة PDF بكلمة مرور AES-256 وتعطيل الطباعة والنسخ في الواجهتين.',
         'في `tests/e2e/phase4-features.spec.ts`، ظهر تحذير تعذر استعادة الرمز وتفرّغت الحقول بعد الحفظ دون أثر للرمز في التخزين المحلي أو رابط الصفحة.',
