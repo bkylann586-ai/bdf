@@ -30,6 +30,7 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
 }) => {
   const pathname = usePathname();
   const { adsense } = getSiteConfig();
+  const resolvedAdSlot = adSlot || (placement === 'home-between-groups' ? adsense.homeAdSlot : null);
   const pushedRef = useRef(false);
   const [consented, setConsented] = useState(false);
 
@@ -53,7 +54,7 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
       !consented ||
       !adsense.isConfigured ||
       !adsense.clientId ||
-      !adSlot ||
+      !resolvedAdSlot ||
       pushedRef.current
     ) {
       return;
@@ -64,10 +65,10 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
     } catch {
       // Ignore AdSense initialization errors if blocked or deferred
     }
-  }, [canRenderAdRoute, consented, adsense.isConfigured, adsense.clientId, adSlot]);
+  }, [canRenderAdRoute, consented, adsense.isConfigured, adsense.clientId, resolvedAdSlot]);
 
   // Never render ad containers inside tool workspaces, 404/disabled pages, before consent, or without explicit slot ID
-  if (!canRenderAdRoute || !consented || !adsense.isConfigured || !adsense.clientId || !adSlot) {
+  if (!canRenderAdRoute || !consented || !adsense.isConfigured || !adsense.clientId || !resolvedAdSlot) {
     return null;
   }
 
@@ -85,7 +86,7 @@ export const AdPlaceholder: React.FC<AdPlaceholderProps> = ({
       <ins
         className="adsbygoogle block w-full"
         data-ad-client={adsense.clientId}
-        data-ad-slot={adSlot}
+        data-ad-slot={resolvedAdSlot}
         data-ad-format={format === 'horizontal' ? 'horizontal' : 'rectangle'}
         data-full-width-responsive="true"
       />
