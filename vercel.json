@@ -17,16 +17,6 @@
       "permanent": true
     },
     {
-      "source": "/banking/financial-document-privacy",
-      "destination": "/redact-pdf",
-      "permanent": true
-    },
-    {
-      "source": "/ar/banking/financial-document-privacy",
-      "destination": "/ar/redact-pdf",
-      "permanent": true
-    },
-    {
       "source": "/banking/us-banks/chase",
       "destination": "/banking/us-banks",
       "statusCode": 301
