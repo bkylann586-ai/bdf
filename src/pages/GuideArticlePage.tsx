@@ -223,9 +223,6 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ slug }) => {
             </h2>
 
             <div className="space-y-2.5">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">
-                {isAr ? 'اختبارات آلية في مشروعنا' : 'Automated Tests in Our Project'}
-              </h3>
               <p className="text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
                 {localized.testedSummary}
               </p>
