@@ -27,6 +27,8 @@ export interface SiteAdSenseConfig {
   clientId: string | null;
   /** Normalized "pub-XXXXXXXXXXXXXXXX" for IAB ads.txt */
   publisherId: string | null;
+  /** Optional AdSense manual ad-unit slot ID, supplied from Vercel env. */
+  homeAdSlot: string | null;
   isConfigured: boolean;
 }
 
@@ -214,6 +216,8 @@ export function getSiteConfig(): SiteConfig {
   const adsEnabledFlag = rawAdsEnabled === 'true';
   const rawPubId = cleanText(readEnv('VITE_ADSENSE_PUBLISHER_ID')) || 'ca-pub-1175958520157388';
   const { clientId, publisherId } = normalizeAdSensePublisherIds(rawPubId);
+  const rawHomeAdSlot = cleanText(readEnv('VITE_ADSENSE_HOME_SLOT'));
+  const homeAdSlot = rawHomeAdSlot && /^\\d{5,20}$/.test(rawHomeAdSlot) ? rawHomeAdSlot : null;
   const adsenseConfigured = Boolean(adsEnabledFlag && clientId && publisherId);
 
   const rawCmpProvider = (cleanText(readEnv('VITE_CMP_PROVIDER')) || 'funding-choices').toLowerCase();
@@ -256,6 +260,7 @@ export function getSiteConfig(): SiteConfig {
       enabled: adsEnabledFlag,
       clientId,
       publisherId,
+      homeAdSlot,
       isConfigured: adsenseConfigured,
     },
     cmp: {
