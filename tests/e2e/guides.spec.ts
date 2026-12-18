@@ -202,8 +202,7 @@ test.describe('Guides Section (Editorial Approval & Publication)', () => {
         expect(articleWordCount, 'Rendered article word count on ' + urlPath).toBeGreaterThanOrEqual(600);
         expect(articleWordCount, 'Rendered article word count on ' + urlPath).toBeLessThanOrEqual(900);
 
-        const expectedAutoHeading = lang === 'ar' ? 'اختبارات آلية في مشروعنا' : 'automated tests in our project';
-        expect(articleText.toLowerCase()).toContain(expectedAutoHeading);
+        expect(articleText.toLowerCase()).toContain(guide[lang].testedHeading.toLowerCase());
         expect(articleText).not.toContain('تجربة يدوية');
         expect(articleText.toLowerCase()).not.toContain('manual testing');
         expect(await page.locator('article img').count()).toBe(0);
