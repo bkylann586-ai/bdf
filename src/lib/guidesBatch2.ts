@@ -73,7 +73,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Cannot preserve selectable text on redacted pages because flattening those pages into images removes their underlying text streams.',
         'Cannot claim affiliation with any bank; US Bank Guide notes are strictly independent formatting references.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E suites in this project (`tests/e2e/redaction-proof.spec.ts`, `tests/e2e/tools-functional.spec.ts`, and `tests/e2e/phase-v-features.spec.ts`) verified synthetic fixtures:',
       testedSteps: [
@@ -161,7 +161,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'لا تبقي النص قابلاً للتحديد في الصفحة المطموسة لأن تحويل تلك الصفحة إلى صورة هو آلية التخلص من النص.',
         'لا تمثل شراكة مع أي بنك؛ أدلة البنوك الموجودة في الموقع إرشادات مستقلة فقط.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/redaction-proof.spec.ts` و`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase-v-features.spec.ts`) على عينات اختبار اصطناعية:',
       testedSteps: [
@@ -265,7 +265,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Cannot automatically detect chapter boundaries or invoice headings—you supply page ranges or chunk counts manually.',
         'Cannot compress oversized high-DPI images inside a single heavy page; pair with Compress PDF if individual pages stay large.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E suites in this project (`tests/e2e/tools-functional.spec.ts`, `tests/e2e/phase-e1-landing-pages.spec.ts`, `tests/e2e/phase2-workers.spec.ts`, and `tests/e2e/phase2-memory-guard.spec.ts`) verified synthetic fixtures:',
       testedSteps: [
@@ -352,7 +352,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'لا تتعرف تلقائياً على عناوين الفصول لتقسيمها؛ يتطلب الأمر تحديد النطاق أو عدد الصفحات لكل جزء.',
         'لا تقلص وحدها وزن الصور الثقيلة داخل صفحة منفردة دون تمرير الجزء على أداة الضغط.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase-e1-landing-pages.spec.ts` و`tests/e2e/phase2-workers.spec.ts` و`tests/e2e/phase2-memory-guard.spec.ts`) عينات اختبار اصطناعية:',
       testedSteps: [
@@ -457,7 +457,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Cannot bypass open passwords; encrypted documents must be unlocked locally first before rebuilding.',
         'Cannot restore interactive features stripped by severe stream corruption—always verify page-by-page visually afterward.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/repair-pdf.spec.ts`) verified synthetic XRef repair and invalid header rejection:',
       testedSteps: [
@@ -541,7 +541,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'لا تكسر كلمات المرور؛ الملفات المشفرة تتطلب فك القفل محلياً قبل الإصلاح.',
         'لا تضمن بقاء كل عنصر تفاعلي معقد إذا كانت حزمته متضررة؛ افحص النتيجة يدوياً قبل الإرسال.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'تحقق الاختبار الآلي في مشروعنا (`tests/e2e/repair-pdf.spec.ts`) على عينات اختبار اصطناعية من إصلاح `xref` ورفض الملفات المبتورة:',
       testedSteps: [
@@ -641,7 +641,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Cannot redact partial lines inside a kept page; if half of an extracted page holds private numbers, redact afterward via Redact PDF.',
         'Cannot exceed browser tab memory caps on low-RAM mobile devices when loading oversized documents.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/extract-pdf-pages.spec.ts`) verified extraction behavior using a synthetic 4-page fixture:',
       testedSteps: [
@@ -729,7 +729,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'لا تحجب أجزاءً من داخل صفحة مستخرجة وحدها؛ لإخفاء رقم معين مرّر الناتج على أداة الطمس الآمن.',
         'لا تتجاوز حد ذاكرة الهاتف الفيزيائي للمستندات الفائقة الحجم.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'تحقق الاختبار الآلي في مشروعنا (`tests/e2e/extract-pdf-pages.spec.ts`) على عينة اختبار اصطناعية من 4 صفحات من الآتي:',
       testedSteps: [
@@ -834,7 +834,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Cannot detect upside-down pages automatically—you review thumbnails and select target pages.',
         'Cannot combine multiple separate PDF files simultaneously inside Reorder Pages; merge them first in Merge PDF.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/tools-functional.spec.ts`, Tests 7 & 9) verified synthetic page rotation and reordering via `pdf-lib` and `pdftotext`:',
       testedSteps: [
@@ -922,7 +922,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'لا تميّز تلقائياً أي صفحة مقلوبة دون مراجعتك للبطاقات واختيار النطاق.',
         'لا تدمج ملفين منفصلين داخل أداة إعادة الترتيب وحدها؛ ادمجهما أولاً عبر أداة الدمج.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/tools-functional.spec.ts` الاختباران 7 و9) على عينات اصطناعية عبر `pdf-lib` و`pdftotext`:',
       testedSteps: [
@@ -1027,7 +1027,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Cannot recognize messy handwriting, heavy stamp overlaps, or strongly skewed camera angles reliably.',
         'Cannot preserve perfect layout fidelity across complex multi-column newspaper scans without manual proofreading.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/tools-functional.spec.ts`, Test 12) verified Tesseract WASM execution on clean synthetic English and Arabic image-PDF fixtures:',
       testedSteps: [
@@ -1113,7 +1113,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'لا تعطي نتائج دقيقة مع خط اليد أو التصوير المائل بشدة أو النصوص المغطاة بأختام كثيفة.',
         'لا تغني عن التدقيق البشري في الفواتير متعددة الأعمدة أو النصوص ذات التشكيل الكثيف.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'تحقق الاختبار الآلي في مشروعنا (`tests/e2e/tools-functional.spec.ts` الاختبار 12) من تشغيل Tesseract WASM على عينات مصورة واضحة مولّدة برمجياً:',
       testedSteps: [
