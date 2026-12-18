@@ -90,8 +90,8 @@ export const PrivacyPage: React.FC = () => {
     setConsentState(next);
     setSavedNotice(
       isAr
-        ? 'تم تحديث وضع الموافقة (Consent Mode v2): السماح بالإعلانات غير المخصّصة فقط على صفحات المحتوى مع رفض التخصيص.'
-        : 'Consent Mode v2 updated (Non-personalized ad storage granted on content pages only; personalization denied).'
+        ? 'تم حفظ تفضيل الإعلانات غير المخصّصة محلياً. لا تُحمّل الإعلانات حتى يكتمل قرار الموافقة عبر Google Funding Choices CMP.'
+        : 'Non-personalized preference saved locally. Ads remain blocked until Google Funding Choices CMP completes its consent decision.'
     );
     setTimeout(() => setSavedNotice(null), 3500);
   };
@@ -564,7 +564,7 @@ export const PrivacyPage: React.FC = () => {
             <p className="mt-2.5 text-[#475569]">
               {isAr ? (
                 <>
-                  <strong className="text-[#0F172A]">صفحات المحتوى والأدلة فقط (مثل الرئيسية، دليل الأدوات، الأدلة البنكية، والصفحات المعلوماتية):</strong>{' '}
+                  <strong className="text-[#0F172A]">صفحات المحتوى التحريري فقط (مثل الرئيسية والأدلة البنكية والمقالات المعلوماتية):</strong>{' '}
                   نضبط أولاً إشارات Google Consent Mode v2 (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>
                   ،{' '}
@@ -583,13 +583,13 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                     pagead2.googlesyndication.com · ca-pub-1175958520157388
                   </code>
-                  ) إلا بعد حسم قرار الموافقة بالسماح بـ{' '}
+                   ) إلا بعد صدور قرار موافقة صالح من CMP وتأكيد السماح بـ{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>
                   ، وفي أقسام المحتوى فقط بعيداً عن أزرار الرفع والتنزيل.
                 </>
               ) : (
                 <>
-                  <strong className="text-[#0F172A]">Content &amp; Guide Pages Only (Homepage, Tool Directory, Banking Guides, Legal Pages):</strong>{' '}
+                  <strong className="text-[#0F172A]">Editorial content pages only (homepage, banking guides, and informational articles):</strong>{' '}
                   Google Consent Mode v2 signals (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>,{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_user_data</code>,{' '}
@@ -601,11 +601,11 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                     fundingchoicesmessages.google.com
                   </code>
-                  ) handles EEA/UK/Switzerland consent alongside our local consent banner. Google AdSense (
+                  ) handles consent decisions. Google AdSense (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                     pagead2.googlesyndication.com · ca-pub-1175958520157388
                   </code>
-                  ) is never injected until consent resolves with{' '}
+                   ) is never injected until the CMP returns a completed TCF consent decision with{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage: &apos;granted&apos;</code>, and only within content sections separated from tool buttons.
                 </>
               )}
