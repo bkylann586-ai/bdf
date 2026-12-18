@@ -21,7 +21,6 @@ import { TOOLS, searchTools } from '../lib/toolsCatalog';
 import { US_BANK_GUIDES, searchBankingServices } from '../lib/bankingCatalog';
 import { SITE_COUNTS } from '../lib/siteCounts';
 import { ToolCategory, ToolMeta } from '../types';
-import { AdPlaceholder } from '../components/AdPlaceholder';
 import {
   SeoMeta,
   buildOrganizationSchema,
@@ -1378,12 +1377,6 @@ export const HomePage: React.FC = () => {
           )}
         </div>
       </section>
-
-      {/* Content-only Ad Placement (Separated from Tool Cards & Interactive Dropzones) */}
-      <AdPlaceholder
-        placement="home-between-groups"
-        className="max-w-4xl px-4 sm:px-6 lg:px-8 mb-6"
-      />
 
       {/* Landing Page Frequently Asked Questions */}
       <FrequentlyAskedQuestions
