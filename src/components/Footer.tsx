@@ -8,7 +8,9 @@ import { BrandMark } from './BrandMark';
 import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
 import { getSiteConfig } from '../lib/siteConfig';
 
-const HAS_PUBLISHED_GUIDES = import.meta.env?.VITE_HAS_PUBLISHED_GUIDES === 'true';
+// Keep this client-side navigation flag aligned with the currently approved guide catalog.
+// The SSR prerenderer independently derives its route/sitemap list from PUBLISHED_GUIDES.
+const HAS_PUBLISHED_GUIDES = true;
 
 export const Footer: React.FC = () => {
   const { t, language } = useTranslation();
