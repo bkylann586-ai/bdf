@@ -233,7 +233,7 @@ export const AboutPage: React.FC = () => {
                   {isAr ? 'الجهة القانونية / المشغّل:' : 'Legal Entity / Operator:'}
                 </span>
                 <span className="font-semibold text-[#102A56]">
-                  {operator.legalName || 'PDFQuick Support'}
+                  {operator.legalName || (isAr ? 'لم يتم الإفصاح عن اسم الجهة القانونية' : 'Legal operator name not provided')}
                 </span>
               </div>
               <div
