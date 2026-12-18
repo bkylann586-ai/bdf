@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ALL_TOOL_WORKSPACE_ROUTES } from './helpers/routes';
+import { isAdEligibleRoute } from '../../src/lib/ads/adsense';
 
 const FORBIDDEN_TOOL_WORKSPACE_PATTERNS = [
   /quge5\.com/i,
@@ -42,6 +43,13 @@ async function collectBlockedRequestsDuring(
 }
 
 test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
+  test('ads are excluded from homepage, tool directories, legal pages, and unpublished guide drafts', () => {
+    for (const route of ['/', '/tools', '/about', '/contact', '/privacy', '/terms', '/dmca', '/banking-finance', '/banking/us-banks', '/banking/financial-templates', '/guides', '/guides/merge-pdf-without-uploading']) {
+      expect(isAdEligibleRoute(route), `Ads must stay off ${route}`).toBe(false);
+    }
+    expect(isAdEligibleRoute('/how-we-protect-privacy')).toBe(true);
+  });
+
   test('ads.txt exists with exact AdSense publisher record and zero Monetag entries', async ({
     request,
   }) => {
