@@ -579,7 +579,7 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                     fundingchoicesmessages.google.com
                   </code>
-                  ) لزوار المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا إلى جانب شريط الموافقة. ولا يُحمّل سكربت Google AdSense (
+                  ) لإدارة قرارات الموافقة، ولا يُحمّل سكربت Google AdSense (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                     pagead2.googlesyndication.com · ca-pub-1175958520157388
                   </code>
