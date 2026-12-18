@@ -1380,9 +1380,10 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Content-only Ad Placement (Separated from Tool Cards & Interactive Dropzones) */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <AdPlaceholder placement="home-between-groups" />
-      </div>
+      <AdPlaceholder
+        placement="home-between-groups"
+        className="max-w-4xl px-4 sm:px-6 lg:px-8 mb-6"
+      />
 
       {/* Landing Page Frequently Asked Questions */}
       <FrequentlyAskedQuestions
