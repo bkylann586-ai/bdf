@@ -57,18 +57,6 @@ function prerenderStaticRoutePreviewPlugin(): Plugin {
           res.end();
           return;
         }
-        if (normalized === '/banking/financial-document-privacy') {
-          res.statusCode = 301;
-          res.setHeader('Location', '/redact-pdf' + (search ? `?${search}` : ''));
-          res.end();
-          return;
-        }
-        if (normalized === '/ar/banking/financial-document-privacy') {
-          res.statusCode = 301;
-          res.setHeader('Location', '/ar/redact-pdf' + (search ? `?${search}` : ''));
-          res.end();
-          return;
-        }
         if (
           /^\/(ar\/)?banking\/us-banks\/(chase|bank-of-america|wells-fargo|citi|us-bank)$/.test(
             normalized

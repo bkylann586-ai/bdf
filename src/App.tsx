@@ -86,6 +86,10 @@ const routeLoaders = {
     import('./pages/FinancialFormFillerPage').then((m) => ({
       default: m.FinancialFormFillerPage,
     })),
+  '/banking/financial-document-privacy': () =>
+    import('./pages/FinancialPrivacyRedactionPage').then((m) => ({
+      default: m.FinancialPrivacyRedactionPage,
+    })),
   '/redact-pdf': () =>
     import('./pages/RedactPdfPage').then((m) => ({
       default: m.RedactPdfPage,
@@ -161,6 +165,7 @@ const BankingFinanceHubPage = lazy(routeLoaders['/banking-finance']);
 const UsBanksIndexPage = lazy(routeLoaders['/banking/us-banks']);
 const FinancialTemplatesPage = lazy(routeLoaders['/banking/financial-templates']);
 const FinancialFormFillerPage = lazy(routeLoaders['/banking/financial-pdf-form-filler']);
+const FinancialPrivacyRedactionPage = lazy(routeLoaders['/banking/financial-document-privacy']);
 const RedactPdfPage = lazy(routeLoaders['/redact-pdf']);
 const LandingConverterPage = lazy(routeLoaders['/jpg-to-pdf']);
 const GuidesIndexPage = lazy(routeLoaders['/guides']);
@@ -208,14 +213,12 @@ function AppContent({ ssrPageElement }: AppContentProps) {
   }, []);
 
   useEffect(() => {
-    // Canonicalize /home -> /, /banking/financial-document-privacy -> /redact-pdf, and legacy bank pages across locales
+    // Canonicalize /home -> / and legacy bank detail pages across locales
     const stripped = stripLocalePrefix(currentPath);
     const pathLang = getPathLanguage(currentPath);
     if (typeof window !== 'undefined') {
       if (stripped === '/home') {
         window.history.replaceState(null, '', toLocalizedPath('/', pathLang));
-      } else if (stripped === '/banking/financial-document-privacy') {
-        window.history.replaceState(null, '', toLocalizedPath('/redact-pdf', pathLang));
       } else if (
         /^\/banking\/us-banks\/(chase|bank-of-america|wells-fargo|citi|us-bank)$/.test(stripped)
       ) {
@@ -365,8 +368,9 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         return <FinancialTemplatesPage />;
       case '/banking/financial-pdf-form-filler':
         return <FinancialFormFillerPage />;
-      case '/redact-pdf':
       case '/banking/financial-document-privacy':
+        return <FinancialPrivacyRedactionPage />;
+      case '/redact-pdf':
         return <RedactPdfPage />;
       case '/jpg-to-pdf':
         return <LandingConverterPage converterId="jpg-to-pdf" />;

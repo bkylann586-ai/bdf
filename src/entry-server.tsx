@@ -78,6 +78,7 @@ import { BankingFinanceHubPage } from './pages/BankingFinanceHubPage';
 import { UsBanksIndexPage } from './pages/UsBanksIndexPage';
 import { FinancialTemplatesPage } from './pages/FinancialTemplatesPage';
 import { FinancialFormFillerPage } from './pages/FinancialFormFillerPage';
+import { FinancialPrivacyRedactionPage } from './pages/FinancialPrivacyRedactionPage';
 import { RedactPdfPage } from './pages/RedactPdfPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
@@ -260,6 +261,8 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <FinancialTemplatesPage />;
     case '/banking/financial-pdf-form-filler':
       return <FinancialFormFillerPage />;
+    case '/banking/financial-document-privacy':
+      return <FinancialPrivacyRedactionPage />;
     case '/redact-pdf':
       return <RedactPdfPage />;
     case '/about':

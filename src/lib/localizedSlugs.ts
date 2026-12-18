@@ -37,6 +37,7 @@ export const BASE_CANONICAL_ROUTES: readonly string[] = [
   '/banking/us-banks',
   '/banking/financial-templates',
   '/banking/financial-pdf-form-filler',
+  '/banking/financial-document-privacy',
   '/redact-pdf',
   '/about',
   '/contact',
