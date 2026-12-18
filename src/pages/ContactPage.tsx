@@ -43,7 +43,7 @@ export const ContactPage: React.FC = () => {
     ? 'التواصل والدعم الفني | PDFQuick'
     : 'Contact & Support Information | PDFQuick';
   const pageDescription = isAr
-    ? 'إرشادات الدعم الفني، كيفية الإبلاغ عن أخطاء معالجة الملفات بأمان، وبيانات التواصل الرسمية لمشغّل PDFQuick.'
+    ? 'إرشادات الدعم الفني، كيفية الإبلاغ عن أخطاء معالجة الملفات بأمان، وبيانات التواصل المتاحة لمشغّل PDFQuick.'
     : 'Support guidance, technical bug reporting instructions, and operator contact details for PDFQuick client-side PDF utilities.';
 
   const formatDiagnosticText = () =>
@@ -132,7 +132,7 @@ export const ContactPage: React.FC = () => {
             <p className="text-sm sm:text-base text-[#64748B] max-w-2xl">
               {isAr
                 ? 'إرشادات الدعم، معلومات تشخيص الأعطال التقنية، والإفصاح الموثق لمشغّل أدوات PDFQuick داخل المتصفح.'
-                : "Support guidance, technical troubleshooting information, and verified operator disclosures for PDFQuick's browser-based PDF utilities."}
+                : "Support guidance, technical troubleshooting information, and operator disclosures for PDFQuick's browser-based PDF utilities."}
             </p>
           </div>
         </div>
@@ -193,8 +193,8 @@ export const ContactPage: React.FC = () => {
                     </h2>
                     <p className="text-xs text-[#17243A] leading-relaxed">
                       {isAr
-                        ? 'تواصل مباشرة مع مشغّل PDFQuick عبر القناة المعتمدة أدناه، وتجنب إرفاق ملفات PDF أو كشوف حسابات حساسة برسائل الدعم.'
-                        : 'Reach the PDFQuick operator directly using the verified contact channel below. Please avoid attaching sensitive PDFs or banking statements to support emails.'}
+                        ? 'تواصل مباشرة مع مشغّل PDFQuick عبر قناة التواصل المنشورة أدناه، وتجنب إرفاق ملفات PDF أو كشوف حسابات حساسة برسائل الدعم.'
+                        : 'Reach the PDFQuick operator directly using the published contact channel below. Please avoid attaching sensitive PDFs or banking statements to support emails.'}
                     </p>
                   </div>
                 </div>
