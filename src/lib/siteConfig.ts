@@ -218,21 +218,27 @@ export function getSiteConfig(): SiteConfig {
   const { clientId, publisherId } = normalizeAdSensePublisherIds(rawPubId);
   const rawHomeAdSlot = cleanText(readEnv('VITE_ADSENSE_HOME_SLOT'));
   const homeAdSlot = rawHomeAdSlot && /^\d{5,20}$/.test(rawHomeAdSlot) ? rawHomeAdSlot : null;
-  const adsenseConfigured = Boolean(adsEnabledFlag && clientId && publisherId);
-
   const rawCmpProvider = (cleanText(readEnv('VITE_CMP_PROVIDER')) || 'funding-choices').toLowerCase();
-  const cmpProvider: CmpProviderId = !adsenseConfigured
-    ? 'none'
-    : rawCmpProvider === 'funding-choices'
+  const requestedCmpProvider: CmpProviderId =
+    rawCmpProvider === 'funding-choices'
       ? 'funding-choices'
       : rawCmpProvider === 'iab-tcf'
         ? 'iab-tcf'
         : 'none';
-  const cmpScriptUrl = resolveCmpScriptUrl(
+  const requestedCmpScriptUrl = resolveCmpScriptUrl(
     readEnv('VITE_CMP_SCRIPT_URL'),
-    cmpProvider,
+    requestedCmpProvider,
     publisherId
   );
+  // Fail closed: AdSense stays disabled unless a supported CMP provider and HTTPS
+  // CMP script URL are both configured. A local banner is not a substitute for a
+  // Google-certified CMP on traffic where Google's consent requirements apply.
+  const adsenseConfigured = Boolean(
+    adsEnabledFlag && clientId && publisherId &&
+    requestedCmpProvider !== 'none' && requestedCmpScriptUrl
+  );
+  const cmpProvider: CmpProviderId = adsenseConfigured ? requestedCmpProvider : 'none';
+  const cmpScriptUrl = adsenseConfigured ? requestedCmpScriptUrl : null;
 
   return {
     brandName: 'PDFQuick',
