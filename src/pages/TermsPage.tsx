@@ -194,7 +194,7 @@ export const TermsPage: React.FC = () => {
             <div className="p-4 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-xs text-[#17243A] space-y-2">
               <p>
                 <strong>{isAr ? 'المشغّل / الجهة القانونية:' : 'Operator / Legal Entity:'}</strong>{' '}
-                {operator.legalName || 'PDFQuick Support'}
+                {operator.legalName || (isAr ? 'لم يتم الإفصاح عن اسم الجهة القانونية' : 'Legal operator name not provided')}
               </p>
               {operator.jurisdiction && (
                 <p>
