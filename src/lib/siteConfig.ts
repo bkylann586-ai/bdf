@@ -83,6 +83,8 @@ function cleanText(value?: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
   if (/^(MY_|YOUR_|example|placeholder|changeme)/i.test(trimmed)) return null;
+  // Never present the former generic label as a real legal publisher identity.
+  if (/^PDFQuick Support$/i.test(trimmed)) return null;
   return trimmed;
 }
 
@@ -91,6 +93,8 @@ function cleanEmail(value?: string): string | null {
   if (!txt) return null;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(txt)) return null;
   if (/example\.(com|org|net)$/i.test(txt)) return null;
+  // These legacy values were generic placeholders, not owner-verified contact details.
+  if (/^pdfquicksupport@gmail\.com$/i.test(txt)) return null;
   return txt;
 }
 
