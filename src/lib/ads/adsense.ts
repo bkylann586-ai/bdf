@@ -41,11 +41,10 @@ export const TOOL_WORKSPACE_ROUTES = new Set<string>([
   '/banking/financial-document-privacy',
 ]);
 
-// Keep monetization on genuine editorial destinations only. Utility directories,
- // legal/support pages, and interactive workspaces remain ad-free to avoid accidental
- // ads on thin or task-focused screens.
+// Keep monetization on genuine editorial destinations only. The homepage is a
+// tool-discovery/navigation surface, so it remains ad-free with all workspaces,
+// directories, legal/support pages, and other task-focused screens.
 export const CONTENT_AD_ELIGIBLE_ROUTES = new Set<string>([
-  '/',
   '/banking-finance',
   '/banking/us-banks',
   '/banking/financial-templates',
