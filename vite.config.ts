@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+import {PUBLISHED_GUIDES} from './src/lib/guidesCatalog';
 
 const ALL_OPTIONAL_LANGS = ['es', 'pt', 'id', 'de', 'hi', 'fr', 'ru', 'tr'] as const;
 
@@ -222,6 +223,9 @@ export default defineConfig(() => {
       'import.meta.env.VITE_GITHUB_URL': JSON.stringify(process.env.VITE_GITHUB_URL || ''),
       'import.meta.env.VITE_ENABLED_LANGS': JSON.stringify(
         process.env.VITE_ENABLED_LANGS ?? process.env.ENABLED_LANGS ?? ''
+      ),
+      'import.meta.env.VITE_HAS_PUBLISHED_GUIDES': JSON.stringify(
+        PUBLISHED_GUIDES.length > 0 ? 'true' : 'false'
       ),
     },
     resolve: {

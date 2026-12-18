@@ -18,14 +18,33 @@ export type GuideBatch2Slug =
 
 export type GuideSlug = GuideBatch1Slug | GuideBatch2Slug;
 
+export interface GuideSectionImage {
+  /** Filename inside public/guides/{slug}/{filename} */
+  filename: string;
+  /** Descriptive localized alt text */
+  alt: string;
+  /** Optional localized caption under the screenshot */
+  caption?: string;
+  /** Optional intrinsic dimensions to avoid layout shift */
+  width?: number;
+  height?: number;
+}
+
 export interface GuideSection {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  image?: GuideSectionImage;
   toolLink?: {
     label: string;
     to: string;
   };
+}
+
+export interface GuideManualTestedSection {
+  heading: string;
+  summary: string;
+  steps: string[];
 }
 
 export interface GuideLocalizedArticle {
@@ -40,6 +59,8 @@ export interface GuideLocalizedArticle {
   testedHeading: string;
   testedSummary: string;
   testedSteps: string[];
+  /** Optional manual hands-on test findings added ONLY when provided by reviewer */
+  manualTested?: GuideManualTestedSection;
   faqs: FaqSchemaItem[];
 }
 
@@ -53,6 +74,8 @@ export interface GuideSpec {
   id: number;
   slug: GuideSlug;
   batch: 1 | 2;
+  /** Editorial sign-off flag (defaults to false; must be manually set to true to publish & index) */
+  reviewed: boolean;
   publishedAt: string;
   updatedAt: string;
   authorEn: string;
@@ -71,7 +94,8 @@ export interface GuideSpec {
 export interface GuideBuildReportEntry {
   id: number;
   slug: GuideSlug;
-  status: 'published' | 'pending_todo';
+  reviewed: boolean;
+  status: 'published' | 'pending_review' | 'pending_todo';
   noindex: boolean;
   wordCountEn: number;
   wordCountAr: number;

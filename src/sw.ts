@@ -4,6 +4,7 @@ import { registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
+import { PUBLISHED_GUIDES } from './lib/guidesCatalog';
 
 interface PrecacheManifestItem {
   url: string;
@@ -70,15 +71,9 @@ const BASE_CANONICAL_ROUTES: string[] = [
   '/terms',
   '/dmca',
   '/licenses',
-  '/guides',
-  '/guides/merge-pdf-without-uploading',
-  '/guides/jpg-to-pdf-step-by-step',
-  '/guides/redact-pdf-what-happens',
-  '/guides/local-vs-cloud-pdf-tools',
-  '/guides/financial-documents-privacy',
-  '/guides/split-large-pdf',
-  '/guides/extract-pages-from-pdf',
-  '/guides/rotate-reorder-pdf-pages',
+  ...(PUBLISHED_GUIDES.length > 0
+    ? ['/guides', ...PUBLISHED_GUIDES.map((g) => `/guides/${g.slug}`)]
+    : []),
 ];
 
 const LEGACY_BANK_REDIRECT_RE =

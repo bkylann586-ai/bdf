@@ -5,6 +5,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
     id: 7,
     slug: 'financial-documents-privacy',
     batch: 2,
+    reviewed: false,
     publishedAt: '2026-12-17',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -74,12 +75,12 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated Chromium suites (`tests/e2e/redaction-proof.spec.ts`, `tests/e2e/tools-functional.spec.ts`, and `tests/e2e/phase-v-features.spec.ts`) verified financial redaction, metadata removal, form generation, and disclaimers.',
+        'Automated Chromium E2E suites in this project (`tests/e2e/redaction-proof.spec.ts`, `tests/e2e/tools-functional.spec.ts`, and `tests/e2e/phase-v-features.spec.ts`) verified synthetic fixtures:',
       testedSteps: [
-        'Redacted SSN (`123-45-6789`), account number (`9876-5432-1098`), and drawn blackout regions on page 1 of a synthetic financial statement while keeping page 2 unmarked; verified via `pdftotext`, `pdf-lib`, `qpdf --json`, and raw byte scans that zero redacted strings or Info/XMP keys persisted.',
-        'Adjusted metadata in `/edit-pdf-metadata`, verifying Info updates and deletion of the catalog `/Metadata` XMP packet.',
-        'Generated print-ready US Letter (612 × 792 pt) and Arabic A4 (595 × 842 pt) financial documents in `/banking/financial-pdf-form-filler`.',
-        'Verified `/banking/us-banks` renders the top independent non-affiliation notice clearly in EN and AR.',
+        'In `tests/e2e/redaction-proof.spec.ts`, synthetic SSN (`123-45-6789`), account digits (`9876-5432-1098`), and drawn regions on page 1 of a synthetic fixture were removed cleanly across `pdftotext`, `pdf-lib`, `qpdf --json`, and raw byte scans.',
+        'In `tests/e2e/tools-functional.spec.ts`, `/edit-pdf-metadata` updated Info fields and deleted the catalog `/Metadata` XMP packet on a synthetic PDF.',
+        'In `tests/e2e/tools-functional.spec.ts`, `/banking/financial-pdf-form-filler` generated US Letter (612 × 792 pt) and Arabic A4 (595 × 842 pt) synthetic output PDFs.',
+        'In `tests/e2e/phase-v-features.spec.ts`, `/banking/us-banks` rendered the independent non-affiliation notice clearly in EN and AR.',
       ],
       faqs: [
         {
@@ -162,12 +163,12 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تحققت الاختبارات الآلية (`tests/e2e/redaction-proof.spec.ts` و`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase-v-features.spec.ts`) من الحجب، ومسح XMP، وإنشاء النماذج المالية.',
+        'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/redaction-proof.spec.ts` و`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase-v-features.spec.ts`) على عينات اختبار اصطناعية:',
       testedSteps: [
-        'اختبرنا حجب رقم الضمان والحساب ومنطقة مرسومة يدوياً في الصفحة الأولى من مستند مالي تجريبي مع إبقاء الصفحة الثانية سليمة، وأكدت فحوصات `pdftotext` و`pdf-lib` و`qpdf --json` اختفاء النصوص المحجوبة وحقول Info وXMP.',
-        'فحصنا تعديل البيانات الوصفية في `/edit-pdf-metadata` وتأكدنا من حذف حزمة `/Metadata` (XMP).',
-        'أنشأنا نماذج مالية بمقاس US Letter للإنجليزية ومقاس A4 للعربية عبر `/banking/financial-pdf-form-filler`.',
-        'تأكدنا من ظهور تنبيه الاستقلالية وعدم التبعية لأي بنك بوضوح في `/banking/us-banks` و`/ar/banking/us-banks`.',
+        'في `tests/e2e/redaction-proof.spec.ts`، حُجبت أرقام افتراضية ومنطقة مرسومة في الصفحة الأولى من عينة اختبار مع إبقاء الثانية سليمة، وأكدت `pdftotext` و`pdf-lib` و`qpdf --json` اختفاء النصوص المحجوبة وحقول Info وXMP.',
+        'في `tests/e2e/tools-functional.spec.ts`، جرى تعديل البيانات الوصفية لعينة في `/edit-pdf-metadata` مع حذف حزمة `/Metadata` (XMP).',
+        'في الاختبار الآلي نفسه، أنتجت أداة `/banking/financial-pdf-form-filler` نماذج اختبار بمقاس US Letter للإنجليزية وA4 للعربية.',
+        'في `tests/e2e/phase-v-features.spec.ts`، تحقق الفحص من ظهور تنبيه الاستقلالية وعدم التبعية لأي بنك بوضوح في `/banking/us-banks` و`/ar/banking/us-banks`.',
       ],
       faqs: [
         {
@@ -197,6 +198,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
     id: 8,
     slug: 'split-large-pdf',
     batch: 2,
+    reviewed: false,
     publishedAt: '2026-12-17',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -265,11 +267,11 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated Chromium suites (`tests/e2e/tools-functional.spec.ts`, `tests/e2e/phase-e1-landing-pages.spec.ts`, `tests/e2e/phase2-workers.spec.ts`, and `tests/e2e/phase2-memory-guard.spec.ts`) tested splitting, UI guards, and workers.',
+        'Automated Chromium E2E suites in this project (`tests/e2e/tools-functional.spec.ts`, `tests/e2e/phase-e1-landing-pages.spec.ts`, `tests/e2e/phase2-workers.spec.ts`, and `tests/e2e/phase2-memory-guard.spec.ts`) verified synthetic fixtures:',
       testedSteps: [
-        'Loaded a 4-page text PDF in `/split-pdf`, entered range `2, 4`, downloaded the split PDF, and confirmed via `PDFDocument.load` (2 pages) and `pdftotext` that only pages 2 and 4 existed.',
-        'Tested live range summary updates, Odd Pages (`1, 3, 5`), Even Pages (`2, 4`), and out-of-range (`99`) red error warning on a 5-page PDF.',
-        'Verified Split executed inside `pdfProcessing.worker` and checked on a simulated low-RAM mobile context (`/ar/split-pdf`) that a 45 MB PDF triggered the 40 MB / 160 MB RAM 4× guard before spawning workers.',
+        'In `tests/e2e/tools-functional.spec.ts`, a synthetic 4-page PDF was split with range `2, 4` on `/split-pdf`, and `PDFDocument.load` + `pdftotext` verified only pages 2 and 4 existed.',
+        'In `tests/e2e/phase-e1-landing-pages.spec.ts`, live range summary updates, Odd (`1, 3, 5`), Even (`2, 4`), and out-of-range (`99`) red error alerts rendered accurately on a 5-page fixture.',
+        'In `tests/e2e/phase2-workers.spec.ts` and `tests/e2e/phase2-memory-guard.spec.ts`, execution ran in `pdfProcessing.worker`, and a simulated low-RAM mobile context on `/ar/split-pdf` stopped a 45 MB fixture before launching workers.',
       ],
       faqs: [
         {
@@ -335,7 +337,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         {
           heading: 'فحص الملفات الناتجة والتأكد من عدم الإرسال',
           paragraphs: [
-            'افتح كل ملف مقسّم على جهازك (أو فك ضغط ملف ZIP في مجلد محلي) وتحقق بنفسك من تسلسل الصفحات ووضوح الجداول وحواف الهوامش وإمكانية تحديد النصوص والبحث عبر Ctrl+F. وللتأكد عملياً من بقاء المستند محلياً دون رفع، راقب تبويب Network في أدوات المطورين بمتصفحك أثناء التشغيل أو اختبر صفحة `/verify` لمراقبة النشاط.',
+            'افتح كل ملف مقسّم على جهازك (أو فك ضغط ملف ZIP في مجلد محلي) وتحقق بنفسك من تسلسل الصفحات وعددها الإجمالي وتطابق الأجزاء المختارة ووضوح الجداول وحواف الهوامش وإمكانية تحديد النصوص والبحث عبر Ctrl+F. وللتأكد عملياً من بقاء المستند محلياً دون رفع، راقب تبويب Network في أدوات المطورين بمتصفحك أثناء التشغيل أو اختبر صفحة `/verify` لمراقبة النشاط.',
           ],
           toolLink: {
             label: 'ضغط الأجزاء المنفصلة عند الحاجة',
@@ -352,11 +354,11 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'فحصت الاختبارات الآلية (`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase-e1-landing-pages.spec.ts` و`tests/e2e/phase2-workers.spec.ts` و`tests/e2e/phase2-memory-guard.spec.ts`) دقة النطاقات والعمال (Workers) وحارس الذاكرة.',
+        'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase-e1-landing-pages.spec.ts` و`tests/e2e/phase2-workers.spec.ts` و`tests/e2e/phase2-memory-guard.spec.ts`) عينات اختبار اصطناعية:',
       testedSteps: [
-        'قسمنا ملفاً من 4 صفحات عبر النطاق `2, 4` في `/split-pdf`، وتأكدنا بواسطة `PDFDocument.load` و`pdftotext` من احتواء الناتج على الصفحتين 2 و4 فقط دون بقية الصفحات.',
-        'اختبرنا الملخص الفوري وأزرار الفردي والزوجي وظهور تحذير الخطأ الأحمر عند إدخال رقم صفحة خارج النطاق (`99`).',
-        'تحققنا من تنفيذ التقسيم داخل `pdfProcessing.worker`، ومن عمل حارس الذاكرة في `/ar/split-pdf` برفض ملف 45 ميجابايت قبل تشغيل أي Worker على جهاز هاتف محدود الذاكرة.',
+        'في `tests/e2e/tools-functional.spec.ts`، فُصلت عينة من 4 صفحات بالنطاق `2, 4` في `/split-pdf`، وأثبت `PDFDocument.load` و`pdftotext` وجود الصفحتين 2 و4 فقط.',
+        'في `tests/e2e/phase-e1-landing-pages.spec.ts`، فُحص الملخص الفوري وأزرار الفردي والزوجي وظهور تحذير الخطأ الأحمر عند إدخال `99` لعينة من 5 صفحات.',
+        'في `tests/e2e/phase2-workers.spec.ts` و`phase2-memory-guard.spec.ts`، نُفذ التقسيم داخل `pdfProcessing.worker`، ورفض حارس الذاكرة في `/ar/split-pdf` عينة 45 ميجابايت قبل تشغيل أي Worker.',
       ],
       faqs: [
         {
@@ -386,6 +388,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
     id: 9,
     slug: 'repair-damaged-pdf',
     batch: 2,
+    reviewed: false,
     publishedAt: '2026-12-17',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -456,12 +459,12 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated Chromium tests (`tests/e2e/repair-pdf.spec.ts`) verified `qpdf-wasm` XRef repair, invalid header rejection, and Arabic RTL sample recovery, while diverse real-world corrupt PDF tests remain pending.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/repair-pdf.spec.ts`) verified synthetic XRef repair and invalid header rejection:',
       testedSteps: [
-        'Loaded a synthetic PDF whose `startxref` pointer and object offsets were intentionally corrupted into `/repair-pdf`, ran QPDF Recovery, and confirmed `repair-diagnostics` displayed cleanly.',
-        'Verified the downloaded repaired PDF loaded in `PDFDocument.load` with matching 2-page count and intact `REPAIR_OK` text via `pdftotext`.',
-        'Uploaded truncated non-PDF garbage bytes masked as `.pdf` and verified `[role="alert"]` reported failure honestly without crashing.',
-        'Opened `/ar/repair-pdf`, verified RTL direction and zero inline styles, and repaired the built-in damaged Arabic sample (`تجربة ملف PDF تالف`).',
+        'In `tests/e2e/repair-pdf.spec.ts`, a synthetic PDF with corrupted `startxref` and object offsets ran through QPDF Recovery on `/repair-pdf` and displayed `repair-diagnostics`.',
+        'The exported fixture loaded via `PDFDocument.load` with matching 2-page count and readable `REPAIR_OK` text verified via `pdftotext`.',
+        'Truncated non-PDF garbage bytes masked as `.pdf` triggered an explicit `[role="alert"]` failure notice without crashing.',
+        'Playwright checks on `/ar/repair-pdf` verified RTL layout, zero inline styles, and recovery of the built-in damaged Arabic sample (`تجربة ملف PDF تالف`).',
       ],
       faqs: [
         {
@@ -523,7 +526,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         {
           heading: 'فحص الملف الناتج صفحة بصفحة قبل الاعتماد عليه',
           paragraphs: [
-            'حتى بعد نجاح إعادة بناء جدول XRef، راجع الملف المصلح بنفسك في قارئك المعتاد: تأكد من تطابق عدد الصفحات المتوقع، وافحص الجداول والرسومات والتواقيع للتثبت من عدم سقوط عنصر تالف أو صفحة ناقصة، واستعن بـ Ctrl+F للتحقق من بقاء النصوص. كما يمكنك مراقبة حركة الشبكة عبر صفحة `/verify`.',
+            'حتى بعد نجاح إعادة بناء جدول XRef، راجع الملف المصلح بنفسك في قارئك المعتاد: تأكد من تطابق عدد الصفحات المتوقع، وافحص الجداول والرسومات والتواقيع للتثبت من عدم سقوط عنصر تالف أو صفحة ناقصة أو تشوّه في عرض الخطوط، واستعن بـ Ctrl+F للتحقق من بقاء النصوص قابلة للنسخ والبحث. كما يمكنك مراقبة حركة الشبكة محلياً عبر صفحة `/verify`.',
           ],
           toolLink: {
             label: 'التحقق من عدم رفع الملفات',
@@ -540,12 +543,12 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تحقق الاختبار الآلي (`tests/e2e/repair-pdf.spec.ts`) من إصلاح فهرس XRef تالف ورفض ملف مبتور وتشغيل العينة العربية التالفة، مع بقاء اختبار ملفات حقيقية تالفة ومتنوعة قيد الاستكمال.',
+        'تحقق الاختبار الآلي في مشروعنا (`tests/e2e/repair-pdf.spec.ts`) على عينات اختبار اصطناعية من إصلاح `xref` ورفض الملفات المبتورة:',
       testedSteps: [
-        'مرّرنا مستند PDF أُتلف مؤشر `startxref` ومواضع `xref` فيه عمداً إلى `/repair-pdf` وشغّلنا الإصلاح مع التحقق من ظهور لوحة التشخيص `repair-diagnostics`.',
-        'فتحنا الناتج عبر `PDFDocument.load` وتأكدنا من وجود الصفحتين وبقاء نص `REPAIR_OK` مقروءاً في `pdftotext`.',
-        'أدرجنا بايتات عشوائية غير صالحة بامتداد `.pdf` فظهرت رسالة خطأ واضحة (`role="alert"`) دون تعطل الصفحة.',
-        'اختبرنا `/ar/repair-pdf` بالاتجاه العربي وإصلاح العينة المدمجة («تجربة ملف PDF تالف») حتى ظهور زر تنزيل الناتج.',
+        'في `tests/e2e/repair-pdf.spec.ts`، مُررت عينة أُفسد مؤشر `startxref` ومواضع `xref` فيها إلى `/repair-pdf` وعُرضت لوحة التشخيص `repair-diagnostics`.',
+        'قرأت `PDFDocument.load` الناتج المكوّن من صفحتين وأثبتت `pdftotext` بقاء نص `REPAIR_OK` مقروءاً.',
+        'أدرج الاختبار بايتات عشوائية غير صالحة بامتداد `.pdf` فظهرت رسالة خطأ صريحة (`role="alert"`) دون تعطل الصفحة.',
+        'تحقق الفحص في `/ar/repair-pdf` من اتجاه RTL وإصلاح العينة المدمجة («تجربة ملف PDF تالف») حتى تنزيل الناتج.',
       ],
       faqs: [
         {
@@ -570,6 +573,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
     id: 10,
     slug: 'extract-pages-from-pdf',
     batch: 2,
+    reviewed: false,
     publishedAt: '2026-12-17',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -639,12 +643,12 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated Playwright checks (`tests/e2e/extract-pdf-pages.spec.ts`) verified synced thumbnails, non-adjacent extraction, ZIP output, and Arabic RTL rendering.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/extract-pdf-pages.spec.ts`) verified extraction behavior using a synthetic 4-page fixture:',
       testedSteps: [
-        'Loaded a 4-page PDF on `/extract-pdf-pages`, entered `1, 4`, clicked page 3 thumbnail to verify bidirectional sync with the range input, then deselected it back.',
-        'Exported Single PDF and verified via `PDFDocument.load` (2 pages) and `pdftotext` that `P1` and `P4` remained while `P2` stayed excluded.',
-        'Switched range to `2-4` with Separate PDFs (ZIP) selected and confirmed via JSZip that 3 individual `.pdf` entries existed inside the archive.',
-        'Loaded `/ar/extract-pdf-pages`, confirming RTL direction, Arabic heading, and zero inline `[style]` attributes.',
+        'In `tests/e2e/extract-pdf-pages.spec.ts`, a synthetic 4-page fixture on `/extract-pdf-pages` verified bidirectional sync between `#extractRangeInput` (`1, 4`) and clicking page 3 thumbnail.',
+        'Exporting Single PDF and inspecting via `PDFDocument.load` (2 pages) + `pdftotext` confirmed `P1` and `P4` remained while `P2` stayed excluded.',
+        'Selecting `2-4` with Separate PDFs (ZIP) verified 3 individual `.pdf` entries existed inside the JSZip archive.',
+        'Playwright checks on `/ar/extract-pdf-pages` verified RTL layout, Arabic heading, and zero inline `[style]` attributes.',
       ],
       faqs: [
         {
@@ -710,7 +714,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         {
           heading: '3. فحص النتيجة قبل مشاركة المستخرج',
           paragraphs: [
-            'افتح الملف المحفوظ بنفسك (أو فك ضغط الأرشيف عند اختيار ZIP) وراجع عدد صفحاته ومحتواه من الأول إلى الأخير للتأكد من عدم تسلل صفحة مجاورة عن طريق الخطأ، وجرّب تحديد النص وCtrl+F للتحقق من سلامته. وللتأكد من بقاء الملفات على جهازك، افحص تبويب Network في أدوات المطورين أو صفحة `/verify`.',
+            'افتح الملف المحفوظ بنفسك (أو فك ضغط الأرشيف عند اختيار ZIP) وراجع عدد صفحاته ومحتواه من الأول إلى الأخير للتأكد من سلامة الترقيم وعدم تسلل صفحة مجاورة عن طريق الخطأ، وجرّب تحديد النص وCtrl+F للتحقق من قابليته للبحث والنسخ قبل إرساله للجهة المستفيدة. وللتأكد من بقاء الملفات على جهازك، افحص تبويب Network في أدوات المطورين أو صفحة `/verify`.',
           ],
           toolLink: {
             label: 'ترتيب الصفحات المستخرجة',
@@ -727,12 +731,12 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تحقق الاختبار الآلي (`tests/e2e/extract-pdf-pages.spec.ts`) من تزامن المصغرات واستخراج الصفحات غير المتتالية وتصدير ZIP والواجهة العربية RTL.',
+        'تحقق الاختبار الآلي في مشروعنا (`tests/e2e/extract-pdf-pages.spec.ts`) على عينة اختبار اصطناعية من 4 صفحات من الآتي:',
       testedSteps: [
-        'أدرجنا ملفاً من 4 صفحات في `/extract-pdf-pages` وكتبنا `1, 4`، ثم اختبرنا النقر على مصغرة الصفحة 3 وتحديث خانة النطاق وإلغاء تحديدها.',
-        'صدّرنا ملف PDF واحداً وأثبتت قراءة `PDFDocument.load` و`pdftotext` وجود صفحتين هما `P1` و`P4` مع استبعاد `P2`.',
-        'اخترنا النطاق `2-4` بوضع ملفات منفصلة (ZIP) وتحققنا عبر JSZip من احتواء الأرشيف على 3 ملفات `.pdf` مستقلة.',
-        'فتحنا `/ar/extract-pdf-pages` وتأكدنا من اتجاه RTL والعنوان العربي وخلو الصفحة من أي أنماط مضمنة.',
+        'في `tests/e2e/extract-pdf-pages.spec.ts`، فُحص التزامن بين كتابة `1, 4` والنقر على مصغرة الصفحة 3 وإلغائها في `/extract-pdf-pages`.',
+        'عند التصدير كملف واحد، أثبتت `PDFDocument.load` و`pdftotext` وجود صفحتي `P1` و`P4` واستبعاد `P2`.',
+        'عند تحديد النطاق `2-4` بوضع ملفات منفصلة (ZIP)، احتوى الأرشيف على 3 ملفات `.pdf` مستقلة عبر JSZip.',
+        'تحقق الفحص على `/ar/extract-pdf-pages` من اتجاه RTL والعنوان العربي وغياب الأنماط المضمنة.',
       ],
       faqs: [
         {
@@ -762,6 +766,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
     id: 11,
     slug: 'rotate-reorder-pdf-pages',
     batch: 2,
+    reviewed: false,
     publishedAt: '2026-12-17',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -831,11 +836,11 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated Chromium checks (`tests/e2e/tools-functional.spec.ts`, Tests 7 & 9) verified permanent page rotation angles and reordered text sequences via `pdf-lib` and `pdftotext`.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/tools-functional.spec.ts`, Tests 7 & 9) verified synthetic page rotation and reordering via `pdf-lib` and `pdftotext`:',
       testedSteps: [
-        'Loaded a 2-page PDF into `/rotate-pdf`, applied 90° Clockwise, downloaded the file, and verified `PDFDocument.load` read `getRotation().angle === 90` on both pages.',
-        'Loaded a 3-page PDF into `/reorder-pdf-pages`, dragged card 3 (`[data-preview-seq="2"]`) ahead of card 1 (`[data-preview-seq="0"]`), saved, and verified `[3, 1, 2]` order in `pdftotext`.',
-        'Opened `/ar/reorder-pdf-pages` in Arabic RTL, clicked `عكس الترتيب` (Reverse Order), saved, and confirmed `[3, 2, 1]` page order via `pdftotext`.',
+        'In `tests/e2e/tools-functional.spec.ts`, a synthetic 2-page fixture on `/rotate-pdf` rotated 90° Clockwise recorded `getRotation().angle === 90` in `PDFDocument.load`.',
+        'A synthetic 3-page fixture on `/reorder-pdf-pages` moved card 3 (`[data-preview-seq="2"]`) before card 1 (`[data-preview-seq="0"]`) and produced `[3, 1, 2]` text sequence in `pdftotext`.',
+        'On `/ar/reorder-pdf-pages`, triggering `عكس الترتيب` (Reverse Order) produced `[3, 2, 1]` text order via `pdftotext`.',
       ],
       faqs: [
         {
@@ -919,11 +924,11 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تحققت الاختبارات الآلية (`tests/e2e/tools-functional.spec.ts` الاختباران 7 و9) من ثبات زاوية الدوران وتسلسل النصوص الناتجة عبر `pdf-lib` و`pdftotext`.',
+        'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/tools-functional.spec.ts` الاختباران 7 و9) على عينات اصطناعية عبر `pdf-lib` و`pdftotext`:',
       testedSteps: [
-        'أدرجنا ملفاً من صفحتين في `/rotate-pdf`، واخترنا التدوير 90° مع عقارب الساعة، وتأكدنا عبر `PDFDocument.load` من تسجيل `getRotation().angle === 90` في الصفحتين.',
-        'أدرجنا ملفاً من 3 صفحات في `/reorder-pdf-pages`، وسحبنا البطاقة الثالثة أمام الأولى، فأظهر `pdftotext` ترتيب النصوص `[3, 1, 2]`.',
-        'فتحنا `/ar/reorder-pdf-pages`، وضغطنا «عكس الترتيب» ثم حفظنا الملف فأظهر `pdftotext` تسلسل `[3, 2, 1]`.',
+        'في Test 7 من `tests/e2e/tools-functional.spec.ts`، مُررت عينة من صفحتين إلى `/rotate-pdf` بتدوير 90° مع عقارب الساعة وسجلت `PDFDocument.load` قيمة `getRotation().angle === 90` للصفحتين.',
+        'في Test 9، مُررت عينة من 3 صفحات إلى `/reorder-pdf-pages` وسُحبت البطاقة الثالثة أمام الأولى فأظهر `pdftotext` ترتيب `[3, 1, 2]`.',
+        'على `/ar/reorder-pdf-pages`، أظهر تفعيل زر «عكس الترتيب» تسلسل `[3, 2, 1]` في `pdftotext`.',
       ],
       faqs: [
         {
@@ -953,6 +958,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
     id: 12,
     slug: 'arabic-ocr-pdf-limits',
     batch: 2,
+    reviewed: false,
     publishedAt: '2026-12-17',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -1023,11 +1029,11 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated Chromium E2E (`tests/e2e/tools-functional.spec.ts`, Test 12) verified Tesseract WASM execution on crisp synthetic English and Arabic PDF scans, while noisy real-world Arabic phone-scan benchmarks stay queued.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/tools-functional.spec.ts`, Test 12) verified Tesseract WASM execution on clean synthetic English and Arabic image-PDF fixtures:',
       testedSteps: [
-        'Generated a crisp synthetic English scanned PDF (`INVOICE RECEIPT TOTAL`, `AMOUNT DUE 450 DOLLARS`), ran Force OCR with `eng` on `/ocr-pdf`, and confirmed extracted preview text, Searchable PDF (`pdftotext`), and `.TXT` output matched.',
-        'Generated a clean synthetic Arabic scanned PDF (`كشف حساب بنكي رسمي`, `إجمالي الرصيد المتاح`), ran Force OCR with `ara` on `/ar/ocr-pdf`, and verified Arabic Unicode characters (`[\\u0600-\\u06FF]{3,}`) extracted cleanly.',
-        'Verified OCR tool pages rendered zero ads and zero inline styles while keeping document bytes local.',
+        'In `tests/e2e/tools-functional.spec.ts`, a crisp synthetic English image-PDF (`INVOICE RECEIPT TOTAL`, `AMOUNT DUE 450 DOLLARS`) ran Force OCR (`eng`) on `/ocr-pdf`, matching preview text, Searchable PDF (`pdftotext`), and `.TXT` output.',
+        'A crisp synthetic Arabic image-PDF (`كشف حساب بنكي رسمي`, `إجمالي الرصيد المتاح`) ran Force OCR (`ara`) on `/ar/ocr-pdf`, extracting matching Arabic Unicode words (`[\\u0600-\\u06FF]{3,}`).',
+        'Playwright listeners verified OCR tool routes rendered zero ads and zero inline styles while processing PDF bytes locally.',
       ],
       faqs: [
         {
@@ -1109,11 +1115,11 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تحقق الاختبار الآلي (`tests/e2e/tools-functional.spec.ts` الاختبار 12) من تشغيل محرك Tesseract WASM على عينات مصورة واضحة، مع بقاء قياس دقة صور الهواتف العربية الحقيقية قيد التوثيق.',
+        'تحقق الاختبار الآلي في مشروعنا (`tests/e2e/tools-functional.spec.ts` الاختبار 12) من تشغيل Tesseract WASM على عينات مصورة واضحة مولّدة برمجياً:',
       testedSteps: [
-        'أنشأنا عينة مصورة واضحة بالإنجليزية وشغّلنا Force OCR في `/ocr-pdf` مع `eng`، فأظهر النص المستخرج وملف Searchable PDF (`pdftotext`) وملف `.TXT` مطابقة الكلمات المطبوعة.',
-        'أنشأنا عينة مصورة واضحة بالعربية («كشف حساب بنكي رسمي»، «إجمالي الرصيد المتاح») وشغّلنا Force OCR مع `ara` في `/ar/ocr-pdf`، فتأكد استخراج أحرف عربية (`[\\u0600-\\u06FF]{3,}`).',
-        'تحققنا من غياب الإعلانات والأنماط المضمنة أثناء التشغيل المحلي.',
+        'في Test 12 من `tests/e2e/tools-functional.spec.ts`، عُولجت عينة مصورة إنجليزية واضحة في `/ocr-pdf` بوضع Force OCR (`eng`) مع تطابق النص المستخرج وSearchable PDF (`pdftotext`) وملف `.TXT`.',
+        'عُولجت عينة مصورة عربية واضحة («كشف حساب بنكي رسمي»، «إجمالي الرصيد المتاح») في `/ar/ocr-pdf` بوضع Force OCR (`ara`) وتأكد استخراج أحرف عربية (`[\\u0600-\\u06FF]{3,}`).',
+        'تحققت اختبارات Playwright من خلو مساري OCR من الإعلانات والأنماط المضمنة.',
       ],
       faqs: [
         {

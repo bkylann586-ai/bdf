@@ -8,6 +8,8 @@ import { BrandMark } from './BrandMark';
 import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
 import { getSiteConfig } from '../lib/siteConfig';
 
+const HAS_PUBLISHED_GUIDES = import.meta.env?.VITE_HAS_PUBLISHED_GUIDES === 'true';
+
 export const Footer: React.FC = () => {
   const { t, language } = useTranslation();
   const { operator, githubUrl, buildInfo } = getSiteConfig();
@@ -126,7 +128,7 @@ export const Footer: React.FC = () => {
                   {t('footer.privacyArch')}
                 </Link>
               </li>
-              {(language === 'en' || language === 'ar') && (
+              {(language === 'en' || language === 'ar') && HAS_PUBLISHED_GUIDES && (
                 <li>
                   <Link
                     to="/guides"

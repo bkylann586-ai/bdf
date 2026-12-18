@@ -90,24 +90,28 @@ import { LandingConverterPage } from './pages/LandingConverterPage';
 import { GuidesIndexPage } from './pages/GuidesIndexPage';
 import { GuideArticlePage } from './pages/GuideArticlePage';
 import {
+  ALL_GUIDES,
   PENDING_GUIDES,
   PUBLISHED_GUIDES,
   getGuidesBuildReport,
 } from './lib/guidesCatalog';
 
-export { getGuidesBuildReport };
+export { ALL_GUIDES, getGuidesBuildReport, BASE_CANONICAL_ROUTES };
 
 export const ENABLED_LANGUAGE_CODES: AllLanguageCode[] = getEnabledLanguageCodes();
 export const DISABLED_LANGUAGE_CODES: AllLanguageCode[] = ALL_LANGUAGE_CODES.filter(
   (lang) => !ENABLED_LANGUAGE_CODES.includes(lang)
 );
 
-const GUIDE_INDEX_AND_PUBLISHED_ROUTES: string[] = [
-  '/guides',
-  ...PUBLISHED_GUIDES.map((g) => `/guides/${g.slug}`),
-];
+const GUIDE_INDEX_AND_PUBLISHED_ROUTES: string[] =
+  PUBLISHED_GUIDES.length > 0
+    ? ['/guides', ...PUBLISHED_GUIDES.map((g) => `/guides/${g.slug}`)]
+    : [];
 
-const GUIDE_PENDING_ROUTES: string[] = PENDING_GUIDES.map((g) => `/guides/${g.slug}`);
+const GUIDE_PENDING_ROUTES: string[] = [
+  ...(PUBLISHED_GUIDES.length === 0 ? ['/guides'] : []),
+  ...PENDING_GUIDES.map((g) => `/guides/${g.slug}`),
+];
 
 const EN_AR_ENABLED_LANGS: AllLanguageCode[] = ENABLED_LANGUAGE_CODES.filter(
   (lang): lang is 'en' | 'ar' => lang === 'en' || lang === 'ar'

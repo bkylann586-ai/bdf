@@ -5,6 +5,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
     id: 1,
     slug: 'merge-pdf-without-uploading',
     batch: 1,
+    reviewed: false,
     publishedAt: '2026-12-16',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -75,12 +76,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'All claims above align directly with our automated Playwright checks (`tests/e2e/tools-functional.spec.ts` and `tests/e2e/phase2-workers.spec.ts`) running in local Chromium.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/tools-functional.spec.ts` and `tests/e2e/phase2-workers.spec.ts`) verified merge behavior using synthetic test PDFs:',
       testedSteps: [
-        'Uploaded two distinct multi-page PDFs into `/merge-pdf` and `/ar/merge-pdf`, verified `PdfPageThumb` thumbnails rendered, dragged rows to reorder, checked reverse output page spans, and confirmed combined text order via `pdftotext`.',
-        'Verified error handling rejected a 0-byte file, corrupted bytes, a spoofed `.txt` file renamed `.pdf`, and an encrypted PDF (which displayed a clickable link to `/unlock-pdf`).',
-        'Observed `pdfProcessing.worker` execution with progress events and tested mid-run cancellation invoking `worker.terminate()` cleanly back to ready state.',
-        'Audited network traffic during selection, merge, and download using Playwright network listeners and `/verify` checks with zero outbound document payloads observed.',
+        'In `tests/e2e/tools-functional.spec.ts`, two synthetic multi-page PDF fixtures were queued on `/merge-pdf` and `/ar/merge-pdf`, checking `PdfPageThumb` thumbnails, drag reordering, reverse order spans, and output text sequence via `pdftotext`.',
+        'In `tests/e2e/tools-functional.spec.ts`, error paths rejected a 0-byte file, corrupted bytes, a spoofed `.txt` renamed `.pdf`, and an encrypted fixture showing a link to `/unlock-pdf`.',
+        'In `tests/e2e/phase2-workers.spec.ts`, execution inside `pdfProcessing.worker` emitted progress events and mid-run Cancel invoked `worker.terminate()` cleanly back to ready state.',
+        'Playwright network listeners recorded zero outbound document payload transfers during selection, merge, and export.',
       ],
       faqs: [
         {
@@ -164,12 +165,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تستند الخطوات التالية إلى اختبارات آلية فعلية منفذة في متصفح Chromium عبر ملفات الاختبار (`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase2-workers.spec.ts`).',
+        'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) سلوك الدمج على عينات اختبار اصطناعية:',
       testedSteps: [
-        'أدرجنا ملفَي PDF متعددي الصفحات في `/merge-pdf` و`/ar/merge-pdf`، وتحققنا من رسم المصغرات (`PdfPageThumb`)، وإعادة الترتيب بالسحب وعكس التسلسل، ومطابقة ترتيب النصوص المستخرجة عبر `pdftotext`.',
-        'تحققنا من رفض الملفات الفارغة (0 بايت)، والملفات التالفة، وملف نصي غُيّر امتداده إلى `.pdf`، والملف المشفر مع ظهور رابط الانتقال إلى `/unlock-pdf`.',
-        'اختبرنا تشغيل الدمج داخل `pdfProcessing.worker` وإلغاء العملية أثناء التنفيذ عبر `worker.terminate()` مع عودة الواجهة لوضع الاستعداد.',
-        'راقبنا حركة الشبكة أثناء اختيار الملفات والدمج والتنزيل ولم يُرصد أي إرسال لمحتوى المستندات خارج المتصفح.',
+        'في `tests/e2e/tools-functional.spec.ts`، مُرّرت عينتا PDF اصطناعيتان في `/merge-pdf` و`/ar/merge-pdf` مع التحقق من عرض المصغرات (`PdfPageThumb`)، وإعادة الترتيب بالسحب وعكس التسلسل، ومطابقة تسلسل النص عبر `pdftotext`.',
+        'في الاختبار الآلي نفسه، رُفضت عينة فارغة (0 بايت) وملف معطوب وملف `.txt` أُعيدت تسميته إلى `.pdf` وعينة مشفرة مع عرض رابط `/unlock-pdf`.',
+        'في `tests/e2e/phase2-workers.spec.ts`، جرى تشغيل الدمج داخل `pdfProcessing.worker` مع اختبار زر الإلغاء واستدعاء `worker.terminate()` للعودة لوضع الاستعداد.',
+        'سجل مستمع الشبكة في Playwright عدم صدور أي إرسال خارجي لمحتوى المستندات أثناء الاختيار والدمج والتنزيل.',
       ],
       faqs: [
         {
@@ -199,6 +200,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
     id: 2,
     slug: 'compress-pdf-keep-text',
     batch: 1,
+    reviewed: false,
     publishedAt: '2026-12-16',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -267,12 +269,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated browser tests (`tests/e2e/compression-5types.spec.ts` and `tests/e2e/phase2-workers.spec.ts`) verified five PDF structures across local execution, while real user invoice screenshots remain pending.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/compression-5types.spec.ts` and `tests/e2e/phase2-workers.spec.ts`) verified five synthetic PDF fixture types:',
       testedSteps: [
-        'Compressed scanned image-only PDFs through Balanced, Extreme, and Flatten modes, verifying byte reductions and matching page counts.',
-        'Compressed pure vector text PDFs via Lossless and Balanced modes, confirming extracted text strings remained intact in `pdftotext`.',
-        'Ran mixed text-plus-image-plus-hyperlink PDFs and heavy multi-image PDFs with RGBA SMask channels, verifying both text selection and URI link annotations survived cleanly.',
-        'Fed an already compacted PDF and verified the tool returned the exact original bytes with the explicit already-compressed status notice, plus verified Cancel/Retry preserves input bytes without buffer detachment.',
+        'In `tests/e2e/compression-5types.spec.ts`, synthetic scanned fixtures were compressed across Balanced, Extreme, and Flatten modes while verifying byte reductions and unchanged page counts.',
+        'Pure vector text fixtures passed through Lossless and Balanced modes and retained exact strings when checked with `pdftotext`.',
+        'Mixed text-plus-image-plus-URI fixtures and multi-image RGBA SMask fixtures retained clickable links, fonts, and embedded objects cleanly after recompression.',
+        'An already-compact PDF fixture returned exact original bytes alongside the explicit already-compressed notice, and `tests/e2e/phase2-workers.spec.ts` verified Cancel/Retry preserves clean buffers.',
       ],
       faqs: [
         {
@@ -347,12 +349,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'فحصت الاختبارات الآلية (`tests/e2e/compression-5types.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) خمسة أنماط من ملفات PDF داخل المتصفح، مع بقاء لقطات الشاشة وقياسات فواتير حقيقية قيد الاستكمال.',
+        'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/compression-5types.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) خمسة أنماط من عينات اختبار اصطناعية:',
       testedSteps: [
-        'اختبرنا ملفات ممسوحة ضوئياً في الأوضاع Balanced وExtreme وFlatten وتأكدنا من تقلص الحجم وبقاء عدد الصفحات مطابقاً.',
-        'اختبرنا ملفاً نصياً متجهاً في وضعي Lossless وBalanced وتأكدنا عبر `pdftotext` من سلامة النصوص.',
-        'مرّرنا ملفاً مختلطاً يضم نصاً وصوراً ورابطاً تشعبياً وآخر متعدد الصور مع شفافية SMask، وبقيت النصوص والروابط تعمل.',
-        'اختبرنا ملفاً مضغوطاً مسبقاً فأعادت الأداة بايتاته الأصلية نفسها مع عبارة «الملف مضغوط أصلاً»، كما تحققنا من أن إلغاء العملية ثم إعادتها لا يتلف بيانات الملف.',
+        'في `tests/e2e/compression-5types.spec.ts`، مُررت عينة ممسوحة ضوئياً عبر أوضاع Balanced وExtreme وFlatten مع التحقق من انخفاض الحجم وبقاء عدد الصفحات مطابقاً.',
+        'مُررت عينة نصية متجهة في وضعي Lossless وBalanced وتحققت `pdftotext` من بقاء النصوص مقروءة.',
+        'في عينة مختلطة وعينة متعددة الصور مع شفافية SMask، تحققت الاختبارات من بقاء النصوص والروابط التشعبية سليمة بعد إعادة ضغط الصور.',
+        'عند تمرير عينة مضغوطة مسبقاً، أعاد المحرك البايتات الأصلية مع عبارة «الملف مضغوط أصلاً»، وأثبت `tests/e2e/phase2-workers.spec.ts` سلامة الإلغاء وإعادة المحاولة.',
       ],
       faqs: [
         {
@@ -382,6 +384,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
     id: 3,
     slug: 'jpg-to-pdf-step-by-step',
     batch: 1,
+    reviewed: false,
     publishedAt: '2026-12-16',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -451,11 +454,11 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated Chromium checks (`tests/e2e/phase-e1-landing-pages.spec.ts`, `tests/e2e/tools-functional.spec.ts`, and `tests/e2e/phase2-workers.spec.ts`) verified validation, page sizing, and worker conversion.',
+        'Automated Chromium E2E checks in this project (`tests/e2e/phase-e1-landing-pages.spec.ts`, `tests/e2e/tools-functional.spec.ts`, and `tests/e2e/phase2-workers.spec.ts`) verified synthetic image fixtures:',
       testedSteps: [
-        'Uploaded a wrong `.png` file to `/jpg-to-pdf` and confirmed an explicit validation alert rejected it, then converted a valid JPEG into a valid `%PDF-` document.',
-        'Uploaded mixed JPG, PNG, and WebP files on `/images-to-pdf` with US Letter portrait sizing selected, confirming `PDFDocument.load` read 3 pages at 612 × 792 pt.',
-        'Verified `pdfProcessing.worker` execution with zero outbound network transfers during image selection and conversion.',
+        'In `tests/e2e/phase-e1-landing-pages.spec.ts`, passing a `.png` fixture to `/jpg-to-pdf` triggered an explicit validation error, whereas a generated `.jpg` fixture produced a valid `%PDF-` file.',
+        'In `tests/e2e/tools-functional.spec.ts`, generated JPG, PNG, and WebP fixtures converted on `/images-to-pdf` with US Letter portrait selected produced 3 pages sized 612 × 792 pt via `PDFDocument.load`.',
+        'In `tests/e2e/phase2-workers.spec.ts`, execution inside `pdfProcessing.worker` completed locally with zero outbound network transfers recorded by Playwright.',
       ],
       faqs: [
         {
@@ -539,11 +542,11 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تغطي الاختبارات الآلية (`tests/e2e/phase-e1-landing-pages.spec.ts` و`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) التحقق من الصيغ والمقاسات وتشغيل Web Worker.',
+        'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/phase-e1-landing-pages.spec.ts` و`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) على عينات صور مولّدة برمجياً:',
       testedSteps: [
-        'اختبرنا تمرير صورة `.png` خاطئة في `/jpg-to-pdf` فتوقفت بتنبيه صريح، ثم حولنا صورة JPEG صالحة إلى ملف يحمل ترويسة `%PDF-`.',
-        'حولنا دفعة مختلطة من JPG وPNG وWebP في `/images-to-pdf` بمقاس US Letter عمودي وتحققنا عبر `PDFDocument.load` من وجود 3 صفحات بأبعاد 612 × 792 نقطة.',
-        'تأكدنا من تنفيذ التحويل عبر `pdfProcessing.worker` دون خروج أي ملفات عبر الشبكة.',
+        'في `tests/e2e/phase-e1-landing-pages.spec.ts`، رُفضت عينة `.png` في `/jpg-to-pdf` بتنبيه صريح، بينما تحولت صورة JPEG مولّدة إلى مستند يحمل ترويسة `%PDF-`.',
+        'في `tests/e2e/tools-functional.spec.ts`، حوّل `/images-to-pdf` عينات JPG وPNG وWebP بمقاس US Letter عمودي إلى 3 صفحات بأبعاد 612 × 792 نقطة وفق قراءة `PDFDocument.load`.',
+        'في `tests/e2e/phase2-workers.spec.ts`، نُفذ التحويل داخل `pdfProcessing.worker` دون رصد أي إرسال شبكي في Playwright.',
       ],
       faqs: [
         {
@@ -573,6 +576,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
     id: 4,
     slug: 'password-protect-pdf-limits',
     batch: 1,
+    reviewed: false,
     publishedAt: '2026-12-16',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -644,12 +648,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated browser tests (`tests/e2e/phase3-protect.spec.ts` and `tests/e2e/phase4-features.spec.ts`) verified local `qpdf-wasm` AES-256 locking and unlocking, while cross-viewer screenshots remain pending.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/phase3-protect.spec.ts` and `tests/e2e/phase4-features.spec.ts`) verified `qpdf-wasm` AES-256 locking and unlocking on synthetic PDFs:',
       testedSteps: [
-        'Tested Protect PDF with mismatched passphrases (alert rejected mismatch), then encrypted a PDF with matching AES-256 passphrases and Print/Copy disabled inside `/protect-pdf` and `/ar/protect-pdf` RTL.',
-        'Verified the unrecoverable-password notice displayed, password fields cleared post-export, and zero password data appeared in `localStorage`, `sessionStorage`, or URL parameters.',
-        'Confirmed `PDFDocument.load` without a password rejected the locked file, while `/unlock-pdf` decrypted it back into clean readable bytes.',
-        'Verified zero ad scripts, zero inline styles, and zero outbound network transfers during encryption.',
+        'In `tests/e2e/phase3-protect.spec.ts`, `/protect-pdf` and `/ar/protect-pdf` rejected mismatched passphrases before encrypting synthetic fixtures with AES-256 and disabled Print/Copy permission flags.',
+        'In `tests/e2e/phase4-features.spec.ts`, the unrecoverable-password banner appeared, passphrase inputs cleared on completion, and zero secret values leaked into `localStorage`, `sessionStorage`, or URL parameters.',
+        'In `tests/e2e/phase3-protect.spec.ts`, `PDFDocument.load` rejected the locked fixture without a password while `/unlock-pdf` decrypted it back cleanly.',
+        'Playwright listeners verified zero ad scripts, zero inline styles, and zero outbound document requests.',
       ],
       faqs: [
         {
@@ -732,12 +736,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تحققت الاختبارات الآلية (`tests/e2e/phase3-protect.spec.ts` و`tests/e2e/phase4-features.spec.ts`) من تشفير وفك تشفير `qpdf-wasm` محلياً، مع بقاء لقطات مقارنة القارئات الخارجية قيد الإضافة.',
+        'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/phase3-protect.spec.ts` و`tests/e2e/phase4-features.spec.ts`) من تشفير وفك تشفير `qpdf-wasm` على عينات اختبار آلية:',
       testedSteps: [
-        'اختبرنا أداة حماية PDF برمزين غير متطابقين فتوقفت برسالة خطأ، ثم شفرنا مستنداً بكلمة مرور مطابقة وتعطيل الطباعة والنسخ في الواجهتين الإنجليزية والعربية (RTL).',
-        'تأكدنا من ظهور تحذير تعذر استعادة الرمز، وتفريغ حقول كلمة السر بعد الحفظ، وخلو التخزين المحلي والرابط من أي أثر للرمز.',
-        'تحققنا من رفض مكتبة `pdf-lib` قراءة الملف المشفر دون رمز، ونجاح أداة `/unlock-pdf` في فك قفله بالرمز نفسه.',
-        'راقبنا الشبكة وتأكدنا من عدم صدور أي اتصال خارجي أثناء التحميل والتشفير والتنزيل.',
+        'في `tests/e2e/phase3-protect.spec.ts`، رفضت `/protect-pdf` و`/ar/protect-pdf` رمزين غير متطابقين ثم شفرت عينة PDF بكلمة مرور AES-256 وتعطيل الطباعة والنسخ في الواجهتين.',
+        'في `tests/e2e/phase4-features.spec.ts`، ظهر تحذير تعذر استعادة الرمز وتفرّغت الحقول بعد الحفظ دون أثر للرمز في التخزين المحلي أو رابط الصفحة.',
+        'في `tests/e2e/phase3-protect.spec.ts`، رفضت `pdf-lib` قراءة العينة المشفرة دون رمز، وفكّت `/unlock-pdf` قفلها بالرمز نفسه مع تطابق النص الداخلي.',
+        'سجل فحص الشبكة في Playwright عدم صدور أي اتصال خارجي أو أنماط مضمّنة على مساري التشفير وفتح القفل.',
       ],
       faqs: [
         {
@@ -767,6 +771,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
     id: 5,
     slug: 'redact-pdf-what-happens',
     batch: 1,
+    reviewed: false,
     publishedAt: '2026-12-16',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -831,12 +836,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated tests (`tests/e2e/redaction-proof.spec.ts` and `tests/e2e/phase4-features.spec.ts`) inspected redacted multi-page outputs with `pdftotext`, `pdf-lib`, `qpdf --json`, and raw byte scans.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/redaction-proof.spec.ts` and `tests/e2e/phase4-features.spec.ts`) verified synthetic redacted PDF outputs via `pdftotext`, `pdf-lib`, `qpdf --json`, and raw byte scans:',
       testedSteps: [
-        'Loaded a multi-page financial fixture containing Info fields and XMP metadata, auto-marked exact strings (`123-45-6789` and `9876-5432-1098`), and drew a manual box on page 1 while leaving page 2 unmarked.',
-        'Exported in Targeted mode and ran `pdftotext` plus raw latin1 byte inspection: page 1 returned zero redacted strings and zero Info/XMP/AcroForm/OCProperties keys, while page 2 kept intact selectable text.',
-        'Tested Compact (108 DPI) vs High Print (216 DPI) presets and verified higher DPI produced correspondingly larger flattened pixel output while preserving redaction.',
-        'Opened `/ar/redact-pdf` and confirmed RTL layout, flatten impact notice, and zero inline styles.',
+        'In `tests/e2e/redaction-proof.spec.ts`, a synthetic multi-page fixture containing Info fields and XMP metadata had exact strings (`123-45-6789` and `9876-5432-1098`) and a manual box marked on page 1 while page 2 stayed unmarked.',
+        'Exporting in Targeted mode and running `pdftotext` plus raw byte checks verified page 1 returned zero redacted strings and zero Info/XMP/AcroForm/OCProperties keys, while page 2 kept selectable text.',
+        'In `tests/e2e/phase4-features.spec.ts`, Compact (108 DPI) vs High Print (216 DPI) presets produced correspondingly larger pixel output at higher DPI while keeping redaction intact.',
+        'Playwright checks on `/ar/redact-pdf` verified RTL layout, the flatten impact notice, and zero inline styles.',
       ],
       faqs: [
         {
@@ -915,12 +920,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'فحصت الاختبارات الآلية (`tests/e2e/redaction-proof.spec.ts` و`tests/e2e/phase4-features.spec.ts`) مخرجات الطمس عبر `pdftotext` و`pdf-lib` و`qpdf --json` وقراءة البايتات الخام.',
+        'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/redaction-proof.spec.ts` و`tests/e2e/phase4-features.spec.ts`) مخرجات عينة اختبار اصطناعية عبر `pdftotext` و`pdf-lib` و`qpdf --json` وقراءة البايتات الخام:',
       testedSteps: [
-        'أدرجنا ملف اختبار يحتوي على حقول Info وبيانات XMP، واستخدمنا البحث التلقائي لنصوص محددة (`123-45-6789` و`9876-5432-1098`) مع رسم مربع يدوي في الصفحة 1 وترك الصفحة 2 دون طمس.',
-        'صدّرنا بالوضع المستهدف وتحققنا عبر `pdftotext` والفحص الخام من غياب النصوص المحجوبة وبيانات Info وXMP وAcroForm وOCProperties في الصفحة 1، وبقاء نص الصفحة 2 قابلاً للتحديد.',
-        'قارنّا خياري 108 DPI و216 DPI وتأكدنا من زيادة حجم الصورة الناتجة في الدقة الأعلى مع نجاح الحجب في الحالتين.',
-        'تحققنا من عمل صفحة `/ar/redact-pdf` بالاتجاه العربي الصحيح دون أنماط مضمّنة.',
+        'في `tests/e2e/redaction-proof.spec.ts`، مُررت عينة اختبار تحوي حقول Info وبيانات XMP، وحُددت فيها عبارات (`123-45-6789` و`9876-5432-1098`) ومربع يدوي في الصفحة 1 مع ترك الصفحة 2 دون طمس.',
+        'أثبت `pdftotext` وفحص البايتات الخام في الوضع المستهدف غياب النصوص المحجوبة وحقول Info وXMP وAcroForm وOCProperties في الصفحة 1، وبقاء نص الصفحة 2 قابلاً للتحديد.',
+        'في `tests/e2e/phase4-features.spec.ts`، قارن الاختبار خياري 108 DPI و216 DPI وسجل زيادة حجم الصورة الناتجة في الدقة الأعلى مع نجاح الحجب.',
+        'تحقق الفحص الآلي على `/ar/redact-pdf` من اتجاه RTL ووضوح التنبيه وخلو الصفحة من الأنماط المضمنة.',
       ],
       faqs: [
         {
@@ -950,6 +955,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
     id: 6,
     slug: 'local-vs-cloud-pdf-tools',
     batch: 1,
+    reviewed: false,
     publishedAt: '2026-12-16',
     updatedAt: '2026-12-17',
     authorEn: 'PDFQuick Team',
@@ -1019,12 +1025,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'What We Tested',
       testedSummary:
-        'Automated tests (`tests/e2e/phase3-verify.spec.ts`, `tests/e2e/ads-and-privacy.spec.ts`, `tests/e2e/offline-pwa-a11y.spec.ts`, and `tests/e2e/phase-v-features.spec.ts`) verified isolation and offline execution.',
+        'Automated Chromium E2E tests in this project (`tests/e2e/phase3-verify.spec.ts`, `tests/e2e/ads-and-privacy.spec.ts`, `tests/e2e/offline-pwa-a11y.spec.ts`, and `tests/e2e/phase-v-features.spec.ts`) verified isolation and offline execution:',
       testedSteps: [
-        'Loaded `/verify` and `/ar/verify`, ran Local PDF Processing Check and Airplane Mode Test inside Web Workers, and confirmed injected Worker `fetch`, `XHR`, and page `sendBeacon` probes were logged by the monitor.',
-        'Audited Playwright network listeners across tool runs and confirmed `ADS_ENABLED=false` defaults emitted zero ad or analytics requests on tool pages.',
-        'Switched browser context offline after Service Worker precaching and confirmed tool workflows still generated downloadable outputs.',
-        'Verified `/how-we-protect-privacy` avoided absolute guarantees and accurately reflected default ad configuration.',
+        'In `tests/e2e/phase3-verify.spec.ts`, `/verify` and `/ar/verify` ran Local PDF Processing Check and Airplane Mode Test inside Web Workers, confirming injected Worker `fetch`, `XHR`, and `sendBeacon` probes triggered monitor alerts.',
+        'In `tests/e2e/ads-and-privacy.spec.ts`, Playwright network listeners across all 30 EN+AR tool routes verified `ADS_ENABLED=false` defaults emitted zero ad or analytics requests.',
+        'In `tests/e2e/offline-pwa-a11y.spec.ts`, switching browser context offline after Service Worker precaching still generated valid downloadable tool outputs.',
+        'In `tests/e2e/phase-v-features.spec.ts`, `/how-we-protect-privacy` avoided absolute guarantees and matched default ad settings.',
       ],
       faqs: [
         {
@@ -1108,12 +1114,12 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'ماذا اختبرنا؟',
       testedSummary:
-        'تحققت الاختبارات الآلية (`tests/e2e/phase3-verify.spec.ts` و`tests/e2e/ads-and-privacy.spec.ts` و`tests/e2e/offline-pwa-a11y.spec.ts` و`tests/e2e/phase-v-features.spec.ts`) من العزل الشبكي والعمل دون إنترنت.',
+        'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/phase3-verify.spec.ts` و`tests/e2e/ads-and-privacy.spec.ts` و`tests/e2e/offline-pwa-a11y.spec.ts` و`tests/e2e/phase-v-features.spec.ts`) من العزل الشبكي والعمل دون إنترنت:',
       testedSteps: [
-        'شغّلنا الاختبار المحلي واختبار الطيران في `/verify` و`/ar/verify` مع التحقق من التقاط محاولات `fetch` و`XHR` و`sendBeacon` التجريبية داخل Worker.',
-        'تأكدنا عبر مستمعي الشبكة في Playwright ومن إعدادات `ADS_ENABLED=false` من عدم خروج طلبات إعلانية أو ملفات مستخدمين على مسارات الأدوات.',
-        'فصلنا الاتصال بالشبكة بعد التخزين المؤقت في Service Worker وأكملنا عمليات PDF مع تنزيل الناتج محلياً.',
-        'طابقنا صفحة `/how-we-protect-privacy` للتأكد من غياب العبارات المطلقة ومطابقة حالة الإعلانات الافتراضية.',
+        'في `tests/e2e/phase3-verify.spec.ts`، نفّذ مسارا `/verify` و`/ar/verify` الاختبار المحلي واختبار الطيران والتقط المراقب محاكاة `fetch` و`XHR` و`sendBeacon` داخل Worker.',
+        'في `tests/e2e/ads-and-privacy.spec.ts`، سجلت الاختبارات على 30 مسار أداة عدم خروج أي طلبات إعلانية أو ملفات في الإعداد الافتراضي (`ADS_ENABLED=false`).',
+        'في `tests/e2e/offline-pwa-a11y.spec.ts`، واصلت الأدوات العمل وتنزيل المخرجات بعد فصل الشبكة وتفعيل Service Worker.',
+        'في `tests/e2e/phase-v-features.spec.ts`، خلت صفحة `/how-we-protect-privacy` من العبارات المطلقة وطابقت حالة الإعلانات.',
       ],
       faqs: [
         {

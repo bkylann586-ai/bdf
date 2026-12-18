@@ -66,13 +66,16 @@ export const GuidesIndexPage: React.FC = () => {
     ],
   };
 
+  const hasPublishedGuides = PUBLISHED_GUIDES.length > 0;
+
   return (
     <div className="flex-1 bg-[var(--pq-bg)] py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <SeoMeta
         title={pageTitle}
         description={pageDescription}
         path="/guides"
-        schema={schema}
+        schema={hasPublishedGuides ? schema : undefined}
+        noindex={!hasPublishedGuides}
         enArOnly
       />
 
@@ -116,66 +119,79 @@ export const GuidesIndexPage: React.FC = () => {
           </p>
         </header>
 
-        <section
-          aria-label={isAr ? 'قائمة الأدلة المنشورة' : 'Published guides'}
-          className="divide-y divide-[var(--pq-border)] mt-2"
-        >
-          {PUBLISHED_GUIDES.map((guide) => {
-            const localized = isAr ? guide.ar : guide.en;
-            const targetPath = `/guides/${guide.slug}`;
-            const words = countGuideWords(localized);
+        {hasPublishedGuides ? (
+          <section
+            aria-label={isAr ? 'قائمة الأدلة المنشورة' : 'Published guides'}
+            className="divide-y divide-[var(--pq-border)] mt-2"
+          >
+            {PUBLISHED_GUIDES.map((guide) => {
+              const localized = isAr ? guide.ar : guide.en;
+              const targetPath = `/guides/${guide.slug}`;
+              const words = countGuideWords(localized);
 
-            return (
-              <article
-                key={guide.slug}
-                data-guide-card={guide.slug}
-                className="py-7 sm:py-8 first:pt-6"
-              >
-                <div className="text-xs font-medium text-[var(--pq-text-muted)] mb-2">
-                  <span>{localized.categoryLabel}</span>
-                  <span aria-hidden="true"> · </span>
-                  <time dateTime={guide.updatedAt}>
-                    {isAr ? `تحديث ${guide.updatedAt}` : `Updated ${guide.updatedAt}`}
-                  </time>
-                  <span aria-hidden="true"> · </span>
-                  <span>{isAr ? `${words} كلمة` : `${words} words`}</span>
-                </div>
+              return (
+                <article
+                  key={guide.slug}
+                  data-guide-card={guide.slug}
+                  className="py-7 sm:py-8 first:pt-6"
+                >
+                  <div className="text-xs font-medium text-[var(--pq-text-muted)] mb-2">
+                    <span>{localized.categoryLabel}</span>
+                    <span aria-hidden="true"> · </span>
+                    <time dateTime={guide.updatedAt}>
+                      {isAr ? `تحديث ${guide.updatedAt}` : `Updated ${guide.updatedAt}`}
+                    </time>
+                    <span aria-hidden="true"> · </span>
+                    <span>{isAr ? `${words} كلمة` : `${words} words`}</span>
+                  </div>
 
-                <h2 className="text-xl sm:text-2xl font-bold text-[var(--pq-text)] tracking-tight mb-2.5">
-                  <Link
-                    to={targetPath}
-                    className="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
-                  >
-                    {localized.h1}
-                  </Link>
-                </h2>
-
-                <p className="text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed mb-4">
-                  {localized.description}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                  <Link
-                    to={targetPath}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline"
-                  >
-                    <span>{isAr ? 'قراءة الدليل الكامل' : 'Read full guide'}</span>
-                    <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
-                  </Link>
-
-                  {guide.relatedTools[0] && (
+                  <h2 className="text-xl sm:text-2xl font-bold text-[var(--pq-text)] tracking-tight mb-2.5">
                     <Link
-                      to={guide.relatedTools[0].path}
-                      className="text-xs font-medium text-[var(--pq-text-muted)] hover:text-[#2563EB] dark:hover:text-[#60A5FA] underline underline-offset-4 transition-colors"
+                      to={targetPath}
+                      className="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                     >
-                      {isAr ? guide.relatedTools[0].labelAr : guide.relatedTools[0].labelEn}
+                      {localized.h1}
                     </Link>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </section>
+                  </h2>
+
+                  <p className="text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed mb-4">
+                    {localized.description}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    <Link
+                      to={targetPath}
+                      className="inline-flex items-center gap-1.5 font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline"
+                    >
+                      <span>{isAr ? 'قراءة الدليل الكامل' : 'Read full guide'}</span>
+                      <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+                    </Link>
+
+                    {guide.relatedTools[0] && (
+                      <Link
+                        to={guide.relatedTools[0].path}
+                        className="text-xs font-medium text-[var(--pq-text-muted)] hover:text-[#2563EB] dark:hover:text-[#60A5FA] underline underline-offset-4 transition-colors"
+                      >
+                        {isAr ? guide.relatedTools[0].labelAr : guide.relatedTools[0].labelEn}
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        ) : (
+          <section
+            aria-label={isAr ? 'حالة المراجعة' : 'Review Status'}
+            className="my-8 p-6 rounded-xl border border-[var(--pq-border)] bg-[var(--pq-surface)]"
+          >
+            <p className="text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
+              {isAr
+                ? 'تخضع الأدلة الإرشادية حالياً للمراجعة التحريرية قبل النشر، ولا تُفهرس أي مقالة في محركات البحث أو الفهرس العام قبل اعتمادها يدوياً.'
+                : 'Practical PDF guides are currently undergoing editorial review prior to publication. Articles stay unindexed and hidden from public navigation until manually approved.'}
+            </p>
+          </section>
+        )}
 
         <nav
           aria-label={isAr ? 'روابط سريعة' : 'Related quick links'}

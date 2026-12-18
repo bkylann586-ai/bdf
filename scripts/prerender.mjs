@@ -598,6 +598,21 @@ async function run() {
 
   try {
     console.log(`[prerender] Compiling SSR bundle for static route generation (baseUrl=${baseUrl})...`);
+    await fs.mkdir(SSR_OUT_DIR, { recursive: true });
+    const guidesCatalogMetaPath = path.join(SSR_OUT_DIR, 'guides-catalog-meta.mjs');
+    await esbuildBuild({
+      entryPoints: [path.join(ROOT_DIR, 'src/lib/guidesCatalog.ts')],
+      outfile: guidesCatalogMetaPath,
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      target: ['node20'],
+    });
+    const { PUBLISHED_GUIDES: ssrPublishedGuides = [] } = await import(
+      pathToFileURL(guidesCatalogMetaPath).href
+    );
+    const hasPublishedGuidesFlag = ssrPublishedGuides.length > 0 ? 'true' : 'false';
+
     await viteBuild({
       configFile: false,
       root: ROOT_DIR,
@@ -609,6 +624,7 @@ async function run() {
         'import.meta.env.VITE_BUILD_SHA': JSON.stringify(resolvedBuildSha),
         'import.meta.env.VITE_GITHUB_URL': JSON.stringify(resolvedGithubUrl),
         'import.meta.env.VITE_ENABLED_LANGS': JSON.stringify(resolvedEnabledLangs),
+        'import.meta.env.VITE_HAS_PUBLISHED_GUIDES': JSON.stringify(hasPublishedGuidesFlag),
       },
       resolve: {
         alias: {
@@ -634,7 +650,8 @@ async function run() {
 
     const serverModuleUrl = pathToFileURL(path.join(SSR_OUT_DIR, 'entry-server.mjs')).href;
     const {
-      BASE_PRERENDER_ROUTES,
+      ALL_GUIDES = [],
+      BASE_CANONICAL_ROUTES,
       CANONICAL_PRERENDER_ROUTES,
       NOINDEX_PRERENDER_ROUTES = [],
       DISABLED_LANGUAGE_CODES = [],
@@ -644,7 +661,33 @@ async function run() {
       SITE_COUNTS,
     } = await import(serverModuleUrl);
 
-    await verifyCoreSitemapParity(BASE_PRERENDER_ROUTES);
+    await verifyCoreSitemapParity(BASE_CANONICAL_ROUTES);
+
+    for (const guide of ALL_GUIDES) {
+      for (const [lang, article] of [
+        ['en', guide.en],
+        ['ar', guide.ar],
+      ]) {
+        for (const section of article.sections || []) {
+          if (!section.image) continue;
+          const cleanName = String(section.image.filename || '').trim().replace(/^\/+/, '');
+          const altText = String(section.image.alt || '').trim();
+          if (!cleanName || !altText) {
+            throw new Error(
+              `Guide "${guide.slug}" (${lang}) section "${section.heading}" image must specify both filename and alt.`
+            );
+          }
+          const publicImgPath = path.join(ROOT_DIR, 'public', 'guides', guide.slug, cleanName);
+          try {
+            await fs.access(publicImgPath);
+          } catch {
+            throw new Error(
+              `Guide "${guide.slug}" (${lang}) references missing image file: public/guides/${guide.slug}/${cleanName}`
+            );
+          }
+        }
+      }
+    }
 
     const seenTitles = new Map();
     const seenDescs = new Map();

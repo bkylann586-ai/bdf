@@ -58,8 +58,17 @@ export function hasUnresolvedGuideTodo(guide: GuideSpec): boolean {
   return /\bTODO\b/i.test(serialized);
 }
 
-export const PUBLISHED_GUIDES: GuideSpec[] = ALL_GUIDES.filter((g) => !hasUnresolvedGuideTodo(g));
-export const PENDING_GUIDES: GuideSpec[] = ALL_GUIDES.filter((g) => hasUnresolvedGuideTodo(g));
+export function isGuidePublishable(guide: GuideSpec): boolean {
+  return guide.reviewed === true && !hasUnresolvedGuideTodo(guide);
+}
+
+export function resolveGuideImageSrc(slug: GuideSlug, filename: string): string {
+  const cleanName = filename.trim().replace(/^\/+/, '');
+  return `/guides/${slug}/${cleanName}`;
+}
+
+export const PUBLISHED_GUIDES: GuideSpec[] = ALL_GUIDES.filter((g) => isGuidePublishable(g));
+export const PENDING_GUIDES: GuideSpec[] = ALL_GUIDES.filter((g) => !isGuidePublishable(g));
 
 export function getGuideBySlug(slug: string): GuideSpec | undefined {
   return ALL_GUIDES.find((g) => g.slug === slug);
@@ -81,12 +90,20 @@ export function collectGuideArticleText(article: GuideLocalizedArticle): string 
       s.heading,
       ...s.paragraphs,
       ...(s.bullets || []),
+      ...(s.image?.caption ? [s.image.caption] : []),
     ]),
     article.cannotDoHeading,
     ...article.cannotDoItems,
     article.testedHeading,
     article.testedSummary,
     ...article.testedSteps,
+    ...(article.manualTested
+      ? [
+          article.manualTested.heading,
+          article.manualTested.summary,
+          ...article.manualTested.steps,
+        ]
+      : []),
     ...article.faqs.flatMap((f) => [f.question, f.answer]),
   ];
   return parts.join(' ').replace(/\s+/g, ' ').trim();
@@ -99,15 +116,23 @@ export function countGuideWords(article: GuideLocalizedArticle): number {
 }
 
 export function getGuidesBuildReport(generatedAt = new Date().toISOString().slice(0, 10)): GuidesBuildReport {
-  const pendingGuides: GuideBuildReportEntry[] = PENDING_GUIDES.map((guide) => ({
-    id: guide.id,
-    slug: guide.slug,
-    status: 'pending_todo',
-    noindex: true,
-    wordCountEn: countGuideWords(guide.en),
-    wordCountAr: countGuideWords(guide.ar),
-    missingItems: [...guide.pendingTodos],
-  }));
+  const pendingGuides: GuideBuildReportEntry[] = PENDING_GUIDES.map((guide) => {
+    const hasTodos = hasUnresolvedGuideTodo(guide);
+    const missingItems = [
+      ...(!guide.reviewed ? ['Editorial review required (reviewed: false -> true)'] : []),
+      ...guide.pendingTodos,
+    ];
+    return {
+      id: guide.id,
+      slug: guide.slug,
+      reviewed: guide.reviewed,
+      status: hasTodos ? 'pending_todo' : 'pending_review',
+      noindex: true,
+      wordCountEn: countGuideWords(guide.en),
+      wordCountAr: countGuideWords(guide.ar),
+      missingItems,
+    };
+  });
 
   return {
     generatedAt,

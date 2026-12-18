@@ -8,8 +8,10 @@ import {
   getProductionBaseUrl,
 } from '../components/SeoMeta';
 import {
+  PUBLISHED_GUIDES,
   getGuideBySlug,
-  hasUnresolvedGuideTodo,
+  isGuidePublishable,
+  resolveGuideImageSrc,
 } from '../lib/guidesCatalog';
 import { useTranslation } from '../lib/i18n';
 import { getLanguageMeta } from '../lib/i18nConfig';
@@ -33,7 +35,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ slug }) => {
   }
 
   const isAr = language === 'ar';
-  const isPending = hasUnresolvedGuideTodo(guide);
+  const isPending = !isGuidePublishable(guide);
   const localized = isAr ? guide.ar : guide.en;
   const authorName = isAr ? guide.authorAr : guide.authorEn;
   const langMeta = getLanguageMeta(language);
@@ -168,6 +170,25 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ slug }) => {
                   </ul>
                 )}
 
+                {section.image && section.image.filename && section.image.alt && (
+                  <figure className="pt-2 space-y-2">
+                    <img
+                      src={resolveGuideImageSrc(guide.slug, section.image.filename)}
+                      alt={section.image.alt}
+                      width={section.image.width}
+                      height={section.image.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-auto rounded-lg border border-[var(--pq-border)]"
+                    />
+                    {section.image.caption && (
+                      <figcaption className="text-xs text-[var(--pq-text-muted)]">
+                        {section.image.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
+
                 {section.toolLink && (
                   <div className="pt-1">
                     <Link
@@ -196,18 +217,40 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ slug }) => {
           </section>
 
           {/* What We Tested */}
-          <section className="mt-8 pt-6 border-t border-[var(--pq-border)] space-y-3.5">
+          <section className="mt-8 pt-6 border-t border-[var(--pq-border)] space-y-4">
             <h2 className="text-xl sm:text-2xl font-bold text-[var(--pq-text)] tracking-tight">
               {localized.testedHeading}
             </h2>
-            <p className="text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
-              {localized.testedSummary}
-            </p>
-            <ol className="list-decimal ps-5 space-y-2 text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
-              {localized.testedSteps.map((step, idx) => (
-                <li key={idx}>{step}</li>
-              ))}
-            </ol>
+
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">
+                {isAr ? 'اختبارات آلية في مشروعنا' : 'Automated Tests in Our Project'}
+              </h3>
+              <p className="text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
+                {localized.testedSummary}
+              </p>
+              <ol className="list-decimal ps-5 space-y-2 text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
+                {localized.testedSteps.map((step, idx) => (
+                  <li key={idx}>{step}</li>
+                ))}
+              </ol>
+            </div>
+
+            {localized.manualTested && localized.manualTested.steps.length > 0 && (
+              <div className="pt-3 border-t border-[var(--pq-border)] space-y-2.5">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[#059669] dark:text-[#34D399]">
+                  {localized.manualTested.heading}
+                </h3>
+                <p className="text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
+                  {localized.manualTested.summary}
+                </p>
+                <ol className="list-decimal ps-5 space-y-2 text-sm sm:text-base text-[var(--pq-text-muted)] leading-relaxed">
+                  {localized.manualTested.steps.map((step, idx) => (
+                    <li key={idx}>{step}</li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </section>
 
           {/* Guide FAQs (synced with FAQPage JSON-LD when indexed) */}
@@ -268,14 +311,16 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ slug }) => {
               </Link>
             ))}
           </div>
-          <div className="pt-2 border-t border-[var(--pq-border)] text-xs">
-            <Link
-              to="/guides"
-              className="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline"
-            >
-              {isAr ? 'العودة إلى فهرس الأدلة' : 'Back to all Practical PDF Guides'}
-            </Link>
-          </div>
+          {PUBLISHED_GUIDES.length > 0 && (
+            <div className="pt-2 border-t border-[var(--pq-border)] text-xs">
+              <Link
+                to="/guides"
+                className="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline"
+              >
+                {isAr ? 'العودة إلى فهرس الأدلة' : 'Back to all Practical PDF Guides'}
+              </Link>
+            </div>
+          )}
         </aside>
       </div>
     </div>
