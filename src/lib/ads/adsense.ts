@@ -72,7 +72,7 @@ export function hasResolvedAdConsent(consent: ConsentState): boolean {
   const hasExplicitGrant = consent.updatedAt !== null && consent.ad_storage === 'granted';
   // When Funding Choices is configured, only its completed TCF decision can unlock ads.
   // A local preference alone must never bypass the certified CMP on regulated traffic.
-  if (cmp.provider === 'funding-choices') {
+  if (cmp.provider === 'funding-choices' || cmp.provider === 'iab-tcf') {
     return Boolean(hasExplicitGrant && consent.source === 'tcf_cmp');
   }
   return Boolean(hasExplicitGrant);
@@ -166,7 +166,7 @@ export function syncAdSenseAndCmpForRoute(pathname: string, consent: ConsentStat
 
   // Load Google-certified CMP script on eligible content routes if configured
   if (cmp.isConfigured && cmp.scriptUrl) {
-    if (cmp.provider === 'funding-choices') {
+    if (cmp.provider !== 'none') {
       ensureGoogleFcPresent();
     }
     const existingCmp = document.querySelector(
