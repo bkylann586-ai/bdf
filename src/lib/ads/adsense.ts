@@ -63,6 +63,7 @@ export function isAdEligibleRoute(pathname: string): boolean {
   if (!isLanguageEnabled(routeLang)) return false;
   const base = stripLocalePrefix(pathname);
   if (TOOL_WORKSPACE_ROUTES.has(base)) return false;
+  if (base.startsWith('/guides/')) return true;
   return CONTENT_AD_ELIGIBLE_ROUTES.has(base);
 }
 
