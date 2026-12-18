@@ -25,8 +25,8 @@ export const ConsentBanner: React.FC = () => {
         return;
       }
 
-      const { adsense } = getSiteConfig();
-      if (!adsense.isConfigured) {
+      const { adsense, cmp } = getSiteConfig();
+      if (!adsense.isConfigured || cmp.isConfigured) {
         setVisible(false);
         return;
       }
