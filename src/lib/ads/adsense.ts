@@ -68,7 +68,14 @@ export function isAdEligibleRoute(pathname: string): boolean {
 }
 
 export function hasResolvedAdConsent(consent: ConsentState): boolean {
-  return Boolean(consent.updatedAt !== null && consent.ad_storage === 'granted');
+  const { cmp } = getSiteConfig();
+  const hasExplicitGrant = consent.updatedAt !== null && consent.ad_storage === 'granted';
+  // When Funding Choices is configured, only its completed TCF decision can unlock ads.
+  // A local preference alone must never bypass the certified CMP on regulated traffic.
+  if (cmp.provider === 'funding-choices') {
+    return Boolean(hasExplicitGrant && consent.source === 'tcf_cmp');
+  }
+  return Boolean(hasExplicitGrant);
 }
 
 function removeInjectedAdTags(): void {
