@@ -2,7 +2,6 @@ import { notifyCmpStatusChanged, syncExternalCmpListeners, type ConsentState } f
 import { isLanguageEnabled } from '../i18nConfig';
 import { getPathLanguage, stripLocalePrefix } from '../router';
 import { getSiteConfig } from '../siteConfig';
-import { getGuideBySlug, isGuidePublishable } from '../guidesCatalog';
 
 export const ADSENSE_PUBLISHER_ID = 'pub-1175958520157388';
 export const ADSENSE_CLIENT_ID = 'ca-pub-1175958520157388';
@@ -50,6 +49,11 @@ export const CONTENT_AD_ELIGIBLE_ROUTES = new Set<string>([
   '/how-we-protect-privacy',
 ]);
 
+// Keep this tiny allowlist separate from the guide catalog so unpublished article
+// drafts are not bundled into the app-wide ad controller. Add a slug only after
+// its editorial review gate is passed and it is publicly indexed.
+const PUBLISHED_GUIDE_AD_SLUGS = new Set<string>();
+
 export function isToolWorkspaceRoute(pathname: string): boolean {
   const base = stripLocalePrefix(pathname);
   return TOOL_WORKSPACE_ROUTES.has(base);
@@ -62,8 +66,7 @@ export function isAdEligibleRoute(pathname: string): boolean {
   if (TOOL_WORKSPACE_ROUTES.has(base)) return false;
   if (base.startsWith('/guides/')) {
     const slug = base.slice('/guides/'.length);
-    const guide = getGuideBySlug(slug);
-    return Boolean(guide && isGuidePublishable(guide));
+    return PUBLISHED_GUIDE_AD_SLUGS.has(slug);
   }
   return CONTENT_AD_ELIGIBLE_ROUTES.has(base);
 }
