@@ -346,7 +346,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
       ],
       testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
-        'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/compression-5types.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) خمسة أنماط من عينات اختبار اصطناعية. ولا تثبت هذه الاختبارات نسبة ضغط مضمونة أو أداءً موحداً على كل جهاز وملف حقيقي:',
+        'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/compression-5types.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) خمسة أنماط من عينات اختبار اصطناعية. ولا تحدد هذه الاختبارات نسبة ضغط ثابتة أو أداءً موحداً على كل جهاز وملف حقيقي:',
       testedSteps: [
         'في `tests/e2e/compression-5types.spec.ts`، مُررت عينة ممسوحة ضوئياً عبر أوضاع Balanced وExtreme وFlatten مع التحقق من انخفاض الحجم وبقاء عدد الصفحات مطابقاً.',
         'مُررت عينة نصية متجهة في وضعي Lossless وBalanced وتحققت `pdftotext` من بقاء النصوص مقروءة.',
