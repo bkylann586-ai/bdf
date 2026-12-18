@@ -217,7 +217,7 @@ export function getSiteConfig(): SiteConfig {
   const rawPubId = cleanText(readEnv('VITE_ADSENSE_PUBLISHER_ID')) || 'ca-pub-1175958520157388';
   const { clientId, publisherId } = normalizeAdSensePublisherIds(rawPubId);
   const rawHomeAdSlot = cleanText(readEnv('VITE_ADSENSE_HOME_SLOT'));
-  const homeAdSlot = rawHomeAdSlot && /^\\d{5,20}$/.test(rawHomeAdSlot) ? rawHomeAdSlot : null;
+  const homeAdSlot = rawHomeAdSlot && /^\d{5,20}$/.test(rawHomeAdSlot) ? rawHomeAdSlot : null;
   const adsenseConfigured = Boolean(adsEnabledFlag && clientId && publisherId);
 
   const rawCmpProvider = (cleanText(readEnv('VITE_CMP_PROVIDER')) || 'funding-choices').toLowerCase();
