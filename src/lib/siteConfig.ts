@@ -152,7 +152,7 @@ export function getSiteBaseUrl(): string {
 function resolveCmpScriptUrl(
   rawUrl?: string,
   provider?: string,
-  clientId?: string | null
+  publisherId?: string | null
 ): string | null {
   const explicit = cleanText(rawUrl);
   if (explicit) {
@@ -165,8 +165,8 @@ function resolveCmpScriptUrl(
       return null;
     }
   }
-  if (provider === 'funding-choices' && clientId) {
-    return `https://fundingchoicesmessages.google.com/i/${clientId}?ers=1`;
+  if (provider === 'funding-choices' && publisherId) {
+    return `https://fundingchoicesmessages.google.com/i/${publisherId}?ers=1`;
   }
   return null;
 }
@@ -231,7 +231,7 @@ export function getSiteConfig(): SiteConfig {
   const cmpScriptUrl = resolveCmpScriptUrl(
     readEnv('VITE_CMP_SCRIPT_URL'),
     cmpProvider,
-    clientId
+    publisherId
   );
 
   return {
