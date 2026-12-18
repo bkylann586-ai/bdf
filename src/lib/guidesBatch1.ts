@@ -74,7 +74,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Cannot bypass physical browser tab RAM limits when stacking massive uncompressed high-DPI scans on low-memory phones.',
         'Cannot rescale mixed A4 and US Letter page dimensions into one uniform paper size during assembly.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/tools-functional.spec.ts` and `tests/e2e/phase2-workers.spec.ts`) verified merge behavior using synthetic test PDFs:',
       testedSteps: [
@@ -163,7 +163,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'لا تتخطى السعة الفعلية لذاكرة المتصفح عند تكديس مئات الصفحات الممسوحة بدقة عالية على هاتف محدود الذاكرة.',
         'لا توحّد مقاسات الصفحات المختلفة (مثل A4 مع Letter) إلى مقاس واحد أثناء الدمج.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) سلوك الدمج على عينات اختبار اصطناعية:',
       testedSteps: [
@@ -267,7 +267,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Cannot read or recompress password-protected PDFs until decrypted locally via Unlock PDF.',
         'Cannot simplify heavy CAD line art vectors into fewer paths or subset-rebuild proprietary fonts.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/compression-5types.spec.ts` and `tests/e2e/phase2-workers.spec.ts`) verified five synthetic PDF fixture types:',
       testedSteps: [
@@ -347,7 +347,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'لا تعمل على الملفات المحمية بكلمة مرور قبل فك تشفيرها عبر أداة فتح القفل.',
         'لا تبسّط الرسومات الهندسية المعقدة (Vectors) ولا تعيد بناء مجموعات الخطوط المضمنة.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/compression-5types.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) خمسة أنماط من عينات اختبار اصطناعية:',
       testedSteps: [
@@ -452,7 +452,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Cannot accept PNG or WebP inputs on the JPG-only route; use the multi-format Images to PDF tool for mixed image batches.',
         'Cannot sharpen out-of-focus camera shots or reconstruct unreadable digits from blurred pixels.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E checks in this project (`tests/e2e/phase-e1-landing-pages.spec.ts`, `tests/e2e/tools-functional.spec.ts`, and `tests/e2e/phase2-workers.spec.ts`) verified synthetic image fixtures:',
       testedSteps: [
@@ -540,7 +540,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'لا تقبل صيغ PNG أو WebP داخل صفحة JPG المخصصة؛ استخدم أداة «صور إلى PDF» للدفعات المختلطة.',
         'لا تعالج الاهتزاز الشديد ولا توضح أرقاماً غير مقروءة في الصورة الأصلية.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/phase-e1-landing-pages.spec.ts` و`tests/e2e/tools-functional.spec.ts` و`tests/e2e/phase2-workers.spec.ts`) على عينات صور مولّدة برمجياً:',
       testedSteps: [
@@ -646,7 +646,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Cannot recover a lost Open Password; no recovery keys or server backups exist.',
         'Cannot conceal specific lines inside a file from someone who already knows the Open Password—redact those lines beforehand.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/phase3-protect.spec.ts` and `tests/e2e/phase4-features.spec.ts`) verified `qpdf-wasm` AES-256 locking and unlocking on synthetic PDFs:',
       testedSteps: [
@@ -734,7 +734,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'لا تسترد كلمة المرور المفقودة لأن التشفير محلي ولا توجد مفاتيح احتياطية على خادم.',
         'لا تخفي بنوداً معينة عن مستلم يملك كلمة سر الفتح؛ يجب طمس تلك البنود مسبقاً.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/phase3-protect.spec.ts` و`tests/e2e/phase4-features.spec.ts`) من تشفير وفك تشفير `qpdf-wasm` على عينات اختبار آلية:',
       testedSteps: [
@@ -834,7 +834,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Cannot detect regex patterns or handwritten signatures inside scanned pages automatically; search exact strings on text pages or draw blackout boxes manually.',
         'Cannot maintain small vector byte size on flattened pages; raster page weight grows with higher DPI choices.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/redaction-proof.spec.ts` and `tests/e2e/phase4-features.spec.ts`) verified synthetic redacted PDF outputs via `pdftotext`, `pdf-lib`, `qpdf --json`, and raw byte scans:',
       testedSteps: [
@@ -918,7 +918,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'لا تبحث بتعبيرات نمطية عامة (Regex) ولا تكتشف التواقيع اليدوية تلقائياً؛ ابحث عن نص محدد أو ارسم المربعات يدوياً.',
         'لا تحافظ على صغر حجم الصفحات النصية بعد تحويلها لصور، ويزداد الحجم عند اختيار دقة 216 DPI.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'فحصت الاختبارات الآلية في مشروعنا (`tests/e2e/redaction-proof.spec.ts` و`tests/e2e/phase4-features.spec.ts`) مخرجات عينة اختبار اصطناعية عبر `pdftotext` و`pdf-lib` و`qpdf --json` وقراءة البايتات الخام:',
       testedSteps: [
@@ -1023,7 +1023,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Cannot defend documents if the user device itself or installed browser extensions contain malware.',
         'Cannot host shared cloud folders or live multi-user team links because files stay inside one local tab.',
       ],
-      testedHeading: 'What We Tested',
+      testedHeading: 'Automated Tests in Our Project',
       testedSummary:
         'Automated Chromium E2E tests in this project (`tests/e2e/phase3-verify.spec.ts`, `tests/e2e/ads-and-privacy.spec.ts`, `tests/e2e/offline-pwa-a11y.spec.ts`, and `tests/e2e/phase-v-features.spec.ts`) verified isolation and offline execution:',
       testedSteps: [
@@ -1112,7 +1112,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'لا تحمي الملفات إذا كان الجهاز نفسه أو إضافات المتصفح المثبتة عليه مخترقة.',
         'لا توفّر مجلدات مشاركة سحابية أو تعديلاً جماعياً عبر روابط لأن كل ملف يبقى في التبويب المحلي.',
       ],
-      testedHeading: 'ماذا اختبرنا؟',
+      testedHeading: 'اختبارات ذكية في مشروعنا',
       testedSummary:
         'تحققت الاختبارات الآلية في مشروعنا (`tests/e2e/phase3-verify.spec.ts` و`tests/e2e/ads-and-privacy.spec.ts` و`tests/e2e/offline-pwa-a11y.spec.ts` و`tests/e2e/phase-v-features.spec.ts`) من العزل الشبكي والعمل دون إنترنت:',
       testedSteps: [
