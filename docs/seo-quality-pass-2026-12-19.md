@@ -49,15 +49,15 @@ Working branch: seo/quality-pass-2026-12-19
 - This wording is deliberately scoped; it does not claim a complete independent network-security audit of every tool or third-party page resource.
 
 ## High-priority content and trust findings
-1. Compress PDF copy is internally inconsistent and should be reconciled against the actual compression implementation before editing:
-   - CompressPdfPage.tsx FAQ says Balanced/Maximum rasterize pages and remove selectable text.
-   - The guide compress-pdf-keep-text describes Balanced/Maximum as recompressing embedded image XObjects while preserving vector text.
-   - The FAQ question "Does PDFQuick compress PDFs without losing quality?" answers "Yes!" despite the page explaining lossy raster/image operations. Replace with a qualified answer after confirming implementation behavior.
-2. The compress page currently names jurisdiction-specific limits:
-   - USCIS online evidence: 12 MB is supported by current USCIS guidance.
-   - IRCC secure account: 4 MB is supported by IRCC's current help page; other IRCC account types differ.
-   - IRCC limit can be as low as 2 MB for some application types, but do not label every IRCC Web Form as 2 MB. State that limits vary by account/application and link the exact official source.
-   - Avoid presenting a single upload cap as universal. Add source links and a last-checked date in the page.
+1. Compression copy corrections completed on this branch:
+   - Matched the page and guide to the implementation: Lossless optimizes structure; Balanced/Recommended and Extreme recompress eligible embedded raster images while preserving vector text, links, and fonts; Flatten is the separate full-page rasterization mode.
+   - Replaced the inaccurate blanket "without losing quality" answer with mode-specific trade-offs.
+   - Aligned the UI step and guide labels to the actual presets (Balanced, Extreme, Lossless, Flatten).
+   - Removed an unsupported fixed 40–75% savings estimate; actual savings are now described as dependent on source images and selected mode.
+2. Jurisdiction-specific upload guidance:
+   - USCIS online evidence guidance supports a 12 MB per-file cap; do not generalize this to every USCIS or lender workflow.
+   - IRCC limits differ by account and application: secure account 4 MB, IRCC Portal 5 MB, and some application types can be as low as 2 MB.
+   - Current page copy now says to check the exact official account/application instructions before submitting and to preserve readability. Add visible official-source links if the page design is extended to support them; this branch does not claim a universal cap.
 3. Security/privacy language must be precise:
    - Avoid absolute claims such as "completely secure", "zero risk", "never", or guarantees beyond tested behavior.
    - Distinguish browser-local file processing from network requests for analytics, ads, fonts, or other page assets. The claim should be "the selected PDF bytes are processed locally" only where verified by tests.
