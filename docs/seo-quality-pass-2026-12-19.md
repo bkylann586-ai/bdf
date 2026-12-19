@@ -25,6 +25,17 @@ Working branch: seo/quality-pass-2026-12-19
 - Existing privacy and bank pages include explicit independence / non-affiliation wording. Keep it.
 - Legacy individual bank routes are redirected to /banking/us-banks in vite.config.ts and normalized in App.tsx. Preserve this consolidation unless a proposed bank page offers genuinely different, verified instructions.
 
+## Changes made on the isolated working branch
+- Updated `src/pages/CompressPdfPage.tsx` to match the implementation in `src/lib/compressPdf.ts` and `src/lib/workers/compressPdfCore.ts`:
+  - Clarified that Recommended/Balanced and Extreme recompress eligible embedded raster image objects while retaining vector text, links, and fonts.
+  - Clarified that only the separate Flatten mode rasterizes full pages and makes text non-selectable.
+  - Removed the inaccurate blanket "Yes" answer to "without losing quality" and replaced it with a mode-specific, qualified explanation.
+  - Replaced the inaccurate generic IRCC 4 MB / Web Form 2 MB wording with account-specific limits: secure account 4 MB, IRCC Portal 5 MB, and some application types as low as 2 MB.
+  - Replaced the absolute "100% browser RAM" privacy guarantee with a scoped statement about selected PDF bytes and the PDF-processing server.
+- This is committed only to `seo/quality-pass-2026-12-19`; `main` and production were not changed.
+- Validation completed so far: re-fetched the branch file and confirmed all five intended text replacements are present.
+- Validation still required: TypeScript lint, license audit, production build/prerender, Playwright E2E, and generated HTML/sitemap review. No test suite has been run in this session.
+
 ## High-priority content and trust findings
 1. Compress PDF copy is internally inconsistent and should be reconciled against the actual compression implementation before editing:
    - CompressPdfPage.tsx FAQ says Balanced/Maximum rasterize pages and remove selectable text.
