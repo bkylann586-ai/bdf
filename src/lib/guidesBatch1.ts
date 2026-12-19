@@ -23,6 +23,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Combine lease packets, invoices, or tax PDFs directly inside browser RAM with no upload endpoint, using Web Workers and live page thumbnails.',
       h1: 'How to Merge PDF Files Without Uploading Them',
       categoryLabel: 'Document Assembly',
+      directAnswer: "To merge PDFs without uploading them, open PDFQuick’s Merge PDF tool, add your files, arrange their order, review the page thumbnails, and download the combined file. The merge runs in your browser; encrypted PDFs must be unlocked first with the correct password.",
       openingOutcome: [
         'Picture Monday at 8:40 a.m.: you need to assemble a three-part rental packet—a signed lease agreement, an employer verification letter, and two utility bills—before a property manager closes applications at nine. Rather than sending tax IDs and home addresses across a remote queue, merging locally inside browser RAM produces one combined PDF in seconds while keeping the file bytes inside your device.',
         'At the end of this workflow, you hold a multi-page PDF with searchable text intact and page sequence confirmed visually through rendered thumbnails before saving.',
@@ -217,6 +218,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Shrink image-heavy PDF attachments locally while keeping vector text searchable by separating XObject image recompression from page flattening.',
       h1: 'How to Compress a PDF While Keeping Text Sharp',
       categoryLabel: 'File Optimization',
+      directAnswer: "To reduce a PDF while keeping text selectable, use Lossless mode when possible or choose an image-recompression mode that preserves vector text. Avoid Flatten when you need searchable text: it rasterizes entire pages. Preview the result because image quality and file-size savings depend on the source PDF.",
       openingOutcome: [
         'Procurement portals frequently cap attachments below what a 14-page supplier proposal weighs when high-resolution site photos are embedded alongside contract clauses. Converting every page into a bitmap would shrink megabytes quickly, yet leave 8-point legal clauses blurry and unsearchable. Separating embedded image optimization from vector text layers reduces picture payload while preserving crisp fonts and links.',
         'Following the mode selection guidelines below prevents accidental rasterization when selectable text is needed.',
@@ -399,6 +401,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Turn phone photos of receipts, IDs, or signed forms into an organized A4 or US Letter PDF inside your browser without uploading camera images.',
       h1: 'JPG to PDF Step by Step: Clean Margins and Page Order',
       categoryLabel: 'Image Conversion',
+      directAnswer: "To turn JPG photos into one PDF, open the Images to PDF tool, add your pictures, arrange their order, choose the page size and margins, then create and download the PDF. Check orientation and cropping before saving, especially for receipts and document photos.",
       openingOutcome: [
         'Expense reimbursement deadlines usually begin with five paper receipts sitting on a desk, snapped quickly on a phone camera as separate JPEG images while an accounting portal demands a single multi-page PDF. Converting those shots locally produces one neat ISO A4 or US Letter packet ready for printing or submission without routing personal photos through external servers.',
         'Following the ordering, margin, and rotation checks below keeps signatures unclipped and pages upright when viewed by recipients.',
@@ -590,6 +593,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Understand AES-256 open passwords versus advisory owner permissions, why copy/print restrictions are easy to bypass, and when redaction beats locking.',
       h1: 'Password Protecting a PDF and Its Real Technical Limits',
       categoryLabel: 'Encryption & Access',
+      directAnswer: "To password-protect a PDF, open PDFQuick’s Protect PDF tool, select the document, set a strong opening password, and export the protected copy. Keep the password separately: PDF encryption does not prevent screenshots or copying after an authorized recipient opens the file.",
       openingOutcome: [
         'Suppose a payroll administrator prepares an annual bonus breakdown and wants recipients to open the PDF with a passcode while blocking printing or copying lines. Applying an AES-256 open password locks the file streams cryptographically—whereas disabling Print or Copy permissions relies on viewer cooperation rather than hard enforcement.',
         'Separating real encryption from advisory permission flags prevents you from sharing sensitive drafts under unsafe assumptions.',
@@ -782,6 +786,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Overlaying a black box leaves underlying text selectable underneath. Learn how raster redaction removes page text streams and scrubs metadata.',
       h1: 'When to Use Redact PDF and Why Pages Flatten to Images',
       categoryLabel: 'Privacy & Redaction',
+      directAnswer: "To redact sensitive PDF content, mark the exact text or areas, apply the tool’s permanent redaction/export process, and inspect the downloaded file. A black rectangle placed over text is not enough; verify that the underlying text cannot be selected, searched, or extracted.",
       openingOutcome: [
         'One of the costliest document leaks begins innocently: someone opens a bank statement, covers an account number or Social Security number with a black rectangle in a viewer, and saves the file. Anyone who drags a cursor across that rectangle—or runs Ctrl+F—can highlight and copy the underlying digits directly from the text layer.',
         'Secure redaction avoids that failure by rendering redacted pages onto flat raster images painted with solid masks and discarding the original PDF text operators on those affected pages.',
@@ -966,6 +971,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         'Compare browser WebAssembly PDF utilities with cloud servers across network inspection, RAM limits, offline availability, and independent verification.',
       h1: 'Local vs Cloud PDF Tools: Architectural Trade-Offs',
       categoryLabel: 'Architecture & Workflow',
+      directAnswer: "A local PDF tool processes document bytes in your browser instead of sending them to a remote PDF-processing service. This can reduce exposure during file handling, but it does not make every page request or browser activity offline; check the tool’s privacy details and your browser’s network activity.",
       openingOutcome: [
         'Before opening a quarterly payroll ledger or signed non-disclosure agreement inside an online PDF utility, IT reviewers ask one practical question: where do file bytes execute? Local browser tools transform documents inside client RAM via JavaScript and WebAssembly, whereas cloud PDF platforms send uploads across HTTPS to remote machines.',
         'Understanding the architectural boundaries of each model lets you choose deliberately based on confidentiality and hardware size rather than marketing claims.',
