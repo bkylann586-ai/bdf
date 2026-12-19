@@ -669,7 +669,7 @@ async function run() {
         ['ar', guide.ar],
       ]) {
         const directAnswer = String(article.directAnswer || '').trim();
-        const directAnswerWords = directAnswer.split(/\\s+/).filter(Boolean).length;
+        const directAnswerWords = directAnswer.split(/\s+/).filter(Boolean).length;
         if (!directAnswer || directAnswerWords > 80) {
           throw new Error(
             `Guide "${guide.slug}" (${lang}) must have a concise directAnswer (1–80 words); found ${directAnswerWords}.`
