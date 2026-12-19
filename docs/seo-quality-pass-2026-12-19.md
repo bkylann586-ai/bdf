@@ -32,6 +32,7 @@ Working branch: seo/quality-pass-2026-12-19
   - Replaced the inaccurate blanket "Yes" answer to "without losing quality" with a mode-specific, qualified explanation.
   - Replaced generic IRCC 4 MB / Web Form 2 MB wording with account-specific limits: secure account 4 MB, IRCC Portal 5 MB, and some application types as low as 2 MB.
   - Replaced an absolute "100% browser RAM" guarantee with a scoped description of selected PDF bytes and the PDF-processing server.
+- Added bilingual, clickable official-source links on the Compress PDF page to USCIS online filing guidance and IRCC file-size/reduction guidance, with a last-reviewed date and a note that portal limits belong to the receiving agency.
 - Added required localized `directAnswer` summaries to all 12 guides (English + Arabic, 24 total).
 - Reconciled the distinct content counts after checking the live site: the practical PDF guide catalog contains 12 guides (the `/guides` index), while the Banking & Finance hub contains 8 banking workflow guides and a separate unified guide with 5 U.S. bank-specific sections. `SITE_COUNTS.bankingGuides` correctly remains 8; `practicalGuides: 12` records the broader guide catalog without conflating the two. GuideArticlePage now renders a concise answer and the primary related-tool link immediately below the H1, before the narrative opening scenario.
 - Added a prerender guard requiring every guide's localized direct answer to be present and no longer than 80 whitespace-delimited words.
@@ -46,6 +47,7 @@ Working branch: seo/quality-pass-2026-12-19
 ## Additional shared privacy FAQ correction
 - Updated `src/lib/faqSchema.ts` (English and Arabic shared FAQs) to remove site-wide absolute claims that every byte, every user detail, and all page activity never leave the device.
 - The revised copy distinguishes local PDF document processing from page resources and optional analytics/advertising, distinguishes OCR resource caching from document storage, and advises users to verify exported redactions and keep the original file.
+- Updated English and Arabic homepage privacy FAQs and broad privacy badges to describe supported browser-local workflows without implying that every website request is local or offline.
 - This wording is deliberately scoped; it does not claim a complete independent network-security audit of every tool or third-party page resource.
 
 ## High-priority content and trust findings
