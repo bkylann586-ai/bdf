@@ -6,7 +6,7 @@
 
 export const DEFAULT_PRODUCTION_URL = 'https://bdf-mufv.vercel.app';
 export const DEFAULT_OPERATOR_NAME: string | null = null;
-export const DEFAULT_SUPPORT_EMAIL: string | null = null;
+export const DEFAULT_SUPPORT_EMAIL: string | null = 'pdfquicksupport@gmail.com';
 
 export type CmpProviderId = 'none' | 'funding-choices' | 'iab-tcf';
 
