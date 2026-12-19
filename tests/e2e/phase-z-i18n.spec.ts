@@ -631,7 +631,7 @@ test.describe('Phase ز2: SEO Titles (<= 60 chars) & Descriptions (<= 160 chars)
 });
 
 test.describe('AdSense Consent & Route Gating (ADS_ENABLED=true)', () => {
-  test('loads AdSense only after an external TCF CMP grants consent, only on content routes', async ({
+  test('loads AdSense only after TCF consent on the approved privacy guide; home, legal, and tool routes stay ad-free', async ({
     browser,
   }) => {
     test.setTimeout(120_000);
@@ -700,14 +700,20 @@ test.describe('AdSense Consent & Route Gating (ADS_ENABLED=true)', () => {
       );
 
       try {
-        // The external Funding Choices CMP owns the consent UI; the local fallback banner stays hidden.
+        // The homepage and legal pages are intentionally ad-free; only the privacy guide is eligible.
         await page.goto(`${url}/`, { waitUntil: 'networkidle' });
+        expect(await page.locator('script[src*="pagead2.googlesyndication.com"]').count()).toBe(0);
+        expect(await page.locator('script[src*="fundingchoicesmessages.google.com"]').count()).toBe(0);
+
+        // The external Funding Choices CMP owns consent UI on the approved content route.
+        adScriptRequests.length = 0;
+        await page.goto(`${url}/how-we-protect-privacy`, { waitUntil: 'networkidle' });
         await expect
-          .poll(async () => page.evaluate(() => typeof (window as any).__tcfapi === 'function'))
-          .toBe(true);
+          .poll(async () => page.evaluate(() => ((window as any).__pdfquickTcfListeners || []).length))
+          .toBeGreaterThan(0);
         await expect(page.locator('[data-consent-banner="true"]')).toHaveCount(0);
         expect(await page.locator('script[src*="pagead2.googlesyndication.com"]').count()).toBe(0);
-        expect(adScriptRequests.filter((u) => u.includes('pagead2.googlesyndication.com'))).toEqual([]);
+        expect(adScriptRequests.some((u) => u.includes('fundingchoicesmessages.google.com'))).toBe(true);
 
         // Simulate the external CMP's useractioncomplete TCF v2 event.
         await page.evaluate(() => (window as any).__pdfquickGrantTcfConsent());
@@ -722,16 +728,17 @@ test.describe('AdSense Consent & Route Gating (ADS_ENABLED=true)', () => {
           )
         ).toBe(true);
 
-        // Content route (/privacy) retains consent and AdSense.
+        // Legal/support pages remain ad-free even after a valid TCF consent decision.
+        adScriptRequests.length = 0;
         await page.goto(`${url}/privacy`, { waitUntil: 'networkidle' });
-        await expect
-          .poll(async () => page.locator('script[src*="pagead2.googlesyndication.com"]').count())
-          .toBe(1);
+        expect(await page.locator('script[src*="pagead2.googlesyndication.com"]').count()).toBe(0);
+        expect(adScriptRequests.filter((u) => u.includes('pagead2.googlesyndication.com'))).toEqual([]);
 
-        // Tool workspace route (/merge-pdf) MUST NOT load AdSense even after consent.
+        // Tool workspace routes MUST NOT load AdSense or CMP scripts even after consent.
         adScriptRequests.length = 0;
         await page.goto(`${url}/merge-pdf`, { waitUntil: 'networkidle' });
         expect(await page.locator('script[src*="pagead2.googlesyndication.com"]').count()).toBe(0);
+        expect(await page.locator('script[src*="fundingchoicesmessages.google.com"]').count()).toBe(0);
         expect(adScriptRequests.filter((u) => u.includes('pagead2.googlesyndication.com'))).toEqual([]);
       } finally {
         await context.close();
