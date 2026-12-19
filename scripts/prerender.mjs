@@ -668,6 +668,13 @@ async function run() {
         ['en', guide.en],
         ['ar', guide.ar],
       ]) {
+        const directAnswer = String(article.directAnswer || '').trim();
+        const directAnswerWords = directAnswer.split(/\\s+/).filter(Boolean).length;
+        if (!directAnswer || directAnswerWords > 80) {
+          throw new Error(
+            `Guide "${guide.slug}" (${lang}) must have a concise directAnswer (1–80 words); found ${directAnswerWords}.`
+          );
+        }
         for (const section of article.sections || []) {
           if (!section.image) continue;
           const cleanName = String(section.image.filename || '').trim().replace(/^\/+/, '');
