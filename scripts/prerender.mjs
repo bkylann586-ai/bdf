@@ -712,17 +712,17 @@ async function run() {
         throw new Error(`Expected noindex=true on route ${routePath}`);
       }
       if (!isNoindexRoute) {
-        if (head.locale !== 'en' && head.locale !== 'ar') {
-          if (head.title.length > 60) {
-            throw new Error(
-              `SEO title exceeds 60 chars (${head.title.length}) on ${routePath}: "${head.title}"`
-            );
-          }
-          if (head.description.length > 160) {
-            throw new Error(
-              `SEO description exceeds 160 chars (${head.description.length}) on ${routePath}: "${head.description}"`
-            );
-          }
+        // Editorial length checks apply to every indexable locale. Character counts
+        // are warnings (not build blockers) because SERP truncation depends on pixel width.
+        if (head.title.length > 60) {
+          console.warn(
+            `[seo-length] Title is ${head.title.length} chars (editorial target <=60) on ${routePath}: "${head.title}"`
+          );
+        }
+        if (head.description.length > 160) {
+          console.warn(
+            `[seo-length] Description is ${head.description.length} chars (editorial target <=160) on ${routePath}.`
+          );
         }
         const titleKey = head.title;
         const descKey = head.description;
