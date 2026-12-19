@@ -21,7 +21,7 @@ const COMPRESS_PDF_FAQS: FaqSchemaItem[] = [
   },
   {
     question: 'Will text in my PDF remain searchable?',
-    answer: 'In Lossless mode, vector text layers and embedded fonts are preserved. In Balanced or Maximum modes, pages are rendered into high-resolution images, so underlying text layers become rasterized.',
+    answer: 'In Lossless mode, vector text and embedded fonts are preserved. Recommended (Balanced) and Extreme modes recompress embedded raster images while retaining vector text, links, and fonts; image quality may decrease. Only the separate Flatten mode rasterizes whole pages and makes their text non-selectable.',
   },
   {
     question: 'Are there file size limits for compression?',
@@ -29,7 +29,7 @@ const COMPRESS_PDF_FAQS: FaqSchemaItem[] = [
   },
   {
     question: 'Does PDFQuick compress PDFs without losing quality?',
-    answer: 'Yes! Lossless mode removes redundant metadata and duplicate streams without touching vector graphics or resolution. Balanced mode optimizes scanner resolution to 140 DPI, maintaining high readability while slashing file size.',
+    answer: 'Not in every mode. Lossless mode avoids image re-encoding. Recommended (Balanced) and Extreme modes recompress embedded images and may reduce image quality while keeping vector text selectable. Flatten rasterizes full pages, so text is no longer selectable. Results depend on the source PDF; preview the output before sharing.',
   },
 ];
 
@@ -60,8 +60,8 @@ export const CompressPdfPage: React.FC = () => {
       content: 'A PDF already composed purely of vector text with compact font subsets has almost no redundant data to compress. In contrast, scanned documents containing high-resolution 300+ DPI bitmaps can often be compressed by 40% to 75%.',
     },
     {
-      title: 'Lossless vs. Raster Re-encoding',
-      content: 'Lossless mode cleans unused catalog streams and dead references. Balanced and Maximum modes downsample large raster scans to standard web/print resolutions (~140 DPI and 100 DPI).',
+      title: 'Lossless vs. Embedded Image Re-encoding',
+      content: 'Lossless mode optimizes PDF structure without re-encoding images. Recommended (Balanced) and Extreme modes recompress eligible embedded raster image objects while preserving vector text, links, and fonts. Full-page rasterization is a separate Flatten mode and makes page text non-selectable.',
     },
     {
       title: 'No False Claims or Guarantees',
@@ -86,8 +86,8 @@ export const CompressPdfPage: React.FC = () => {
     },
     {
       region: 'Canada',
-      title: 'IRCC Accounts (4 MB Cap) & IRCC Web Form (2 MB)',
-      description: 'Use Balanced 140 DPI mode to shrink multi-page passport, bank, or diploma scans cleanly under IRCC 4 MB account limits or 2 MB Web Form limits.',
+      title: 'IRCC Upload Limits Vary by Account and Application',
+      description: 'Check the exact IRCC account and application limit before compressing: the secure account limit is 4 MB, the IRCC Portal limit is 5 MB, and some application types have limits as low as 2 MB. Use Balanced mode only if the output remains readable.',
     },
     {
       region: 'Australia',
@@ -99,7 +99,7 @@ export const CompressPdfPage: React.FC = () => {
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single or batch unencrypted .pdf files (device-aware queue limit).',
     sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM) with sequential ZIP export.',
-    privacyGuarantee: '100% browser RAM compression—confidential scans stay on your device.',
+    privacyGuarantee: 'The selected PDF is processed in browser memory; the compression workflow does not upload the document bytes to a PDF-processing server.',
   };
 
   const capabilities = {
