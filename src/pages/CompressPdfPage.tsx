@@ -45,7 +45,7 @@ export const CompressPdfPage: React.FC = () => {
     {
       step: '2',
       title: 'Choose Compression Mode',
-      description: 'Select "Balanced" for standard scanned papers and image-heavy PDFs, "Maximum" for small email attachments, or "Lossless" for vector documents.',
+      description: 'Select "Balanced (Recommended)" for everyday scanned documents, "Extreme" for stronger embedded-image compression, or "Lossless" for vector documents. Use the separate "Flatten" mode only when you accept non-selectable page images.',
     },
     {
       step: '3',
@@ -57,7 +57,7 @@ export const CompressPdfPage: React.FC = () => {
   const technicalDetails = [
     {
       title: 'Why Compression Results Vary',
-      content: 'A PDF already composed purely of vector text with compact font subsets has almost no redundant data to compress. In contrast, scanned documents containing high-resolution 300+ DPI bitmaps can often be compressed by 40% to 75%.',
+      content: 'A PDF already composed purely of vector text with compact font subsets has almost no redundant data to compress. Scanned documents containing large, high-resolution bitmaps may offer more room for image recompression, but the actual size reduction depends on the source images and chosen mode.',
     },
     {
       title: 'Lossless vs. Embedded Image Re-encoding',
@@ -87,7 +87,7 @@ export const CompressPdfPage: React.FC = () => {
     {
       region: 'Canada',
       title: 'IRCC Upload Limits Vary by Account and Application',
-      description: 'Check the exact IRCC account and application limit before compressing: the secure account limit is 4 MB, the IRCC Portal limit is 5 MB, and some application types have limits as low as 2 MB. Use Balanced mode only if the output remains readable.',
+      description: 'IRCC limits depend on the account and application: the secure account limit is 4 MB and the IRCC Portal limit is 5 MB, while some application types have limits as low as 2 MB. Check the current official instructions for your exact submission before compressing, and keep the output readable.',
     },
     {
       region: 'Australia',
