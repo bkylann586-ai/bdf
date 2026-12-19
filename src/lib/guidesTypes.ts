@@ -53,6 +53,8 @@ export interface GuideLocalizedArticle {
   h1: string;
   categoryLabel: string;
   openingOutcome: string[];
+  /** Concise answer-first summary shown immediately below the guide H1. */
+  directAnswer: string;
   sections: GuideSection[];
   cannotDoHeading: string;
   cannotDoItems: string[];
