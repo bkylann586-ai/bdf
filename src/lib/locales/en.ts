@@ -68,7 +68,7 @@ export const enTranslations = {
   'batch.processMore': 'Process more PDFs',
 
   // Homepage Hero & Quick-Drop
-  'home.heroBadge': '100% Private Browser Processing · Works Offline',
+  'home.heroBadge': 'Browser-Local PDF Processing · Works Offline',
   'home.heroTitle': 'Fast, Private PDF Tools — Right in Your Browser.',
   'home.heroSubtitle': 'Merge, split, compress, convert, sign, redact, and OCR PDFs with browser-local document processing. No account required.',
   'home.ctaExplore': 'Explore All Tools',
@@ -86,7 +86,7 @@ export const enTranslations = {
   // Homepage Sections
   'home.toolkitEyebrow': 'Complete PDF & Banking Suite',
   'home.toolkitTitle': `${SITE_COUNTS.totalTools} Specialized Browser Tools`,
-  'home.toolkitSubtitle': `${SITE_COUNTS.coreTools} Core PDF Tools + ${SITE_COUNTS.financialWorkflows} Financial Workflows — 100% client-side.`,
+  'home.toolkitSubtitle': `${SITE_COUNTS.coreTools} Core PDF Tools + ${SITE_COUNTS.financialWorkflows} Financial Workflows — document processing runs in your browser.`,
   'home.launchTool': 'Open tool',
   'home.capabilitiesEyebrow': 'Workflow Overview',
   'home.capabilitiesTitle': 'Speed, Precision & Document Safety',
@@ -99,7 +99,7 @@ export const enTranslations = {
   'home.cap3Desc': 'True pixel redaction, password protection, unlocking, and compression.',
   'home.cap4Title': 'Convert & OCR',
   'home.cap4Desc': 'JPG, PNG & WebP to Letter/A4 PDF, page renders, and offline OCR.',
-  'home.privateCardTitle': '100% Local Browser Vault',
+  'home.privateCardTitle': 'Local PDF Processing',
   'home.privateCardDesc': 'PDF processing runs locally in your browser. Review the scope, limits, and network-verification steps.',
   'home.privateCardCta': 'Read Privacy Architecture',
   'home.bankingEyebrow': 'Financial Workflows',
