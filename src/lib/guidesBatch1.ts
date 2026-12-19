@@ -245,7 +245,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
           bullets: [
             'Lossless Re-encode: Structural object-stream compression for pure-text filings where images must not be touched.',
             'Balanced (Recommended): Recompresses embedded images inside mixed reports and catalogs while retaining searchable text and hyperlinks.',
-            'Maximum Reduction: Stronger image compression for bulky multi-image attachments while preserving existing vector text layers.',
+            'Extreme: Stronger embedded-image compression for bulky multi-image attachments while preserving existing vector text layers.',
             'Flatten (Separate Mode): Converts pages explicitly into non-selectable images; avoid this when Ctrl+F or copy-paste matters.',
           ],
         },
@@ -280,7 +280,7 @@ export const GUIDES_BATCH_1: GuideSpec[] = [
         {
           question: 'Which compression modes preserve selectable text and clickable links?',
           answer:
-            'Lossless, Balanced, and Maximum (Extreme) keep vector text streams, fonts, and URI links intact; only the separate Flatten mode converts pages into non-selectable images.',
+            'Lossless, Balanced, and Extreme keep vector text streams, fonts, and URI links intact; only the separate Flatten mode converts pages into non-selectable images.',
         },
         {
           question: 'Why did the tool return my original file unchanged?',
