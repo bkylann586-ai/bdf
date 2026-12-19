@@ -43,6 +43,11 @@ Working branch: seo/quality-pass-2026-12-19
 - Static source checks completed: all 24 guide language variants have directAnswer fields; the 24 guide titles/descriptions are unique and within the 60/160 editorial targets; all 21 literal tool metadata entries are within the same targets after the corrections.
 - Runtime validation is pending the pull-request CI run. A local clone/build could not be run in this environment because outbound GitHub access from the local shell is unavailable. Do not describe build, lint, license audit, or Playwright as passing until GitHub Actions reports success.
 
+## Additional shared privacy FAQ correction
+- Updated `src/lib/faqSchema.ts` (English and Arabic shared FAQs) to remove site-wide absolute claims that every byte, every user detail, and all page activity never leave the device.
+- The revised copy distinguishes local PDF document processing from page resources and optional analytics/advertising, distinguishes OCR resource caching from document storage, and advises users to verify exported redactions and keep the original file.
+- This wording is deliberately scoped; it does not claim a complete independent network-security audit of every tool or third-party page resource.
+
 ## High-priority content and trust findings
 1. Compress PDF copy is internally inconsistent and should be reconciled against the actual compression implementation before editing:
    - CompressPdfPage.tsx FAQ says Balanced/Maximum rasterize pages and remove selectable text.
