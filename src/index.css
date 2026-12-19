@@ -63,6 +63,10 @@
 }
 
 @layer base {
+  html[lang="ar"] {
+    --font-sans: 'Noto Sans Arabic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
   :root {
     color-scheme: light;
     --pq-navy: #102A56;

@@ -462,11 +462,13 @@ function buildTodoSeoOverrides(): Record<NonCoreLanguageCode, Record<string, Seo
         summary: 'Local browser PDF utility.',
       };
 
-      const withBrand = `TODO: ${entry.name} | PDFQuick`;
-      const titleCandidate =
-        withBrand.length <= SEO_MAX_TITLE_LENGTH ? withBrand : `TODO: ${entry.name}`;
-      const title = clampText(titleCandidate, SEO_MAX_TITLE_LENGTH);
-      const description = clampText(`TODO: ${entry.summary}`, SEO_MAX_DESCRIPTION_LENGTH);
+      const routeLabel = baseRoute.split('/').filter(Boolean).pop() || 'home';
+      const withBrand = `TODO: ${lang.toUpperCase()} ${routeLabel} | PDFQuick`;
+      const title = clampText(withBrand, SEO_MAX_TITLE_LENGTH);
+      const description = clampText(
+        `TODO: ${lang.toUpperCase()} ${routeLabel}. ${entry.summary}`,
+        SEO_MAX_DESCRIPTION_LENGTH
+      );
 
       langTable[baseRoute] = {
         slug,

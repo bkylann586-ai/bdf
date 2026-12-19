@@ -23,6 +23,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Remove full account digits, hidden XMP history, and annotation leftovers locally in browser RAM before sending bank statements to third parties.',
       h1: 'Financial Document Privacy Checklist Before Sharing PDFs',
       categoryLabel: 'Financial Privacy',
+      directAnswer: "Before sharing a financial PDF, review visible account numbers, redact only information the recipient does not need, remove metadata where appropriate, and verify the exported file. Redaction and metadata cleanup are separate tasks; neither should be assumed to remove every possible hidden data source.",
       openingOutcome: [
         'Underwriters, landlords, and tax preparers routinely ask for bank statements or income packets to confirm cash flow, yet rarely need your full routing identifier, unmasked card suffix, or hidden software author history. Preparing a clean financial PDF inside browser RAM strips those extra exposure points before the file crosses an email inbox.',
         'Following this checklist leaves recipients with clear transaction lines on untouched pages while removing concealed metadata and sensitive strings.',
@@ -111,6 +112,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'تخلّص من أرقام الحسابات الزائدة وحقول المؤلف وبيانات XMP داخل متصفحك قبل إرسال كشوف الحساب أو العقود المالية للبنوك والمؤجرين.',
       h1: 'حماية خصوصية الوثائق المالية قبل إرسالها للجهات',
       categoryLabel: 'الخصوصية المالية',
+      directAnswer: "قبل مشاركة مستند مالي بصيغة PDF، راجع أرقام الحسابات الظاهرة، وأخفِ فقط المعلومات التي لا يحتاجها المستلم، ونظّف البيانات الوصفية عند الحاجة، ثم افحص الملف الناتج. إخفاء المحتوى وتنظيف البيانات الوصفية عمليتان منفصلتان، ولا ينبغي افتراض أن أياً منهما يزيل كل مصدر بيانات مخفي.",
       openingOutcome: [
         'يطلب المؤجرون وشركات التمويل ومكاتب المحاسبة كشف حساب أو مستند دخل للتحقق من الملاءة، لكنهم نادراً ما يحتاجون إلى رقم التوجيه المصرفي كاملاً أو بيانات المؤلف والبرنامج المخزنة داخل الملف. تجهيز نسختك المالية محلياً في المتصفح يزيل هذه الزوائد الحساسة قبل خروج المرفق من جهازك.',
         'باتباع هذه الخطوات تسلم الجهة الطالبة الأرقام المطلوبة بوضوح، مع محو السطور المحجوبة والبيانات الوصفية الخفية من الملف المرسل.',
@@ -216,6 +218,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Divide bulky manuals, tender bids, or financial binders into page ranges, equal N-page chunks, or single-page ZIP archives locally inside your browser.',
       h1: 'How to Split a Large PDF by Ranges or Fixed Chunks',
       categoryLabel: 'Document Splitting',
+      directAnswer: "To split a large PDF, open the Split PDF tool, choose page ranges or a fixed number of pages per file, review the output groups, and download the resulting PDFs or ZIP archive. Check the page ranges carefully before sharing separate sections.",
       openingOutcome: [
         'Suppose a government tender portal limits uploads to smaller PDF attachments, while your engineering team exported one 32-page project dossier containing appendices, drawings, and signatures together. Splitting that binder locally into exact ranges or balanced multi-page parts gives you clean, unflattened PDFs ready to submit individually without uploading sensitive bids online.',
         'At the end of this workflow, every split part keeps original vector typography intact inside the page slices you selected.',
@@ -302,6 +305,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'قسّم العقود والكتيبات الضخمة في متصفحك حسب نطاق صفحات أو كل N صفحات أو كل صفحة مستقلة داخل أرشيف ZIP دون رفع الملف.',
       h1: 'تقسيم ملف PDF كبير إلى أجزاء أو نطاقات صفحات محلياً',
       categoryLabel: 'تقسيم المستندات',
+      directAnswer: "لتقسيم ملف PDF كبير، افتح أداة تقسيم PDF، واختر نطاقات الصفحات أو عدداً ثابتاً من الصفحات لكل ملف، ثم راجع المجموعات الناتجة ونزّل ملفات PDF أو أرشيف ZIP. تأكد من نطاقات الصفحات قبل مشاركة كل جزء.",
       openingOutcome: [
         'عند التقديم على منصة مناقصات أو بوابة إدارية تحدد حجماً ضيقاً للمرفق، بينما يضم ملفك اثنتين وثلاثين صفحة من الملاحق والرسومات والتواقيع، تحتاج لفصل الوثيقة إلى أجزاء واضحة دون رفعها لموقع خارجي. تنفيذ التقسيم في ذاكرة متصفحك يمنحك ملفات مستقلة بنفس دقة النصوص الأصلية.',
         'توضح الخطوات التالية اختيار نمط التقسيم المناسب والتحقق من النتيجة قبل رفعها للجهة المطلوبة.',
@@ -405,6 +409,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Rebuild broken PDF cross-reference tables and stream headers via client-side qpdf-wasm or Clean Page Rebuild inside your browser without uploading files.',
       h1: 'How to Repair a Damaged PDF Locally Without False Promises',
       categoryLabel: 'File Recovery',
+      directAnswer: "To try repairing a damaged PDF, open the Repair PDF tool and run the available local repair method. Recovery depends on how the file is damaged; some missing or corrupted data cannot be reconstructed. Keep the original file and inspect the repaired copy before relying on it.",
       openingOutcome: [
         'Nothing stalls a deadline faster than downloading a tax notice or architectural export that shows a corrupted XRef table error when double-clicked. Running a browser-local structural pass via WebAssembly `qpdf-wasm` rebuilds broken object offset tables when intact object streams survive, without sending unreadable corporate PDFs to external servers.',
         'Just as important: if raw binary headers or compressed content streams are missing beyond recovery, the tool surfaces exit diagnostics honestly instead of pretending broken files succeeded.',
@@ -488,6 +493,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'أعِد بناء جدول الفهرسة التالف (XRef) وهياكل PDF داخل متصفحك عبر qpdf-wasm أو إعادة بناء الصفحات النظيفة دون رفع ملفك.',
       h1: 'إصلاح ملف PDF تالف محلياً دون وعود غير واقعية',
       categoryLabel: 'استرداد الملفات',
+      directAnswer: "لمحاولة إصلاح ملف PDF تالف، افتح أداة إصلاح PDF وشغّل طريقة الإصلاح المحلية المتاحة. تعتمد إمكانية الاستعادة على نوع التلف؛ فقد يتعذر استرجاع بعض البيانات المفقودة أو المعطوبة. احتفظ بالنسخة الأصلية وافحص الملف المُصلح قبل الاعتماد عليه.",
       openingOutcome: [
         'يتعطل سير العمل فجأة عند تنزيل إقرار ضريبي أو رسم هندسي يرفض قارئ PDF فتحه بسبب تلف في جدول الفهرسة الداخلي (XRef). تشغيل إصلاح هيكلي محلي داخل المتصفح عبر وحدة WebAssembly لـ `qpdf-wasm` يعيد بناء مواضع الكائنات متى بقيت بيانات الصفحات صالحة داخل الملف، دون إرسال مستنداتك إلى خوادم بعيدة.',
         'والأهم أن الأداة تصارحك برفض الملف أو عرض رسائل التشخيص عندما تكون البيانات الخام نفسها مبتورة ولا تقبل الترميم.',
@@ -589,6 +595,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Pick non-consecutive PDF pages via thumbnail clicks or synced page ranges and export them as one clean PDF or separate files in a ZIP locally.',
       h1: 'How to Extract Specific Pages From a PDF Visually',
       categoryLabel: 'Page Extraction',
+      directAnswer: "To extract selected pages from a PDF, open the Extract Pages tool, enter the page numbers or ranges you need, preview the selection, and export a new PDF. Use comma-separated page numbers and ranges carefully to avoid including or omitting pages by mistake.",
       openingOutcome: [
         'Quarterly compliance packets often bury two required signature sheets and one balance summary inside a 28-page bundle you should not forward in full. Clicking those exact thumbnails visually—or entering `1, 4`—pulls only the chosen sheets into one clean PDF inside browser memory while keeping unrelated disclosures off the recipient side.',
         'At the end of this workflow, you hold either one combined excerpt PDF or individual per-page PDFs bundled cleanly in a ZIP archive.',
@@ -677,6 +684,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'حدّد صفحات غير متتالية بالنقر على مصغراتها أو كتابة أرقامها داخل متصفحك، وصدّرها في ملف PDF واحد أو ملفات منفصلة داخل ZIP.',
       h1: 'استخراج صفحات محددة من PDF بالمعاينة البصرية محلياً',
       categoryLabel: 'استخراج الصفحات',
+      directAnswer: "لاستخراج صفحات محددة من PDF، افتح أداة استخراج الصفحات، وأدخل أرقام الصفحات أو نطاقاتها، ثم راجع التحديد وصدّر ملفاً جديداً. أدخل الأرقام والنطاقات بعناية حتى لا تضيف صفحات غير مطلوبة أو تستبعد صفحات مهمة.",
       openingOutcome: [
         'كثيراً ما تحتاج من تقرير مراجعة من ثمانٍ وعشرين صفحة إلى صفحتي التوقيع والملخص المالي وحدهما لإرسالهما لجهة مختصة دون كشف بقية الفصول الداخلية. النقر المباشر على مصغرات الصفحات المطلوبة أو كتابة نطاق مثل `1, 4` يستخرج تلك الصفحات في ملف نظيف داخل ذاكرة المتصفح.',
         'تخرج من هذه العملية إما بملف PDF واحد يضم اختياراتك المتباعدة فقط، أو بحزمة ZIP تحوي كل صفحة منتقاة في ملف PDF مستقل جاهز للأرشفة.',
@@ -782,6 +790,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Fix sideways PDF scans with permanent 90°/180°/270° rotation metadata and drag-and-drop page cards to re-sequence multi-page packets inside your browser.',
       h1: 'How to Rotate and Reorder PDF Pages Permanently Offline',
       categoryLabel: 'Page Organization',
+      directAnswer: "To fix PDF page orientation or sequence, open the relevant Rotate or Reorder tool, select the affected pages, apply the changes, and download the updated PDF. Preview the result because rotation and reordering change the saved document, not just its on-screen view.",
       openingOutcome: [
         'Rotating a sideways receipt inside an ordinary PDF viewer only turns your screen temporarily—close the window, email the file to a client, and page two opens sideways again. Pairing permanent PDF rotation flags with visual drag-and-drop reordering fixes scanned orientations and reversed packet sequences cleanly inside local browser memory before sending.',
         'At the end of this workflow, your saved file retains exact page rotation angles across standard PDF readers without re-compressing text or images.',
@@ -869,6 +878,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'ثبّت زاوية التدوير 90° أو 180° أو 270° في ملفات PDF وأعد ترتيب الصفحات المبعثرة بالسحب أو العكس الفوري داخل متصفحك.',
       h1: 'تدوير وترتيب صفحات PDF بشكل دائم دون إنترنت',
       categoryLabel: 'تنظيم الصفحات',
+      directAnswer: "لتصحيح اتجاه صفحات PDF أو ترتيبها، افتح أداة التدوير أو إعادة الترتيب، وحدد الصفحات المطلوبة، وطبّق التغييرات، ثم نزّل الملف المحدّث. راجع النتيجة لأن التدوير وإعادة الترتيب يغيّران المستند المحفوظ، لا طريقة عرضه فقط.",
       openingOutcome: [
         'تدوير صفحة مائلة داخل قارئ PDF العادي يغيّر العرض على شاشتك مؤقتاً فحسب، وحين ترسل الملف لعميل أو مراجع يظهر المستند مائلاً من جديد عند فتحه. تثبيت زاوية الدوران داخل خصائص الصفحات، مع إعادة ترتيب الأوراق المسحوبة مقلوبة عبر السحب البصري، يحل المشكلة في ذاكرة المتصفح قبل الإرسال.',
         'يُحفظ المستند الناتج بالزوايا والترتيب الجديدين في ملف PDF جديد يقرأه كل متصفح وبرنامج عرض بنفس الشكل دون تحويل النصوص إلى صور.',
@@ -974,6 +984,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'Extract Arabic or bilingual Arabic-English text and invisible searchable PDF layers locally via Tesseract.js WASM, and know what degrades accuracy.',
       h1: 'Arabic OCR on Scanned PDFs: Capabilities and Real Limits',
       categoryLabel: 'OCR & Arabic Text',
+      directAnswer: "To make a scanned Arabic PDF searchable, run OCR with Arabic selected, review the recognized text, and export the searchable PDF. Recognition quality varies with scan resolution, skew, font clarity, and mixed Arabic-English layouts; always proofread names, numbers, and right-to-left reading order.",
       openingOutcome: [
         'Receiving an image-only scan of an Arabic municipal permit or bilingual supplier contract prevents highlighting clauses, translating names, or searching figures with Ctrl+F. Running local `Tesseract.js` WebAssembly OCR with Arabic (`ara`) or bilingual (`eng+ara`) packs turns clean scanned sheets into searchable PDFs and plain `.txt` transcripts inside browser memory.',
         'At the same time, Arabic connected script poses real optical challenges on tilted or handwritten scans that users should anticipate before trusting raw output.',
@@ -1060,6 +1071,7 @@ export const GUIDES_BATCH_2: GuideSpec[] = [
         'حوّل مستندات PDF العربية أو ثنائية اللغة الممسوحة ضوئياً إلى ملفات قابلة للبحث أو نص TXT محلياً عبر Tesseract.js، واعرف متى تنخفض الدقة.',
       h1: 'استخراج النص العربي (OCR) من PDF: القدرات والحدود الفعلية',
       categoryLabel: 'التعرف الضوئي والعربية',
+      directAnswer: "لجعل ملف PDF العربي الممسوح ضوئياً قابلاً للبحث، شغّل OCR مع اختيار اللغة العربية، ثم راجع النص المستخرج وصدّر الملف القابل للبحث. تختلف الدقة بحسب وضوح المسح واستقامته والخطوط ووجود العربية والإنجليزية معاً؛ ينبغي مراجعة الأسماء والأرقام واتجاه القراءة قبل الاعتماد على النص المستخرج.",
       openingOutcome: [
         'استلام تصريح بلدي أو عقد ممسوح ضوئياً كصورة يمنعك من تحديد البنود أو البحث عن رقم مرجعي عبر Ctrl+F. تشغيل التعرف الضوئي المحلي (`Tesseract.js` عبر WebAssembly) مع حزمة العربية أو الحزمة الثنائية (عربي + إنجليزي) يحوّل الصفحات الواضحة إلى ملف PDF قابل للبحث وملف `.txt` داخل ذاكرة متصفحك.',
         'في المقابل، تتطلب الحروف العربية المتصلة وعلامات الترقيم فهماً واقعياً لحدود الدقة عند التعامل مع الأختام المتداخلة أو التصوير المائل.',
