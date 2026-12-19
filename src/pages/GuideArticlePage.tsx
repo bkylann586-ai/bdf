@@ -135,6 +135,28 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ slug }) => {
             </h1>
           </header>
 
+          {/* Answer-first summary: direct response and immediate path to the relevant tool */}
+          <section
+            aria-label={isAr ? 'الإجابة المختصرة' : 'Quick answer'}
+            className="mt-6 rounded-xl border border-[#BFDBFE] dark:border-[#1D4ED8] bg-[#EFF6FF] dark:bg-[#172554] p-5 sm:p-6 space-y-3"
+          >
+            <h2 className="text-sm font-bold text-[#1D4ED8] dark:text-[#BFDBFE]">
+              {isAr ? 'الإجابة المختصرة' : 'Quick answer'}
+            </h2>
+            <p className="text-sm sm:text-base text-[#1E293B] dark:text-[#E2E8F0] leading-relaxed">
+              {localized.directAnswer}
+            </p>
+            {guide.relatedTools[0] && (
+              <Link
+                to={guide.relatedTools[0].path}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] dark:text-[#93C5FD] hover:underline"
+              >
+                <span>{isAr ? guide.relatedTools[0].labelAr : guide.relatedTools[0].labelEn}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            )}
+          </section>
+
           {/* Practical Opening Scenario */}
           <div className="mt-6 space-y-4 text-base sm:text-[17px] text-[var(--pq-text)] leading-relaxed">
             {localized.openingOutcome.map((paragraph, index) => (
