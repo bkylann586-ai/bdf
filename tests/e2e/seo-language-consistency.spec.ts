@@ -190,7 +190,7 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 66 R
     expect(pageErrors, 'Zero uncaught page errors across 66 routes').toEqual([]);
   });
 
-  test('consistent 17 tools (15 core + 2 financial) & 8 guides model, no PDF#1 badge, valid /redact-pdf hero link, and live EN<->AR switchers', async ({
+  test('consistent 25 tools (23 core + 2 financial), 8 banking workflows + 12 practical guides, no PDF#1 badge, valid /redact-pdf hero link, and live EN<->AR switchers', async ({
     page,
   }) => {
     // 1. Homepage EN checks
@@ -203,7 +203,7 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 66 R
     expect(homeText).not.toContain('Banking & Finance (10)');
     await expect(page.locator('main a[href="/redact-pdf"]').first()).toBeVisible();
 
-    // 2. Tools directory check: 17 tools + 8 guides tab, no PDF#1 badge next to Add Page Numbers
+    // 2. Tools directory check: 25 tools + 8 banking workflows; 12 practical guides live in the separate /guides index.
     await page.goto('/tools', { waitUntil: 'domcontentloaded' });
     const toolsText = await page.locator('main').innerText();
     expect(toolsText).not.toContain('PDF#1');
@@ -228,19 +228,21 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 66 R
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
-    // 4. Legacy /banking/financial-document-privacy URLs canonicalize to /redact-pdf
+    // 4. Financial Document Privacy is a distinct canonical landing page, not a redirect alias.
     await page.goto('/banking/financial-document-privacy', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/redact-pdf$/);
+    await expect(page).toHaveURL(/\/banking\/financial-document-privacy$/);
+    await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://bdf-mufv.vercel.app/redact-pdf'
+      'https://bdf-mufv.vercel.app/banking/financial-document-privacy'
     );
 
     await page.goto('/ar/banking/financial-document-privacy', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/ar\/redact-pdf$/);
+    await expect(page).toHaveURL(/\/ar\/banking\/financial-document-privacy$/);
+    await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://bdf-mufv.vercel.app/ar/redact-pdf'
+      'https://bdf-mufv.vercel.app/ar/banking/financial-document-privacy'
     );
   });
 

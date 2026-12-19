@@ -412,8 +412,8 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Clean unboxed typographic specification bar */}
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-[#64748B]">
-                <span className="font-semibold text-[#0F172A]">
+              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-[#64748B]">
+                <span className="min-w-0 max-w-full break-words font-semibold text-[#0F172A]">
                   {hp
                     ? t('home.toolkitTitle')
                     : isAr
@@ -421,11 +421,11 @@ export const HomePage: React.FC = () => {
                       : `${SITE_COUNTS.totalTools} Tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial)`}
                 </span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span>{hp ? hp.specRamTitle : isAr ? 'ذاكرة محلية 100%' : 'Local PDF Processing'}</span>
+                <span className="min-w-0 break-words">{hp ? hp.specRamTitle : isAr ? 'ذاكرة محلية 100%' : 'Local PDF Processing'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span>{hp ? hp.specOfflineTitle : isAr ? 'يعمل دون إنترنت' : 'Offline Ready PWA'}</span>
+                <span className="min-w-0 break-words">{hp ? hp.specOfflineTitle : isAr ? 'يعمل دون إنترنت' : 'Offline Ready PWA'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <Link to="/privacy" className="font-sans font-semibold text-[#2563EB] hover:underline">
+                <Link to="/privacy" className="min-w-0 break-words font-sans font-semibold text-[#2563EB] hover:underline">
                   {hp ? t('footer.privacyArch') : isAr ? 'كيف نحمي خصوصيتك' : 'How We Protect Privacy'}
                 </Link>
               </div>

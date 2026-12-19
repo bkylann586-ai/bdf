@@ -631,7 +631,7 @@ test.describe('Phase ز2: SEO Titles (<= 60 chars) & Descriptions (<= 160 chars)
 });
 
 test.describe('AdSense Consent & Route Gating (ADS_ENABLED=true)', () => {
-  test('loads AdSense script ONLY when ADS_ENABLED=true, ONLY on Home/content routes, and strictly AFTER consent', async ({
+  test('loads AdSense only after an external TCF CMP grants consent, only on content routes', async ({
     browser,
   }) => {
     test.setTimeout(120_000);
@@ -651,7 +651,6 @@ test.describe('AdSense Consent & Route Gating (ADS_ENABLED=true)', () => {
       execFileSync('npx', ['vite', 'build', '--outDir', tmpOut], { cwd: rootDir, env, stdio: 'pipe' });
       execFileSync('node', ['scripts/prerender.mjs'], { cwd: rootDir, env, stdio: 'pipe' });
 
-      // Generated HTML still contains ONLY meta tag and zero inline/static AdSense <script>
       const homeHtml = fs.readFileSync(path.join(tmpOutAbs, 'index.html'), 'utf8');
       expect(homeHtml).toContain('<meta name="google-adsense-account" content="ca-pub-1175958520157388" />');
       expect(homeHtml).not.toContain('pagead2.googlesyndication.com');
@@ -661,44 +660,79 @@ test.describe('AdSense Consent & Route Gating (ADS_ENABLED=true)', () => {
       const page = await context.newPage();
 
       const adScriptRequests: string[] = [];
-      await page.route(/pagead2\.googlesyndication\.com|fundingchoicesmessages\.google\.com/, async (route) => {
-        adScriptRequests.push(route.request().url());
-        await route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+      await page.addInitScript(() => {
+        const listeners: Array<(data: any, success: boolean) => void> = [];
+        const initialData = {
+          cmpId: 1,
+          cmpStatus: 'loaded',
+          eventStatus: 'cmpuishown',
+          gdprApplies: true,
+          tcString: '',
+          purpose: { consents: {} },
+        };
+        const w = window as any;
+        w.__pdfquickTcfListeners = listeners;
+        w.__tcfapi = (
+          command: string,
+          _version: number,
+          callback: (data: any, success: boolean) => void
+        ) => {
+          if (command === 'getTCData') callback(initialData, true);
+          if (command === 'addEventListener') listeners.push(callback);
+        };
+        w.__pdfquickGrantTcfConsent = () => {
+          const grantedData = {
+            ...initialData,
+            eventStatus: 'useractioncomplete',
+            tcString: 'test-consent-string',
+            purpose: { consents: { '1': true, '3': true, '4': true } },
+          };
+          listeners.forEach((listener) => listener(grantedData, true));
+        };
       });
 
+      await page.route(
+        /pagead2\.googlesyndication\.com|fundingchoicesmessages\.google\.com/,
+        async (route) => {
+          adScriptRequests.push(route.request().url());
+          await route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+        }
+      );
+
       try {
-        // 1. Home before consent: banner visible, zero AdSense script
+        // The external Funding Choices CMP owns the consent UI; the local fallback banner stays hidden.
         await page.goto(`${url}/`, { waitUntil: 'networkidle' });
-        await expect(page.locator('[data-consent-banner="true"]')).toBeVisible();
-        expect(
-          await page.locator('script[src*="pagead2.googlesyndication.com"]').count()
-        ).toBe(0);
-        expect(adScriptRequests.filter((u) => u.includes('googlesyndication.com'))).toEqual([]);
-
-        // 2. Grant consent on Home -> AdSense loads cleanly
-        await page.locator('[data-consent-banner="true"] button', { hasText: 'Accept' }).first().click();
         await expect
-          .poll(async () =>
-            page.locator('script[src*="pagead2.googlesyndication.com"]').count()
-          )
-          .toBe(1);
-        expect(adScriptRequests.some((u) => u.includes('ca-pub-1175958520157388'))).toBe(true);
+          .poll(async () => page.evaluate(() => typeof (window as any).__tcfapi === 'function'))
+          .toBe(true);
+        await expect(page.locator('[data-consent-banner="true"]')).toHaveCount(0);
+        expect(await page.locator('script[src*="pagead2.googlesyndication.com"]').count()).toBe(0);
+        expect(adScriptRequests.filter((u) => u.includes('pagead2.googlesyndication.com'))).toEqual([]);
 
-        // 3. Content route (/privacy) retains AdSense after consent
+        // Simulate the external CMP's useractioncomplete TCF v2 event.
+        await page.evaluate(() => (window as any).__pdfquickGrantTcfConsent());
+        await expect
+          .poll(async () => page.locator('script[src*="pagead2.googlesyndication.com"]').count())
+          .toBe(1);
+        expect(
+          adScriptRequests.some(
+            (u) =>
+              u.includes('pagead2.googlesyndication.com') &&
+              u.includes('ca-pub-1175958520157388')
+          )
+        ).toBe(true);
+
+        // Content route (/privacy) retains consent and AdSense.
         await page.goto(`${url}/privacy`, { waitUntil: 'networkidle' });
         await expect
-          .poll(async () =>
-            page.locator('script[src*="pagead2.googlesyndication.com"]').count()
-          )
+          .poll(async () => page.locator('script[src*="pagead2.googlesyndication.com"]').count())
           .toBe(1);
 
-        // 4. Tool workspace route (/merge-pdf) MUST NOT load AdSense even after consent
+        // Tool workspace route (/merge-pdf) MUST NOT load AdSense even after consent.
         adScriptRequests.length = 0;
         await page.goto(`${url}/merge-pdf`, { waitUntil: 'networkidle' });
-        expect(
-          await page.locator('script[src*="pagead2.googlesyndication.com"]').count()
-        ).toBe(0);
-        expect(adScriptRequests.filter((u) => u.includes('googlesyndication.com'))).toEqual([]);
+        expect(await page.locator('script[src*="pagead2.googlesyndication.com"]').count()).toBe(0);
+        expect(adScriptRequests.filter((u) => u.includes('pagead2.googlesyndication.com'))).toEqual([]);
       } finally {
         await context.close();
         await new Promise<void>((res) => server.close(() => res()));

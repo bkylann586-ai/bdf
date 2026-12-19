@@ -87,7 +87,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 md:h-16 gap-4 lg:gap-8">
+        <div className="flex items-center justify-between h-14 md:h-16 gap-2 lg:gap-4">
           {/* Zone 1: Single-line Brand Wordmark */}
           <Link
             to="/"
@@ -100,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
           </Link>
 
           {/* Zone 2: Clean single-line navigation links */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-semibold text-[#475569]">
+          <nav className="hidden lg:flex items-center gap-2 xl:gap-3 text-xs font-semibold text-[#475569]">
             {navLinks.map((link) => {
               const isActive =
                 normalizedRoute === link.href ||
@@ -282,7 +282,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath }) => {
             <div className="hidden xl:flex items-center">
               <Link
                 to="/privacy"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] text-xs font-semibold text-[#065F46] hover:text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5]/70 border border-[#A7F3D0] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 px-2 py-1.5 min-h-[44px] text-[11px] font-semibold text-[#065F46] hover:text-[#047857] bg-[#ECFDF5] hover:bg-[#D1FAE5]/70 border border-[#A7F3D0] rounded-xl transition-colors whitespace-nowrap shrink-0"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>{t('header.privacyBadge')}</span>
