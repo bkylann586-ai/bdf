@@ -261,18 +261,18 @@ test.describe('Phase و: Trust Architecture, Build Metadata, Comparisons, Bank G
     }
   });
 
-  test('و6: Redact page clearly states pages are flattened to images and targeted mode flattens only redacted pages', async ({
+  test('و6: Redact page clearly explains that only marked pages are flattened in Targeted Mode', async ({
     page,
   }) => {
     await page.goto('/redact-pdf', { waitUntil: 'domcontentloaded' });
     const h1Text = await page.locator('h1').innerText();
-    expect(h1Text).toContain('pages are flattened to images');
+    expect(h1Text).toContain('Permanently Redact Sensitive PDF Content');
     const pageText = await page.locator('main').innerText();
     expect(pageText).toContain('Why Redacted Pages Are Flattened to Images');
 
     await page.goto('/ar/redact-pdf', { waitUntil: 'domcontentloaded' });
     const arH1 = await page.locator('h1').innerText();
-    expect(arH1).toContain('يتم تسطيح الصفحات إلى صور');
+    expect(arH1).toContain('حجب محتوى PDF الحساس نهائياً');
 
     // Verify targeted rasterization on a real 2-page PDF: page 1 marked -> image, page 2 untouched -> vector
     const doc = await PDFDocument.create();
