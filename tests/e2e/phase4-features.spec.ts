@@ -193,7 +193,7 @@ test.describe('Phase 4 Deliverables: Protect Hygiene, Sign Mobile/Arabic, Redact
     }
   });
 
-  test('Item 4 (Redact PDF): shows flattened-to-images rename & impact notice and adjusts output size by Quality/DPI', async ({
+  test('Item 4 (Redact PDF): explains targeted flattening impact and adjusts output size by Quality/DPI', async ({
     page,
   }) => {
     test.setTimeout(90_000);
@@ -201,7 +201,7 @@ test.describe('Phase 4 Deliverables: Protect Hygiene, Sign Mobile/Arabic, Redact
 
     // Verify Arabic route title + notice + DPI selector
     await page.goto('/ar/redact-pdf', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('h1')).toContainText('الطمس الآمن لملفات PDF (يتم تسطيح الصفحات إلى صور)');
+    await expect(page.locator('h1')).toContainText('حجب محتوى PDF الحساس نهائياً');
     await expect(page.locator('[data-flatten-impact-notice="true"]')).toContainText(
       'يتم تسطيح الصفحات إلى صور'
     );
@@ -210,7 +210,7 @@ test.describe('Phase 4 Deliverables: Protect Hygiene, Sign Mobile/Arabic, Redact
     const runWithPreset = async (preset: 'compact' | 'high'): Promise<Buffer> => {
       await page.goto('/redact-pdf', { waitUntil: 'domcontentloaded' });
       await expect(page.locator('h1')).toContainText(
-        'Secure Redaction (pages are flattened to images)'
+        'Permanently Redact Sensitive PDF Content'
       );
       await expect(page.locator('[data-flatten-impact-notice="true"]')).toContainText(
         /no longer selectable or searchable/i
