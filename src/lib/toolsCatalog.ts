@@ -355,7 +355,7 @@ export const TOOLS: ToolMeta[] = [
     acceptTypes: 'application/pdf,.pdf',
     supportsMultiple: false,
     metaTitle: 'Repair PDF Online Free – Fix Corrupted PDFs | PDFQuick',
-    metaDescription: 'Try repairing damaged PDFs in your browser with qpdf WebAssembly. Rebuild supported XRef tables and PDF structures locally; some corruption may be unrecoverable.',
+    metaDescription: 'Try repairing damaged PDFs in your browser with qpdf WebAssembly. Rebuild supported XRef tables locally; some corruption may be unrecoverable.',
     schemaType: 'WebApplication',
     keywords: ['repair pdf', 'fix corrupted pdf', 'rebuild pdf xref', 'recover damaged pdf online'],
   },
