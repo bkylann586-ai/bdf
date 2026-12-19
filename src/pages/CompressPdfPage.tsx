@@ -121,7 +121,7 @@ export const CompressPdfPage: React.FC = () => {
       fix: 'Fix: Vector text PDFs are already zlib-compressed. Switch to Balanced only if the file contains oversized scanned pages or photos.',
     },
     {
-      mistake: 'Mistake: Choosing Maximum compression on tiny-font legal contracts',
+      mistake: 'Mistake: Choosing Extreme compression on tiny-font legal contracts',
       fix: 'Fix: Preview the output before sharing; if fine print in scanned images becomes harder to read after stronger image compression, try Balanced or Lossless instead of Extreme.',
     },
     {
