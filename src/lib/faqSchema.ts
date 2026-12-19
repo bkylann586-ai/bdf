@@ -120,22 +120,22 @@ export const PRIVACY_SAFETY_FAQS: {
   noUpload: {
     question: 'Are my PDF files uploaded or stored on any remote server?',
     answer:
-      'No. PDFQuick runs 100% locally inside your web browser memory using client-side JavaScript, pdf-lib, PDF.js, and WebAssembly workers. Your PDFs, scanned images, and entered form details stay strictly on your device and never touch external servers.',
+      'PDFQuick's supported PDF-processing tools are designed to process selected document bytes locally in your browser; those bytes are not sent to a PDF-processing server during the documented local workflow. The website may still load page resources or optional analytics/advertising services. Review the Privacy and Verify pages for the current scope and how to inspect network activity.',
   },
   memoryRetention: {
     question: 'Does PDFQuick keep a copy of my PDF files or data after I download or close the tab?',
     answer:
-      'No. Files are held exclusively in volatile browser tab RAM during processing—never written to server disks, user accounts, or persistent browser localStorage. Clearing the workspace or closing your tab discards temporary file buffers immediately.',
+      'PDFQuick does not provide a cloud document-storage account. During a local workflow, document data may be held temporarily in browser memory and browser-managed resources. Clear the workspace and close the tab when finished; browser storage used for optional app resources, such as OCR language data, is separate from your PDF documents.',
   },
   originalFileIntegrity: {
     question: 'Can PDFQuick damage or overwrite my original PDF file?',
     answer:
-      'No. Your original file is read strictly in read-only browser memory and is never overwritten on your hard drive or phone storage. PDFQuick generates a separate processed copy when you download, keeping your source file intact.',
+      'PDFQuick creates a processed output for download rather than intentionally replacing the source file you selected. Keep your original document until you have opened and checked the exported PDF; the browser or operating system controls where downloaded copies are saved.',
   },
   sensitiveDocuments: {
     question: 'Is PDFQuick safe for bank statements, tax filings, and encrypted PDFs?',
     answer:
-      'Yes. Because documents never leave your device, PDFQuick is suitable for sensitive financial, legal, and personal files. Password-protected PDFs remain unreadable until you unlock your authorized copy locally, and sensitive fields can be destructively flattened with Financial Document Privacy.',
+      'PDFQuick includes browser-local workflows for selected document tasks, but no online service should be described as risk-free. Before sharing a financial or legal PDF, verify the exported file, confirm that redaction removes underlying content rather than merely covering it, and check metadata separately. Only unlock files when you are authorized and know the password.',
   },
 };
 
@@ -148,22 +148,22 @@ export const PRIVACY_SAFETY_FAQS_AR: {
   noUpload: {
     question: 'هل يتم رفع ملفات PDF أو تخزينها على أي خادم خارجي؟',
     answer:
-      'لا. يعمل PDFQuick محلياً بالكامل داخل ذاكرة متصفحك باستخدام JavaScript وpdf-lib وPDF.js وWebAssembly. تبقى ملفات PDF والصور وبياناتك على جهازك ولا تصل إلى أي خادم.',
+      'صُممت أدوات معالجة PDF المدعومة في PDFQuick لمعالجة محتوى المستند المحدد محلياً داخل المتصفح؛ ولا تُرسل بايتات المستند إلى خادم لمعالجة ملفات PDF أثناء سير العمل المحلي الموثق. قد يحمّل الموقع موارد الصفحة أو خدمات اختيارية للتحليلات والإعلانات. راجع صفحتي الخصوصية والتحقق لمعرفة النطاق الحالي وكيفية فحص حركة الشبكة.',
   },
   memoryRetention: {
     question: 'هل يحتفظ الموقع بنسخة من ملفاتي بعد التنزيل أو إغلاق علامة التبويب؟',
     answer:
-      'لا. تبقى الملفات حصراً في ذاكرة التبويب المؤقتة أثناء المعالجة فقط ولا تُخزن على خادم أو في localStorage، وتُمسح تلقائياً عند إعادة الضبط أو إغلاق التبويب.',
+      'لا يوفر PDFQuick حساباً لتخزين المستندات سحابياً. أثناء المعالجة المحلية قد تُحفظ بيانات المستند مؤقتاً في ذاكرة المتصفح والموارد التي يديرها المتصفح. امسح مساحة العمل وأغلق علامة التبويب بعد الانتهاء؛ وتخزين بيانات موارد التطبيق الاختيارية، مثل بيانات لغات OCR، يختلف عن تخزين مستنداتك.',
   },
   originalFileIntegrity: {
     question: 'هل يمكن أن يتلف PDFQuick ملفي الأصلي أو يستبدله؟',
     answer:
-      'لا. تتم قراءة ملفك الأصلي بوضع القراءة فقط دون تعديل النسخة المخزنة على جهازك، ويُنشأ عند الحفظ ملف جديد مستقل لتنزيله.',
+      'ينشئ PDFQuick نسخة معالجة للتنزيل بدلاً من استبدال الملف المصدر الذي اخترته عمداً. احتفظ بالملف الأصلي حتى تفتح ملف PDF المُصدّر وتتحقق منه؛ فالمتصفح ونظام التشغيل يتحكمان في مكان حفظ التنزيلات.',
   },
   sensitiveDocuments: {
     question: 'هل PDFQuick آمن لكشوف الحسابات البنكية والإقرارات الضريبية؟',
     answer:
-      'نعم. لأن المستندات لا تغادر متصفحك مطلقاً، يناسب الموقع الملفات المالية والقانونية الحساسة، كما يمكن طمس البيانات الحساسة نهائياً في أداة حجب بيانات PDF.',
+      'تتضمن PDFQuick مسارات لمعالجة المستندات محلياً في المتصفح، لكن لا ينبغي وصف أي خدمة عبر الإنترنت بأنها خالية من المخاطر. قبل مشاركة ملف مالي أو قانوني، تحقق من النسخة المُصدّرة، وتأكد من أن الطمس يزيل المحتوى الأصلي لا يكتفي بتغطيته، وافحص البيانات الوصفية بشكل منفصل. لا تفتح الملفات المحمية إلا إذا كنت مخولاً وتعرف كلمة المرور.',
   },
 };
 
