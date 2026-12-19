@@ -27,14 +27,19 @@ Working branch: seo/quality-pass-2026-12-19
 
 ## Changes made on the isolated working branch
 - Updated `src/pages/CompressPdfPage.tsx` to match the implementation in `src/lib/compressPdf.ts` and `src/lib/workers/compressPdfCore.ts`:
-  - Clarified that Recommended/Balanced and Extreme recompress eligible embedded raster image objects while retaining vector text, links, and fonts.
+  - Clarified that Recommended/Balanced and Extreme recompress eligible embedded raster image objects while preserving vector text, links, and fonts.
   - Clarified that only the separate Flatten mode rasterizes full pages and makes text non-selectable.
-  - Removed the inaccurate blanket "Yes" answer to "without losing quality" and replaced it with a mode-specific, qualified explanation.
-  - Replaced the inaccurate generic IRCC 4 MB / Web Form 2 MB wording with account-specific limits: secure account 4 MB, IRCC Portal 5 MB, and some application types as low as 2 MB.
-  - Replaced the absolute "100% browser RAM" privacy guarantee with a scoped statement about selected PDF bytes and the PDF-processing server.
-- This is committed only to `seo/quality-pass-2026-12-19`; `main` and production were not changed.
-- Validation completed so far: re-fetched the branch file and confirmed all five intended text replacements are present.
-- Validation still required: TypeScript lint, license audit, production build/prerender, Playwright E2E, and generated HTML/sitemap review. No test suite has been run in this session.
+  - Replaced the inaccurate blanket "Yes" answer to "without losing quality" with a mode-specific, qualified explanation.
+  - Replaced generic IRCC 4 MB / Web Form 2 MB wording with account-specific limits: secure account 4 MB, IRCC Portal 5 MB, and some application types as low as 2 MB.
+  - Replaced an absolute "100% browser RAM" guarantee with a scoped description of selected PDF bytes and the PDF-processing server.
+- Added required localized `directAnswer` summaries to all 12 guides (English + Arabic, 24 total). GuideArticlePage now renders a concise answer and the primary related-tool link immediately below the H1, before the narrative opening scenario.
+- Added a prerender guard requiring every guide's localized direct answer to be present and no longer than 80 whitespace-delimited words.
+- Tightened 13 long title/description strings in `src/lib/toolsCatalog.ts`. Static review of the 21 literal tool metadata records now shows no title above 60 characters and no description above 160 characters; the two additional core records inherit metadata from `src/lib/locales/seo/en.ts`.
+- Updated prerender SEO length checks so every indexable locale is checked. Lengths now emit editorial warnings rather than failing builds, because character counts are not a reliable pixel-width predictor across languages.
+- Added `.github/workflows/pdfquick-quality.yml` to run npm ci, TypeScript checks, license audit + production SSR build, and Playwright Chromium E2E tests (with qpdf and poppler utilities).
+- This work remains isolated to `seo/quality-pass-2026-12-19`; `main` and production have not been changed.
+- Static source checks completed: all 24 guide language variants have directAnswer fields; the 24 guide titles/descriptions are unique and within the 60/160 editorial targets; all 21 literal tool metadata entries are within the same targets after the corrections.
+- Runtime validation is pending the pull-request CI run. A local clone/build could not be run in this environment because outbound GitHub access from the local shell is unavailable. Do not describe build, lint, license audit, or Playwright as passing until GitHub Actions reports success.
 
 ## High-priority content and trust findings
 1. Compress PDF copy is internally inconsistent and should be reconciled against the actual compression implementation before editing:
