@@ -52,7 +52,7 @@ const HOME_FAQS: FaqSchemaItem[] = [
   {
     question: 'Are my PDFs and bank statements uploaded to PDFQuick servers?',
     answer:
-      'No. All PDFQuick tools run locally inside your browser using JavaScript, pdf-lib, PDF.js, and WebAssembly workers. Your PDFs, bank statements, and images never leave your device.',
+      'PDFQuick’s supported PDF workflows process selected document bytes locally in your browser rather than sending them to a PDF-processing server. The website may still load page resources and optional analytics or advertising services; see the Privacy and Verify pages for scope and checks.',
   },
   {
     question: 'Is PDFQuick free without registration or watermarks?',
@@ -82,12 +82,12 @@ const HOME_FAQS: FaqSchemaItem[] = [
   {
     question: 'Does PDFQuick keep a copy of my PDF files or data after I close the tab?',
     answer:
-      'No. Files stay strictly in temporary browser memory during processing—never sent to servers or stored in localStorage—and clear immediately when you reset or close the tab.',
+      'PDFQuick does not provide cloud document storage. During local processing, document data may be held temporarily in browser memory and browser-managed resources. Clear the workspace and close the tab when finished; optional app resources such as OCR language data are separate from your PDF documents.',
   },
   {
     question: 'Can PDFQuick damage or overwrite my original PDF file?',
     answer:
-      'No. Your source file is read in read-only browser memory and never overwritten on your device. Saving always downloads a separate new copy.',
+      'PDFQuick creates a processed download rather than intentionally replacing the source file you selected. Keep the original until you have opened and checked the exported PDF; your browser controls where downloads are saved.',
   },
 ];
 
@@ -362,7 +362,7 @@ export const HomePage: React.FC = () => {
         description={
           isAr
             ? `استخدم ${SITE_COUNTS.totalTools} أداة PDF مجانية في متصفحك (${SITE_COUNTS.coreTools} أداة أساسية + مسارا عمل ماليان) لدمج وتقسيم وضغط وتحويل وOCR العربية دون رفع أي ملف.`
-            : `Use ${SITE_COUNTS.totalTools} free browser PDF tools (${SITE_COUNTS.coreTools} Core Tools + ${SITE_COUNTS.financialWorkflows} Financial Workflows) with zero uploads on US Letter & A4 pages.`
+            : `Use ${SITE_COUNTS.totalTools} free browser PDF tools (${SITE_COUNTS.coreTools} Core Tools + ${SITE_COUNTS.financialWorkflows} Financial Workflows) to process PDF documents locally on US Letter and A4 pages.`
         }
         path="/"
         schema={schema}
@@ -421,7 +421,7 @@ export const HomePage: React.FC = () => {
                       : `${SITE_COUNTS.totalTools} Tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial)`}
                 </span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span>{hp ? hp.specRamTitle : isAr ? 'ذاكرة محلية 100%' : '100% Local RAM'}</span>
+                <span>{hp ? hp.specRamTitle : isAr ? 'ذاكرة محلية 100%' : 'Local PDF Processing'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
                 <span>{hp ? hp.specOfflineTitle : isAr ? 'يعمل دون إنترنت' : 'Offline Ready PWA'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
