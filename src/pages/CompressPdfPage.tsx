@@ -17,7 +17,7 @@ const COMPRESS_PDF_FAQS: FaqSchemaItem[] = [
   },
   {
     question: 'Which mode is best for scanned receipts, IDs, and paper documents?',
-    answer: 'Choose "Balanced (Recommended)". It downsamples scanner images to a crisp 140 DPI and optimizes JPEG quantization, providing major size reduction while keeping all text easily legible.',
+    answer: 'Choose "Balanced (Recommended)" for image-heavy PDFs. It recompresses eligible embedded raster images and may downsample oversized images; vector text remains selectable. Preview scanned fine print before sharing.',
   },
   {
     question: 'Will text in my PDF remain searchable?',
@@ -104,13 +104,13 @@ export const CompressPdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Shrink scanned 300+ DPI PDFs cleanly using Balanced (140 DPI) or Maximum (100 DPI)',
+      'Reduce image-heavy scanned PDFs with Balanced or Extreme image recompression',
       'Run Lossless metadata and object-stream optimization on vector text documents',
       'Compress single files or sequential batches with transparent before-and-after byte metrics',
     ],
     limitations: [
       'Vector text PDFs already using Flate compression shrink minimally in Lossless mode',
-      'Balanced and Maximum modes rasterize pages into images, removing selectable vector text',
+      'Balanced and Extreme recompress eligible embedded images and may downsample them; vector text remains selectable. Only Flatten rasterizes whole pages.',
       'Encrypted PDFs must be decrypted locally via Unlock PDF before compressing',
     ],
   };
@@ -118,11 +118,11 @@ export const CompressPdfPage: React.FC = () => {
   const troubleshooting: ToolTroubleshootingItem[] = [
     {
       mistake: 'Mistake: Selecting Lossless mode on a Word/Google Docs PDF and seeing ~0% change',
-      fix: 'Fix: Vector text PDFs are already zlib-compressed. Switch to Balanced (140 DPI) only if the file contains oversized scanned pages or photos.',
+      fix: 'Fix: Vector text PDFs are already zlib-compressed. Switch to Balanced only if the file contains oversized scanned pages or photos.',
     },
     {
       mistake: 'Mistake: Choosing Maximum compression on tiny-font legal contracts',
-      fix: 'Fix: Preview the output before sharing; if 6pt footnotes soften under 100 DPI rasterization, re-run using Balanced (140 DPI).',
+      fix: 'Fix: Preview the output before sharing; if fine print in scanned images becomes harder to read after stronger image compression, try Balanced or Lossless instead of Extreme.',
     },
     {
       mistake: 'Mistake: Trying to compress a password-locked bank PDF',
@@ -152,7 +152,7 @@ export const CompressPdfPage: React.FC = () => {
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
       directAnswerHeading="How Can I Compress a PDF Without Losing Quality in My Browser?"
-      directAnswer="Load one or more PDFs into PDFQuick Compress PDF, pick Lossless for vector documents or Balanced (140 DPI) for scanned pages, and click Compress PDF Now. Scanned files shrink locally inside browser memory while PDFQuick displays honest exact before-and-after byte savings with zero server uploads."
+      directAnswer="Load one or more PDFs into PDFQuick Compress PDF, choose Lossless for vector documents or Balanced for image-heavy scans, then click Compress PDF Now. The tool recompresses eligible embedded images while preserving vector text; preview the output because image quality and savings depend on the source."
       technicalIntro="PDFQuick optimizes PDF size using dual compression pipelines: lossless indirect object stream deduplication for vector documents and adaptive raster re-quantization for scanned pages:"
     >
       <CompressPdfTool />
