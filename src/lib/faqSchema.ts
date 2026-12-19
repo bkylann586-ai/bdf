@@ -120,7 +120,7 @@ export const PRIVACY_SAFETY_FAQS: {
   noUpload: {
     question: 'Are my PDF files uploaded or stored on any remote server?',
     answer:
-      'PDFQuick's supported PDF-processing tools are designed to process selected document bytes locally in your browser; those bytes are not sent to a PDF-processing server during the documented local workflow. The website may still load page resources or optional analytics/advertising services. Review the Privacy and Verify pages for the current scope and how to inspect network activity.',
+      'PDFQuick’s supported PDF-processing tools are designed to process selected document bytes locally in your browser; those bytes are not sent to a PDF-processing server during the documented local workflow. The website may still load page resources or optional analytics/advertising services. Review the Privacy and Verify pages for the current scope and how to inspect network activity.',
   },
   memoryRetention: {
     question: 'Does PDFQuick keep a copy of my PDF files or data after I download or close the tab?',
