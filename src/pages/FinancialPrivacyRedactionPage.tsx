@@ -90,11 +90,11 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
         '@id': `${canonicalUrl}#webapp`,
         name: isAr
           ? isRedactRoute
-            ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور) – PDFQuick'
-            : 'الطمس الآمن للمستندات المالية (يتم تسطيح الصفحات إلى صور) – PDFQuick'
+            ? 'الطمس الآمن لملفات PDF – PDFQuick'
+            : 'حجب المستندات المالية – PDFQuick'
           : isRedactRoute
-            ? 'Secure Redaction (pages are flattened to images) – PDFQuick'
-            : 'Secure Redaction for Financial PDFs (pages are flattened to images) – PDFQuick',
+            ? 'Secure PDF Redaction – PDFQuick'
+            : 'Financial PDF Redaction – PDFQuick',
         url: canonicalUrl,
         applicationCategory: 'SecurityApplication',
         operatingSystem: 'All web browsers',
@@ -102,8 +102,8 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
         publisher: { '@id': `${baseUrl}/#organization` },
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description: isAr
-          ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور): اطمس النصوص الحساسة وامسح XMP محلياً داخل المتصفح مع اختيار دقة DPI؛ تتحول الصفحات المنقحة إلى صور غير قابلة لتحديد النص وقد يزداد حجم الملف.'
-          : 'Secure Redaction (pages are flattened to images): permanently destroy sensitive regions and Metadata/XMP offline by rasterizing affected pages at your chosen DPI, removing selectable text and adjusting output file size.',
+          ? 'احجب محتوى PDF الحساس. في الوضع المستهدف تُسطّح الصفحات التي تحتوي على علامات حجب فقط، بينما تحتفظ الصفحات الأخرى بالنص المتجهي. تتم معالجة بيانات الملف المحدد داخل المتصفح.'
+          : 'Remove sensitive PDF content with destructive redaction. Only marked pages are flattened in Targeted Mode; untouched pages retain vector text. Selected PDF bytes are processed locally in your browser.',
       },
       buildBreadcrumbSchema(
         isRedactRoute
@@ -116,7 +116,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
               { name: isAr ? 'الرئيسية' : 'Home', path: isAr ? '/ar' : '/' },
               { name: isAr ? 'البنوك والمالية' : 'Banking & Finance', path: isAr ? '/ar/banking-finance' : '/banking-finance' },
               {
-                name: isAr ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور)' : 'Secure Redaction (pages are flattened to images)',
+                name: isAr ? 'حجب المستندات المالية' : 'Financial PDF Redaction',
                 path: localizedPath,
               },
             ],
@@ -177,20 +177,20 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
         title={
           isAr
             ? isRedactRoute
-              ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور) | PDFQuick'
-              : 'الطمس الآمن للمستندات المالية (تسطيح الصفحات إلى صور) | PDFQuick'
+              ? 'الطمس الآمن لملفات PDF | PDFQuick'
+              : 'حجب المستندات المالية | PDFQuick'
             : isRedactRoute
-              ? 'Secure Redaction (pages are flattened to images) | PDFQuick'
-              : 'Secure Redaction for Financial PDFs (pages are flattened to images) | PDFQuick'
+              ? 'Secure PDF Redaction | PDFQuick'
+              : 'Financial PDF Redaction & Bank Statements | PDFQuick'
         }
         description={
           isAr
             ? isRedactRoute
-              ? 'الطمس الآمن (يتم تسطيح الصفحات إلى صور): احجب البيانات الحساسة نهائياً داخل المتصفح مع اختيار دقة DPI؛ تتحول الصفحات المنقحة إلى صور لا يمكن نسخ نصها وقد يزيد حجمها.'
-              : 'الطمس الآمن للمستندات المالية: يتم تسطيح الصفحات إلى صور لمسح الأرقام السرية وXMP نهائياً داخل ذاكرة المتصفح مع ضبط دقة DPI وتوضيح الأثر على النص والحجم.'
+              ? 'احجب النصوص الحساسة من PDF نهائياً. في الوضع المستهدف تُسطّح الصفحات المحددة فقط، وتبقى الصفحات الأخرى متجهة. تتم المعالجة داخل المتصفح.'
+              : 'احجب أرقام الحسابات والهوية في المستندات المالية. تُسطّح الصفحات المحددة فقط في الوضع المستهدف، وتبقى الصفحات الأخرى متجهة.'
             : isRedactRoute
-              ? 'Secure Redaction (pages are flattened to images): permanently black out PDF text and scrub Metadata/XMP offline. Flattened pages lose selectable text and scale in file size with chosen DPI.'
-              : 'Secure Redaction for financial statements (pages are flattened to images): black out SSNs/account numbers and strip Metadata/XMP at your chosen DPI offline.'
+              ? 'Remove sensitive PDF text with destructive redaction. Only marked pages are flattened in Targeted Mode; untouched pages remain vector. Processing stays in your browser.'
+              : 'Redact account numbers and SSNs in financial PDFs. Only marked pages are flattened in Targeted Mode; untouched pages remain vector. Process files locally.'
         }
         path={routePath}
         schema={schema}
@@ -225,11 +225,11 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
             <h1 className="text-2xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-3">
               {isAr
                 ? isRedactRoute
-                  ? 'الطمس الآمن لملفات PDF (يتم تسطيح الصفحات إلى صور)'
-                  : 'الطمس الآمن للمستندات المالية (يتم تسطيح الصفحات إلى صور)'
+                  ? 'حجب محتوى PDF الحساس نهائياً'
+                  : 'حجب بيانات المستندات المالية'
                 : isRedactRoute
-                  ? 'Secure Redaction (pages are flattened to images)'
-                  : 'Secure Redaction for Financial PDFs (pages are flattened to images)'}
+                  ? 'Permanently Redact Sensitive PDF Content'
+                  : 'Redact Financial PDFs & Bank Statements'}
             </h1>
             <p className="text-sm sm:text-base text-[#475569] leading-relaxed max-w-2xl mx-auto">
               {isAr
@@ -260,8 +260,8 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
           </div>
           <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
             {isAr
-              ? 'الحجب الحقيقي يزيل البيانات الأصلية كلياً بدلاً من تغطيتها بمربع أسود يمكن حذفه. يعرض PDFQuick الصفحات المحددة داخل الذاكرة المؤقتة، ويمسح إحداثيات الحجب نهائياً من مصفوفة البكسل، ويعيد بناء صفحات نظيفة دون طبقة نص مخفية، مع حذف بيانات XMP وInfo والتعليقات التوضيحية بالكامل داخل جهازك.'
-              : 'True redaction permanently removes underlying characters rather than placing a removable black box on top. PDFQuick renders marked pages onto a canvas in browser RAM, overwrites redacted coordinates destructively, rebuilds clean PDF pages without hidden text layers, strips catalog XMP/Info/Annots metadata, and verifies that redacted text cannot be copied or searched—with zero server uploads.'}
+              ? 'الحجب الحقيقي يزيل المحتوى الأصلي بدلاً من تغطيته بمربع أسود قابل للإزالة. تتم معالجة بيانات ملف PDF المحدد داخل ذاكرة المتصفح، ولا يرسل مسار الحجب محتوى الملف إلى خادم لمعالجة PDF. في الوضع المستهدف تُسطّح الصفحات التي تحتوي على علامات حجب فقط، وتبقى الصفحات الأخرى متجهة.'
+              : 'True redaction removes underlying content rather than placing a removable black box on top. The selected PDF is processed in browser memory; this workflow does not send PDF bytes to a PDF-processing server. In Targeted Mode, only pages with redaction marks are flattened, while untouched pages remain vector.'}
           </p>
         </section>
 
@@ -434,8 +434,8 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
               </h3>
               <p className="text-[#0F172A] leading-relaxed">
                 {isAr
-                  ? 'تنفيذ 100% في ذاكرة المتصفح — ملفاتك غير المنقّحة لا تغادر جهازك.'
-                  : '100% browser RAM execution—sensitive unredacted files never leave your computer.'}
+                  ? 'تتم معالجة بيانات ملف PDF المحدد داخل ذاكرة المتصفح، ولا يرسل مسار الحجب محتوى المستند إلى خادم لمعالجة PDF.'
+                  : 'Selected PDF bytes are processed in browser memory; this redaction workflow does not upload document content to a PDF-processing server.'}
               </p>
             </div>
           </div>
