@@ -9,6 +9,7 @@ import {
 import { CompressPdfTool } from '../components/tools/CompressPdfTool';
 import { getToolById } from '../lib/toolsCatalog';
 import { FaqSchemaItem } from '../lib/faqSchema';
+import { useTranslation } from '../lib/i18n';
 
 const COMPRESS_PDF_FAQS: FaqSchemaItem[] = [
   {
@@ -34,6 +35,8 @@ const COMPRESS_PDF_FAQS: FaqSchemaItem[] = [
 ];
 
 export const CompressPdfPage: React.FC = () => {
+  const { language } = useTranslation();
+  const isAr = language === 'ar';
   const tool = getToolById('compress-pdf')!;
 
   const howToSteps = [
@@ -156,6 +159,54 @@ export const CompressPdfPage: React.FC = () => {
       technicalIntro="PDFQuick optimizes PDF size using dual compression pipelines: lossless indirect object stream deduplication for vector documents and adaptive raster re-quantization for scanned pages:"
     >
       <CompressPdfTool />
+      <section
+        aria-label={isAr ? 'المصادر الرسمية لحدود رفع الملفات' : 'Official document upload-limit sources'}
+        className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-start dark:border-slate-700 dark:bg-slate-900/40"
+      >
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          {isAr ? 'تحقق من حدود الرفع لدى الجهة المستقبلة' : 'Check the receiving portal’s current upload limits'}
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          {isAr
+            ? 'هذه الحدود تخص بوابة الاستقبال وليست حدوداً يفرضها PDFQuick. قد تتغير بحسب نوع الحساب والطلب؛ راجع التعليمات الرسمية قبل الإرسال.'
+            : 'These limits belong to the receiving portal, not PDFQuick. They can vary by account and application, so confirm the current instructions before submitting.'}
+        </p>
+        <ul className="mt-3 flex flex-col gap-2 text-sm">
+          <li>
+            <a
+              href="https://www.uscis.gov/online-filing-options"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-blue-300"
+            >
+              {isAr ? 'USCIS: خيارات التقديم الإلكتروني وحدود ملفات الأدلة (12 MB)' : 'USCIS: Online filing options and evidence file limits (12 MB)'}
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://ircc.canada.ca/english/helpcentre/answer.asp?amp=&qnum=1123&top="
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-blue-300"
+            >
+              {isAr ? 'IRCC: حدود حجم الملفات حسب نوع الحساب' : 'IRCC: File size limits by account type'}
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.ircc.canada.ca/english/helpcentre/answer.asp?qnum=1213&top=23"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-blue-300"
+            >
+              {isAr ? 'IRCC: إرشادات تقليل حجم المستندات الكبيرة' : 'IRCC: How to reduce the size of large documents'}
+            </a>
+          </li>
+        </ul>
+        <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+          {isAr ? 'آخر مراجعة للمصادر: 19 ديسمبر 2026.' : 'Sources last reviewed: 19 December 2026.'}
+        </p>
+      </section>
     </ToolLayout>
   );
 };
