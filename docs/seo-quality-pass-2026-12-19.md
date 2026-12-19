@@ -1,0 +1,121 @@
+# PDFQuick SEO / AEO / GEO Quality Pass
+Date: 2026-12-19
+Repository: bkylann586-ai/bdf
+Baseline: main (read-only audit snapshot)
+Working branch: seo/quality-pass-2026-12-19
+
+## Scope and safety
+- This work branch is separate from main. No deployment was triggered and no production files were changed.
+- Preserve existing functionality, styling, browser-local processing, and every established canonical route.
+- Do not restore Monetag. The owner cancelled it; any future monetization work must be AdSense-only and separately verified.
+- Do not add paid APIs, subscriptions, external file-processing services, or server-side PDF uploads.
+- Do not publish bank-specific landing pages that repeat the same generic workflow. The current app intentionally redirects legacy bank-detail URLs to the consolidated US-bank guide.
+
+## Repository facts verified from main
+- Repository: bkylann586-ai/bdf; default branch: main; public; approximately 25.6 MB.
+- toolsCatalog.ts contains 23 core tool records. The app also has financial workflow pages, which explains the homepage's broader 25-tool/workflow wording; avoid calling all 25 entries independent tools until SITE_COUNTS and rendered catalog are reconciled.
+- App.tsx contains the main tool routes plus financial, privacy, comparison, and guide routes.
+- guidesBatch1.ts and guidesBatch2.ts contain 12 guide records (6 each), not 8. All 12 currently have reviewed: true and empty pendingTodos; PUBLISHED_GUIDES therefore includes all 12 unless the code changes.
+- Each guide has English and Arabic content. Guide routes are generated dynamically by the prerender process.
+- The checked-in public/sitemap.xml has 44 English and 44 Arabic core URLs (88 total); it does not list /guides URLs. This is a source parity fixture, not necessarily the final dist sitemap: scripts/prerender.mjs generates language sitemaps from getSitemapRoutesByLang() and PUBLISHED_GUIDES. Verify the built dist artifacts rather than manually appending guide URLs to public/sitemap.xml.
+- The source sitemap currently lists the core routes, and scripts/prerender.mjs checks its EN/AR parity against BASE_CANONICAL_ROUTES before generating final artifacts.
+- EN/AR metadata is generated per route by SeoMeta and SSR prerendering. The prerender script checks title/description presence, canonical presence, one H1, duplicate title/description, and noindex handling. However, its 60/160 length checks are currently only applied when locale is neither en nor ar; EN/AR length checks are not enforced by this guard.
+- The homepage index.html template uses a broad title/description; this is expected to be overwritten per route by prerender. Confirm each final route HTML, not only index.html.
+- seoOverrides.ts begins with NEEDS_NATIVE_REVIEW. This marker should be investigated and cleared only after the non-core locale overrides have actually been reviewed; do not bulk-enable languages as an SEO shortcut.
+- Existing privacy and bank pages include explicit independence / non-affiliation wording. Keep it.
+- Legacy individual bank routes are redirected to /banking/us-banks in vite.config.ts and normalized in App.tsx. Preserve this consolidation unless a proposed bank page offers genuinely different, verified instructions.
+
+## High-priority content and trust findings
+1. Compress PDF copy is internally inconsistent and should be reconciled against the actual compression implementation before editing:
+   - CompressPdfPage.tsx FAQ says Balanced/Maximum rasterize pages and remove selectable text.
+   - The guide compress-pdf-keep-text describes Balanced/Maximum as recompressing embedded image XObjects while preserving vector text.
+   - The FAQ question "Does PDFQuick compress PDFs without losing quality?" answers "Yes!" despite the page explaining lossy raster/image operations. Replace with a qualified answer after confirming implementation behavior.
+2. The compress page currently names jurisdiction-specific limits:
+   - USCIS online evidence: 12 MB is supported by current USCIS guidance.
+   - IRCC secure account: 4 MB is supported by IRCC's current help page; other IRCC account types differ.
+   - IRCC limit can be as low as 2 MB for some application types, but do not label every IRCC Web Form as 2 MB. State that limits vary by account/application and link the exact official source.
+   - Avoid presenting a single upload cap as universal. Add source links and a last-checked date in the page.
+3. Security/privacy language must be precise:
+   - Avoid absolute claims such as "completely secure", "zero risk", "never", or guarantees beyond tested behavior.
+   - Distinguish browser-local file processing from network requests for analytics, ads, fonts, or other page assets. The claim should be "the selected PDF bytes are processed locally" only where verified by tests.
+   - Redaction claims need to distinguish real removal of underlying content from a visual black overlay. Keep the post-export verification steps and limitations visible.
+4. Banking content must remain neutral and non-affiliated:
+   - Never imply integration with Chase, Bank of America, Wells Fargo, Citi, or U.S. Bank.
+   - Do not create near-duplicate bank-specific pages that only swap the bank name.
+   - Focus on legitimate organization: combine consecutive statements, reorder, rotate, remove blank pages, compress for verified portal limits, and redact personal identifiers.
+   - Explicitly prohibit altering balances, dates, or transactions.
+5. Financial privacy guides should not claim to sanitize every possible hidden data source unless the actual export path and tests cover it. Explain what is removed and what remains.
+
+## Existing 12-guide inventory and target intent
+Use the current guide as the canonical target for each topic; build additional pages only where a separate search intent and unique workflow can be demonstrated.
+
+| Guide slug | Main English intent cluster | Primary tool / route |
+|---|---|---|
+| merge-pdf-without-uploading | merge PDF files offline; combine PDFs without uploading; merge documents locally | /merge-pdf |
+| compress-pdf-keep-text | compress PDF while keeping text searchable; compress scanned PDF; reduce PDF size locally | /compress-pdf |
+| jpg-to-pdf-step-by-step | convert JPG photos/receipts to PDF; A4 or US Letter image-to-PDF | /images-to-pdf or /jpg-to-pdf |
+| password-protect-pdf-limits | password protect PDF; AES-256 PDF encryption; owner permissions vs open password | /protect-pdf |
+| redact-pdf-what-happens | redact PDF permanently; remove underlying text; verify redaction | /redact-pdf |
+| local-vs-cloud-pdf-tools | local vs cloud PDF processing; browser privacy; offline PDF tools | /how-we-protect-privacy and /verify |
+| financial-documents-privacy | redact bank statement PDF; remove PDF metadata before sharing; financial document privacy | /redact-pdf and /edit-pdf-metadata |
+| split-large-pdf | split large PDF by page range; split into fixed chunks; local ZIP export | /split-pdf |
+| repair-damaged-pdf | repair corrupted PDF locally; fix PDF xref / damaged structure | /repair-pdf |
+| extract-pages-from-pdf | extract selected PDF pages; non-consecutive page extraction | /extract-pdf-pages |
+| rotate-reorder-pdf-pages | rotate PDF pages permanently; reorder PDF pages offline | /rotate-pdf and /reorder-pdf-pages |
+| arabic-ocr-pdf-limits | Arabic OCR PDF; searchable Arabic scans; Arabic-English OCR limitations | /ocr-pdf |
+
+## Keyword and page architecture decision
+- Tool pages own transactional intent ("merge PDF", "compress PDF", "redact PDF", etc.).
+- Guides own explanatory/how-to intent and long-tail questions ("how to merge bank statements locally", "how to verify a redaction", "why OCR Arabic accuracy varies").
+- Banking hub owns broad bank-statement organization intent; the US-bank guide owns the bank-name cluster in one neutral page.
+- Privacy architecture and /verify own the proof/technical-trust cluster.
+- Do not create separate pages for each bank unless a documented, bank-specific export or format difference changes the workflow.
+- Avoid keyword stuffing and repeated bank names in every heading.
+- Use natural question headings, concise answer-first passages, numbered steps, limitations, real tool links, and a small number of FAQs grounded in the page.
+- Add breadcrumbs and Article/CollectionPage/WebApplication structured data only where the page visibly supports it. FAQPage structured data must match visible FAQs; do not promise a Featured Snippet or special Google display.
+- Ensure internal links form a hub-and-spoke structure: tool <-> guide <-> banking/privacy hub, with descriptive anchors and no orphan guide.
+
+## Implementation order
+### P0 — Correctness and indexability
+1. Build from the working branch and inspect every generated EN/AR route HTML.
+2. Confirm 1 H1, unique title/description, canonical, robots, hreflang reciprocity, schema, and server-rendered visible content.
+3. Extend title/description validation to EN and AR too (do not silently skip the main languages); use practical limits as editorial warnings, not hard failure for languages where character count is not a perfect pixel proxy.
+4. Confirm generated sitemap-index.xml, sitemap-en.xml, sitemap-ar.xml include only published guides and canonical pages; check every listed URL returns 200 and canonical self-reference.
+5. Confirm pending guides stay noindex and excluded from sitemap/navigation.
+6. Validate 404 output is true HTTP 404 and noindex; verify no redirect loops or duplicate aliases.
+7. Run the project's license audit, TypeScript lint, build/prerender, and Playwright E2E suites.
+
+### P1 — Editorial and content correctness
+1. Reconcile Compress PDF technical description across tool UI, FAQ, guide, and actual implementation.
+2. Verify and cite official USCIS/IRCC upload limits; qualify portal-specific differences and record review date.
+3. Review every bank statement claim for non-affiliation, non-falsification, and accurate file handling.
+4. Audit all 12 guides in both languages for unsupported technical claims, grammar, duplicated passages, useful examples, correct links, accurate screenshots/alt text, and FAQs that answer distinct questions.
+5. Replace invented or unverified "manual test" claims with reproducible project test evidence only. Automated tests should be labelled as automated tests, not human testing.
+
+### P2 — Search intent and conversion
+1. Refresh tool metadata from the actual tool behavior and primary search intent.
+2. Make the first 50–80 words of each guide answer the query directly, then explain the workflow.
+3. Put the relevant working tool CTA near the answer and again after the main steps.
+4. Add examples only when they are genuinely different and technically correct.
+5. Improve links between the 12 guides and their matching tools; ensure no guide is orphaned.
+6. Use Search Console query/page data before creating new pages or changing keyword targets.
+
+### P3 — Measurement
+- Track impressions, clicks, CTR, average position, indexed status, and tool-start/download events per canonical route.
+- Compare 28-day and 90-day periods; do not claim ranking improvement without Search Console evidence.
+- Monitor Core Web Vitals and JS payload per route; keep PDF.js and OCR engines lazy-loaded where they are not needed.
+
+## Official references checked for portal limits
+- USCIS Online Filing Options: https://www.uscis.gov/online-filing-options (states evidence files must not exceed 12 MB).
+- USCIS Tips for Filing Forms Online: https://www.uscis.gov/file-online/tips-filing-forms-online (repeats the 12 MB evidence limit).
+- IRCC file-size limits by account: https://ircc.canada.ca/english/helpcentre/answer.asp?amp=&qnum=1123&top= (limits vary by account: secure account 4 MB, IRCC Portal 5 MB, citizenship 4 MB, asylum 4 MB, PR Portal 4 MB, new IRCC Portal 5 MB).
+- IRCC reducing large documents: https://www.ircc.canada.ca/english/helpcentre/answer.asp?qnum=1213&top=23 (some application limits can be as low as 2 MB).
+- IRCC combining files: https://www.ircc.canada.ca/english/helpcentre/answer.asp?qnum=1160&top= (one file per field in some workflows; size limits vary).
+
+## Acceptance criteria before production
+- No canonical route removed or renamed.
+- No tool functionality changed as part of SEO-only edits.
+- All 12 guides reviewed in English and Arabic; no unsupported claim or placeholder remains.
+- Generated HTML and sitemap artifacts pass the project's build/prerender validations.
+- TypeScript, license audit, and relevant E2E tests pass.
+- Production deployment remains a separate, explicitly approved action.
