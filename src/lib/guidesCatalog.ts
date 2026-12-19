@@ -85,6 +85,7 @@ export function getGuidePendingPaths(): string[] {
 export function collectGuideArticleText(article: GuideLocalizedArticle): string {
   const parts: string[] = [
     article.h1,
+    article.directAnswer,
     ...article.openingOutcome,
     ...article.sections.flatMap((s) => [
       s.heading,
