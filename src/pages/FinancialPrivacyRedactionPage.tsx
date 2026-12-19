@@ -103,7 +103,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description: isAr
           ? 'احجب محتوى PDF الحساس. في الوضع المستهدف تُسطّح الصفحات التي تحتوي على علامات حجب فقط، بينما تحتفظ الصفحات الأخرى بالنص المتجهي. تتم معالجة بيانات الملف المحدد داخل المتصفح.'
-          : 'Remove sensitive PDF content with destructive redaction. Only marked pages are flattened in Targeted Mode; untouched pages retain vector text. Selected PDF bytes are processed locally in your browser.',
+          : 'Remove sensitive PDF content. Only marked pages are flattened in Targeted Mode; untouched pages retain vector text. The selected file is processed locally.',
       },
       buildBreadcrumbSchema(
         isRedactRoute
@@ -189,7 +189,7 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
               ? 'احجب النصوص الحساسة من PDF نهائياً. في الوضع المستهدف تُسطّح الصفحات المحددة فقط، وتبقى الصفحات الأخرى متجهة. تتم المعالجة داخل المتصفح.'
               : 'احجب أرقام الحسابات والهوية في المستندات المالية. تُسطّح الصفحات المحددة فقط في الوضع المستهدف، وتبقى الصفحات الأخرى متجهة.'
             : isRedactRoute
-              ? 'Remove sensitive PDF text with destructive redaction. Only marked pages are flattened in Targeted Mode; untouched pages remain vector. Processing stays in your browser.'
+              ? 'Redact sensitive PDF text. Only marked pages are flattened in Targeted Mode; untouched pages remain vector. Processing stays in your browser.'
               : 'Redact account numbers and SSNs in financial PDFs. Only marked pages are flattened in Targeted Mode; untouched pages remain vector. Process files locally.'
         }
         path={routePath}
