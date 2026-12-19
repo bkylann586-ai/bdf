@@ -65,7 +65,7 @@ export const arTranslations: Partial<Record<TranslationKey, string>> = {
   'errorBanner.unlockTool': 'فتح أداة فتح قفل PDF (فك التشفير محلياً)',
   'batch.processMore': 'معالجة دفعة جديدة',
 
-  'home.heroBadge': 'معالجة خاصة 100% في المتصفح · يعمل دون اتصال',
+  'home.heroBadge': 'معالجة PDF محلياً في المتصفح · يعمل دون اتصال',
   'home.heroTitle': 'أدوات PDF سريعة وخاصة — داخل متصفحك.',
   'home.heroSubtitle': 'دمج، تقسيم، ضغط، تحويل، توقيع، طمس، وOCR لملفات PDF في ذاكرة جهازك. دون رفع أو تسجيل.',
   'home.ctaExplore': 'استعراض جميع الأدوات',
@@ -82,7 +82,7 @@ export const arTranslations: Partial<Record<TranslationKey, string>> = {
 
   'home.toolkitEyebrow': 'مجموعة أدوات PDF والمالية المتكاملة',
   'home.toolkitTitle': `${SITE_COUNTS.totalTools} وظيفة متخصصة داخل المتصفح`,
-  'home.toolkitSubtitle': `${SITE_COUNTS.coreTools} أداة PDF أساسية و${SITE_COUNTS.financialWorkflows} مسارات مالية — معالجة محلية 100%.`,
+  'home.toolkitSubtitle': `${SITE_COUNTS.coreTools} أداة PDF أساسية و${SITE_COUNTS.financialWorkflows} مسارات مالية — تتم معالجة المستندات داخل المتصفح.`,
   'home.launchTool': 'فتح الأداة',
   'home.capabilitiesEyebrow': 'نظرة على المهام',
   'home.capabilitiesTitle': 'سرعة ودقة وحماية للمستندات الحساسة',
@@ -95,7 +95,7 @@ export const arTranslations: Partial<Record<TranslationKey, string>> = {
   'home.cap3Desc': 'طمس فعلي للبيانات، حماية بكلمة مرور، فك القفل، وضغط الملفات.',
   'home.cap4Title': 'التحويل الذكي و OCR',
   'home.cap4Desc': 'تحويل JPG وPNG وWebP إلى PDF بمقاس A4/Letter، تصدير صور، وOCR محلي.',
-  'home.privateCardTitle': 'خزنة محلية داخل المتصفح',
+  'home.privateCardTitle': 'معالجة PDF محلياً',
   'home.privateCardDesc': 'تبقى مستنداتك في ذاكرة جهازك فقط. راجع هندسة الخصوصية بلا خوادم.',
   'home.privateCardCta': 'قراءة تفاصيل الخصوصية',
   'home.bankingEyebrow': 'أدوات المعاملات البنكية والمالية',
@@ -243,7 +243,7 @@ export const arTranslations: Partial<Record<TranslationKey, string>> = {
   'tool.meta.redact-pdf.desc': 'اطمس البيانات الحساسة نهائياً وامسح البيانات الوصفية محلياً عبر تحويل الصفحات المتأثرة إلى صور.',
   'tool.meta.redact-pdf.tagline': 'حجب البيانات الحساسة نهائياً في المتصفح (تُحوَّل الصفحات المحجوبة إلى صور).',
 
-  'banking.badge': 'السوق الأمريكي والعالمي · معالجة محلية 100%',
+  'banking.badge': 'السوق الأمريكي والعالمي · معالجة PDF داخل المتصفح',
   'banking.title': `البنوك والمالية: ${SITE_COUNTS.financialWorkflows} مسارات مالية + ${SITE_COUNTS.bankingGuides} أدلة إرشادية`,
   'banking.subtitle': `نظّم كشوف الحسابات البنكية والملفات المالية محلياً باستخدام ${SITE_COUNTS.financialWorkflows} مسارات مالية متخصصة و${SITE_COUNTS.bankingGuides} أدلة إرشادية مرتبطة بأدوات PDF الـ ${SITE_COUNTS.coreTools} الأساسية دون رفع أي مستند.`,
   'banking.statusActive': 'أداة مفعّلة',
