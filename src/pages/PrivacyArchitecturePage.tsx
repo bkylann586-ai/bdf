@@ -35,8 +35,8 @@ function getPrivacyArchFaqsEn(adsEnabled: boolean): FaqSchemaItem[] {
     {
       question: 'Are advertising or consent scripts loaded when I use PDF tools?',
       answer: adsEnabled
-        ? 'No. Ads are currently enabled on informational content pages only behind consent (CMP), and remain blocked across all PDF tool workspaces and the /verify bench.'
-        : 'No. Ads are currently disabled; when enabled, they will appear strictly on content pages only behind consent (CMP) and stay blocked across all PDF tool workspaces and the /verify bench.',
+        ? 'No. Ads are currently configured on the allowlisted content page only (/how-we-protect-privacy and /ar/how-we-protect-privacy) behind consent (CMP), and remain blocked across the homepage, guides, legal pages, all PDF tool workspaces, and /verify.'
+        : 'No. Ads are currently disabled; when configured and enabled, they apply strictly to the allowlisted content page only (/how-we-protect-privacy and /ar/how-we-protect-privacy) behind consent (CMP) and stay blocked across the homepage, guides, legal pages, all PDF tool workspaces, and /verify.',
     },
     {
       question: 'Can you truthfully claim privacy is absolute in every browser environment?',
@@ -61,8 +61,8 @@ function getPrivacyArchFaqsAr(adsEnabled: boolean): FaqSchemaItem[] {
     {
       question: 'هل تُحمَّل سكربتات الإعلانات أو إدارة الموافقة داخل صفحات الأدوات؟',
       answer: adsEnabled
-        ? 'لا. الإعلانات مفعّلة حالياً في صفحات المحتوى والمقالات الإرشادية فقط بعد موافقة الزائر، وتظل محجوبة كلياً في جميع صفحات أدوات PDF وصفحة /verify.'
-        : 'لا. الإعلانات غير مفعّلة حالياً، وعند تفعيلها ستكون في صفحات المحتوى فقط بعد موافقة الزائر، وتظل محجوبة كلياً في جميع صفحات أدوات PDF وصفحة /verify.',
+        ? 'لا. الإعلانات مهيأة ومفعّلة حالياً على صفحة المحتوى المؤهلة فقط (/how-we-protect-privacy و/ar/how-we-protect-privacy) بعد موافقة الزائر، وتظل محجوبة كلياً في الصفحة الرئيسية والأدلة والصفحات القانونية وجميع صفحات أدوات PDF وصفحة /verify.'
+        : 'لا. الإعلانات غير مفعّلة حالياً، وعند تهيئتها وتفعيلها تقتصر على صفحة المحتوى المؤهلة فقط (/how-we-protect-privacy و/ar/how-we-protect-privacy) بعد موافقة الزائر، وتظل محجوبة كلياً في الصفحة الرئيسية والأدلة والصفحات القانونية وجميع صفحات أدوات PDF وصفحة /verify.',
     },
     {
       question: 'لماذا يتجنب PDFQuick العبارات المطلقة في شرح الخصوصية؟',
@@ -91,8 +91,8 @@ export const PrivacyArchitecturePage: React.FC = () => {
   const faqs = pa?.faqs?.length
     ? pa.faqs
     : isAr
-      ? getPrivacyArchFaqsAr(adsense.enabled)
-      : getPrivacyArchFaqsEn(adsense.enabled);
+      ? getPrivacyArchFaqsAr(adsense.isConfigured)
+      : getPrivacyArchFaqsEn(adsense.isConfigured);
   const pageTitle =
     pa?.seoTitle ||
     (isAr
@@ -232,7 +232,7 @@ export const PrivacyArchitecturePage: React.FC = () => {
                 data-testid="privacy-ads-status-statement"
                 className="text-sm text-[var(--pq-text-muted)] leading-relaxed p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)]"
               >
-                {adsense.enabled ? pa.adsEnabledStatement : pa.adsDisabledStatement}
+                {adsense.isConfigured ? pa.adsEnabledStatement : pa.adsDisabledStatement}
               </p>
 
               <ul className="space-y-1.5 list-disc list-inside text-xs sm:text-sm text-[var(--pq-text-muted)] leading-relaxed">
@@ -351,7 +351,7 @@ export const PrivacyArchitecturePage: React.FC = () => {
               <div className="flex items-center gap-2.5">
                 <Globe className="w-5 h-5 text-[#2563EB] dark:text-blue-400 shrink-0" />
                 <h2 className="text-lg sm:text-xl font-bold text-[var(--pq-text)]">
-                  {adsense.enabled
+                  {adsense.isConfigured
                     ? isAr
                       ? '2. الإعلانات ومنصات الموافقة: صفحات المحتوى فقط'
                       : '2. Advertising & Consent Scripts: Content Pages Only'
@@ -365,24 +365,24 @@ export const PrivacyArchitecturePage: React.FC = () => {
                 data-testid="privacy-ads-status-statement"
                 className="text-sm text-[var(--pq-text-muted)] leading-relaxed"
               >
-                {adsense.enabled
+                {adsense.isConfigured
                   ? isAr
-                    ? 'الإعلانات مفعّلة حالياً في هذا النشر، وتكون في صفحات المحتوى فقط بعد موافقة الزائر، وتبقى محجوبة بالكامل في صفحات الأدوات:'
-                    : 'Ads are currently enabled on this deployment and load strictly on content pages only behind consent, while staying blocked inside all tool workspaces:'
+                    ? 'الإعلانات مفعّلة حالياً في هذا النشر، وتكون في صفحات المحتوى المؤهلة فقط (/how-we-protect-privacy و/ar/how-we-protect-privacy) بعد موافقة الزائر، وتبقى محجوبة بالكامل في بقية الصفحات وصفحات الأدوات:'
+                    : 'Ads are currently enabled on this deployment and load strictly on the allowlisted content page only (/how-we-protect-privacy and /ar/how-we-protect-privacy) behind consent, while staying blocked across all other pages and tool workspaces:'
                   : isAr
-                    ? 'الإعلانات غير مفعّلة حالياً، وعند تفعيلها ستكون في صفحات المحتوى فقط:'
-                    : 'Ads are currently disabled; when enabled, they will appear strictly on content pages only:'}
+                    ? 'الإعلانات غير مفعّلة حالياً، وعند تفعيلها ستكون في صفحات المحتوى فقط (/how-we-protect-privacy و/ar/how-we-protect-privacy):'
+                    : 'Ads are currently disabled; when enabled, they will appear strictly on content pages only (/how-we-protect-privacy and /ar/how-we-protect-privacy):'}
               </p>
 
               <div className="space-y-3 text-xs sm:text-sm text-[var(--pq-text-muted)]">
                 <div className="p-4 rounded-xl bg-[var(--pq-bg-subtle)] border border-[var(--pq-border)]">
                   <div className="font-bold text-[var(--pq-text)] mb-1">
-                    {isAr ? 'صفحات المحتوى والإرشاد فقط' : 'Informational & Guide Pages Only'}
+                    {isAr ? 'صفحة المحتوى المؤهلة حالياً فقط' : 'Currently Allowlisted Content Page Only'}
                   </div>
                   <p className="leading-relaxed">
                     {isAr
-                      ? 'عند تفعيل الإعلانات في بيئة الإنتاج، يُحمَّل سكربت Google AdSense ومنصة الموافقة المعتمدة (CMP) على صفحات المحتوى فقط (مثل الصفحة الرئيسية ودليل البنوك) بعد عرض خيار الموافقة للمستخدم (Consent Mode v2).'
-                      : 'When ads are enabled in production, Google AdSense and the certified CMP script load exclusively on informational content routes (such as the landing page and banking guides) subject to Consent Mode v2 user choice.'}
+                      ? 'عند تهيئة وتفعيل الإعلانات في بيئة الإنتاج، يُحمَّل سكربت Google AdSense ومنصة الموافقة المعتمدة (CMP) حصرياً على صفحة /how-we-protect-privacy (ونسختها العربية /ar/how-we-protect-privacy) بعد عرض خيار الموافقة للمستخدم (Consent Mode v2). وتبقى الصفحة الرئيسية والأدلة البنكية والمقالات الإرشادية (/guides/*) والصفحات القانونية مستبعدة حالياً.'
+                      : 'When ads are configured and enabled in production, Google AdSense and the certified CMP script load exclusively on /how-we-protect-privacy (and /ar/how-we-protect-privacy) subject to Consent Mode v2 user choice. The homepage, banking guides, guide articles (/guides/*), and legal pages are currently excluded.'}
                   </p>
                 </div>
 

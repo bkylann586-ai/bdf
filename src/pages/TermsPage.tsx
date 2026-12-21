@@ -17,7 +17,7 @@ export const TermsPage: React.FC = () => {
   const baseUrl = getProductionBaseUrl();
   const localizedPath = toLocalizedPath('/terms', isAr ? 'ar' : 'en');
   const pageUrl = `${baseUrl}${localizedPath}`;
-  const { operator } = getSiteConfig();
+  const { operator, adsense } = getSiteConfig();
 
   const pageTitle = isAr
     ? 'شروط الاستخدام – الاتفاقية القانونية | PDFQuick'
@@ -194,7 +194,17 @@ export const TermsPage: React.FC = () => {
             <div className="p-4 bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-xs text-[#17243A] space-y-2">
               <p>
                 <strong>{isAr ? 'المشغّل / الجهة القانونية:' : 'Operator / Legal Entity:'}</strong>{' '}
-                {operator.legalName || (isAr ? 'لم يتم الإفصاح عن اسم الجهة القانونية' : 'Legal operator name not provided')}
+                {operator.legalName || (isAr ? 'ناشر مستقل يدير موقع PDFQuick' : 'Independent publisher operating PDFQuick')}
+              </p>
+              <p>
+                <strong>{isAr ? 'حالة الإعلانات (Google AdSense):' : 'Advertising Status (Google AdSense):'}</strong>{' '}
+                {adsense.isConfigured
+                  ? isAr
+                    ? 'مفعّل ومهيأ بعد الموافقة على صفحة المحتوى المؤهلة فقط (/how-we-protect-privacy و/ar/how-we-protect-privacy). تبقى الصفحة الرئيسية والأدلة البنكية والمقالات الإرشادية والصفحات القانونية وجميع أدوات PDF وصفحة /verify خالية من الإعلانات.'
+                    : 'Configured and active post-consent on the allowlisted content page only (/how-we-protect-privacy and /ar/how-we-protect-privacy). The homepage, banking guides, guide articles, legal pages, all PDF tool workspaces, and /verify stay ad-free.'
+                  : isAr
+                    ? 'الإعلانات غير مفعّلة حالياً. وعند تهيئتها وتفعيلها لاحقاً، تقتصر حالياً على صفحة المحتوى المؤهلة فقط (/how-we-protect-privacy و/ar/how-we-protect-privacy) بعد حسم الموافقة، وتبقى بقية الصفحات وجميع الأدوات وصفحة /verify خالية من الإعلانات.'
+                    : 'Advertising is currently disabled. If configured and enabled later, it is restricted to the allowlisted content page only (/how-we-protect-privacy and /ar/how-we-protect-privacy) post-consent; all other pages, PDF tool workspaces, and /verify stay ad-free.'}
               </p>
               {operator.jurisdiction && (
                 <p>

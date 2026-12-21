@@ -207,16 +207,16 @@ export const AboutPage: React.FC = () => {
                 <>
                   يتاح PDFQuick مجاناً دون اشتراكات أو علامات مائية مفروضة أو تسجيل حسابات، مع معالجة كاملة داخل المتصفح تحافظ على خصوصية المستندات الحساسة.{' '}
                   {adsense.isConfigured
-                    ? 'ولضمان بقاء المنصة مجانية، قد تظهر إعلانات Google AdSense على صفحات المحتوى والأدلة فقط بعد حسم موافقة الخصوصية، بينما تبقى جميع صفحات أدوات PDF التفاعلية خالية تماماً من أي إعلانات أو متتبعات.'
-                    : 'لا يشغّل PDFQuick حالياً أي شبكات إعلانية مفعّلة، وإذا فُعّلت مستقبلاً فستبقى مفصولة تماماً عن مساحات الأدوات التفاعلية.'}{' '}
+                    ? 'ولضمان بقاء المنصة مجانية، قد تظهر إعلانات Google AdSense فقط على صفحة المحتوى المؤهلة حالياً (/how-we-protect-privacy و/ar/how-we-protect-privacy) بعد حسم موافقة الخصوصية، بينما تبقى الصفحة الرئيسية والأدلة البنكية والمقالات الإرشادية والصفحات القانونية وجميع صفحات أدوات PDF وصفحة /verify خالية من أي إعلانات أو متتبعات.'
+                    : 'لا يشغّل PDFQuick حالياً أي شبكات إعلانية مهيأة، وإذا فُعّلت مستقبلاً فستقتصر حالياً على صفحة المحتوى المؤهلة (/how-we-protect-privacy و/ar/how-we-protect-privacy) بعد حسم موافقة الخصوصية، بينما تبقى الصفحة الرئيسية والأدلة البنكية والمقالات الإرشادية والصفحات القانونية وجميع صفحات الأدوات وصفحة /verify خالية من الإعلانات.'}{' '}
                   نحن لا نبيع بيانات المستخدمين ولا نرفع مستنداتهم أبداً، ويمكنك التأكد بنفسك من غياب أي طلبات شبكة صادرة أثناء المعالجة عبر صفحة التحقق التقني.
                 </>
               ) : (
                 <>
                   PDFQuick is free to use without subscriptions, forced watermarks, or user account registrations, keeping sensitive documents processed locally inside your browser.{' '}
                   {adsense.isConfigured
-                    ? 'To keep the platform free, clearly labeled Google AdSense ads may load only on content and guide pages after privacy consent is resolved, while every interactive PDF tool workspace stays 100% free of ads and external trackers.'
-                    : 'Currently, PDFQuick runs without active advertising networks configured. If advertising is enabled later, it will remain strictly separated from interactive tool workspaces.'}{' '}
+                    ? 'To keep the platform free, clearly labeled Google AdSense ads may load only on the currently allowlisted content page (/how-we-protect-privacy and /ar/how-we-protect-privacy) after privacy consent is resolved, while the homepage, banking guides, guide articles, legal pages, every interactive PDF tool workspace, and /verify stay free of ads and external trackers.'
+                    : 'Currently, PDFQuick runs without configured advertising networks. If advertising is enabled later, it is currently restricted to the allowlisted content page (/how-we-protect-privacy and /ar/how-we-protect-privacy) after privacy consent is resolved, while the homepage, banking guides, guide articles, legal pages, interactive tool workspaces, and /verify remain ad-free.'}{' '}
                   We never sell user data, never upload documents, and you can inspect network behavior yourself on the verification page.
                 </>
               )}
@@ -233,7 +233,7 @@ export const AboutPage: React.FC = () => {
                   {isAr ? 'الجهة القانونية / المشغّل:' : 'Legal Entity / Operator:'}
                 </span>
                 <span className="font-semibold text-[#102A56]">
-                  {operator.legalName || (isAr ? 'لم يتم الإفصاح عن اسم الجهة القانونية' : 'Legal operator name not provided')}
+                  {operator.legalName || (isAr ? 'ناشر مستقل يدير موقع PDFQuick' : 'Independent publisher operating PDFQuick')}
                 </span>
               </div>
               <div

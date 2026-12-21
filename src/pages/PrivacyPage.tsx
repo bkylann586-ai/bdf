@@ -178,8 +178,8 @@ export const PrivacyPage: React.FC = () => {
     }
     if (adsense.isConfigured) {
       return isAr
-        ? 'AdSense مفعّل بعد الموافقة على صفحات المحتوى فقط (0 إعلانات في الأدوات)'
-        : 'AdSense Post-Consent on Content Pages Only (0 Ads on Tool Pages)';
+        ? 'AdSense مهيأ ومفعّل بعد الموافقة على /how-we-protect-privacy فقط (0 إعلانات في الأدوات)'
+        : 'AdSense Configured Post-Consent on /how-we-protect-privacy Only (0 Ads on Tool Pages)';
     }
     return isAr ? 'الإعلانات غير مفعّلة' : 'Advertising Disabled';
   })();
@@ -489,8 +489,12 @@ export const PrivacyPage: React.FC = () => {
             </h2>
             <p className="text-[#475569]">
               {isAr
-                ? 'لا تشغّل برمجيات PDFQuick الخاصة أو أدوات المستندات أي بكسلات تتبع أو سكربتات بصمة متصفح ولا تقرأ أو تخزّن محتوى مستنداتك أبداً. غير أن سكربتات الإعلانات الخارجية النشطة على الموقع (الموضّحة في القسم 5) قد تضع ملفات ارتباط أو تخزيناً محلياً أو تستقبل إشارات عرض الإعلانات وفق سياسات الخصوصية وإعدادات الموافقة الخاصة بها.'
-                : 'PDFQuick’s own application code and document tools do not run analytics pixels, fingerprinting scripts, or cross-site trackers, and never store or inspect document contents. However, third-party advertising scripts loaded on this site (as disclosed in Section 5) may set cookies, use browser storage, or collect standard ad-delivery signals under their own privacy policies and consent settings.'}
+                ? adsense.isConfigured
+                  ? 'لا تشغّل برمجيات PDFQuick الخاصة أو أدوات المستندات أي بكسلات تتبع أو سكربتات بصمة متصفح ولا تقرأ أو تخزّن محتوى مستنداتك أبداً. غير أن سكربتات الإعلانات الخارجية المهيأة على صفحة المحتوى المؤهلة فقط (الموضّحة في القسم 5) قد تضع ملفات ارتباط أو تخزيناً محلياً أو تستقبل إشارات عرض الإعلانات وفق سياسات الخصوصية وإعدادات الموافقة الخاصة بها.'
+                  : 'لا تشغّل برمجيات PDFQuick الخاصة أو أدوات المستندات أي بكسلات تتبع أو سكربتات بصمة متصفح ولا تقرأ أو تخزّن محتوى مستنداتك أبداً. الإعلانات الخارجية غير مهيأة وغير مفعّلة حالياً؛ وإذا فُعّلت مستقبلاً على صفحة المحتوى المؤهلة الموضّحة في القسم 5، فقد تضع ملفات ارتباط أو تستقبل إشارات عرض الإعلانات وفق سياسات الخصوصية وإعدادات الموافقة الخاصة بها.'
+                : adsense.isConfigured
+                  ? 'PDFQuick’s own application code and document tools do not run analytics pixels, fingerprinting scripts, or cross-site trackers, and never store or inspect document contents. However, third-party advertising scripts configured on the allowlisted content page only (as disclosed in Section 5) may set cookies, use browser storage, or collect standard ad-delivery signals under their own privacy policies and consent settings.'
+                  : 'PDFQuick’s own application code and document tools do not run analytics pixels, fingerprinting scripts, or cross-site trackers, and never store or inspect document contents. External advertising scripts are currently disabled and not configured; if enabled later on the allowlisted content page disclosed in Section 5, they may set cookies or collect standard ad-delivery signals under their own privacy policies and consent settings.'}
             </p>
             <p className="mt-2 text-[#475569]">
               {isAr ? (
@@ -564,7 +568,7 @@ export const PrivacyPage: React.FC = () => {
             <p className="mt-2.5 text-[#475569]">
               {isAr ? (
                 <>
-                  <strong className="text-[#0F172A]">صفحات المحتوى التحريري فقط (مثل الرئيسية والأدلة البنكية والمقالات المعلوماتية):</strong>{' '}
+                  <strong className="text-[#0F172A]">صفحة المحتوى المؤهلة حالياً فقط (/how-we-protect-privacy و/ar/how-we-protect-privacy):</strong>{' '}
                   نضبط أولاً إشارات Google Consent Mode v2 (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>
                   ،{' '}
@@ -575,7 +579,8 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">analytics_storage</code>
                   ) على الحالة الافتراضية{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">denied</code>
-                  . {adsense.isConfigured ? (
+                  . وتبقى الصفحة الرئيسية والأدلة البنكية والمقالات الإرشادية (/guides/*) وأدلة التصفح والصفحات القانونية مستبعدة حالياً من القائمة المسموح بها للإعلانات.{' '}
+                  {adsense.isConfigured ? (
                     <>
                       تتولى منصة CMP المهيأة (مثل Google Funding Choices عبر{' '}
                       <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
@@ -585,7 +590,7 @@ export const PrivacyPage: React.FC = () => {
                       <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                         {adsense.clientId || 'ca-pub-1175958520157388'}
                       </code>
-                      ) على صفحات المحتوى المؤهلة. ولا يُحمّل Google AdSense إلا بعد استلام قرار TCF مكتمل وإشارة موافقة صالحة لـ ad_storage، وفي أقسام المحتوى فقط بعيداً عن أزرار الأدوات.
+                      ) على صفحة المحتوى المؤهلة فقط. ولا يُحمّل Google AdSense إلا بعد استلام قرار TCF مكتمل وإشارة موافقة صالحة لـ ad_storage، وبعيداً عن أزرار الأدوات.
                     </>
                   ) : (
                     <>
@@ -593,17 +598,17 @@ export const PrivacyPage: React.FC = () => {
                       <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                         fundingchoicesmessages.google.com
                       </code>
-                      ). وعند تفعيلها لاحقاً لحساب الناشر (
+                      ). وعند تهيئتها وتفعيلها لاحقاً لحساب الناشر (
                       <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                         {adsense.clientId || 'ca-pub-1175958520157388'}
                       </code>
-                      )، لن تُحمّل إلا بعد استلام موافقة صالحة عبر CMP.
+                      )، لن تُحمّل إلا على صفحة المحتوى المؤهلة وبعد استلام موافقة صالحة عبر CMP.
                     </>
                   )}
                 </>
               ) : (
                 <>
-                  <strong className="text-[#0F172A]">Editorial content pages only (homepage, banking guides, and informational articles):</strong>{' '}
+                  <strong className="text-[#0F172A]">Currently allowlisted content page only (/how-we-protect-privacy and /ar/how-we-protect-privacy):</strong>{' '}
                   Google Consent Mode v2 signals (
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>,{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_user_data</code>,{' '}
@@ -611,7 +616,8 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">analytics_storage</code>
                   ) default strictly to{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">denied</code>{' '}
-                  prior to any choice. {adsense.isConfigured ? (
+                  prior to any choice. The homepage, banking guides, guide articles (/guides/*), directories, and legal pages are currently excluded from the ad allowlist.{' '}
+                  {adsense.isConfigured ? (
                     <>
                       The configured CMP (such as Google Funding Choices at{' '}
                       <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
@@ -621,7 +627,7 @@ export const PrivacyPage: React.FC = () => {
                       <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                         {adsense.clientId || 'ca-pub-1175958520157388'}
                       </code>{' '}
-                      on eligible content pages. Google AdSense is injected only after the CMP returns a completed TCF decision and a valid ad_storage consent signal, and only within content sections separated from tool controls.
+                      on the allowlisted content page only. Google AdSense is injected only after the CMP returns a completed TCF decision and a valid ad_storage consent signal, separated from tool controls.
                     </>
                   ) : (
                     <>
@@ -629,11 +635,11 @@ export const PrivacyPage: React.FC = () => {
                       <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                         fundingchoicesmessages.google.com
                       </code>
-                      ) is loaded. When enabled for publisher account{' '}
+                      ) is loaded. When configured and enabled for publisher account{' '}
                       <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
                         {adsense.clientId || 'ca-pub-1175958520157388'}
                       </code>
-                      , scripts load only after a valid CMP consent decision.
+                      , scripts load only on the allowlisted content page after a valid CMP consent decision.
                     </>
                   )}
                 </>
@@ -847,7 +853,7 @@ export const PrivacyPage: React.FC = () => {
                   <>
                     تُحفظ تفضيلاتك محلياً في{' '}
                     <code className="bg-white px-1 rounded border border-[#E2E8F0]">pdfquick_consent_v1</code>{' '}
-                    وتُحدّث إشارات Google Consent Mode v2 فوراً. {cmp.isConfigured ? 'تتولى منصة الموافقة الخارجية المهيأة عرض خيارات الموافقة على صفحات المحتوى المؤهلة قبل السماح بتحميل AdSense.' : 'الإعلانات وسكربتات إدارة الموافقة الخارجية غير مفعّلة حالياً؛ ولا تؤدي التفضيلات المحلية وحدها إلى تفعيل الإعلانات.'} لتعطيل الإعلانات المخصّصة عبر حسابك في Google كذلك، تفضّل بزيارة{' '}
+                    وتُحدّث إشارات Google Consent Mode v2 فوراً. {adsense.isConfigured && cmp.isConfigured ? 'تتولى منصة الموافقة الخارجية المهيأة عرض خيارات الموافقة على صفحة المحتوى المؤهلة (/how-we-protect-privacy) قبل السماح بتحميل AdSense.' : 'الإعلانات وسكربتات إدارة الموافقة الخارجية غير مفعّلة حالياً؛ ولا تؤدي التفضيلات المحلية وحدها إلى تفعيل الإعلانات.'} لتعطيل الإعلانات المخصّصة عبر حسابك في Google كذلك، تفضّل بزيارة{' '}
                     <a
                       href="https://adssettings.google.com"
                       target="_blank"
@@ -862,7 +868,7 @@ export const PrivacyPage: React.FC = () => {
                   <>
                     Preferences are saved locally in{' '}
                     <code className="bg-white px-1 rounded border border-[#E2E8F0]">pdfquick_consent_v1</code>{' '}
-                    and update Google Consent Mode v2 immediately. {cmp.isConfigured ? 'The configured external consent platform presents consent choices on eligible content pages before AdSense can load.' : 'Advertising and external consent scripts are currently disabled; local preferences alone do not activate ads.'} To opt out of personalized Google ads across the web, visit{' '}
+                    and update Google Consent Mode v2 immediately. {adsense.isConfigured && cmp.isConfigured ? 'The configured external consent platform presents consent choices on the allowlisted content page (/how-we-protect-privacy) before AdSense can load.' : 'Advertising and external consent scripts are currently disabled; local preferences alone do not activate ads.'} To opt out of personalized Google ads across the web, visit{' '}
                     <a
                       href="https://adssettings.google.com"
                       target="_blank"
