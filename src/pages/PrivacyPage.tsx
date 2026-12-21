@@ -575,17 +575,11 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">analytics_storage</code>
                   ) على الحالة الافتراضية{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">denied</code>
-                  . ويُستخدم فقط مزود Google Funding Choices CMP (عبر{' '}
-                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
-                    fundingchoicesmessages.google.com
-                  </code>
-                  ) لإدارة قرارات الموافقة، ولا يُحمّل سكربت Google AdSense (
-                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
-                    pagead2.googlesyndication.com · ca-pub-1175958520157388
-                  </code>
-                   ) إلا بعد صدور قرار موافقة صالح من CMP وتأكيد السماح بـ{' '}
-                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage</code>
-                  ، وفي أقسام المحتوى فقط بعيداً عن أزرار الرفع والتنزيل.
+                  . {adsense.isConfigured ? (
+                    <>تتولى منصة CMP المهيأة إدارة قرارات الموافقة على صفحات المحتوى المؤهلة. ولا يُحمّل Google AdSense إلا بعد استلام قرار TCF مكتمل وإشارة موافقة صالحة لـ ad_storage، وفي أقسام المحتوى فقط بعيداً عن أزرار الأدوات.</>
+                  ) : (
+                    <>الإعلانات وسكربتات CMP الخارجية غير مفعّلة حالياً؛ ولا يُحمّل سكربت Google AdSense.</>
+                  )}
                 </>
               ) : (
                 <>
@@ -597,16 +591,11 @@ export const PrivacyPage: React.FC = () => {
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">analytics_storage</code>
                   ) default strictly to{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">denied</code>{' '}
-                  prior to any choice. On non-tool content pages, Google Funding Choices CMP (
-                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
-                    fundingchoicesmessages.google.com
-                  </code>
-                  ) handles consent decisions. Google AdSense (
-                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
-                    pagead2.googlesyndication.com · ca-pub-1175958520157388
-                  </code>
-                   ) is never injected until the CMP returns a completed TCF consent decision with{' '}
-                  <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">ad_storage: &apos;granted&apos;</code>, and only within content sections separated from tool buttons.
+                  prior to any choice. {adsense.isConfigured ? (
+                  <>The configured CMP manages consent decisions on eligible content pages. Google AdSense is injected only after the CMP returns a completed TCF decision and a valid ad_storage consent signal, and only within content sections separated from tool controls.</>
+                ) : (
+                  <>Advertising and external CMP scripts are currently disabled; the Google AdSense script is not loaded.</>
+                )}
                 </>
               )}
             </p>
@@ -628,7 +617,11 @@ export const PrivacyPage: React.FC = () => {
                   >
                     إعدادات إعلانات Google (adssettings.google.com)
                   </a>
-                  . لا يصل Google AdSense ولا أي طرف ثالث إلى الملفات التي تعالجها محلياً في متصفحك.
+                  . للاطلاع على كيفية استخدام Google للبيانات عند استخدام مواقع أو تطبيقات شركائها، راجع{' '}
+                  <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-[#2563EB] font-semibold underline">
+                    كيفية استخدام Google للبيانات على مواقع الشركاء
+                  </a>
+                  . لا يصل Google AdSense ولا شركاء الإعلانات إلى محتوى ملفات PDF التي تعالجها الأدوات محلياً في متصفحك.
                 </>
               ) : (
                 <>
@@ -645,7 +638,11 @@ export const PrivacyPage: React.FC = () => {
                   >
                     Google Ads Settings (adssettings.google.com)
                   </a>
-                  . Neither AdSense nor any external partner can read or access files processed locally in your browser.
+                  . For details about Google's data use on partner sites and apps, read{' '}
+                  <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-[#2563EB] font-semibold underline">
+                    How Google uses data when you use our partners' sites or apps
+                  </a>
+                  . AdSense and advertising partners do not receive the PDF file contents processed locally by the tools in your browser.
                 </>
               )}
             </p>
