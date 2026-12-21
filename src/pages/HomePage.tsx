@@ -403,6 +403,18 @@ export const HomePage: React.FC = () => {
                   <span>{t('home.ctaMerge')}</span>
                 </Link>
                 <Link
+                  to="/split-pdf"
+                  className="inline-flex items-center gap-2 px-3.5 min-h-[42px] text-sm font-semibold text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] rounded-xl transition-colors whitespace-nowrap"
+                >
+                  <span>{isAr ? 'تقسيم PDF' : 'Split PDF'}</span>
+                </Link>
+                <Link
+                  to="/add-page-numbers"
+                  className="inline-flex items-center gap-2 px-3.5 min-h-[42px] text-sm font-semibold text-[#6D28D9] bg-[#F5F3FF] hover:bg-[#EDE9FE] border border-[#DDD6FE] rounded-xl transition-colors whitespace-nowrap"
+                >
+                  <span>{isAr ? 'ترقيم الصفحات' : 'Page Numbers'}</span>
+                </Link>
+                <Link
                   to="/banking-finance"
                   className="inline-flex items-center gap-2 px-3.5 min-h-[42px] text-sm font-semibold text-[#065F46] bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] rounded-xl transition-colors whitespace-nowrap"
                 >

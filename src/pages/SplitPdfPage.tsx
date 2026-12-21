@@ -119,6 +119,20 @@ export const SplitPdfPage: React.FC = () => {
 
   const extraRelatedTools: ExtraRelatedToolLink[] = [
     {
+      id: 'merge-pdf',
+      name: 'Merge PDF Files',
+      shortDescription: 'Combine the selected pages or separate PDFs into one ordered document.',
+      path: '/merge-pdf',
+      iconName: 'Layers',
+    },
+    {
+      id: 'add-page-numbers',
+      name: 'Add PDF Page Numbers',
+      shortDescription: 'Apply page numbers to the extracted document or each prepared PDF packet.',
+      path: '/add-page-numbers',
+      iconName: 'Hash',
+    },
+    {
       id: 'financial-document-privacy',
       name: 'Redact Sensitive PDF Info',
       shortDescription: 'Black out sensitive details permanently and scrub Metadata/XMP.',
