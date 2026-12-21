@@ -91,7 +91,7 @@ export const PrivacyPage: React.FC = () => {
     setSavedNotice(
       isAr
         ? 'تم حفظ التفضيل محلياً. لا تُحمّل الإعلانات حتى تعيد منصة CMP المهيأة إشارة موافقة صالحة.'
-        : 'Non-personalized preference saved locally. Ads remain blocked until Google Funding Choices CMP completes its consent decision.'
+        : 'Non-personalized preference saved locally. Ads remain blocked until the configured CMP returns a valid consent signal.'
     );
     setTimeout(() => setSavedNotice(null), 3500);
   };
