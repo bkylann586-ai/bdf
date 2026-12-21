@@ -20,9 +20,12 @@ test.describe('Redact PDF Destructive Proof & Metadata Sanitization', () => {
       buffer: sensitivePdf,
     });
 
-    // Verify pre-scrub inspection reveals Info fields & XMP packet
-    await expect(page.getByText('Detected Hidden Metadata')).toBeVisible();
-    await expect(page.getByText('Present')).toBeVisible();
+    // File inspection is asynchronous (pdf-lib + PDF.js). Wait for the diagnostics panel
+    // and the fixture's known XMP state instead of assuming it appears immediately.
+    await expect(page.getByText('sensitive-tax-statement.pdf')).toBeVisible({ timeout: 30_000 });
+    const metadataHeading = page.getByRole('heading', { name: 'Detected Hidden Metadata', exact: true });
+    await expect(metadataHeading).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('Present', { exact: true })).toBeVisible({ timeout: 30_000 });
 
     const canvas = page.locator('canvas').first();
     await expect
