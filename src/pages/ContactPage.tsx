@@ -188,13 +188,13 @@ export const ContactPage: React.FC = () => {
                   <div className="space-y-1">
                     <h2 className="text-sm font-bold text-[#102A56]">
                       {isAr
-                        ? 'دعم المشغّل المباشر والاستفسارات القانونية'
-                        : 'Direct Operator Support & Legal Inquiries'}
+                        ? 'فريق PDFQuick Support والاستفسارات'
+                        : 'PDFQuick Support Team & Inquiries'}
                     </h2>
                     <p className="text-xs text-[#17243A] leading-relaxed">
                       {isAr
-                        ? 'تواصل مباشرة مع مشغّل PDFQuick عبر قناة التواصل المنشورة أدناه، وتجنب إرفاق ملفات PDF أو كشوف حسابات حساسة برسائل الدعم.'
-                        : 'Reach the PDFQuick operator directly using the published contact channel below. Please avoid attaching sensitive PDFs or banking statements to support emails.'}
+                        ? 'تواصل مع فريق PDFQuick Support عبر البريد المنشور أدناه. يُرجى عدم إرفاق ملفات PDF أو كشوف حسابات حساسة برسائل الدعم.'
+                        : 'Contact the PDFQuick Support team using the email address below. Please avoid attaching sensitive PDFs or banking statements to support emails.'}
                     </p>
                   </div>
                 </div>
@@ -258,7 +258,7 @@ export const ContactPage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      Want to confirm zero document uploads before reaching out? Inspect live network activity in real time on our{' '}
+                      To review how document processing works before reaching out, inspect live network activity on our{' '}
                       <Link to="/verify" className="text-[#2563EB] font-semibold underline">
                         Verify Zero Uploads page
                       </Link>{' '}
