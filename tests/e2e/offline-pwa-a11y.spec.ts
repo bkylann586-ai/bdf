@@ -48,7 +48,7 @@ test.describe('Offline PWA, Mobile/Desktop Layout Overflow, CLS & Accessibility'
     const pdf1 = await createTextPdfBuffer('OFFLINE_ONE', 1);
     const pdf2 = await createTextPdfBuffer('OFFLINE_TWO', 1);
     await page.goto('/merge-pdf', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles([
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles([
       { name: 'offline-1.pdf', mimeType: 'application/pdf', buffer: pdf1 },
       { name: 'offline-2.pdf', mimeType: 'application/pdf', buffer: pdf2 },
     ]);
@@ -126,7 +126,7 @@ test.describe('Offline PWA, Mobile/Desktop Layout Overflow, CLS & Accessibility'
 
     // Verify DropZone/error status live announcement region renders on invalid upload
     await page.goto('/merge-pdf', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
       name: 'empty.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.alloc(0),

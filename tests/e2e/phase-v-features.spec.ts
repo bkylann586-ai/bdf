@@ -284,7 +284,7 @@ test.describe('Phase و: Trust Architecture, Build Metadata, Comparisons, Bank G
     const bytes = await doc.save();
 
     await page.goto('/redact-pdf', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
       name: 'two-page-statement.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from(bytes),

@@ -14,15 +14,19 @@ test.describe('Redact PDF Destructive Proof & Metadata Sanitization', () => {
     const sensitivePdf = await createSensitiveRedactionPdfBuffer();
 
     await page.goto('/redact-pdf', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
-      name: 'sensitive-tax-statement.pdf',
-      mimeType: 'application/pdf',
-      buffer: sensitivePdf,
-    });
+    await page
+      .locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]')
+      .setInputFiles({
+        name: 'sensitive-tax-statement.pdf',
+        mimeType: 'application/pdf',
+        buffer: sensitivePdf,
+      });
 
     // Verify pre-scrub inspection reveals Info fields & XMP packet
-    await expect(page.getByText('Detected Hidden Metadata')).toBeVisible();
-    await expect(page.getByText('Present')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Detected Hidden Metadata' })).toBeVisible();
+    await expect(
+      page.getByText('XMP Packet (/Metadata):').locator('..').getByText('Present', { exact: true })
+    ).toBeVisible();
 
     const canvas = page.locator('canvas').first();
     await expect
@@ -37,6 +41,7 @@ test.describe('Redact PDF Destructive Proof & Metadata Sanitization', () => {
 
     await searchInput.fill('9876-5432-1098');
     await page.getByRole('button', { name: 'Auto-Mark Text Matches' }).click();
+    await expect(page.getByText(/Marked Blackout Areas \(2\)/)).toBeVisible();
 
     // 2. Also draw a manual pointer redaction box inside the visible area of the overlay
     const overlay = page.locator('[aria-label="Drag to draw sensitive redaction regions"]');
@@ -45,8 +50,9 @@ test.describe('Redact PDF Destructive Proof & Metadata Sanitization', () => {
       const overlayRect = el.getBoundingClientRect();
       const scrollWrapper = el.closest('.overflow-auto');
       const wrapRect = scrollWrapper ? scrollWrapper.getBoundingClientRect() : overlayRect;
+      const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
       const left = Math.max(overlayRect.left, wrapRect.left, 0);
-      const top = Math.max(overlayRect.top, wrapRect.top, 0);
+      const top = Math.max(overlayRect.top, wrapRect.top, headerBottom, 0);
       const right = Math.min(overlayRect.right, wrapRect.right, window.innerWidth);
       const bottom = Math.min(overlayRect.bottom, wrapRect.bottom, window.innerHeight);
       return { left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };

@@ -216,7 +216,7 @@ test.describe('Phase 4 Deliverables: Protect Hygiene, Sign Mobile/Arabic, Redact
         /no longer selectable or searchable/i
       );
 
-      await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+      await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
         name: `sensitive-${preset}.pdf`,
         mimeType: 'application/pdf',
         buffer: sensitivePdf,

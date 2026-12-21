@@ -52,8 +52,8 @@ test.describe('Phase 2 Item 3: Mobile pre-processing memory guard (fileSize * 4)
 
       // 1) English Compress PDF route — DropZone guard blocks immediately before processing or spawning workers
       await page.goto('/compress-pdf', { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('[data-dropzone="true"]')).toContainText(/Up to 40 MB \(160 MB RAM @ 4×/);
-      await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+      await expect(page.locator('[data-dropzone="true"][data-hydrated="true"]')).toContainText(/Up to 40 MB \(160 MB RAM @ 4×/);
+      await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
         name: 'heavy-mobile.pdf',
         mimeType: 'application/pdf',
         buffer: heavyPdf,
@@ -65,8 +65,8 @@ test.describe('Phase 2 Item 3: Mobile pre-processing memory guard (fileSize * 4)
 
       // 2) Arabic Split PDF route — DropZone guard blocks immediately with localized alert
       await page.goto('/ar/split-pdf', { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('[data-dropzone="true"]')).toContainText(/حتى 40 MB \(160 MB RAM عند 4×/);
-      await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+      await expect(page.locator('[data-dropzone="true"][data-hydrated="true"]')).toContainText(/حتى 40 MB \(160 MB RAM عند 4×/);
+      await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
         name: 'heavy-mobile-ar.pdf',
         mimeType: 'application/pdf',
         buffer: heavyPdf,
@@ -85,7 +85,7 @@ test.describe('Phase 2 Item 3: Mobile pre-processing memory guard (fileSize * 4)
       // 3) Small normal PDF (under 4x RAM cap) must still process normally on mobile
       const smallPdf = await createTextPdfBuffer('MOBILE_SMALL_OK', 2);
       await page.goto('/split-pdf', { waitUntil: 'domcontentloaded' });
-      await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+      await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
         name: 'small-mobile.pdf',
         mimeType: 'application/pdf',
         buffer: smallPdf,

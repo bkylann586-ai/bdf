@@ -74,9 +74,16 @@ export const DropZone: React.FC<DropZoneProps> = ({
     };
   }, []);
 
+  const processFilesRef = useRef<(incomingFiles: File[]) => Promise<void>>(async () => {});
+
   useEffect(() => {
     setHydrated(true);
     setMemoryLimit(getDeviceAwareBrowserLimit());
+    if (!disabled && fileInputRef.current?.files && fileInputRef.current.files.length > 0) {
+      const preHydratedFiles = Array.from(fileInputRef.current.files);
+      fileInputRef.current.value = '';
+      void processFilesRef.current(preHydratedFiles);
+    }
   }, []);
 
   const processFiles = async (incomingFiles: File[]) => {
@@ -107,6 +114,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
       onFilesSelected(result.validFiles);
     }
   };
+  processFilesRef.current = processFiles;
 
   const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();

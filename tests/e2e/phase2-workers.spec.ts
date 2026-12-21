@@ -56,7 +56,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
     const pdfB = await createTextPdfBuffer('WORKER_B', 2);
 
     await page.goto('/merge-pdf', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles([
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles([
       { name: 'wa.pdf', mimeType: 'application/pdf', buffer: pdfA },
       { name: 'wb.pdf', mimeType: 'application/pdf', buffer: pdfB },
     ]);
@@ -74,7 +74,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
 
     // 2) Split PDF inside Worker
     await page.goto('/split-pdf', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
       name: 'split-src.pdf',
       mimeType: 'application/pdf',
       buffer: mergeBuf,
@@ -95,7 +95,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
     // 3) Compress PDF (Balanced + Flatten) inside Worker
     await page.goto('/compress-pdf', { waitUntil: 'domcontentloaded' });
     const scanPdf = await createScannedOcrPdfBuffer(page, ['WORKER COMPRESS SAMPLE'], 'en');
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
       name: 'worker-compress.pdf',
       mimeType: 'application/pdf',
       buffer: scanPdf,
@@ -116,7 +116,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
     await page.goto('/images-to-pdf', { waitUntil: 'domcontentloaded' });
     const jpgBuf = await createRasterImageBuffer(page, 'image/jpeg', 'W_JPG');
     const webpBuf = await createRasterImageBuffer(page, 'image/webp', 'W_WEBP');
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles([
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles([
       { name: 'w1.jpg', mimeType: 'image/jpeg', buffer: jpgBuf },
       { name: 'w2.webp', mimeType: 'image/webp', buffer: webpBuf },
     ]);
@@ -143,7 +143,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
     }));
 
     await page.goto('/merge-pdf', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles(filesPayload);
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles(filesPayload);
 
     const terminateBefore = await page.evaluate(
       () => (window as any).__workerTelemetry.terminateCalls
@@ -172,7 +172,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
 
     // 1) Watermark PDF in Arabic inside Worker
     await page.goto('/ar/watermark-pdf', { waitUntil: 'networkidle' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
       name: 'watermark-ar.pdf',
       mimeType: 'application/pdf',
       buffer: samplePdf,
@@ -192,7 +192,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
 
     // 2) Add Page Numbers inside Worker
     await page.goto('/add-page-numbers', { waitUntil: 'networkidle' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
       name: 'numbers-en.pdf',
       mimeType: 'application/pdf',
       buffer: samplePdf,
@@ -217,7 +217,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
       buffer: samplePdf,
     }));
     await page.goto('/watermark-pdf', { waitUntil: 'networkidle' });
-    await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles(multiPayload);
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles(multiPayload);
     await page.getByRole('button', { name: /Watermark 10 PDFs Sequentially/i }).click();
 
     const cancelBtn = page.getByRole('button', { name: /Cancel/i });
@@ -279,7 +279,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
       scanDoc.addPage([595, 842]).drawImage(scanImg, { x: 0, y: 0, width: 595, height: 842 });
       const scanPdf = Buffer.from(await scanDoc.save());
 
-      await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+      await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
         name: 'safari-balanced.pdf',
         mimeType: 'application/pdf',
         buffer: scanPdf,
@@ -295,7 +295,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
       expect((await PDFDocument.load(balBuf)).getPageCount()).toBe(1);
 
       await page.goto('/compress-pdf', { waitUntil: 'networkidle' });
-      await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
+      await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
         name: 'safari-flatten.pdf',
         mimeType: 'application/pdf',
         buffer: scanPdf,
@@ -312,7 +312,7 @@ test.describe('Phase 2 Item 2: Web Workers for Merge, Split, Compress, and Image
       await page.goto('/images-to-pdf', { waitUntil: 'networkidle' });
       const webpBuf = await createRasterImageBuffer(page, 'image/webp', 'SAFARI_WEBP');
       const pngBuf = await createRasterImageBuffer(page, 'image/png', 'SAFARI_PNG');
-      await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles([
+      await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles([
         { name: 'safari.webp', mimeType: 'image/webp', buffer: webpBuf },
         { name: 'safari.png', mimeType: 'image/png', buffer: pngBuf },
       ]);
