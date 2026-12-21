@@ -246,7 +246,9 @@ export function initConsentDefaults(): void {
     });
 
     const saved = getSavedConsentState();
-    if (saved.updatedAt) {
+    // Only a persisted decision from the active external TCF CMP may restore
+    // an advertising grant. Legacy/local banner preferences remain denied.
+    if (saved.updatedAt && saved.source === 'tcf_cmp') {
       applyConsentModeUpdate(saved);
     }
   }
