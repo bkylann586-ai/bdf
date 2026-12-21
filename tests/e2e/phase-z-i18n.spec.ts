@@ -135,8 +135,8 @@ test.describe('Phase ز1: Feature-Flagged Multi-Language Architecture, Localized
     expect(sitemapIndexXml).toContain('sitemap-ar.xml');
     expect(robotsTxt).toContain('Sitemap: ');
     expect(robotsTxt).toContain('sitemap-index.xml');
-    expect(robotsTxt).toContain('sitemap-en.xml');
-    expect(robotsTxt).toContain('sitemap-ar.xml');
+    expect(robotsTxt).not.toContain('sitemap-en.xml');
+    expect(robotsTxt).not.toContain('sitemap-ar.xml');
 
     // /sitemap.xml returns 301 redirect to /sitemap-index.xml
     const sitemapRes = await request.get('/sitemap.xml', { maxRedirects: 0 });
@@ -234,9 +234,12 @@ test.describe('Phase ز1: Feature-Flagged Multi-Language Architecture, Localized
       expect(ptSitemap).toContain('/pt/jpg-para-pdf');
 
       const robotsTxt = fs.readFileSync(path.join(tmpOutAbs, 'robots.txt'), 'utf8');
-      expect(robotsTxt).toContain('sitemap-es.xml');
-      expect(robotsTxt).toContain('sitemap-pt.xml');
-      expect(robotsTxt).not.toContain('sitemap-fr.xml');
+      const sitemapIndexXml = fs.readFileSync(path.join(tmpOutAbs, 'sitemap-index.xml'), 'utf8');
+      expect(robotsTxt).toContain('sitemap-index.xml');
+      expect(robotsTxt).not.toContain('sitemap-es.xml');
+      expect(sitemapIndexXml).toContain('sitemap-es.xml');
+      expect(sitemapIndexXml).toContain('sitemap-pt.xml');
+      expect(sitemapIndexXml).not.toContain('sitemap-fr.xml');
 
       // Check pt-BR hreflang & lang attribute on /pt/juntar-pdf HTML
       const ptMergeHtml = fs.readFileSync(path.join(tmpOutAbs, 'pt/juntar-pdf/index.html'), 'utf8');
