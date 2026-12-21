@@ -6,7 +6,7 @@
 
 export const DEFAULT_PRODUCTION_URL = 'https://bdf-mufv.vercel.app';
 export const DEFAULT_OPERATOR_NAME: string | null = null;
-export const DEFAULT_SUPPORT_EMAIL: string | null = null;
+export const DEFAULT_SUPPORT_EMAIL: string | null = 'pdfquicksupport@gmail.com';
 
 export type CmpProviderId = 'none' | 'funding-choices' | 'iab-tcf';
 
@@ -93,8 +93,6 @@ function cleanEmail(value?: string): string | null {
   if (!txt) return null;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(txt)) return null;
   if (/example\.(com|org|net)$/i.test(txt)) return null;
-  // These legacy values were generic placeholders, not owner-verified contact details.
-  if (/^pdfquicksupport@gmail\.com$/i.test(txt)) return null;
   return txt;
 }
 
