@@ -272,9 +272,12 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 66 R
       execFileSync('node', ['scripts/prerender.mjs'], { cwd: rootDir, env, stdio: 'pipe' });
 
       const robotsTxt = fs.readFileSync(path.join(tmpOutAbs, 'robots.txt'), 'utf8');
-      expect(robotsTxt).toContain(`Sitemap: ${customDomain}/sitemap.xml`);
+      expect(robotsTxt).toContain(`Sitemap: ${customDomain}/sitemap-index.xml`);
       expect(robotsTxt).not.toContain('bdf-mufv.vercel.app');
 
+      const sitemapIndexXml = fs.readFileSync(path.join(tmpOutAbs, 'sitemap-index.xml'), 'utf8');
+      expect(sitemapIndexXml).toContain(`<loc>${customDomain}/sitemap-en.xml</loc>`);
+      expect(sitemapIndexXml).toContain(`<loc>${customDomain}/sitemap-ar.xml</loc>`);
       const sitemapXml = fs.readFileSync(path.join(tmpOutAbs, 'sitemap.xml'), 'utf8');
       expect(sitemapXml).toContain(`<loc>${customDomain}/</loc>`);
       expect(sitemapXml).toContain(`<loc>${customDomain}/ar/merge-pdf</loc>`);
