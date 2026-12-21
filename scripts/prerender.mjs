@@ -428,7 +428,7 @@ function resolveSitemapPriority(canonicalBase) {
   return { changefreq: 'monthly', priority: '0.9' };
 }
 
-function buildUrlsetXml(entries, baseUrl, buildDate) {
+function buildUrlsetXml(entries, baseUrl) {
   const urls = entries
     .map(({ canonicalBase, localizedPath }) => {
       const { changefreq, priority } = resolveSitemapPriority(canonicalBase);
@@ -436,7 +436,6 @@ function buildUrlsetXml(entries, baseUrl, buildDate) {
       return [
         '  <url>',
         `    <loc>${escapeHtmlText(loc)}</loc>`,
-        `    <lastmod>${escapeHtmlText(buildDate)}</lastmod>`,
         `    <changefreq>${changefreq}</changefreq>`,
         `    <priority>${priority}</priority>`,
         '  </url>',
@@ -450,8 +449,7 @@ async function emitDomainAwareDistArtifacts(
   baseUrl,
   adsense,
   siteCounts,
-  sitemapRoutesByLang,
-  buildDate
+  sitemapRoutesByLang
 ) {
   const enabledLangs = Object.keys(sitemapRoutesByLang);
 
@@ -460,18 +458,18 @@ async function emitDomainAwareDistArtifacts(
   for (const lang of enabledLangs) {
     const entries = sitemapRoutesByLang[lang] || [];
     allSitemapEntries.push(...entries);
-    const langSitemapXml = buildUrlsetXml(entries, baseUrl, buildDate);
+    const langSitemapXml = buildUrlsetXml(entries, baseUrl);
     await fs.writeFile(path.join(DIST_DIR, `sitemap-${lang}.xml`), langSitemapXml, 'utf8');
   }
 
   // 2. Emit combined dist/sitemap.xml & dist/sitemap-index.xml for enabled languages ONLY
-  const combinedSitemapXml = buildUrlsetXml(allSitemapEntries, baseUrl, buildDate);
+  const combinedSitemapXml = buildUrlsetXml(allSitemapEntries, baseUrl);
   await fs.writeFile(path.join(DIST_DIR, 'sitemap.xml'), combinedSitemapXml, 'utf8');
 
   const sitemapIndexEntries = enabledLangs
     .map(
       (lang) =>
-        `  <sitemap>\n    <loc>${escapeHtmlText(`${baseUrl}/sitemap-${lang}.xml`)}</loc>\n    <lastmod>${escapeHtmlText(buildDate)}</lastmod>\n  </sitemap>`
+        `  <sitemap>\n    <loc>${escapeHtmlText(`${baseUrl}/sitemap-${lang}.xml`)}</loc>\n  </sitemap>`
     )
     .join('\n');
   const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapIndexEntries}\n</sitemapindex>\n`;
@@ -778,8 +776,7 @@ async function run() {
       baseUrl,
       adsense,
       SITE_COUNTS,
-      sitemapRoutesByLang,
-      resolvedBuildDate
+      sitemapRoutesByLang
     );
 
     const guidesBuildReport =
