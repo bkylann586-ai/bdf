@@ -128,9 +128,10 @@ test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
       expect(text).toContain('__gpi');
       expect(text).toContain('ide');
       expect(text).toContain('pdfquick_consent_v1');
-      // Publisher IDs are configuration/ads.txt identifiers, not required visible policy copy.
-      // Verify the privacy page documents the actual consent and cookie behavior instead.
-      expect(text).toContain('fundingchoicesmessages.google.com');
+      // The current policy accurately states that external CMP scripts are disabled.
+      // Do not require a CMP vendor URL to appear as visible copy when no CMP is active.
+      expect(text).toContain('external cmp scripts are currently disabled');
+      expect(text).not.toContain('fundingchoicesmessages.google.com');
       expect(text).not.toContain('monetag');
       expect(text).not.toContain('quge5');
       expect(text).not.toContain('5gvci');
