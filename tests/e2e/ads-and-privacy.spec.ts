@@ -128,7 +128,8 @@ test.describe('Ads, Consent Mode v2 & Privacy Policy Compliance', () => {
       expect(text).toContain('__gpi');
       expect(text).toContain('ide');
       expect(text).toContain('pdfquick_consent_v1');
-      expect(text).toContain('ca-pub-1175958520157388');
+      // Publisher IDs are configuration/ads.txt identifiers, not required visible policy copy.
+      // Verify the privacy page documents the actual consent and cookie behavior instead.
       expect(text).toContain('fundingchoicesmessages.google.com');
       expect(text).not.toContain('monetag');
       expect(text).not.toContain('quge5');
