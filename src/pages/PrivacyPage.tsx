@@ -576,9 +576,29 @@ export const PrivacyPage: React.FC = () => {
                   ) على الحالة الافتراضية{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">denied</code>
                   . {adsense.isConfigured ? (
-                    <>تتولى منصة CMP المهيأة إدارة قرارات الموافقة على صفحات المحتوى المؤهلة. ولا يُحمّل Google AdSense إلا بعد استلام قرار TCF مكتمل وإشارة موافقة صالحة لـ ad_storage، وفي أقسام المحتوى فقط بعيداً عن أزرار الأدوات.</>
+                    <>
+                      تتولى منصة CMP المهيأة (مثل Google Funding Choices عبر{' '}
+                      <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                        fundingchoicesmessages.google.com
+                      </code>
+                      ) إدارة قرارات الموافقة لحساب الناشر (
+                      <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                        {adsense.clientId || 'ca-pub-1175958520157388'}
+                      </code>
+                      ) على صفحات المحتوى المؤهلة. ولا يُحمّل Google AdSense إلا بعد استلام قرار TCF مكتمل وإشارة موافقة صالحة لـ ad_storage، وفي أقسام المحتوى فقط بعيداً عن أزرار الأدوات.
+                    </>
                   ) : (
-                    <>الإعلانات وسكربتات CMP الخارجية غير مفعّلة حالياً؛ ولا يُحمّل سكربت Google AdSense.</>
+                    <>
+                      الإعلانات وسكربتات CMP الخارجية غير مفعّلة حالياً؛ ولا يُحمّل سكربت Google AdSense ولا منصة Google Funding Choices (
+                      <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                        fundingchoicesmessages.google.com
+                      </code>
+                      ). وعند تفعيلها لاحقاً لحساب الناشر (
+                      <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                        {adsense.clientId || 'ca-pub-1175958520157388'}
+                      </code>
+                      )، لن تُحمّل إلا بعد استلام موافقة صالحة عبر CMP.
+                    </>
                   )}
                 </>
               ) : (
@@ -592,10 +612,30 @@ export const PrivacyPage: React.FC = () => {
                   ) default strictly to{' '}
                   <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">denied</code>{' '}
                   prior to any choice. {adsense.isConfigured ? (
-                  <>The configured CMP manages consent decisions on eligible content pages. Google AdSense is injected only after the CMP returns a completed TCF decision and a valid ad_storage consent signal, and only within content sections separated from tool controls.</>
-                ) : (
-                  <>Advertising and external CMP scripts are currently disabled; the Google AdSense script is not loaded.</>
-                )}
+                    <>
+                      The configured CMP (such as Google Funding Choices at{' '}
+                      <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                        fundingchoicesmessages.google.com
+                      </code>
+                      ) manages consent decisions for publisher account{' '}
+                      <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                        {adsense.clientId || 'ca-pub-1175958520157388'}
+                      </code>{' '}
+                      on eligible content pages. Google AdSense is injected only after the CMP returns a completed TCF decision and a valid ad_storage consent signal, and only within content sections separated from tool controls.
+                    </>
+                  ) : (
+                    <>
+                      Advertising and external CMP scripts are currently disabled; neither Google AdSense nor Google Funding Choices (
+                      <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                        fundingchoicesmessages.google.com
+                      </code>
+                      ) is loaded. When enabled for publisher account{' '}
+                      <code className="bg-[#F4F7FB] border border-[#E2E8F0] px-1 rounded text-xs text-[#102A56]">
+                        {adsense.clientId || 'ca-pub-1175958520157388'}
+                      </code>
+                      , scripts load only after a valid CMP consent decision.
+                    </>
+                  )}
                 </>
               )}
             </p>
