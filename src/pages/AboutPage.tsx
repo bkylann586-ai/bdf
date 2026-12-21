@@ -121,7 +121,7 @@ export const AboutPage: React.FC = () => {
               {isAr ? (
                 <>
                   <li>
-                    <strong className="text-[#0F172A]">لا يغادر أي بايت جهازك:</strong> لا توجد نقاط API تستقبل مستنداتك.
+                    <strong className="text-[#0F172A]">تتم معالجة محتوى المستند محلياً:</strong> تعالج الأدوات المدعومة ملف PDF داخل المتصفح ولا ترسل محتواه إلى خوادم PDFQuick لمعالجة المستندات.
                   </li>
                   <li>
                     <strong className="text-[#0F172A]">بلا طوابير انتظار على الخوادم:</strong> تتم المعالجة بسرعة عتاد جهازك مباشرة.
@@ -136,7 +136,7 @@ export const AboutPage: React.FC = () => {
               ) : (
                 <>
                   <li>
-                    <strong className="text-[#0F172A]">Zero document bytes leave your machine:</strong> No API endpoints receive your document.
+                    <strong className="text-[#0F172A]">PDF content is processed locally:</strong> Supported tools process the selected PDF in your browser and do not send its contents to PDFQuick document-processing servers.
                   </li>
                   <li>
                     <strong className="text-[#0F172A]">No server queues:</strong> Processing runs at your device&apos;s native hardware speed without queue wait times.
