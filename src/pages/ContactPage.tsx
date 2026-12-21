@@ -173,8 +173,8 @@ export const ContactPage: React.FC = () => {
               </h3>
               <p className="text-xs text-[#64748B] leading-relaxed">
                 {isAr
-                  ? 'تتم معالجة جميع المستندات في ذاكرة جهازك المؤقتة (RAM)، ولا يستطيع أي طرف ثالث الوصول إلى الملفات التي تفتحها.'
-                  : "All document processing happens in your device's RAM. No third party can access or inspect files you open in PDFQuick."}
+                  ? 'تعالج أدوات PDFQuick المدعومة المستندات محلياً في ذاكرة المتصفح، ولا ترسل محتوى الملفات إلى خوادم PDFQuick لمعالجتها. وقد تتصل الصفحة بخدمات خارجية للاستضافة أو الإعلانات أو إدارة الموافقة.'
+                  : "PDFQuick's supported tools process documents locally in browser memory and do not send file contents to PDFQuick servers for processing. The page may still connect to external services for hosting, advertising, or consent management."}
               </p>
             </div>
           </div>
