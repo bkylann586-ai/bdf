@@ -90,7 +90,7 @@ export const PrivacyPage: React.FC = () => {
     setConsentState(next);
     setSavedNotice(
       isAr
-        ? 'تم حفظ تفضيل الإعلانات غير المخصّصة محلياً. لا تُحمّل الإعلانات حتى يكتمل قرار الموافقة عبر Google Funding Choices CMP.'
+        ? 'تم حفظ التفضيل محلياً. لا تُحمّل الإعلانات حتى تعيد منصة CMP المهيأة إشارة موافقة صالحة.'
         : 'Non-personalized preference saved locally. Ads remain blocked until Google Funding Choices CMP completes its consent decision.'
     );
     setTimeout(() => setSavedNotice(null), 3500);
@@ -810,7 +810,7 @@ export const PrivacyPage: React.FC = () => {
                   <>
                     تُحفظ تفضيلاتك محلياً في{' '}
                     <code className="bg-white px-1 rounded border border-[#E2E8F0]">pdfquick_consent_v1</code>{' '}
-                    وتُحدّث إشارات Google Consent Mode v2 فوراً، بينما يتكامل Google Funding Choices CMP على صفحات المحتوى لطلب موافقة زوار EEA/UK/Switzerland وإدارتها قبل تحميل أي إعلانات. لتعطيل الإعلانات المخصّصة عبر حسابك في Google كذلك، تفضّل بزيارة{' '}
+                    وتُحدّث إشارات Google Consent Mode v2 فوراً. {cmp.isConfigured ? 'تتولى منصة الموافقة الخارجية المهيأة عرض خيارات الموافقة على صفحات المحتوى المؤهلة قبل السماح بتحميل AdSense.' : 'الإعلانات وسكربتات إدارة الموافقة الخارجية غير مفعّلة حالياً؛ ولا تؤدي التفضيلات المحلية وحدها إلى تفعيل الإعلانات.'} لتعطيل الإعلانات المخصّصة عبر حسابك في Google كذلك، تفضّل بزيارة{' '}
                     <a
                       href="https://adssettings.google.com"
                       target="_blank"
@@ -825,7 +825,7 @@ export const PrivacyPage: React.FC = () => {
                   <>
                     Preferences are saved locally in{' '}
                     <code className="bg-white px-1 rounded border border-[#E2E8F0]">pdfquick_consent_v1</code>{' '}
-                    and update Google Consent Mode v2 immediately, while Google Funding Choices CMP handles EEA/UK/Switzerland consent on content pages before AdSense may load. To opt out of personalized Google ads across the web, visit{' '}
+                    and update Google Consent Mode v2 immediately. {cmp.isConfigured ? 'The configured external consent platform presents consent choices on eligible content pages before AdSense can load.' : 'Advertising and external consent scripts are currently disabled; local preferences alone do not activate ads.'} To opt out of personalized Google ads across the web, visit{' '}
                     <a
                       href="https://adssettings.google.com"
                       target="_blank"
