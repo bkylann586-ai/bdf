@@ -477,14 +477,14 @@ async function emitDomainAwareDistArtifacts(
   const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapIndexEntries}\n</sitemapindex>\n`;
   await fs.writeFile(path.join(DIST_DIR, 'sitemap-index.xml'), sitemapIndexXml, 'utf8');
 
-  // 3. Emit dist/robots.txt pointing to sitemap-index.xml (and enabled per-language sitemaps)
+  // 3. Emit a single canonical sitemap index; it already references each enabled-language sitemap.
+  // Keep robots.txt simple and avoid duplicate declarations for the redirected /sitemap.xml
+  // and child sitemap files that are already discoverable through the index.
   const robotsTxt = [
     'User-agent: *',
     'Allow: /',
     '',
     `Sitemap: ${baseUrl}/sitemap-index.xml`,
-    `Sitemap: ${baseUrl}/sitemap.xml`,
-    ...enabledLangs.map((lang) => `Sitemap: ${baseUrl}/sitemap-${lang}.xml`),
     '',
   ].join('\n');
   await fs.writeFile(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8');
