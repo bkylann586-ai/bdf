@@ -49,22 +49,6 @@ function resolveProductionBaseUrl() {
   return DEFAULT_PRODUCTION_URL;
 }
 
-function resolveAdSenseIds() {
-  const rawPub = cleanEnvValue(process.env.VITE_ADSENSE_PUBLISHER_ID) || 'ca-pub-1175958520157388';
-  const match = rawPub.match(/^(?:ca-)?(pub-\d{16})$/i);
-  if (!match) return { enabled: false, clientId: null, publisherId: null };
-  const publisherId = match[1].toLowerCase();
-  const rawEnabled =
-    cleanEnvValue(process.env.VITE_ADS_ENABLED) ||
-    cleanEnvValue(process.env.VITE_ADSENSE_ENABLED) ||
-    cleanEnvValue(process.env.ADS_ENABLED);
-  return {
-    enabled: rawEnabled === 'true',
-    clientId: `ca-${publisherId}`,
-    publisherId,
-  };
-}
-
 function buildConsentHeadScript() {
   return '<script id="pdfquick-consent-default" src="/consent-init.js"></script>';
 }
@@ -194,7 +178,14 @@ function ssrBrowserLibStubPlugin() {
   };
 }
 
-function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, baseUrl = DEFAULT_PRODUCTION_URL) {
+function buildRouteHtmlDocument(
+  templateHtml,
+  routePath,
+  appHtml,
+  head,
+  baseUrl = DEFAULT_PRODUCTION_URL,
+  adsenseClientId = null
+) {
   const canonical = head.canonicalHref;
   const htmlLang = head.htmlLang || 'en';
   const dir = head.dir === 'rtl' ? 'rtl' : 'ltr';
@@ -210,10 +201,10 @@ function buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, baseUrl 
     /<script\b[^>]*src=["']https:\/\/pagead2\.googlesyndication\.com\/[^"']*["'][^>]*>[\s\S]*?<\/script>\s*/gi,
     ''
   );
-  if (!/<meta\s+name=["']google-adsense-account["'][^>]*>/i.test(html)) {
+  if (adsenseClientId && !/<meta\s+name=["']google-adsense-account["'][^>]*>/i.test(html)) {
     html = html.replace(
       '</head>',
-      () => '    <meta name="google-adsense-account" content="ca-pub-1175958520157388" />\n  </head>'
+      () => `    <meta name="google-adsense-account" content="${escapeHtmlAttr(adsenseClientId)}" />\n  </head>`
     );
   }
 
@@ -567,7 +558,6 @@ async function emitDomainAwareDistArtifacts(
 
 async function run() {
   const baseUrl = resolveProductionBaseUrl();
-  const adsense = resolveAdSenseIds();
 
   const templatePath = path.join(DIST_DIR, 'index.html');
   const templateHtml = await fs.readFile(templatePath, 'utf8');
@@ -597,6 +587,20 @@ async function run() {
   try {
     console.log(`[prerender] Compiling SSR bundle for static route generation (baseUrl=${baseUrl})...`);
     await fs.mkdir(SSR_OUT_DIR, { recursive: true });
+    const siteConfigMetaPath = path.join(SSR_OUT_DIR, 'site-config-meta.mjs');
+    await esbuildBuild({
+      entryPoints: [path.join(ROOT_DIR, 'src/lib/siteConfig.ts')],
+      outfile: siteConfigMetaPath,
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      target: ['node20'],
+    });
+    const { getSiteConfig: getPrerenderSiteConfig } = await import(
+      pathToFileURL(siteConfigMetaPath).href
+    );
+    const adsense = getPrerenderSiteConfig().adsense;
+
     const guidesCatalogMetaPath = path.join(SSR_OUT_DIR, 'guides-catalog-meta.mjs');
     await esbuildBuild({
       entryPoints: [path.join(ROOT_DIR, 'src/lib/guidesCatalog.ts')],
@@ -745,7 +749,14 @@ async function run() {
         seenDescs.set(descKey, routePath);
       }
 
-      const finalHtml = buildRouteHtmlDocument(templateHtml, routePath, appHtml, head, baseUrl);
+      const finalHtml = buildRouteHtmlDocument(
+        templateHtml,
+        routePath,
+        appHtml,
+        head,
+        baseUrl,
+        adsense.clientId
+      );
 
       const headCloseIdx = finalHtml.indexOf('</head>');
       const headSegment = headCloseIdx > -1 ? finalHtml.slice(0, headCloseIdx) : finalHtml;
