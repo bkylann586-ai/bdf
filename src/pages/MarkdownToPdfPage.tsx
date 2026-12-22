@@ -9,129 +9,112 @@ export const MarkdownToPdfPage: React.FC = () => {
   return (
     <ToolLayout
       tool={tool}
-      directAnswerHeading="How do you convert Text, HTML, or Markdown to PDF privately in a browser?"
-      directAnswer="Paste or load your Markdown, safe static HTML, or plain text into PDFQuick Text / HTML / Markdown to PDF, choose US Letter or ISO A4 paper geometry, review the sanitized live preview, and click Create PDF. A dedicated Web Worker paginates headings, lists, blockquotes, and code into a searchable PDF inside browser memory."
+      directAnswerHeading="How Do You Convert Markdown, HTML, or Text to PDF?"
+      directAnswer="Paste or open a .md, safe .html, or .txt file, choose US Letter or ISO A4, check the sanitized preview, and click Create PDF. A local Web Worker builds a searchable PDF with Latin and Arabic fonts."
       howToSteps={[
         {
           step: '1',
-          title: 'Choose format & paste or load text',
-          description:
-            'Select Markdown, Safe HTML, or Plain Text, type directly in the editor, load our sample, or open a local .md/.html/.txt file.',
+          title: 'Choose Format & Input',
+          description: 'Pick Markdown, Safe HTML, or Plain Text; paste text or open a local file.',
         },
         {
           step: '2',
-          title: 'Pick US Letter or ISO A4 & preview live',
-          description:
-            'Set paper dimensions, margins, font size, document title, and page numbers while inspecting the live sanitized preview pane.',
+          title: 'Set Paper & Margins',
+          description: 'Choose Letter or A4, margin width, font size, title, and page numbers.',
         },
         {
           step: '3',
-          title: 'Export searchable PDF in Web Worker',
-          description:
-            'Click Create PDF Now to generate and download a multi-page PDF locally with embedded Latin and Arabic RTL fonts.',
+          title: 'Export PDF',
+          description: 'Generate a selectable multi-page PDF locally in your Web Worker.',
         },
       ]}
       useCases={[
         {
           region: 'Global',
-          title: 'Turn technical READMEs & notes into clean deliverables',
-          description:
-            'Convert Markdown project specifications, changelogs, and study summaries into numbered PDF handouts offline.',
+          title: 'READMEs & Study Notes',
+          description: 'Turn Markdown specs and changelogs into numbered PDF handouts.',
         },
         {
           region: 'US',
-          title: 'Format US Letter executive memos & legal notes',
-          description:
-            'Export drafted plain text or clean HTML reports onto standard 8.5 x 11 inch pages without cloud office tools.',
+          title: 'US Letter Memos',
+          description: 'Format plain text or HTML notes on 8.5 × 11 in pages offline.',
         },
         {
           region: 'UK',
-          title: 'Generate ISO A4 client documentation offline',
-          description:
-            'Paginate structured HTML summaries and Markdown checklists to A4 bounds inside sensitive air-gapped networks.',
+          title: 'ISO A4 Client Docs',
+          description: 'Paginate clean HTML checklists on air-gapped networks.',
         },
         {
           region: 'Canada',
-          title: 'Export bilingual Arabic & English briefs',
-          description:
-            'Combine right-to-left Arabic paragraphs and Latin lists seamlessly using embedded Noto Sans typography.',
+          title: 'Bilingual Briefs',
+          description: 'Mix Arabic RTL paragraphs and Latin lists using Noto Sans fonts.',
         },
       ]}
       specsSummary={{
-        supportedInputs: 'Markdown (.md), Safe Static HTML (.html/.htm), or Plain Text (.txt) pasted or loaded locally.',
-        sizeAndMemoryLimit:
-          'Unified 4x browser RAM guard on loaded files: up to 150-250 MB on desktop and 40-80 MB on mobile.',
-        privacyGuarantee:
-          '100% local Web Worker synthesis with zero server uploads and zero DOM innerHTML execution.',
+        supportedInputs: 'Markdown (.md), Safe Static HTML (.html/.htm), or Plain Text (.txt).',
+        sizeAndMemoryLimit: 'Loaded file guard: desktop 150–250 MB; mobile 40–80 MB.',
+        privacyGuarantee: 'Local Web Worker layout with zero innerHTML execution or uploads.',
       }}
       capabilities={{
         canDo: [
-          'Convert Markdown headings, bold emphasis, bullet/numbered lists, blockquotes, code blocks, and horizontal rules to PDF',
-          'Parse a sanitized static HTML subset (h1-h6, p, ul, ol, li, blockquote, pre, hr, a) without running scripts or styles',
-          'Embed Noto Sans and Noto Sans Arabic fonts for selectable English & Arabic RTL output on US Letter or ISO A4',
+          'Render headings, bold text, lists, quotes, code blocks, and dividers',
+          'Parse a safe HTML subset without running scripts or CSS',
+          'Embed Noto Sans and Noto Sans Arabic for selectable output',
         ],
         limitations: [
-          'Dynamic JavaScript, <style> CSS stylesheets, <iframe> embeds, and external remote images are stripped intentionally for security',
-          'HTML tables or multi-column CSS grids simplify to clean sequential paragraphs/blocks rather than full headless Chrome print layout',
+          'Strips scripts, styles, iframes, and external images for safety',
+          'Simplifies complex tables or grids into sequential blocks',
         ],
       }}
-      technicalIntro="Text / HTML / Markdown to PDF uses a zero-dependency AST parser paired with a pdf-lib Web Worker layout engine:"
+      technicalIntro="A pure-TypeScript parser feeds pdf-lib layout inside a background worker:"
       technicalDetails={[
         {
-          title: 'AST Sanitization Without innerHTML',
-          content:
-            'Discards <script>, <style>, <iframe>, <object>, <embed>, <svg>, and unsafe URI schemes before rendering React JSX preview nodes or PDF primitives.',
+          title: 'Safe AST Parsing',
+          content: 'Drops script, style, iframe, svg, and unsafe URLs without innerHTML.',
         },
         {
-          title: 'Deterministic Pagination & Margins',
-          content:
-            'Measures wrapped line heights against US Letter or ISO A4 page boundaries with Compact, Normal, or Wide margins and optional page footers.',
+          title: 'Letter & A4 Pagination',
+          content: 'Wraps lines inside Compact, Normal, or Wide margins with optional footers.',
         },
         {
-          title: 'Embedded Bilingual Typography',
-          content:
-            'Bundles Noto Sans and Noto Sans Arabic inside the Web Worker so Arabic RTL shaping and Latin characters remain crisp and selectable.',
+          title: 'Bilingual Fonts',
+          content: 'Bundles Noto Sans and Noto Sans Arabic for real selectable text.',
         },
         {
-          title: 'Instant Cancel & Offline PWA Ready',
-          content:
-            'Runs inside a cancellable pdfProcessing Worker backed by the 4x device RAM guard and works offline once cached.',
+          title: 'Cancellable Worker',
+          content: 'Stops immediately on Cancel and works offline once cached.',
         },
       ]}
       troubleshooting={[
         {
-          mistake: 'Pasting full webpage HTML expecting external CSS styling and images to load',
-          fix: 'Only clean structured HTML tags are converted offline; copy core article text or Markdown for predictable pagination.',
+          mistake: 'Full webpage CSS and images disappear',
+          fix: 'Paste clean article HTML or Markdown rather than full styled pages.',
         },
         {
-          mistake: 'Source markdown headings missing spaces after # (e.g., #Heading)',
-          fix: 'Leave one space after hash markers (# Heading) so the parser recognizes heading levels 1-3 cleanly.',
+          mistake: '#Heading does not render as a heading',
+          fix: 'Put a space after hash marks (e.g., # Heading).',
         },
         {
-          mistake: 'Code lines look clipped inside narrow margins',
-          fix: 'Switch Margin Preset from Wide to Compact or reduce Base Font Size to 10 pt before exporting.',
+          mistake: 'Long code lines clip at the margin',
+          fix: 'Switch margins to Compact or lower font size to 10 pt.',
         },
       ]}
       faqs={[
         {
-          question: 'How does PDFQuick safely handle HTML without XSS risks?',
-          answer:
-            'It parses HTML with a pure-TypeScript block tokenizer without calling innerHTML or dangerouslySetInnerHTML, stripping all script, style, iframe, object, embed, and svg tags completely.',
+          question: 'How does PDFQuick sanitize HTML safely?',
+          answer: 'A custom tokenizer parses allowed tags directly without innerHTML, discarding script, style, iframe, object, embed, and svg nodes.',
         },
         {
-          question: 'Can I mix English and Arabic text in the same Markdown or HTML document?',
-          answer:
-            'Yes. Each paragraph, list item, heading, and quote uses automatic directional shaping with embedded Noto Sans and Noto Sans Arabic fonts inside the Web Worker.',
+          question: 'Can I mix English and Arabic in one PDF?',
+          answer: 'Yes. Paragraphs apply automatic directional shaping using embedded Noto Sans and Noto Sans Arabic fonts.',
         },
         {
-          question: 'Does Text / Markdown to PDF make an image or real selectable text?',
-          answer:
-            'It exports a vector PDF with embedded fonts, keeping all headings, body copy, lists, and code blocks crisp, selectable, and searchable.',
+          question: 'Is the exported PDF selectable text or an image?',
+          answer: 'It produces vector text with embedded fonts, keeping headings, lists, and code searchable.',
         },
         {
-          question: 'Is my drafted text or private HTML memo sent to any external server?',
-          answer:
-            'No. Parsing, previewing, font embedding, and PDF serialization happen strictly inside your browser tab and local Web Worker.',
+          question: 'Do drafted notes leave my browser?',
+          answer: 'No. Parsing, previewing, and PDF generation run strictly in local memory.',
         },
       ]}
     >

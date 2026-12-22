@@ -26,7 +26,6 @@ import {
 } from '../lib/analytics';
 import { FaqSchemaItem } from '../lib/faqSchema';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { AdPlaceholder } from '../components/AdPlaceholder';
 import {
   SeoMeta,
   buildBreadcrumbSchema,
@@ -445,11 +444,6 @@ export const BankingFinanceHubPage: React.FC = () => {
             </div>
           )}
         </section>
-
-        {/* Ad Placeholder Buffered Properly Between Major Sections */}
-        <div className="my-10 py-2 px-2 sm:px-10">
-          <AdPlaceholder />
-        </div>
 
         {/* US Bank Statement Guides Section */}
         <section className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-10 shadow-[0_1px_3px_rgba(16,42,86,0.04)]">

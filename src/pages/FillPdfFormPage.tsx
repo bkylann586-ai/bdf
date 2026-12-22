@@ -61,8 +61,8 @@ export const FillPdfFormPage: React.FC = () => {
       content: 'Calls form.flatten() on request to bake field appearances permanently into static page content streams.',
     },
     {
-      title: '4× Memory Guard & Instant Worker Cancel',
-      content: 'Validates estimated RAM headroom beforehand and lets you terminate the background worker immediately at any moment.',
+      title: 'Memory Safety & Cancel Control',
+      content: 'Checks available headroom before parsing large forms and lets you abort background filling at any point.',
     },
   ];
 
@@ -94,8 +94,8 @@ export const FillPdfFormPage: React.FC = () => {
       useCases={useCases}
       specsSummary={{
         supportedInputs: '1 unencrypted .pdf document with embedded AcroForm fields.',
-        sizeAndMemoryLimit: 'Aligned with 4× browser RAM guard: up to 150–250 MB on desktop (600–1000 MB RAM) and 40–80 MB on mobile (160–320 MB RAM).',
-        privacyGuarantee: '100% client-side execution inside an isolated Web Worker; zero uploads.',
+        sizeAndMemoryLimit: 'Safe form budget based on 4× tab memory headroom (~150–250 MB desktop; ~40–80 MB mobile).',
+        privacyGuarantee: 'Form values stay in local worker RAM; entries are never sent to external servers.',
       }}
       capabilities={{
         canDo: [

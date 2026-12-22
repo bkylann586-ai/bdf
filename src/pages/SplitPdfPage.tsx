@@ -98,8 +98,8 @@ export const SplitPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single unencrypted .pdf document (multi-page).',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); ZIP exports via JSZip.',
-    privacyGuarantee: '100% browser RAM execution with zero remote storage.',
+    sizeAndMemoryLimit: '4× RAM cap (150–250 MB desktop; 40–80 MB mobile); ZIP via JSZip.',
+    privacyGuarantee: 'Local browser RAM only with zero remote storage.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
@@ -143,14 +143,14 @@ export const SplitPdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Extract exact single pages or ranges (for example "1-3, 5") into one PDF',
-      'Burst every page into standalone 1-page PDFs packed into one ZIP archive',
-      'Split large files into equal multi-page chunks (every 2, 5, or N pages)',
+      'Extract single pages or ranges (e.g. "1-3, 5") into one PDF',
+      'Split every page into standalone PDFs inside one ZIP archive',
+      'Divide long files into equal chunks (every 2, 5, or N pages)',
     ],
     limitations: [
-      'Processes one unencrypted PDF at a time within unified 4× RAM limits (up to 150–250 MB desktop; 40–80 MB mobile)',
-      'Out-of-range page numbers above the detected document length are blocked',
-      'Internal bookmarks pointing to excluded pages are safely removed during export',
+      'One unencrypted PDF per run (150–250 MB desktop; 40–80 MB mobile)',
+      'Out-of-range page numbers beyond total length are blocked',
+      'Bookmarks targeting excluded pages are removed on export',
     ],
   };
 
@@ -166,8 +166,8 @@ export const SplitPdfPage: React.FC = () => {
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
       directAnswerHeading="How Do You Split a PDF or Extract Specific Pages Free?"
-      directAnswer="Open PDFQuick Split PDF, load an unencrypted PDF (within your 4× device RAM cap—up to 150–250 MB desktop; 40–80 MB mobile), pick Custom Page Range (such as 1-3, 5), Equal Groups, or Every Page to ZIP, and download immediately. All page slicing runs strictly in browser RAM without uploading confidential contracts, tax forms, or statements."
-      technicalIntro="PDFQuick splits PDF documents by traversing the document page tree hierarchy, copying required page dictionaries, and synthesizing clean standalone PDF structures in memory:"
+      directAnswer="Load an unencrypted PDF (within your 4× RAM cap), pick Custom Page Range (such as 1-3, 5), Equal Groups, or Every Page to ZIP, and download immediately. Page slicing runs locally in browser RAM with zero uploads."
+      technicalIntro="Splitting traverses the page tree, copies requested page dictionaries, and builds standalone PDFs in memory:"
     >
       <SplitPdfTool />
     </ToolLayout>

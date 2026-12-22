@@ -96,134 +96,134 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
     },
     directAnswerHeading: 'How Do You Turn JPG Photos Into a Multi-Page PDF Locally?',
     directAnswer:
-      'Add one or more .jpg or .jpeg images in PDFQuick JPG to PDF, adjust thumbnail order with the arrows, choose US Letter, ISO A4, or Native Image Fit with margins, and click Convert Images to PDF. Standard baseline JPEG payloads embed directly as compressed DCT streams inside browser RAM without server transmission.',
+      'Add .jpg or .jpeg images, arrange order with the arrows, choose US Letter, ISO A4, or Native Fit, and click Convert Images to PDF. Standard baseline JPEGs embed directly inside browser RAM with zero uploads.',
     howToSteps: [
       {
         step: '1',
         title: 'Add JPG or JPEG Files',
         description:
-          'Select smartphone camera pictures or scanner JPEGs. File headers are verified locally via magic-byte checks.',
+          'Select phone pictures or scanner JPEGs. Headers verify locally via magic-byte checks.',
       },
       {
         step: '2',
         title: 'Order Pages & Pick Paper Geometry',
         description:
-          'Sort photos sequentially, pick A4, US Letter, or Native Image dimensions, and set none, small, or large margins.',
+          'Sort photos, pick A4, US Letter, or Native dimensions, and choose margins.',
       },
       {
         step: '3',
         title: 'Save Combined JPEG PDF',
         description:
-          'Click Convert Images to PDF to embed your JPEG streams cleanly and download the assembled PDF immediately.',
+          'Click Convert Images to PDF to embed streams and download immediately.',
       },
     ],
     useCases: [
       {
         region: 'US',
-        title: 'Expense Receipt Bundles on US Letter',
+        title: 'Expense Receipt Bundles (Letter)',
         description:
-          'Compile phone photos of travel receipts and signed delivery slips into a standardized 8.5 × 11 in PDF packet for payroll review.',
+          'Compile phone photos of travel receipts and delivery slips into one 8.5 × 11 in PDF packet.',
       },
       {
         region: 'UK',
-        title: 'Proof of Address & Landlord Checks (A4)',
+        title: 'Proof of Address & Tenancy (A4)',
         description:
-          'Package photographed utility bills and tenancy sheets onto uniform ISO A4 sheets before emailing letting agencies.',
+          'Place utility bill photos onto uniform ISO A4 sheets before emailing letting agents.',
       },
       {
         region: 'Canada',
         title: 'Claim Photo Evidence Albums',
         description:
-          'Place inspection photos side-by-page in chronological sequence so insurance adjusters receive one structured document.',
+          'Order inspection photos chronologically so adjusters receive one structured document.',
       },
       {
         region: 'Australia',
         title: 'Tax Logbook & Receipt Archives',
         description:
-          'Archive faded thermal petrol and hardware receipts photographed as JPEGs into one searchable filename for end-of-year records.',
+          'Save thermal petrol and hardware receipt JPEGs into one PDF for year-end records.',
       },
     ],
     specsSummary: {
-      supportedInputs: 'One or more .jpg / .jpeg images validated by JPEG SOI marker (0xFF 0xD8 0xFF).',
+      supportedInputs: 'One or more .jpg / .jpeg images (SOI 0xFF 0xD8 0xFF).',
       sizeAndMemoryLimit:
-        'Enforces unified 4× device memory guard (up to 150–250 MB desktop / 40–80 MB mobile) across queued photos.',
-      privacyGuarantee: 'JPEG binary streams assemble inside volatile browser RAM with zero server storage.',
+        '4× device memory guard (150–250 MB desktop; 40–80 MB mobile) across the queue.',
+      privacyGuarantee: 'JPEG streams assemble in volatile browser RAM with zero server storage.',
     },
     capabilities: {
       canDo: [
-        'Merge unlimited-count JPEG photos up to your device 4× RAM cap into one ordered PDF',
-        'Preserve existing JPEG compression without double-compressing clean baseline JPEGs',
-        'Auto-orient portrait and landscape camera frames cleanly inside A4 or Letter margins',
+        'Merge JPEG photos up to your 4× RAM cap into one ordered PDF',
+        'Embed clean baseline JPEGs without double lossy compression',
+        'Auto-orient portrait and landscape frames inside A4 or Letter margins',
       ],
       limitations: [
-        'Restricted strictly to JPG/JPEG inputs on this page (use PNG to PDF or Images to PDF for PNG/WebP)',
-        'Produces an image-backed PDF rather than selectable text unless processed afterward via OCR PDF',
-        'Progressive or CMYK JPEGs normalize safely through an off-screen RGB canvas step',
+        'Accepts JPG/JPEG only (use PNG to PDF or Images to PDF for PNG/WebP)',
+        'Produces image pages until processed with OCR PDF',
+        'Progressive or CMYK JPEGs normalize through an RGB canvas step',
       ],
     },
     technicalIntro:
-      'Camera JPG files carry discrete cosine transform (DCT) data and orientation tags that PDFQuick translates cleanly into standard PDF page objects:',
+      'Camera JPEGs carry DCT image data and orientation tags translated into standard PDF objects:',
     technicalDetails: [
       {
         title: 'DCT Stream Pass-Through',
         content:
-          'Compatible baseline RGB JPEGs embed directly as /DCTDecode XObject image streams inside pdf-lib so photo fidelity stays intact.',
+          'Baseline RGB JPEGs embed as /DCTDecode XObjects inside pdf-lib so photo quality stays intact.',
       },
       {
-        title: 'Orientation & EXIF Normalization',
+        title: 'EXIF Orientation Handling',
         content:
-          'Browser decoding respects camera EXIF rotation flags before calculating aspect-ratio fit rectangles on portrait or landscape sheets.',
+          'Browser decoding honors camera rotation flags before computing fit rectangles.',
       },
       {
         title: 'White Margin Framing',
         content:
-          'Selected margins pad uniformly around scaled photo bounds without cropping edges or distorting subject proportions.',
+          'Margins pad around scaled bounds without cropping edges or distorting ratios.',
       },
       {
-        title: 'Batch Cancel & Worker Execution',
+        title: 'Worker Execution & Cancel',
         content:
-          'Large multi-photo queues assemble inside a dedicated worker with live per-image progress and immediate abort support.',
+          'Multi-photo queues run inside a worker with live progress and instant abort.',
       },
     ],
     troubleshooting: [
       {
-        mistake: 'Adding a HEIC file straight from an iPhone camera roll',
-        fix: 'Export or share the photo as JPEG first on iOS/macOS, then drop the .jpg file into JPG to PDF.',
+        mistake: 'Adding a HEIC file straight from an iPhone',
+        fix: 'Export as JPEG first on iOS/macOS, then drop the .jpg here.',
       },
       {
-        mistake: 'White gaps above and below panoramic camera photos on portrait A4',
-        fix: 'Choose Fit to Image (Native Dimensions) in Page Size so every page tightly hugs the JPEG aspect ratio.',
+        mistake: 'White gaps around panoramic photos on A4',
+        fix: 'Select Fit to Image (Native Dimensions) so each page matches the photo ratio.',
       },
       {
-        mistake: 'Resulting PDF exceeds a strict 5 MB government portal cap',
-        fix: 'Many modern phone JPEGs are 4000×3000px; run the output through Compress PDF after saving to shrink embedded photo size.',
+        mistake: 'PDF exceeds a 5 MB portal limit',
+        fix: 'Run the saved output through Compress PDF to shrink embedded photos.',
       },
     ],
     faqs: [
       {
         question: 'Does converting JPG to PDF recompress my camera photos twice?',
         answer:
-          'No for standard RGB baseline JPEGs. PDFQuick embeds the original JPEG DCT payload directly inside the PDF container so clarity is preserved without double lossy encoding.',
+          'No for RGB baseline JPEGs—the original DCT payload embeds directly inside the PDF.',
       },
       {
         question: 'Why does /jpg-to-pdf reject a .png or .heic file?',
         answer:
-          'This page verifies JPEG magic bytes strictly to catch accidental format mismatches early. Use PNG to PDF for screenshots or Images to PDF for mixed JPG, PNG, and WebP sets.',
+          'This route checks JPEG magic bytes strictly. Use PNG to PDF or Images to PDF for other formats.',
       },
       {
         question: 'How do I remove white borders around wide JPG photos?',
         answer:
-          'Set Page Size to "Fit to Image (Native Dimensions)" and Page Margins to "No Margin (Full Bleed)" so each PDF sheet matches the exact photo dimensions.',
+          'Pick "Fit to Image (Native Dimensions)" and "No Margin (Full Bleed)".',
       },
       {
         question: 'Can I make text inside converted JPG receipts searchable later?',
         answer:
-          'Yes. Download your generated PDF and open it in OCR PDF to recognize printed text and embed a searchable text layer locally.',
+          'Yes. Open the generated PDF in OCR PDF to add a searchable text layer locally.',
       },
       {
         question: 'Are my JPEG photographs uploaded anywhere when building the PDF?',
         answer:
-          'No. Image validation, thumbnail previews, and PDF assembly run strictly inside your browser tab memory and worker thread.',
+          'No. Validation, previews, and PDF assembly run strictly in browser tab memory.',
       },
     ],
     arContent: {
@@ -406,7 +406,7 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
     },
     directAnswerHeading: 'How Do You Convert PNG Screenshots Into a Sharp PDF Without Blur?',
     directAnswer:
-      'Add one or multiple .png files in PDFQuick PNG to PDF, pick your page frame (Fit to Image prevents border cropping on wide UI captures; A4/Letter standardizes print output), and click Convert Images to PDF. PNG lossless pixels and alpha channels embed cleanly in browser memory with zero JPEG compression artifacts.',
+      'Add .png files, pick Fit to Image for wide captures or A4/Letter for print, and convert. Lossless PNG pixels and alpha channels embed locally in RAM with zero JPEG blur.',
     howToSteps: [
       {
         step: '1',
@@ -454,25 +454,25 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       },
     ],
     specsSummary: {
-      supportedInputs: 'One or more .png images verified via 8-byte PNG signature (89 50 4E 47).',
+      supportedInputs: '.png images verified by PNG signature (89 50 4E 47).',
       sizeAndMemoryLimit:
-        'Unified 4× RAM guard (up to 150–250 MB desktop / 40–80 MB mobile) across queued lossless PNGs.',
-      privacyGuarantee: 'RGBA canvas compositing and PDF generation stay strictly offline on your device.',
+        '4× RAM guard (150–250 MB desktop; 40–80 MB mobile) across queued PNGs.',
+      privacyGuarantee: 'RGBA compositing and PDF assembly stay offline on your device.',
     },
     capabilities: {
       canDo: [
-        'Keep razor-sharp edges on UI text, QR codes, barcodes, and thin vector diagrams exported as PNG',
-        'Handle transparent PNG backgrounds safely without dark black boxes behind translucent edges',
-        'Build multi-page PDF decks mixing portrait mobile captures and widescreen desktop monitors',
+        'Preserve sharp edges on UI text, QR codes, barcodes, and diagrams',
+        'Composite transparent PNGs onto white paper with no black boxes',
+        'Mix portrait phone and widescreen laptop captures in one PDF',
       ],
       limitations: [
-        'Accepts PNG images only on this route (use JPG to PDF or Images to PDF for JPEG or WebP photos)',
-        'Because PNG is lossless, dense full-photo PNGs create larger PDFs than JPEG equivalents',
-        'Animated APNG frames flatten only the initial static bitmap image',
+        'PNG only on this route (use JPG to PDF or Images to PDF for other types)',
+        'Full-photo PNGs create larger PDFs than JPEG equivalents',
+        'Animated APNGs flatten only the first static frame',
       ],
     },
     technicalIntro:
-      'PNG screenshots behave differently from camera JPEGs because they rely on lossless deflate compression and optional alpha transparency:',
+      'PNG relies on lossless deflate compression and optional alpha transparency:',
     technicalDetails: [
       {
         title: 'Lossless Flate Embedding',
@@ -716,134 +716,134 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
     },
     directAnswerHeading: 'How Can I Convert One Photo or Image File to PDF Quickly?',
     directAnswer:
-      'Open PDFQuick Image to PDF, choose your JPG, PNG, or WebP image file (or add several frames if needed), select A4, US Letter, or Fit to Image framing, and click Convert Images to PDF. Browser scripts assemble your picture directly into a valid PDF inside device RAM without server uploads.',
+      'Choose a JPG, PNG, or WebP image (or add several), pick A4, US Letter, or Fit to Image, and click Convert Images to PDF. Your PDF builds locally in device RAM with zero uploads.',
     howToSteps: [
       {
         step: '1',
         title: 'Choose Your Picture',
         description:
-          'Drop a JPG, PNG, or WebP image—whether a single ID photo, passport sheet, or modern WebP download.',
+          'Drop a JPG, PNG, or WebP file—ID photo, passport scan, or web image.',
       },
       {
         step: '2',
         title: 'Pick Sheet Frame or Exact Fit',
         description:
-          'Keep standardized US Letter or A4 framing for office printing, or choose Fit to Image to wrap the photo borderless.',
+          'Use US Letter or A4 for printing, or Fit to Image for borderless pages.',
       },
       {
         step: '3',
         title: 'Download Single-File PDF',
         description:
-          'Save your portable .pdf document with preserved resolution ready for email or official upload portals.',
+          'Save your portable .pdf ready for email or official upload portals.',
       },
     ],
     useCases: [
       {
         region: 'Global',
-        title: 'ID Card, Passport & Signed Note Uploads',
+        title: 'ID Card & Signed Note Uploads',
         description:
-          'Many verification portals reject WebP or raw camera pictures and ask strictly for PDF—turn one photo into a valid PDF in seconds.',
+          'Verification portals often reject WebP or raw photos—turn one picture into a valid PDF fast.',
       },
       {
         region: 'US',
-        title: 'WebP Product Specs & Invoices to Letter',
+        title: 'WebP Product Specs to Letter',
         description:
-          'Convert modern browser-saved WebP images cleanly into a universally readable US Letter PDF attachment.',
+          'Convert browser-saved WebP images into a standard US Letter PDF attachment.',
       },
       {
         region: 'UK',
-        title: 'Whiteboard & Hand-Written Draft Captures',
+        title: 'Whiteboard & Draft Captures',
         description:
-          'Frame classroom or office whiteboard photos cleanly onto A4 portrait or landscape sheets with tidy margins.',
+          'Frame meeting whiteboard photos onto A4 portrait or landscape sheets with tidy margins.',
       },
       {
         region: 'Australia',
         title: 'Permit Cards & Certificate Scans',
         description:
-          'Wrap high-resolution license or certificate photos cleanly inside Fit-to-Image PDF pages without cropping seal stamps.',
+          'Wrap license or certificate photos inside Fit-to-Image pages without cropping stamps.',
       },
     ],
     specsSummary: {
-      supportedInputs: 'JPG, JPEG, PNG, and WebP images (single image or ordered queue).',
+      supportedInputs: 'JPG, JPEG, PNG, and WebP images (single or queued).',
       sizeAndMemoryLimit:
-        'Checks file magic bytes and unified 4× device RAM limits (up to 150–250 MB desktop / 40–80 MB mobile).',
-      privacyGuarantee: 'Personal ID photos and documents stay solely in local browser RAM.',
+        'Header magic-byte check with 4× RAM cap (150–250 MB desktop; 40–80 MB mobile).',
+      privacyGuarantee: 'ID photos and documents stay strictly in local browser RAM.',
     },
     capabilities: {
       canDo: [
-        'Accept WebP pictures alongside standard JPG and PNG photos in a single click',
-        'Frame single photos onto formal A4 or US Letter paper with small or large printable margins',
-        'Rename output filenames clearly before saving directly to your downloads folder',
+        'Accept WebP alongside JPG and PNG in one step',
+        'Frame photos onto A4 or US Letter with printable margins',
+        'Rename the output file before saving locally',
       ],
       limitations: [
-        'Does not crop skewed photo perspective or boost dark lighting (crop before dropping if needed)',
-        'Produces a visual image page inside PDF rather than editable word-processor text',
-        'Unsupported RAW/HEIC/TIFF camera files need to be exported as JPG, PNG, or WebP first',
+        'Does not perspective-crop or brighten dark photos',
+        'Outputs image pages, not editable text',
+        'RAW/HEIC/TIFF must be exported as JPG, PNG, or WebP first',
       ],
     },
     technicalIntro:
-      'Universal Image-to-PDF conversion bridges modern web image codecs like WebP with strict PDF 1.7 document viewers:',
+      'Universal conversion bridges modern web codecs like WebP with PDF 1.7 viewers:',
     technicalDetails: [
       {
         title: 'WebP Decoding Bridge',
         content:
-          'PDF viewers natively lack WebP decoders, so PDFQuick safely renders WebP pixels via Canvas before embedding PDF-compliant streams.',
+          'Renders WebP pixels locally via Canvas before embedding PDF-compliant image streams.',
       },
       {
         title: 'Precision Pt Bounding Boxes',
         content:
-          'Coordinates compute in standard PDF points (1/72 inch) so images stay centered within A4 (595×842 pt) or Letter (612×792 pt) frames.',
+          'Calculates coordinates in PDF points (1/72 in) for centered A4 (595×842) or Letter (612×792) frames.',
       },
       {
         title: 'Read-Only Local Inspection',
         content:
-          'Image bytes inspect via Uint8Array header slices inside browser memory so your original photo file stays untouched.',
+          'Checks Uint8Array header slices in RAM without modifying your original image file.',
       },
       {
         title: 'Zero Watermark Output',
         content:
-          'Clean single-page or multi-page PDF documents contain zero branding banners, footers, or compression upsells.',
+          'Exported PDFs contain no branding banners, footers, or upsells.',
       },
     ],
     troubleshooting: [
       {
-        mistake: 'Uploading a modern WebP image that government forms refuse to accept',
-        fix: 'Drop the WebP file here—PDFQuick decodes WebP locally and writes standard PDF streams accepted by all readers.',
+        mistake: 'Portal rejects a saved WebP image',
+        fix: 'Drop the WebP here to export a standard PDF accepted by every reader.',
       },
       {
-        mistake: 'Passport or license stamp touching the edge of the page when printed',
-        fix: 'Keep Page Margins set to Small (0.25 in) or Large (0.50 in) so printers do not clip outer edges.',
+        mistake: 'Stamp touches the page edge when printed',
+        fix: 'Set Page Margins to Small (0.25 in) or Large (0.50 in) to avoid printer clipping.',
       },
       {
-        mistake: 'Image downloaded as PNG/JPG looking rotated sideways',
-        fix: 'Convert to PDF and open Rotate PDF immediately if the camera omitted an EXIF orientation flag.',
+        mistake: 'Converted photo looks sideways',
+        fix: 'Open Rotate PDF afterward if the source omitted an EXIF orientation tag.',
       },
     ],
     faqs: [
       {
         question: 'What is the difference between Image to PDF and Images to PDF?',
         answer:
-          'Both run on the same privacy-first local engine supporting JPG, PNG, and WebP. Image to PDF focuses on quickly wrapping a single ID photo, WebP graphic, or picture onto a clean PDF sheet (with multi-photo support when needed).',
+          'Both share the same local JPG/PNG/WebP engine. Image to PDF highlights wrapping a single photo quickly, with multi-image support included.',
       },
       {
         question: 'Can I convert a .webp picture into a standard PDF here?',
         answer:
-          'Yes. Because standard PDF readers cannot embed raw WebP streams, PDFQuick decodes WebP cleanly in browser canvas memory and writes a universally compatible PDF.',
+          'Yes. PDFQuick decodes WebP via browser canvas and writes a universally compatible PDF.',
       },
       {
         question: 'Should I choose A4, US Letter, or Fit to Image for a photo?',
         answer:
-          'Choose A4 or US Letter if someone will print the PDF on office paper. Choose Fit to Image if you want an exact borderless digital page matching the photo shape.',
+          'Pick A4 or US Letter for office printing; pick Fit to Image for a borderless digital page.',
       },
       {
         question: 'Can I rename the exported PDF before saving it?',
         answer:
-          'Yes. Use the Output File Name input box above the Convert button to customize the downloaded filename cleanly.',
+          'Yes. Edit the Output File Name field above the Convert button.',
       },
       {
         question: 'Is it safe to convert ID cards or passport photos here?',
         answer:
-          'Yes. Photos never leave your computer or phone; processing occurs completely in volatile browser tab memory without cloud copies.',
+          'Yes. Processing runs completely in volatile browser memory with no cloud copies.',
       },
     ],
     arContent: {
@@ -1025,134 +1025,134 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
     },
     directAnswerHeading: 'How Do You Convert PDF Pages to JPG Images Without Uploads?',
     directAnswer:
-      'Open PDFQuick PDF to JPG (pre-configured for compact JPEG output), drop your unlocked PDFs, choose 1.5×, 2.0×, or 3.0× scale and All Pages or a Specific Range, and start conversion. PDF.js renders pages inside a browser worker onto off-screen canvases and packages individual JPGs plus a ZIP archive offline.',
+      'Drop unlocked PDFs, choose 1.5×, 2.0×, or 3.0× scale and a page range, and start conversion. PDF.js renders off-screen canvases in a worker and exports individual JPGs or a ZIP offline.',
     howToSteps: [
       {
         step: '1',
         title: 'Load One or More PDFs',
         description:
-          'Select any unencrypted PDF document (or queue several files for sequential batch conversion).',
+          'Select any unencrypted PDF, or queue several for batch conversion.',
       },
       {
         step: '2',
         title: 'Confirm JPG Scale & Range',
         description:
-          'Keep JPEG selected for smaller file size, choose 1.5× standard or 2.0×–3.0× detail, and target all pages or e.g. 1-3.',
+          'Keep JPEG for smaller files, pick 1.5×–3.0× scale, and target all pages or e.g. 1-3.',
       },
       {
         step: '3',
         title: 'Download Individual JPGs or ZIP',
         description:
-          'Save specific page JPG files directly from the preview grid or download every rendered page inside one ZIP archive.',
+          'Save single JPGs from the grid or grab every page in one ZIP archive.',
       },
     ],
     useCases: [
       {
         region: 'Global',
-        title: 'Social Posts, CMS Thumbnails & Portfolio Previews',
+        title: 'CMS Thumbnails & Slide Previews',
         description:
-          'Turn brochure covers or research paper snippets into compact .jpg images ready for websites and slide decks.',
+          'Turn brochure covers or paper snippets into compact .jpg images for sites and decks.',
       },
       {
         region: 'US',
-        title: 'Online Portal Forms Requiring JPG Attachments',
+        title: 'Portals Requiring JPG Attachments',
         description:
-          'Quickly convert a multi-page receipt or permit PDF into lightweight JPEG pictures when portals forbid PDF uploads.',
+          'Convert receipt or permit PDFs into JPEG files when portals reject PDF uploads.',
       },
       {
         region: 'UK',
-        title: 'Compact Email Attachments on Mobile Connections',
+        title: 'Compact Mobile Email Attachments',
         description:
-          'Generate 1.5× JPEG page snapshots that load fast on mobile devices at roughly a third the weight of lossless PNG exports.',
+          'Create 1.5× JPEG snapshots that load fast on mobile at lower size than PNG.',
       },
       {
         region: 'Canada',
-        title: 'Sequential Multi-PDF Archive Conversion',
+        title: 'Batch Archive Conversion',
         description:
-          'Process multiple PDF brochures in one queue and download per-document folders of numbered .jpg files in one ZIP.',
+          'Process multiple brochures sequentially into numbered .jpg folders inside one ZIP.',
       },
     ],
     specsSummary: {
-      supportedInputs: 'Single or sequential batch of unencrypted .pdf files.',
+      supportedInputs: 'Single or batch unencrypted .pdf files.',
       sizeAndMemoryLimit:
-        'Unified 4× browser RAM cap (up to 150–250 MB desktop / 40–80 MB mobile); canvas memory clears after each page.',
-      privacyGuarantee: 'Zero remote rendering—PDF.js Web Worker runs completely on your device.',
+        '4× RAM cap (150–250 MB desktop; 40–80 MB mobile); canvas clears per page.',
+      privacyGuarantee: 'Local PDF.js worker only—zero remote rendering.',
     },
     capabilities: {
       canDo: [
-        'Pre-selected JPEG output at crisp 90% quality balances compact KB size and clean visual clarity',
-        'Export individual .jpg files or one-click multi-page Deflate ZIP archives',
-        'Target specific page subsets (for example "1, 4-6") without rendering unneeded pages',
+        'JPEG 90% default balances compact size with clean readability',
+        'Download individual .jpg files or one-click ZIP archives',
+        'Render page subsets (e.g. "1, 4-6") to save time',
       ],
       limitations: [
-        'Renders visible pages via Canvas rather than extracting raw uncropped embedded camera assets',
-        'JPEG uses lossy compression—switch to PDF to PNG if crisp tiny serif text edges matter more than file size',
-        'Encrypted PDFs require Unlock PDF decryption locally before rendering',
+        'Rasterizes visible pages rather than extracting raw embedded images',
+        'Lossy JPEG; switch to PDF to PNG for razor-sharp serif text',
+        'Encrypted PDFs must be unlocked locally first',
       ],
     },
     technicalIntro:
-      'PDF-to-JPG rasterization paints PDF graphics instructions onto white opaque canvas surfaces before JPEG encoding:',
+      'PDF-to-JPG draws page graphics onto opaque white canvases before encoding:',
     technicalDetails: [
       {
         title: 'Opaque Paper Backdrop',
         content:
-          'Because JPEG lacks an alpha channel, canvas frames pre-fill pure white (#FFFFFF) before painting PDF glyphs so dark ink stays legible.',
+          'Canvases pre-fill white (#FFFFFF) because JPEG lacks transparency.',
       },
       {
-        title: 'Resolution vs File Size Control',
+        title: 'Scale vs Size Control',
         content:
-          '1.5× (~110 DPI) yields fast compact sharing JPEGs, while 2.0× (~150 DPI) and 3.0× (~220 DPI) sharpen small body copy.',
+          '1.5× (~110 DPI) suits web previews; 2.0×–3.0× sharpens small body copy.',
       },
       {
         title: 'Immediate Canvas Disposal',
         content:
-          'Each rendered page canvas resets width/height to zero right after toBlob() completes, keeping multi-page RAM overhead flat.',
+          'Resets canvas dimensions to zero after toBlob() to keep RAM flat.',
       },
       {
         title: 'Numbered Page Filenames',
         content:
-          'Exports follow clean page-padded names (page-01.jpg, page-02.jpg) so photo galleries keep strict document order.',
+          'Exports zero-padded names (page-01.jpg) so galleries stay ordered.',
       },
     ],
     troubleshooting: [
       {
-        mistake: 'Seeing slight blur around dense spreadsheet figures in JPG output',
-        fix: 'Increase Resolution & Scale to 2.0× or 3.0×, or switch to PDF to PNG for lossless spreadsheet lines.',
+        mistake: 'Slight blur around dense spreadsheet figures',
+        fix: 'Raise scale to 2.0× or 3.0×, or use PDF to PNG for lossless lines.',
       },
       {
-        mistake: 'Trying to convert a 150-page book at 3.0× Ultra Crisp on mobile RAM',
-        fix: 'Change Pages to Render to Specific Page Range (e.g. "1-15, 16-30") so mobile browser memory stays comfortable.',
+        mistake: 'Converting 150 pages at 3.0× on mobile',
+        fix: 'Use Specific Page Range (e.g. "1-15") to stay within phone RAM.',
       },
       {
-        mistake: 'Waiting for 10 individual file-save prompts in Chrome/Safari',
-        fix: 'Click Download All as ZIP at the top of the results card to save all JPGs cleanly inside one archive.',
+        mistake: 'Multiple browser download prompts',
+        fix: 'Click Download All as ZIP to save all JPGs in one archive.',
       },
     ],
     faqs: [
       {
         question: 'What JPEG quality and resolution scale should I choose?',
         answer:
-          'PDFQuick encodes JPEGs at 90% quality by default. Use 1.5× (~110 DPI) for lightweight web sharing and previews, or 2.0×–3.0× when small text must remain sharp.',
+          'JPEGs encode at 90% quality. Use 1.5× (~110 DPI) for sharing or 2.0×–3.0× for small text.',
       },
       {
         question: 'Can I convert only the first page of a PDF to a JPG cover image?',
         answer:
-          'Yes. Switch "Pages to Render" to "Specific Page Range", enter "1", and export a clean JPEG snapshot of the cover alone.',
+          'Yes. Set Pages to Render to Specific Page Range, enter "1", and export the cover.',
       },
       {
         question: 'Why does PDF to JPG make pages look white instead of transparent?',
         answer:
-          'JPEG does not support transparency; PDFQuick paints an opaque white paper backdrop beneath PDF content so black text never turns dark on gray.',
+          'JPEG does not support alpha transparency, so a white paper backdrop keeps ink readable.',
       },
       {
         question: 'How does PDF to JPG compare with PDF to PNG?',
         answer:
-          'JPG files are significantly smaller and ideal for photos, slides, and email attachments, while PNG is lossless and sharper for dense text tables or thin CAD lines.',
+          'JPG is smaller for photos and slides; PNG is lossless and sharper for tables or CAD lines.',
       },
       {
         question: 'Do my confidential PDF pages upload to an image server during conversion?',
         answer:
-          'No. Every page renders inside an isolated browser Web Worker and HTML5 canvas—no file or output JPG ever leaves your device.',
+          'No. Rendering runs strictly inside a local Web Worker and HTML5 canvas.',
       },
     ],
     arContent: {
@@ -1334,7 +1334,7 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
     },
     directAnswerHeading: 'How Do You Extract Lossless High-DPI PNG Images From a PDF?',
     directAnswer:
-      'Open PDFQuick PDF to PNG (pre-configured for lossless PNG output at 2.0× ~150 DPI scale), drop your unlocked PDF files, optionally bump scale to 3.0× (~220 DPI) or target a page range, and download crisp PNGs individually or in one ZIP. PDF.js renders everything locally inside browser RAM with zero JPEG compression loss.',
+      'Drop unlocked PDFs (defaults to PNG at 2.0× ~150 DPI), raise to 3.0× or pick a page range, and download PNGs or a ZIP. PDF.js renders locally with zero loss.',
     howToSteps: [
       {
         step: '1',
@@ -1382,25 +1382,25 @@ export const LANDING_CONVERTERS: LandingConverterEntry[] = [
       },
     ],
     specsSummary: {
-      supportedInputs: 'One or more unencrypted .pdf documents (single or sequential batch).',
+      supportedInputs: 'One or more unencrypted .pdf files (single or batch).',
       sizeAndMemoryLimit:
-        'Unified 4× RAM cap (up to 150–250 MB desktop / 40–80 MB mobile); high-DPI buffers free per page.',
-      privacyGuarantee: 'Local PDF.js Web Worker + HTML5 Canvas—zero remote uploads or storage.',
+        '4× RAM cap (150–250 MB desktop; 40–80 MB mobile); buffers free per page.',
+      privacyGuarantee: 'Local PDF.js worker and Canvas—zero remote uploads.',
     },
     capabilities: {
       canDo: [
-        'Pre-selected lossless PNG output + 2.0× (~150 DPI) High Quality defaults for crisp readability',
-        'Upgradeable to 3.0× (~220 DPI) Ultra Crisp rendering with sub-pixel glyph hinting',
-        'Selective page-range export and automatic Deflate ZIP packaging for multi-page documents',
+        'Default lossless PNG at 2.0× (~150 DPI) for sharp text and charts',
+        'Optional 3.0× (~220 DPI) Ultra Crisp rendering with glyph hinting',
+        'Page-range export and ZIP packaging for multi-page documents',
       ],
       limitations: [
-        'PNG files are substantially larger in KB/MB than JPEG files, especially on scanned camera PDFs',
-        'Renders visible pages against an opaque white paper layer rather than outputting alpha transparency',
-        'High-DPI 3.0× rendering across dozens of pages requires splitting into page ranges on lower-RAM phones',
+        'PNG files are larger than JPEG, especially on scanned PDFs',
+        'Renders on an opaque white layer rather than alpha transparency',
+        'Split 3.0× mobile exports into smaller ranges for low-RAM phones',
       ],
     },
     technicalIntro:
-      'Lossless PNG extraction preserves crisp high-frequency edges generated by PDF vector paths and hinted font outlines:',
+      'Lossless PNG preserves sharp edges from vector paths and hinted fonts:',
     technicalDetails: [
       {
         title: 'Zero Compression Artifacts',

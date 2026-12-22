@@ -139,9 +139,9 @@ export const PdfToImagesPage: React.FC = () => {
       specsSummary={specsSummary}
       capabilities={capabilities}
       troubleshooting={troubleshooting}
-      directAnswerHeading="How Do You Convert PDF Pages to JPG or PNG Images Online?"
-      directAnswer="Load an unencrypted PDF into PDFQuick PDF to Images, select PNG (crisp text) or JPEG (smaller photos) and resolution scale (1.5x to 3.0x), and export single images or a bundled ZIP archive. Pages rasterize strictly inside your browser via PDF.js without uploading documents."
-      technicalIntro="PDFQuick converts vector PDF pages into raster bitmap images by evaluating PDF graphics state commands, path operators, and font glyph outlines directly in HTML5 canvas buffers:"
+      directAnswerHeading="How Do You Convert PDF Pages to JPG or PNG?"
+      directAnswer="Load your PDF, choose PNG (sharp text) or JPEG (smaller files) at 1.5x–3.0x scale, and save single images or a ZIP archive directly in your browser."
+      technicalIntro="PDF.js draws vector text, paths, and embedded scans directly onto local canvas buffers:"
     >
       <PdfToImagesTool />
     </ToolLayout>

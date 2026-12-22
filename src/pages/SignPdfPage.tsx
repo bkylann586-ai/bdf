@@ -12,29 +12,29 @@ import { FaqSchemaItem } from '../lib/faqSchema';
 
 const SIGN_PDF_FAQS: FaqSchemaItem[] = [
   {
-    question: 'Does PDFQuick upload my contracts or handwritten signatures to any server?',
+    question: 'Are contracts or signature images uploaded anywhere?',
     answer:
-      'No. Signature drawing, typed font rendering, uploaded stamp normalization, interactive page placement, and final PDF embedding all run inside your browser Web Worker and RAM with zero server uploads.',
+      'No. Drawing, font rendering, page placement, and pdf-lib embedding all stay inside your browser Web Worker and RAM.',
   },
   {
-    question: 'Which ways can I create a signature in Sign PDF?',
+    question: 'How can I create my signature?',
     answer:
-      'You can draw smoothly on the interactive HTML5 canvas pad with your mouse, trackpad, or touchscreen; type your name in Serif, Script, or Sans ink styles; or upload a transparent PNG, JPG, or WebP signature image.',
+      'Draw on the canvas pad, type your name in Serif, Script, or Sans ink, or upload a PNG, JPG, or WebP signature.',
   },
   {
-    question: 'Can I drag, resize, and place my signature on specific pages?',
+    question: 'Can I sign only specific pages?',
     answer:
-      'Yes. Switch to any page using Previous/Next page controls, click or drag directly on the page preview canvas to position your signature, resize from the corner handle, and embed only on the pages you marked.',
+      'Yes. Browse to any page, click or drag to place and resize your mark, and embed only where placed.',
   },
   {
-    question: 'What is the difference between visual PDF signing and cryptographic digital certificates?',
+    question: 'Is this a cryptographic PKCS#12 certificate?',
     answer:
-      'Sign PDF embeds a crisp visual signature image directly onto the PDF pages you select (ideal for leases, NDA acceptances, invoices, and everyday forms). It does not issue PKCS#12 cryptographic authority certificates.',
+      'No. Sign PDF embeds a crisp visual signature graphic suited for everyday leases, NDAs, and invoices without CA timestamp certificates.',
   },
   {
-    question: 'Does Sign PDF support rotated or landscape PDF pages cleanly?',
+    question: 'Do landscape or rotated pages align properly?',
     answer:
-      'Yes. The Web Worker reads each page CropBox geometry and /Rotate flag (0°, 90°, 180°, or 270°) so placed signatures appear upright and properly aligned on US Letter, Legal, and ISO A4 pages.',
+      'Yes. The worker reads CropBox geometry and /Rotate flags (0°–270°) so signatures render upright.',
   },
 ];
 
@@ -44,88 +44,81 @@ export const SignPdfPage: React.FC = () => {
   const howToSteps = [
     {
       step: '1',
-      title: 'Load Your PDF Document',
-      description:
-        'Select or drop any unencrypted PDF (within your unified 4× device RAM cap—up to 150–250 MB desktop; 40–80 MB mobile) or open the 2-page sample agreement.',
+      title: 'Load Your PDF',
+      description: 'Open any unencrypted PDF or test with the 2-page sample agreement.',
     },
     {
       step: '2',
-      title: 'Draw, Type, or Upload Signature',
-      description:
-        'Create your signature on the Draw canvas pad, type your name in clean ink typography, or upload an existing PNG signature image.',
+      title: 'Create Signature',
+      description: 'Draw on the pad, type your name, or upload a PNG/JPG/WebP stamp.',
     },
     {
       step: '3',
-      title: 'Place on Pages & Save Locally',
-      description:
-        'Browse to the signature page, click or drag to position and resize your signature, and save inside an offline Web Worker.',
+      title: 'Place & Save',
+      description: 'Navigate to the right page, drag and resize, then export locally.',
     },
   ];
 
   const technicalDetails = [
     {
-      title: 'Dedicated Web Worker PDF Embedding',
-      content:
-        'Runs pdf-lib signature embedding inside pdfProcessing.worker.ts so heavy multi-page contracts never freeze the browser tab, with instant Cancel termination.',
+      title: 'Worker PDF Embedding',
+      content: 'Embeds signatures in pdfProcessing.worker.ts with instant Cancel termination.',
     },
     {
-      title: 'CropBox & Rotation-Aware Coordinates',
-      content:
-        'Translates normalized preview canvas coordinates accurately across CropBox origins and page /Rotate angles (0°, 90°, 180°, 270°) so signatures stay upright.',
+      title: 'Rotation-Aware Math',
+      content: 'Maps canvas points accurately onto CropBox coordinates across 0°–270° rotations.',
     },
     {
-      title: 'Auto-Cropped Transparent PNG Capture',
-      content:
-        'Hand-drawn canvas strokes and typed signatures are cropped tightly to ink bounding boxes with clean transparency for crisp document placement.',
+      title: 'Auto-Cropped PNGs',
+      content: 'Drawn and typed strokes trim tightly with transparent backgrounds.',
     },
     {
-      title: 'Unified 4× Browser Memory Guard',
-      content:
-        'Validates payload size against device memory tiers before spawning signing workers and frees rendered PDF.js canvas buffers after preview.',
+      title: 'RAM Buffer Cleanup',
+      content: 'Validates payload memory up front and frees preview canvases after rendering.',
     },
   ];
 
   const useCases: ToolUseCase[] = [
     {
       region: 'US',
-      title: 'Sign US Rental Leases, NDAs & W-9 Contracts',
-      description: 'Place handwritten or typed signatures onto US Letter closing sheets and tax forms without exposing confidential SSNs to cloud signing portals.',
+      title: 'Leases, NDAs & W-9s',
+      description: 'Sign US Letter agreements without sending SSNs to third-party portals.',
     },
     {
       region: 'UK',
-      title: 'Initial & Sign UK Tenancy & Consultancy Agreements',
-      description: 'Navigate to specific signature clauses across multi-page A4 contracts and embed transparent PNG signatures offline.',
+      title: 'Tenancy & Consulting',
+      description: 'Initial or sign specific A4 clauses offline with transparent stamps.',
     },
     {
       region: 'Canada',
-      title: 'Sign Bilingual Permit Applications & Client Quotes',
-      description: 'Upload your existing scanned signature stamp or draw cleanly on touchscreens in browser RAM.',
+      title: 'Permits & Quotes',
+      description: 'Drop scanned stamps or touchscreen ink directly in browser RAM.',
     },
     {
       region: 'Australia',
-      title: 'Approve Invoices, Proposals & Bond Forms Offline',
-      description: 'Position signatures accurately on rotated or portrait sheets and download your signed PDF in seconds.',
+      title: 'Invoices & Bond Forms',
+      description: 'Align signatures cleanly on portrait or landscape sheets in seconds.',
     },
   ];
 
   const specsSummary: ToolSpecsSummary = {
-    supportedInputs: 'Single unencrypted .pdf + PNG/JPG/WebP, typed, or drawn signature.',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); runs in Web Worker.',
-    privacyGuarantee: '100% client-side signing—your documents and signature images never leave your device.',
+    supportedInputs: 'Unencrypted .pdf plus drawn, typed, or PNG/JPG/WebP stamp.',
+    sizeAndMemoryLimit: 'Desktop 150–250 MB; mobile 40–80 MB, processed in a background worker.',
+    privacyGuarantee: 'Signatures and agreements stay on your device from load to download.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
     {
-      mistake: 'Mistake: Clicking Save before placing the signature on at least one PDF page',
-      fix: 'Fix: After drawing, typing, or uploading your signature, click or drag directly on the target page preview so a page placement chip (e.g. P.2) appears.',
+      mistake: 'Save stays disabled',
+      fix: 'Click or drag onto the target page preview so a placement chip appears first.',
     },
     {
-      mistake: 'Mistake: Placing your signature on Page 1 when the signature line is on the last page',
-      fix: 'Fix: Use the Next page control to inspect Page 2 or the final sheet first, then click the signature line to place accurately.',
+      mistake: 'Signature landed on Page 1',
+      fix: 'Use Next Page before clicking the signature line on later sheets.',
     },
     {
-      mistake: 'Mistake: Leaving a newly signed agreement open without access control',
-      fix: 'Fix: After downloading your signed PDF, open Protect PDF to lock the finalized contract with an AES-256 password.',
+      mistake: 'Need to lock the signed file',
+      fix: 'Open Protect PDF afterward to add an AES-256 open password.',
     },
   ];
 
@@ -141,14 +134,14 @@ export const SignPdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Draw smooth handwritten signatures, type formatted names, or upload PNG/JPG/WebP stamps',
-      'Drag, reposition, and resize signature placements across specific pages cleanly',
-      'Embed signatures inside a dedicated Web Worker while honoring page rotation & CropBox bounds',
+      'Draw, type, or upload transparent signature images',
+      'Drag, resize, and place marks on chosen pages',
+      'Preserve CropBox and page rotation alignment',
     ],
     limitations: [
-      'Embeds visual page-level signature graphics—does not apply third-party PKCS#12 CA timestamps',
-      'Encrypted PDFs must be unlocked via Unlock PDF before pages can be signed',
-      'Unified 4× single-file RAM cap (up to 150–250 MB desktop; 40–80 MB mobile)',
+      'Visual signatures only—no third-party PKCS#12 certificates',
+      'Decrypt locked PDFs first with Unlock PDF',
+      'Limited by device RAM caps',
     ],
   };
 
@@ -163,9 +156,9 @@ export const SignPdfPage: React.FC = () => {
       capabilities={capabilities}
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
-      directAnswerHeading="How Do You Sign a PDF Online Without Uploading Confidential Documents?"
-      directAnswer="Open PDFQuick Sign PDF, load any unencrypted PDF, create your signature via Draw, Type, or Upload, switch to the signature page and drag your signature into position, then click Save & Download Signed PDF. All canvas capture and PDF embedding execute inside a local Web Worker with zero server uploads."
-      technicalIntro="PDFQuick signs documents strictly inside your browser by rendering preview pages via PDF.js and embedding transparent PNG assets in a Web Worker using pdf-lib:"
+      directAnswerHeading="How Do You Sign a PDF Without Uploading It?"
+      directAnswer="Load your PDF, create a signature by drawing, typing, or uploading an image, place it on the right page, and save locally via a Web Worker."
+      technicalIntro="PDF.js previews pair with pdf-lib embedding in a background worker:"
     >
       <SignPdfTool />
     </ToolLayout>

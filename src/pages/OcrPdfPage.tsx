@@ -12,29 +12,29 @@ import { FaqSchemaItem } from '../lib/faqSchema';
 
 const OCR_PDF_FAQS: FaqSchemaItem[] = [
   {
-    question: 'Does PDFQuick OCR upload my scanned PDF to a cloud OCR API?',
+    question: 'Does OCR PDF upload scanned files to a cloud API?',
     answer:
-      'No. Your PDF pages are rasterized locally on HTML5 canvases and analyzed by an in-browser Tesseract.js WebAssembly worker. Only the public OCR language dictionary (traineddata) is fetched once and cached locally by your browser—your documents never leave your device.',
+      'No. Pages render on local canvas elements and run through an in-browser Tesseract.js WebAssembly worker. Only the public language pack is fetched once and cached locally.',
   },
   {
-    question: 'What is the difference between Smart Hybrid and Force OCR mode?',
+    question: 'Smart Hybrid vs Force OCR: which should I pick?',
     answer:
-      'Smart Hybrid inspects each selected page first via PDF.js. If a page already contains selectable digital vector text, PDFQuick extracts that exact text immediately without slowing down on optical recognition. Force OCR re-renders every page and runs Tesseract OCR even on digital pages.',
+      'Smart Hybrid extracts existing vector text via PDF.js and only runs OCR on image pages. Force OCR re-renders and scans every selected page.',
   },
   {
-    question: 'What output formats can I download after OCR finishes?',
+    question: 'What outputs can I download?',
     answer:
-      'You can download a Searchable PDF (which preserves your original scanned pages visually while embedding an invisible, selectable Unicode text layer underneath) as well as a clean Plain Text (.txt) transcript or copy the extracted text directly to your clipboard.',
+      'Download a Searchable PDF with an invisible Unicode text layer, save a .TXT transcript, or copy recognized text directly.',
   },
   {
-    question: 'Which languages are supported by PDFQuick OCR?',
+    question: 'Which languages work in OCR PDF?',
     answer:
-      'PDFQuick supports English, Arabic, Spanish, French, German, plus bilingual combinations (English + Arabic, English + Spanish, English + French). Searchable PDF exports embed Noto Sans and Noto Sans Arabic fonts so recognized Latin and Arabic characters copy cleanly.',
+      'English, Arabic, Spanish, French, German, plus bilingual packs (EN+AR, EN+ES, EN+FR). Noto Sans and Noto Sans Arabic keep exported layers selectable.',
   },
   {
-    question: 'Why does the first OCR run take a few extra seconds?',
+    question: 'Why is the first OCR run slower?',
     answer:
-      'To keep PDFQuick fast and lightweight for everyday tools, the Tesseract WebAssembly core and selected language model are loaded lazily only when you run OCR, then cached locally in your browser IndexedDB for faster repeat runs.',
+      'The WASM engine and language data load on demand, then cache inside IndexedDB for quicker repeat scans.',
   },
 ];
 
@@ -44,88 +44,81 @@ export const OcrPdfPage: React.FC = () => {
   const howToSteps = [
     {
       step: '1',
-      title: 'Upload Scanned PDF',
-      description:
-        'Select or drop a scanned PDF (receipts, statements, contracts, or photocopies), or test immediately with the built-in 2-page scanned sample.',
+      title: 'Load a Scan',
+      description: 'Drop an unencrypted scanned PDF or try the built-in 2-page sample.',
     },
     {
       step: '2',
-      title: 'Choose Language & Strategy',
-      description:
-        'Pick your document language (e.g., English, Arabic, Spanish, or bilingual), select Smart Hybrid or Force OCR mode, and optionally specify a page range.',
+      title: 'Set Language & Mode',
+      description: 'Choose language pack, Smart Hybrid or Force OCR, and optional page range.',
     },
     {
       step: '3',
-      title: 'Export Text or Searchable PDF',
-      description:
-        'Inspect extracted text page by page, copy passages to your clipboard, download a .TXT file, or save a Searchable PDF with an invisible Unicode text layer.',
+      title: 'Export Output',
+      description: 'Copy text, save .TXT, or download a Searchable PDF locally.',
     },
   ];
 
   const technicalDetails = [
     {
-      title: 'Lazy-Loaded Tesseract.js LSTM Worker',
-      content:
-        'Uses a single reusable LSTM WebAssembly worker instantiated on demand and terminated immediately upon completion or cancellation to keep initial app bundles light and RAM usage flat.',
+      title: 'Reusable LSTM Worker',
+      content: 'Runs Tesseract.js on demand in a WebAssembly worker and terminates cleanly on finish or cancel.',
     },
     {
-      title: 'Smart Hybrid Text-Layer Short-Circuit',
-      content:
-        'Automatically detects existing vector text via PDF.js getTextContent() so mixed digital-plus-scan packets skip unnecessary image recognition on already-searchable pages.',
+      title: 'Hybrid Short-Circuit',
+      content: 'Skips OCR on pages that already expose vector text via PDF.js.',
     },
     {
-      title: 'Invisible Searchable PDF Layer',
-      content:
-        'Word bounding boxes extracted by Tesseract are mapped back into PDF CropBox coordinates using pdf-lib and Noto Sans / Noto Sans Arabic fonts at zero opacity, preserving original scan imagery.',
+      title: 'Invisible Text Layer',
+      content: 'Places zero-opacity Unicode words over original scan imagery using pdf-lib.',
     },
     {
-      title: 'Clamped Canvas Memory Management',
-      content:
-        'Each rendered page canvas is capped at 10 MP and explicitly zeroed out in memory immediately after recognition completes, preventing mobile browser tab crashes on long packets.',
+      title: 'Canvas Memory Cap',
+      content: 'Caps page canvases at 10 MP and clears buffers right after recognition.',
     },
   ];
 
   const useCases: ToolUseCase[] = [
     {
       region: 'US',
-      title: 'Make Scanned Tax Receipts & Contracts Searchable',
-      description: 'Convert image-only US Letter scanner PDFs of IRS notices, invoices, and signed leases into searchable PDFs and copyable plain text.',
+      title: 'Tax Receipts & Leases',
+      description: 'Turn image-only US Letter scans into searchable archives without cloud APIs.',
     },
     {
       region: 'UK',
-      title: 'Digitize A4 Legal Bundles & Archive Letters',
-      description: 'Extract selectable Unicode text from historical A4 paper scans locally on your machine without sending confidential correspondence to cloud OCR APIs.',
+      title: 'A4 Legal Letters',
+      description: 'Extract selectable Unicode text from historical correspondence right on your device.',
     },
     {
       region: 'Canada',
-      title: 'Bilingual English + French Scan Recognition',
-      description: 'Run Tesseract.js OCR with combined English + French language packs on Canadian receipts, permits, and mixed-language records.',
+      title: 'Bilingual EN + FR Records',
+      description: 'Recognize mixed English and French receipts or permits in one pass.',
     },
     {
       region: 'Australia',
-      title: 'Extract Text from Scanned Bills & ATO Paperwork',
-      description: 'Turn photographed paperwork into editable .TXT transcripts or searchable PDF archives right inside browser RAM.',
+      title: 'Bills & ATO Paperwork',
+      description: 'Convert photographed bills to .TXT notes or searchable PDFs inside RAM.',
     },
   ];
 
   const specsSummary: ToolSpecsSummary = {
-    supportedInputs: 'Single unencrypted scanned or hybrid .pdf document.',
-    sizeAndMemoryLimit: 'Unified 4× RAM limit (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); traineddata cached locally in IndexedDB.',
-    privacyGuarantee: 'Zero document uploads—recognition runs inside local WebAssembly.',
+    supportedInputs: 'Single unencrypted scanned or hybrid .pdf.',
+    sizeAndMemoryLimit: 'Desktop 150–250 MB; mobile 40–80 MB. Language packs cache in IndexedDB.',
+    privacyGuarantee: 'Recognition executes locally in WebAssembly; no document uploads.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
     {
-      mistake: 'Mistake: Running OCR on upside-down or sideways pages',
-      fix: 'Fix: Rotate sideways scans upright using Rotate PDF first—OCR accuracy drops dramatically on 90° or 180° rotated text.',
+      mistake: 'Sideways or upside-down scans',
+      fix: 'Correct orientation in Rotate PDF before running OCR.',
     },
     {
-      mistake: 'Mistake: Selecting only English when recognizing bilingual or Arabic text',
-      fix: 'Fix: Pick the matching language or bilingual combo (e.g. English + French or English + Arabic) before clicking Run OCR.',
+      mistake: 'Wrong characters on bilingual pages',
+      fix: 'Pick the matching bilingual pack (such as EN + FR or EN + AR).',
     },
     {
-      mistake: 'Mistake: Expecting instant recognition on a 100-page scan',
-      fix: 'Fix: Use Page Range (e.g. "1-10") to process key sections first, or keep Smart Hybrid enabled so already-digital pages skip slow optical analysis.',
+      mistake: 'Long packets feel slow',
+      fix: 'Process a smaller page range first or keep Smart Hybrid enabled.',
     },
   ];
 
@@ -141,14 +134,14 @@ export const OcrPdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Run local Tesseract.js WebAssembly OCR across English, Arabic, Spanish, French, German & bilingual pairs',
-      'Export a Searchable PDF with an invisible selectable text layer plus a plain .TXT transcript',
-      'Use Smart Hybrid mode so digital pages skip optical scanning while scanned pages run OCR',
+      'Local Tesseract.js OCR for EN, AR, ES, FR, DE & bilingual pairs',
+      'Searchable PDF and plain .TXT export options',
+      'Smart Hybrid skip for pages with existing text',
     ],
     limitations: [
-      'Does not export to Microsoft Word (.docx) or Excel (.xlsx) spreadsheets—outputs Searchable PDF or .TXT',
-      'First run downloads the selected public traineddata language file into browser IndexedDB cache',
-      'Heavy handwritten notes or severely skewed scans produce lower confidence than clean printed text',
+      'Outputs Searchable PDF or .TXT only (no .docx or .xlsx)',
+      'First run caches public traineddata locally',
+      'Handwriting or skewed scans reduce recognition accuracy',
     ],
   };
 
@@ -163,9 +156,9 @@ export const OcrPdfPage: React.FC = () => {
       capabilities={capabilities}
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
-      directAnswerHeading="How Do You Make a Scanned PDF Searchable in Your Browser?"
-      directAnswer="Upload a scanned PDF into PDFQuick OCR PDF, pick your language (English, Arabic, Spanish, French, German, or bilingual pairs) and Smart Hybrid or Force OCR mode, and click Recognize Text & Build Searchable PDF. A local Tesseract.js WebAssembly worker embeds selectable text underneath your scanned pages with zero document uploads."
-      technicalIntro="PDFQuick performs optical character recognition locally by pairing PDF.js page rasterization with a single reusable Tesseract.js LSTM WebAssembly worker:"
+      directAnswerHeading="How Do You Make a Scanned PDF Searchable?"
+      directAnswer="Drop a scanned PDF here, pick the document language and Smart Hybrid or Force OCR, then export a Searchable PDF or .TXT file. Tesseract.js runs inside your browser with no document uploads."
+      technicalIntro="PDF.js rasterization pairs with an on-demand Tesseract.js LSTM WebAssembly worker:"
     >
       <OcrPdfTool />
     </ToolLayout>

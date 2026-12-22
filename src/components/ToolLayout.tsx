@@ -129,7 +129,7 @@ export const ToolLayout: React.FC<ToolLayoutProps> = ({
   const effectiveSpecsSummary = contentData ? contentData.specsSummary : specsSummary;
   const effectiveTroubleshooting = contentData ? contentData.troubleshooting : troubleshooting;
   const rawFaqs = contentData ? contentData.faqs : faqs;
-  const skipPrivacyFaqMerge = exactFaqsOnly || Boolean(lpTool);
+  const skipPrivacyFaqMerge = exactFaqsOnly || Boolean(lpTool) || !isAr;
 
   const resolvedFaqs = useMemo(
     () =>

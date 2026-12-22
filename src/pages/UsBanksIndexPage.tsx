@@ -10,7 +10,6 @@ import {
 import { getLocalizedUsBankGuides } from '../lib/bankingCatalogAr';
 import { FaqSchemaItem } from '../lib/faqSchema';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { AdPlaceholder } from '../components/AdPlaceholder';
 import {
   SeoMeta,
   buildBreadcrumbSchema,
@@ -304,11 +303,6 @@ export const UsBanksIndexPage: React.FC = () => {
               </div>
             </section>
           ))}
-        </div>
-
-        {/* Ad Buffer */}
-        <div className="py-2 px-2 sm:px-10">
-          <AdPlaceholder />
         </div>
 
         {/* FAQs */}

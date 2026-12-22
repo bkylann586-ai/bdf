@@ -12,24 +12,24 @@ import { FaqSchemaItem } from '../lib/faqSchema';
 
 const DELETE_PAGES_FAQS: FaqSchemaItem[] = [
   {
-    question: 'How do I remove blank or unwanted pages from a PDF without Adobe Acrobat?',
-    answer: 'Upload your PDF into the Delete PDF Pages tool, enter the page numbers or ranges you want removed (for example "1, 4-5"), check the live remaining-page preview, and download your clean pruned PDF directly in your browser.',
+    question: 'How do I remove blank pages without Acrobat?',
+    answer: 'Load the PDF, enter page numbers or ranges (like "1, 4-5"), review the remaining count, and download the pruned copy straight from your browser.',
   },
   {
-    question: 'Can I delete a cover page, trailing signature blank, or specific middle range?',
-    answer: 'Yes. Quick-select buttons let you target the Cover Page (1), the Last Page, or Middle Pages in one click, or type any comma-separated combination such as "2, 7, 10-12".',
+    question: 'Can I target the cover or last page quickly?',
+    answer: 'Yes. One-click buttons select Cover Page, Last Page, or Middle Pages, alongside custom comma-separated ranges.',
   },
   {
-    question: 'What happens if I try to delete every page in the document?',
-    answer: 'PDFQuick validates your selection against the total page count and prevents removing 100% of pages, because every valid PDF must retain at least 1 page.',
+    question: 'Can I delete every page in a PDF?',
+    answer: 'No. PDFQuick blocks removing all pages because valid PDF documents require at least one remaining sheet.',
   },
   {
-    question: 'Does removing pages keep formatting intact on US Letter and UK A4 filings?',
-    answer: 'Yes. Only the excluded pages are omitted when copying kept page nodes into a fresh PDF catalog, so margins, tables, form fields, and text clarity on remaining pages stay identical to the original.',
+    question: 'Does formatting stay unchanged on kept pages?',
+    answer: 'Yes. Remaining page nodes copy losslessly into a new catalog, keeping Letter or A4 margins, tables, and text intact.',
   },
   {
-    question: 'Is it safe to strip confidential salary or client exhibit pages here?',
-    answer: 'Yes. Deleted pages are omitted inside local RAM on your device and never touch any external server. Neither the original PDF nor the removed pages are ever uploaded or logged.',
+    question: 'Are removed pages kept private?',
+    answer: 'Yes. Filtering happens in local RAM, and omitted pages never enter the exported file or leave your device.',
   },
 ];
 
@@ -39,88 +39,88 @@ export const DeletePdfPagesPage: React.FC = () => {
   const howToSteps = [
     {
       step: '1',
-      title: 'Load Your PDF File',
-      description: 'Drop any multi-page PDF document (within your unified 4× device RAM cap—up to 150–250 MB desktop; 40–80 MB mobile) to inspect its total page count inside browser memory.',
+      title: 'Load PDF',
+      description: 'Add an unencrypted multi-page PDF to check its page count locally.',
     },
     {
       step: '2',
-      title: 'Specify Pages to Delete',
-      description: 'Type page numbers or ranges (like 1, 3-5) or click quick-select buttons while previewing how many pages remain.',
+      title: 'Pick Pages',
+      description: 'Enter ranges like 1, 3-5 or use quick-select buttons while watching the remaining count.',
     },
     {
       step: '3',
-      title: 'Save Clean PDF',
-      description: 'Generate and download a fresh PDF containing only the kept pages without blank sheets or extra appendices.',
+      title: 'Download Result',
+      description: 'Save a fresh PDF containing only the pages you chose to keep.',
     },
   ];
 
   const technicalDetails = [
     {
-      title: 'Clean Page Catalog Rebuild',
-      content: 'Copies only the kept page references into a clean PDFDocument catalog so removed pages do not stay hidden inside the file.',
+      title: 'Fresh Catalog Rebuild',
+      content: 'Copies only kept page references so deleted pages are absent from the exported PDF.',
     },
     {
-      title: 'Real-Time Remaining Preview',
-      content: 'Parses range intervals before processing so you can verify the exact removed and remaining page counts upfront.',
+      title: 'Live Range Check',
+      content: 'Parses intervals upfront and displays exact removed versus kept counts.',
     },
     {
-      title: 'Lossless Font & Vector Retention',
-      content: 'Retains original vector paths, searchable text layers, and embedded images on all kept pages.',
+      title: 'Lossless Output',
+      content: 'Vector paths, embedded fonts, and selectable text stay untouched.',
     },
     {
-      title: 'Device-Aware Memory Ceiling',
-      content: 'Enforces browser memory guardrails cleanly and rejects password-locked PDFs with clear unlocking instructions.',
+      title: 'Memory & Lock Guard',
+      content: 'Validates size limits and flags encrypted PDFs cleanly before running.',
     },
   ];
 
   const useCases: ToolUseCase[] = [
     {
       region: 'US',
-      title: 'Strip Blank & Legal Disclosure Tail Pages',
-      description: 'Remove recurring "This page intentionally left blank" separators and promotional inserts from US bank or loan PDFs.',
+      title: 'Blank Legal Tail Pages',
+      description: 'Drop "intentionally left blank" sheets and promo inserts from bank packets.',
     },
     {
       region: 'UK',
-      title: 'Trim Confidential HR or Board Pack Appendices',
-      description: 'Drop salary or internal annex pages from UK A4 board packs cleanly inside your browser before external circulation.',
+      title: 'Internal Board Annexes',
+      description: 'Remove sensitive appendices from A4 board packs inside your browser.',
     },
     {
       region: 'Canada',
-      title: 'Clean Double-Sided Duplex Scanner Outputs',
-      description: 'Eliminate every blank reverse-side sheet produced by automatic document feeders on tax slips and leases.',
+      title: 'Duplex Scanner Blanks',
+      description: 'Clear blank reverse-side pages created by automatic feeders on tax forms.',
     },
     {
       region: 'Australia',
-      title: 'Prepare Lean Property & Application PDFs',
-      description: 'Keep only essential identification and income pages from long multi-section statements without losing vector clarity.',
+      title: 'Lean Property Packets',
+      description: 'Keep only required ID and income pages from long statements.',
     },
   ];
 
   const specsSummary: ToolSpecsSummary = {
-    supportedInputs: 'Single unencrypted .pdf document (2+ pages).',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); at least 1 page must remain.',
-    privacyGuarantee: 'Omitted pages are never copied into the output catalog or sent online.',
+    supportedInputs: 'Single unencrypted .pdf (2+ pages).',
+    sizeAndMemoryLimit: 'Desktop 150–250 MB; mobile 40–80 MB. At least 1 page must remain.',
+    privacyGuarantee: 'Excluded pages never enter the output file or travel over the network.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
     {
-      mistake: 'Mistake: Attempting to delete all pages in the file',
-      fix: 'Fix: A PDF requires at least 1 remaining page. Check the live Remaining Pages indicator before saving.',
+      mistake: 'Trying to delete all pages',
+      fix: 'Leave at least one page selected before building the new PDF.',
     },
     {
-      mistake: 'Mistake: Deleting a page only removes whole sheets—not a single sensitive line on a kept page',
-      fix: 'Fix: To black out an account number or SSN while keeping the rest of that page, use Redact Sensitive PDF Info.',
+      mistake: 'Need to hide one line on a kept page',
+      fix: 'Use Redact PDF instead of deleting the entire sheet.',
     },
     {
-      mistake: 'Mistake: Getting an out-of-range validation error',
-      fix: 'Fix: Verify the 1-based page numbers match the document page count displayed above the range field.',
+      mistake: 'Out-of-range page error',
+      fix: 'Match your 1-based numbers to the document total shown above the input.',
     },
   ];
 
   const extraRelatedTools: ExtraRelatedToolLink[] = [
     {
       id: 'financial-document-privacy',
-      name: 'Secure Redaction (pages are flattened to images)',
+      name: 'Secure Redaction',
       shortDescription: 'Permanently flatten redacted pages to images & scrub Metadata/XMP offline.',
       path: '/redact-pdf',
       iconName: 'PrivacyRedact',
@@ -129,14 +129,14 @@ export const DeletePdfPagesPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Omit individual pages, cover sheets, or continuous ranges cleanly into a fresh PDF catalog',
-      'Preview exact removed and remaining page counts before building the output PDF',
-      'Preserve lossless text, embedded vector graphics, and US Letter / A4 geometry on kept pages',
+      'Drop single pages, cover sheets, or continuous ranges',
+      'Preview removed and kept counts before exporting',
+      'Preserve lossless text and Letter/A4 dimensions',
     ],
     limitations: [
-      'At least 1 page must remain in the final PDF (100% deletion is blocked)',
-      'Deletes whole pages only—use Secure Redaction (pages are flattened to images) to black out text on a kept page',
-      'Encrypted PDFs must be decrypted locally in Unlock PDF before removing pages',
+      'Must keep at least 1 page in the output PDF',
+      'Removes whole pages only—not individual lines',
+      'Unlock encrypted PDFs first via Unlock PDF',
     ],
   };
 
@@ -151,9 +151,9 @@ export const DeletePdfPagesPage: React.FC = () => {
       capabilities={capabilities}
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
-      directAnswerHeading="How Do You Delete Pages from a PDF Free Without Acrobat?"
-      directAnswer="Load your PDF into PDFQuick Delete PDF Pages, enter the page numbers or ranges you want removed (such as 1, 4-5) or click Cover/Last Page presets, verify the remaining page count, and export immediately. Omitted pages stay strictly off servers and are excluded from the new PDF catalog."
-      technicalIntro="PDFQuick removes unwanted, blank, or sensitive pages by constructing a new pruned document catalog containing only the pages you choose to keep:"
+      directAnswerHeading="How Do You Delete PDF Pages Free?"
+      directAnswer="Load your PDF, enter pages or ranges to remove, check the remaining count, and save a clean copy. Everything runs locally inside browser memory."
+      technicalIntro="A fresh PDF catalog is assembled using only the pages you keep:"
     >
       <DeletePagesTool />
     </ToolLayout>

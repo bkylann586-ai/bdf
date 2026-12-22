@@ -98,8 +98,8 @@ export const ImagesToPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Multiple JPG, JPEG, PNG, or WebP images.',
-    sizeAndMemoryLimit: 'Unified 4× cumulative image queue (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM).',
-    privacyGuarantee: 'All canvas normalization and PDF assembly occur offline in RAM.',
+    sizeAndMemoryLimit: '4× queue cap (150–250 MB desktop; 40–80 MB mobile).',
+    privacyGuarantee: 'Canvas normalization and PDF assembly run offline in RAM.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
@@ -129,14 +129,14 @@ export const ImagesToPdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Combine mixed JPG, JPEG, PNG, and WebP photos into a single PDF in browser memory',
-      'Frame every image onto US Letter, ISO A4, or exact Fit-to-Image pages with margins',
-      'Embed standard JPEG streams without unnecessary lossy recompression',
+      'Combine mixed JPG, JPEG, PNG, and WebP photos in browser RAM',
+      'Frame images on US Letter, ISO A4, or Fit-to-Image pages',
+      'Embed baseline JPEGs without lossy recompression',
     ],
     limitations: [
-      'Cumulative image batch size enforces unified 4× device caps (up to 150–250 MB desktop; 40–80 MB mobile) to protect tab RAM',
-      'Does not run OCR text extraction directly (run OCR PDF afterward if searchable text is needed)',
-      'Animated images or proprietary RAW formats must be saved as JPG, PNG, or WebP first',
+      '4× queue cap (150–250 MB desktop; 40–80 MB mobile)',
+      'No built-in OCR (use OCR PDF afterward for searchable text)',
+      'Export animated or RAW files as JPG, PNG, or WebP first',
     ],
   };
 
@@ -152,8 +152,8 @@ export const ImagesToPdfPage: React.FC = () => {
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
       directAnswerHeading="How Do You Convert JPG, PNG & WebP Photos to PDF Free?"
-      directAnswer="Select one or multiple JPG, PNG, or WebP pictures in PDFQuick Images to PDF, arrange thumbnail order, choose US Letter, ISO A4, or Fit to Image framing, and click Convert Images to PDF. All canvas normalization and PDF assembly run offline inside your browser RAM."
-      technicalIntro="PDFQuick converts raster pictures into standardized PDF page descriptions by embedding binary image payloads directly as XObject image dictionaries with precise coordinate transformations:"
+      directAnswer="Select JPG, PNG, or WebP photos, reorder thumbnails, pick US Letter, ISO A4, or Fit to Image, and convert. Everything builds offline in browser RAM."
+      technicalIntro="Pictures embed as PDF XObject dictionaries with exact coordinate scaling:"
     >
       <ImagesToPdfTool />
     </ToolLayout>

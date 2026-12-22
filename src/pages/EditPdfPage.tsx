@@ -12,24 +12,24 @@ import { FaqSchemaItem } from '../lib/faqSchema';
 
 const EDIT_PDF_FAQS: FaqSchemaItem[] = [
   {
-    question: 'Does Edit PDF rewrite existing text inside a PDF or add overlay layers?',
+    question: 'Does Edit PDF modify original paragraphs or add overlays?',
     answer:
-      'Edit PDF adds non-destructive overlay layers—such as bilingual text annotations, highlights, rectangles, circles, lines, freehand ink, and images—directly on top of PDF pages via pdf-lib. It does not edit or reflow existing embedded PDF paragraphs in place.',
+      'It adds non-destructive overlay layers—text boxes, highlights, shapes, freehand ink, and images—on top of pages via pdf-lib without reflowing existing embedded text.',
   },
   {
-    question: 'Are my documents sent to a cloud server during PDF editing?',
+    question: 'Are edited files sent to a server?',
     answer:
-      'No. Preview rendering via PDF.js and vector layer embedding via pdf-lib execute 100% locally inside your browser Web Worker and RAM with zero uploads.',
+      'No. PDF.js previews and pdf-lib serialization execute strictly inside your browser Web Worker and RAM.',
   },
   {
-    question: 'Can I write both English and Arabic annotations inside Edit PDF?',
+    question: 'Does it support Arabic and English notes?',
     answer:
-      'Yes. When saving text layers, the Web Worker embeds Noto Sans and Noto Sans Arabic fonts with proper RTL shaping so both Arabic and English annotations remain crisp and selectable.',
+      'Yes. Saving embeds Noto Sans and Noto Sans Arabic fonts with RTL shaping so both scripts stay selectable.',
   },
   {
-    question: 'How should I permanently remove sensitive text already printed on a PDF page?',
+    question: 'Should I cover sensitive numbers with an overlay box?',
     answer:
-      'Drawing an opaque rectangle or highlight over text only covers it visually in an overlay layer. Always use PDFQuick Redact PDF when you need destructive pixel redaction that strips hidden underlying text.',
+      'No—overlay rectangles leave underlying text copyable. Use Redact PDF for destructive removal.',
   },
 ];
 
@@ -39,88 +39,81 @@ export const EditPdfPage: React.FC = () => {
   const howToSteps = [
     {
       step: '1',
-      title: 'Load Your Unencrypted PDF',
-      description:
-        'Select or drop a PDF (validated against the unified 4× browser RAM guard—up to 150–250 MB desktop; 40–80 MB mobile) or test with the 2-page sample document.',
+      title: 'Load PDF',
+      description: 'Open an unencrypted PDF or test the 2-page sample inside browser memory.',
     },
     {
       step: '2',
-      title: 'Add Overlay Text, Highlights, Shapes & Ink',
-      description:
-        'Choose Text Box, Highlight, Rectangle, Circle, Line, Freehand Ink, or Image, then click or drag on any page to position and resize your overlay layers.',
+      title: 'Add Overlays',
+      description: 'Choose Text Box, Highlight, Shapes, Ink, or Image and drag onto any page.',
     },
     {
       step: '3',
-      title: 'Save Locally Inside Web Worker',
-      description:
-        'Click Save & Download Edited PDF to embed all vector layers, Arabic/Latin text, and images via pdf-lib inside an isolated Web Worker with instant Cancel support.',
+      title: 'Save Locally',
+      description: 'Embed layers in a Web Worker with Cancel support and download immediately.',
     },
   ];
 
   const technicalDetails = [
     {
-      title: 'Web Worker Overlay Serialization (pdf-lib)',
-      content:
-        'Runs overlay embedding inside pdfProcessing.worker.ts without blocking the main tab UI, with full AbortController worker termination.',
+      title: 'Worker Serialization',
+      content: 'pdfProcessing.worker.ts writes overlays off the main thread so tabs stay responsive.',
     },
     {
-      title: 'Multilingual Text Shaping & Embedding',
-      content:
-        'Detects text layers and embeds Noto Sans + Noto Sans Arabic lazily so both English and Arabic RTL notes save as real selectable PDF text.',
+      title: 'Bilingual Fonts',
+      content: 'Loads Noto Sans and Noto Sans Arabic lazily for crisp Latin and RTL text.',
     },
     {
-      title: 'CropBox & Page Rotation Coordinate Mapping',
-      content:
-        'Maps normalized canvas coordinates accurately onto each page CropBox across 0°, 90°, 180°, and 270° page rotations.',
+      title: 'CropBox Alignment',
+      content: 'Translates canvas positions accurately across 0°, 90°, 180°, and 270° pages.',
     },
     {
-      title: 'CSP-Safe Dual-Canvas Studio',
-      content:
-        'Draws live overlay previews on a dedicated interactive HTML5 canvas with zero inline style attributes and strict 4× memory guard protection.',
+      title: 'Dual-Canvas Preview',
+      content: 'Renders live annotations cleanly with zero inline styles and memory checks.',
     },
   ];
 
   const useCases: ToolUseCase[] = [
     {
       region: 'Global',
-      title: 'Annotate Contracts, Briefs & Proof Sheets',
-      description: 'Add reviewer notes, callout boxes, and yellow highlights to PDF drafts without subscribing to desktop suites.',
+      title: 'Contract Markups',
+      description: 'Drop notes, highlights, and callouts on drafts without desktop software.',
     },
     {
       region: 'US',
-      title: 'Mark Up Invoices & US Letter Applications',
-      description: 'Overlay text dates, approval boxes, or PNG rubber stamps directly onto tax worksheets and vendor invoices locally.',
+      title: 'Invoices & Worksheets',
+      description: 'Stamp dates, check boxes, or PNG marks onto US Letter documents locally.',
     },
     {
       region: 'UK',
-      title: 'Highlight Key Clauses on A4 Agreements',
-      description: 'Use translucent highlight bars, circles, and freehand marks to draw team attention to clauses before client calls.',
+      title: 'A4 Clause Review',
+      description: 'Highlight clauses and sketch quick callouts before client calls.',
     },
     {
       region: 'Canada',
-      title: 'Embed Bilingual EN/AR Notes & Diagrams',
-      description: 'Insert English or Arabic comments and uploaded image stamps on multi-page plans completely offline.',
+      title: 'Bilingual Annotations',
+      description: 'Place English or Arabic comments across multi-page PDFs offline.',
     },
   ];
 
   const specsSummary: ToolSpecsSummary = {
-    supportedInputs: 'Single unencrypted .pdf + text annotations, shapes, highlights, ink strokes, and PNG/JPG/WebP images.',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); runs in Web Worker.',
-    privacyGuarantee: '100% browser RAM execution—your PDF files, notes, and inserted images never leave your device.',
+    supportedInputs: 'Unencrypted .pdf plus text, shapes, highlights, ink, and PNG/JPG/WebP.',
+    sizeAndMemoryLimit: 'Desktop 150–250 MB; mobile 40–80 MB inside a local worker.',
+    privacyGuarantee: 'Files, notes, and inserted images never leave browser memory.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
     {
-      mistake: 'Mistake: Trying to select or retype an existing embedded paragraph inside the PDF',
-      fix: 'Fix: Edit PDF creates overlay layers on top of pages without altering original PDF content streams; use Text Box to place a note or Redact PDF to remove sensitive text.',
+      mistake: 'Cannot retype existing PDF paragraphs',
+      fix: 'Edit PDF places layers on top—use Text Box to add notes or Redact PDF to remove text.',
     },
     {
-      mistake: 'Mistake: Covering confidential account digits with a white box and assuming they are deleted',
-      fix: 'Fix: Overlay shapes sit on top of existing text layers which remain copyable underneath. Use Redact PDF for destructive PII removal.',
+      mistake: 'White box used to hide PII',
+      fix: 'Original text stays copyable underneath. Switch to Redact PDF for true removal.',
     },
     {
-      mistake: 'Mistake: Accidentally scrolling the page while drawing ink on mobile',
-      fix: 'Fix: Switch between Edit / Draw mode and Scroll Page mode right above the document canvas.',
+      mistake: 'Canvas scrolls while drawing on mobile',
+      fix: 'Toggle between Edit / Draw and Scroll Page modes above the preview.',
     },
   ];
 
@@ -136,14 +129,14 @@ export const EditPdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Add draggable, resizable text boxes (English & Arabic RTL), highlights, rectangles, circles, lines, freehand ink, and images',
-      'Annotate multiple pages independently and inspect or delete layers per page',
-      'Embed all overlay layers via pdf-lib inside an offline Web Worker with instant Cancel support',
+      'Add bilingual text boxes, highlights, shapes, ink, and images',
+      'Manage overlay layers independently per page',
+      'Save inside a cancellable Web Worker',
     ],
     limitations: [
-      'Adds overlay layers on top of pages—cannot edit, delete, or reflow existing PDF paragraphs in place',
-      'Not a replacement for destructive PII redaction (existing text underneath opaque shapes remains intact)',
-      'Requires unencrypted PDFs within the unified 4× device memory cap',
+      'Does not edit or reflow existing PDF text in place',
+      'Overlay shapes are not destructive redaction',
+      'Encrypted PDFs must be unlocked first',
     ],
   };
 
@@ -158,9 +151,9 @@ export const EditPdfPage: React.FC = () => {
       capabilities={capabilities}
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
-      directAnswerHeading="How Can You Edit and Annotate a PDF in Your Browser Without Uploading?"
-      directAnswer="Open PDFQuick Edit PDF, drop an unencrypted PDF, select Text Box, Highlight, Rectangle, Circle, Line, Freehand Ink, or Image, draw or click onto any page preview, and click Save & Download Edited PDF. Every layer is embedded cleanly onto the PDF inside an offline Web Worker using pdf-lib—while keeping original content streams untouched."
-      technicalIntro="PDFQuick combines HTML5 dual-canvas preview rendering with pdf-lib Web Worker geometry translation:"
+      directAnswerHeading="How Can You Annotate a PDF Locally?"
+      directAnswer="Open an unencrypted PDF, add text boxes, highlights, shapes, freehand ink, or images on any page, and save inside an offline Web Worker."
+      technicalIntro="Dual-canvas previews pair with pdf-lib coordinate mapping:"
     >
       <EditPdfTool />
     </ToolLayout>

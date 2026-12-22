@@ -13,7 +13,6 @@ import { searchBankingServices } from '../lib/bankingCatalog';
 import { SITE_COUNTS } from '../lib/siteCounts';
 import { BankingServiceMeta, ToolCategory, ToolMeta } from '../types';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { AdPlaceholder } from '../components/AdPlaceholder';
 import {
   SeoMeta,
   buildBreadcrumbSchema,
@@ -1050,11 +1049,6 @@ export const AllToolsPage: React.FC = () => {
           </div>
           )}
         </section>
-
-        {/* Advertising Placement - Between Catalog Table and Workflow Guides */}
-        <div className="px-2 sm:px-10">
-          <AdPlaceholder placement="home-between-groups" />
-        </div>
 
         {/* Practical Workflow & Decision Guides */}
         {at ? (

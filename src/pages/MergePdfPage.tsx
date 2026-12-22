@@ -13,23 +13,23 @@ import { FaqSchemaItem } from '../lib/faqSchema';
 const MERGE_PDF_FAQS: FaqSchemaItem[] = [
   {
     question: 'Is there a limit on how many PDF files I can merge?',
-    answer: 'There is no artificial limit imposed by PDFQuick. Practical limits depend on your device memory. Merging 2 to 30 typical business PDFs runs smoothly on modern browsers.',
+    answer: 'PDFQuick imposes no artificial file count cap; practical limits depend on device memory. Combining 2 to 30 typical business PDFs runs smoothly.',
   },
   {
     question: 'Are my confidential documents uploaded to a remote server?',
-    answer: 'No. Unlike traditional PDF services that upload your files to remote cloud buckets, PDFQuick processes every byte locally inside your web browser via client-side JavaScript and local memory buffers.',
+    answer: 'No. Every byte stays in your browser memory via client-side JavaScript—nothing is sent to cloud storage.',
   },
   {
     question: 'Will merging reduce the quality of my PDF text or diagrams?',
-    answer: 'Not at all. The merge process is lossless; original page objects, vector lines, text layers, and fonts are copied exactly into the merged document.',
+    answer: 'No. Page objects, vector lines, text layers, and embedded fonts copy verbatim into the combined document.',
   },
   {
     question: 'Can I merge password-protected PDFs?',
-    answer: 'Encrypted or password-locked PDFs cannot be read without the unlock password. Please remove any password protection before merging.',
+    answer: 'Encrypted PDFs cannot be read without their password. Unlock them first before combining.',
   },
   {
     question: 'Can I reorder documents before merging?',
-    answer: 'Yes! Use the up and down arrow controls on each file card to arrange your PDF documents in the exact order you want them merged.',
+    answer: 'Yes. Drag rows or use the arrow buttons on each card to set the exact output order.',
   },
 ];
 
@@ -40,80 +40,80 @@ export const MergePdfPage: React.FC = () => {
     {
       step: '1',
       title: 'Select PDF Documents',
-      description: 'Upload two or more PDF files from your computer or phone. Page count and combined page span calculate automatically.',
+      description: 'Add two or more PDFs from your device. Page counts calculate automatically.',
     },
     {
       step: '2',
       title: 'Arrange Order & Output Spans',
-      description: 'Drag rows, use arrows, or tap Sort A→Z / Reverse Order while checking live output page numbers (e.g. pp. 1–4, 5–8).',
+      description: 'Drag rows, use arrows, or Sort A→Z / Reverse while checking live page spans (e.g. pp. 1–4, 5–8).',
     },
     {
       step: '3',
       title: 'Merge & Download',
-      description: 'Click "Merge PDFs Now". Your unified PDF is assembled inside a local Web Worker and ready to download immediately.',
+      description: 'Click "Merge PDFs Now". Your combined PDF builds in a local Web Worker for immediate download.',
     },
   ];
 
   const technicalDetails = [
     {
       title: 'Client-Side Stream Merging',
-      content: 'PDFQuick uses pdf-lib to copy native page dictionaries and streams directly between document catalogs without server round-trips.',
+      content: 'pdf-lib copies native page dictionaries directly between catalogs with no server round-trips.',
     },
     {
       title: 'Browser Memory Safeguards',
-      content: 'Documents are processed within your browser sandbox. PDFQuick enforces a unified 4× safety limit (up to 150–250 MB on desktop for 600–1000 MB RAM @ 4×; 40–80 MB on mobile for 160–320 MB RAM @ 4×) per combined queue.',
+      content: 'A 4× RAM cap keeps tabs stable: up to 150–250 MB on desktop (600–1000 MB RAM) and 40–80 MB on mobile.',
     },
     {
       title: 'Form & Font Preservation',
-      content: 'Embedded TrueType/OpenType fonts and vector paths are preserved verbatim, maintaining exact document typography and print fidelity.',
+      content: 'Embedded TrueType/OpenType fonts and vector paths copy intact, preserving typography and print fidelity.',
     },
     {
-      title: 'Catalog & Cross-Reference Table Synthesis',
-      content: 'When combining documents, PDFQuick synthesizes a unified trailer dictionary and recalculates indirect object byte offsets in an updated cross-reference (xref) table to guarantee strict compliance across Adobe Acrobat and mobile PDF readers.',
+      title: 'Catalog & Cross-Reference Synthesis',
+      content: 'Rebuilds a unified trailer and recalculates indirect object offsets in an updated xref table for Acrobat and mobile readers.',
     },
   ];
 
   const useCases: ToolUseCase[] = [
     {
       region: 'US',
-      title: 'US Mortgage & SBA Loan Statement Packets',
-      description: 'Combine consecutive 60-day checking statements, W-2s, and signed disclosures into a single US Letter underwriting PDF without uploading account numbers.',
+      title: 'US Mortgage & SBA Loan Packets',
+      description: 'Join 60-day checking statements, W-2s, and disclosures into one US Letter underwriting PDF without uploading account numbers.',
     },
     {
       region: 'UK',
-      title: 'UK A4 Solicitor & HMRC Submissions',
-      description: 'Assemble A4 court bundles, proof of address, and invoices into one chronological PDF ready for UK legal or tax filing.',
+      title: 'UK A4 Solicitor & HMRC Bundles',
+      description: 'Assemble A4 court bundles, proof of address, and invoices into one chronological legal or tax PDF.',
     },
     {
       region: 'Canada',
-      title: 'IRCC Immigration & CRA Expense Binders',
-      description: 'Merge Canadian bank statements, employment letters, and translated certificates before submitting multi-document packets online.',
+      title: 'IRCC & CRA Document Binders',
+      description: 'Combine Canadian bank statements, employment letters, and translated certificates before online portal submission.',
     },
     {
       region: 'Australia',
-      title: 'ATO Tax & Rental Bond Applications',
-      description: 'Join certified IDs, payslips, and rental references into one A4 document locally in browser RAM before applying.',
+      title: 'ATO Tax & Rental Bond Packets',
+      description: 'Join certified IDs, payslips, and rental references into one A4 file directly in browser RAM.',
     },
   ];
 
   const specsSummary: ToolSpecsSummary = {
-    supportedInputs: '2 or more unencrypted .pdf files (PDF 1.3–2.0).',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop / 600–1000 MB RAM; 40–80 MB mobile / 160–320 MB RAM) per queue.',
-    privacyGuarantee: 'Zero uploads—files never leave your device memory.',
+    supportedInputs: '2+ unencrypted .pdf files (PDF 1.3–2.0).',
+    sizeAndMemoryLimit: '4× RAM queue cap: up to 150–250 MB desktop; 40–80 MB mobile.',
+    privacyGuarantee: 'Zero uploads—bytes remain in local device memory.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
     {
-      mistake: 'Mistake: Merging an encrypted bank or payslip PDF directly',
-      fix: 'Fix: Encrypted PDFs are blocked to prevent broken output. Unlock the authorized PDF locally with Unlock PDF first, then merge.',
+      mistake: 'Merging an encrypted bank PDF directly',
+      fix: 'Encrypted files are blocked. Decrypt authorized copies in Unlock PDF first, then merge.',
     },
     {
-      mistake: 'Mistake: Mixing landscape and portrait pages in the wrong sequence',
-      fix: 'Fix: Use the file arrow controls to reorder documents before merging, or run Rotate PDF afterward to turn sideways sheets upright.',
+      mistake: 'Landscape and portrait pages out of sequence',
+      fix: 'Reorder with arrow controls beforehand, or rotate sideways sheets in Rotate PDF afterward.',
     },
     {
-      mistake: 'Mistake: Exceeding portal file-size limits after joining many scanned PDFs',
-      fix: 'Fix: Open Compress PDF immediately after downloading the merged binder to shrink embedded scanner images cleanly.',
+      mistake: 'Combined scan exceeds portal size limits',
+      fix: 'Run the merged binder through Compress PDF to shrink embedded images.',
     },
   ];
 
@@ -150,14 +150,14 @@ export const MergePdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Combine 2 or more unlocked PDF documents losslessly in custom reading order',
-      'Reorder queued files via accessible arrow buttons before building the merged PDF',
-      'Preserve embedded vector fonts, hyperlinks, US Letter (8.5 × 11 in) & ISO A4 dimensions',
+      'Combine 2+ unlocked PDFs losslessly in custom order',
+      'Reorder queued files with drag, arrows, Sort A→Z, or Reverse',
+      'Preserve vector fonts, hyperlinks, US Letter, and ISO A4 sizing',
     ],
     limitations: [
-      'Enforces a unified 4× cumulative queue limit (up to 150–250 MB desktop; 40–80 MB mobile) to keep tab RAM responsive',
-      'Password-protected PDFs must be decrypted locally in Unlock PDF before merging',
-      'Merges documents at the file-sequence level rather than re-editing text inside pages',
+      'Cumulative 4× RAM cap (150–250 MB desktop; 40–80 MB mobile) per queue',
+      'Encrypted PDFs must be unlocked locally first',
+      'Joins whole files rather than editing text inside pages',
     ],
   };
 
@@ -173,8 +173,8 @@ export const MergePdfPage: React.FC = () => {
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
       directAnswerHeading="How Do You Merge PDF Files Online Without Uploading Them?"
-      directAnswer="To combine multiple PDFs privately, select two or more files in PDFQuick Merge PDF, arrange their order with the arrow buttons, and click Merge PDFs Now. PDFQuick copies page dictionaries directly inside your browser memory using pdf-lib with zero server uploads, preserving original US Letter, Legal, and ISO A4 text quality."
-      technicalIntro="PDFQuick merges PDF files by copying low-level indirect object streams and unifying separate page catalog trees into a single structured document directly in browser RAM:"
+      directAnswer="Select two or more PDFs, arrange their order, and click Merge PDFs Now. PDFQuick joins page dictionaries locally using pdf-lib with zero uploads, keeping US Letter, Legal, and ISO A4 quality intact."
+      technicalIntro="Merging copies indirect object streams and unifies page catalog trees inside browser RAM:"
     >
       <MergePdfTool />
     </ToolLayout>

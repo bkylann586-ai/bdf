@@ -94,8 +94,8 @@ export const ExtractPdfPagesPage: React.FC = () => {
       useCases={useCases}
       specsSummary={{
         supportedInputs: '1 unencrypted .pdf file (US Letter, ISO A4, Legal, or mixed sizes).',
-        sizeAndMemoryLimit: 'Aligned with 4× browser RAM guard: up to 150–250 MB on desktop (600–1000 MB RAM) and 40–80 MB on mobile (160–320 MB RAM).',
-        privacyGuarantee: '100% client-side execution inside an isolated Web Worker; zero uploads.',
+        sizeAndMemoryLimit: 'Desktop ceiling 150–250 MB; mobile ceiling 40–80 MB under RAM guard.',
+        privacyGuarantee: 'Pages copy inside a local background worker without network transfer.',
       }}
       capabilities={{
         canDo: [

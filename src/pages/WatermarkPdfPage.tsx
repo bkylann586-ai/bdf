@@ -40,7 +40,7 @@ export const WatermarkPdfPage: React.FC = () => {
     {
       step: '1',
       title: 'Load Document',
-      description: 'Select an unencrypted PDF (within your unified 4× device RAM cap—up to 150–250 MB desktop; 40–80 MB mobile) or test immediately with our sample contract.',
+      description: 'Select an unencrypted PDF (within 4× RAM limits) or load the sample contract.',
     },
     {
       step: '2',
@@ -98,8 +98,8 @@ export const WatermarkPdfPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single or batch unencrypted .pdf files.',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); custom text up to 80 characters.',
-    privacyGuarantee: 'Zero uploads—unwatermarked originals stay strictly in local RAM.',
+    sizeAndMemoryLimit: '4× RAM cap (150–250 MB desktop; 40–80 MB mobile); up to 80 chars.',
+    privacyGuarantee: 'Zero uploads—originals remain strictly in local RAM.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
@@ -129,14 +129,14 @@ export const WatermarkPdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Apply CONFIDENTIAL, DRAFT, COPY, or custom text up to 80 characters locally',
-      'Choose 45° diagonal, centered horizontal, or 2×3 tiled layouts with opacity (15%–65%)',
-      'Stamp all pages or selected page ranges across single PDFs or batch ZIP downloads',
+      'Apply CONFIDENTIAL, DRAFT, COPY, or custom text (80 chars max)',
+      'Choose 45° diagonal, centered, or 2×3 tiled layouts (15%–65% opacity)',
+      'Stamp all pages or custom ranges across single PDFs or ZIP batches',
     ],
     limitations: [
-      'Visual text watermarks label ownership—they do not erase or obscure underlying text (use Redaction to destroy PII)',
-      'Draws text stamps using HelveticaBold vector ink rather than custom uploaded PNG logo stamps',
-      'Encrypted files require local decryption in Unlock PDF prior to watermarking',
+      'Labels ownership visually; does not erase underlying text (use Redaction for PII)',
+      'Vector HelveticaBold text only—no uploaded PNG logo stamps',
+      'Encrypted files must be unlocked locally first',
     ],
   };
 
@@ -152,8 +152,8 @@ export const WatermarkPdfPage: React.FC = () => {
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
       directAnswerHeading="How Do You Add a Confidential or Custom Text Watermark to a PDF Free?"
-      directAnswer="Open PDFQuick Watermark PDF, select an unencrypted PDF (or batch), choose a preset like CONFIDENTIAL or DRAFT (or type custom text), adjust diagonal, centered, or tiled layout and opacity, and export. Vector text watermarks composite directly in browser memory with zero server uploads."
-      technicalIntro="PDFQuick stamps semi-transparent vector text overlays across single or multi-page documents strictly inside browser memory:"
+      directAnswer="Select an unencrypted PDF (or batch), pick CONFIDENTIAL, DRAFT, or custom text, set diagonal, centered, or tiled layout and opacity, then export locally with zero uploads."
+      technicalIntro="Semi-transparent vector text overlays draw directly inside browser memory:"
     >
       <WatermarkPdfTool />
     </ToolLayout>

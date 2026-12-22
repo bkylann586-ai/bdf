@@ -13,24 +13,24 @@ import { useTranslation } from '../lib/i18n';
 
 const COMPRESS_PDF_FAQS: FaqSchemaItem[] = [
   {
-    question: "Why didn't my PDF file size shrink in Lossless mode?",
-    answer: 'Modern PDF generators (like Google Docs or Microsoft Word) already compress vector text and embedded fonts using Flate compression. When a PDF has no uncompressed streams or bloated images, lossless re-encoding cannot safely remove additional bytes without degrading content.',
+    question: "Why didn't Lossless mode shrink my PDF?",
+    answer: 'Docs from Word or Google Docs already compress vector text and fonts with Flate. Lossless mode avoids image re-encoding, so optimal files show little change.',
   },
   {
-    question: 'Which mode is best for scanned receipts, IDs, and paper documents?',
-    answer: 'Choose "Balanced (Recommended)" for image-heavy PDFs. It recompresses eligible embedded raster images and may downsample oversized images; vector text remains selectable. Preview scanned fine print before sharing.',
+    question: 'Which mode suits scanned receipts and IDs?',
+    answer: 'Use Balanced for image-heavy scans. It recompresses embedded raster images while keeping vector text selectable; check fine print before sharing.',
   },
   {
-    question: 'Will text in my PDF remain searchable?',
-    answer: 'In Lossless mode, vector text and embedded fonts are preserved. Recommended (Balanced) and Extreme modes recompress embedded raster images while retaining vector text, links, and fonts; image quality may decrease. Only the separate Flatten mode rasterizes whole pages and makes their text non-selectable.',
+    question: 'Does text stay searchable after compression?',
+    answer: 'Yes in Lossless, Balanced, and Extreme modes. Only the separate Flatten mode turns full pages into images, making text non-selectable.',
   },
   {
-    question: 'Are there file size limits for compression?',
-    answer: 'Because processing happens in browser memory, speed depends on your device CPU and available RAM. Standard documents process within seconds, while very large or multi-hundred-page documents require sufficient available RAM.',
+    question: 'Are there file size limits?',
+    answer: 'Compression runs in browser RAM, so speed depends on your CPU and available memory under the 4× device cap.',
   },
   {
-    question: 'Does PDFQuick compress PDFs without losing quality?',
-    answer: 'Not in every mode. Lossless mode avoids image re-encoding. Recommended (Balanced) and Extreme modes recompress embedded images and may reduce image quality while keeping vector text selectable. Flatten rasterizes full pages, so text is no longer selectable. Results depend on the source PDF; preview the output before sharing.',
+    question: 'Does compression reduce quality?',
+    answer: 'Lossless leaves images untouched. Balanced and Extreme recompress embedded images and may soften fine detail; preview the download first.',
   },
 ];
 
@@ -43,93 +43,93 @@ export const CompressPdfPage: React.FC = () => {
     {
       step: '1',
       title: 'Select PDF',
-      description: 'Upload the PDF document you want to optimize. The initial file size is verified in your browser.',
+      description: 'Add one or more unencrypted PDFs. Current sizes appear immediately.',
     },
     {
       step: '2',
-      title: 'Choose Compression Mode',
-      description: 'Select "Balanced (Recommended)" for everyday scanned documents, "Extreme" for stronger embedded-image compression, or "Lossless" for vector documents. Use the separate "Flatten" mode only when you accept non-selectable page images.',
+      title: 'Pick a Mode',
+      description: 'Choose Lossless for vector files, Balanced for scans, Extreme for tighter images, or Flatten only for non-selectable page images.',
     },
     {
       step: '3',
-      title: 'View Honest Results & Download',
-      description: 'PDFQuick calculates exact byte savings. Download your optimized PDF immediately.',
+      title: 'Check & Download',
+      description: 'Review exact byte savings in your browser and save the compressed PDF.',
     },
   ];
 
   const technicalDetails = [
     {
-      title: 'Why Compression Results Vary',
-      content: 'A PDF already composed purely of vector text with compact font subsets has almost no redundant data to compress. Scanned documents containing large, high-resolution bitmaps may offer more room for image recompression, but the actual size reduction depends on the source images and chosen mode.',
+      title: 'Source Structure Matters',
+      content: 'Pure vector text compresses little; oversized embedded scans offer the biggest reduction.',
     },
     {
-      title: 'Lossless vs. Embedded Image Re-encoding',
-      content: 'Lossless mode optimizes PDF structure without re-encoding images. Recommended (Balanced) and Extreme modes recompress eligible embedded raster image objects while preserving vector text, links, and fonts. Full-page rasterization is a separate Flatten mode and makes page text non-selectable.',
+      title: 'Embedded Images vs Flatten',
+      content: 'Balanced and Extreme recompress image objects only; Flatten rasterizes whole pages.',
     },
     {
-      title: 'No False Claims or Guarantees',
-      content: 'We never claim "Guaranteed 90% size reduction" because genuine compression depends on the underlying content structure. If a document is already optimal, PDFQuick tells you honestly.',
+      title: 'Honest Byte Savings',
+      content: 'No inflated guarantees—if a PDF is already compact, PDFQuick reports that plainly.',
     },
     {
-      title: 'Object Stream & Deflate Optimization',
-      content: 'PDFQuick reorganizes uncompressed indirect object numbers into cross-reference streams and applies standard zlib DEFLATE compression to non-image object tables, reducing PDF structural overhead.',
+      title: 'Object Stream Deflate',
+      content: 'Non-image tables use cross-reference streams and standard zlib DEFLATE compression.',
     },
   ];
 
   const useCases: ToolUseCase[] = [
     {
       region: 'US',
-      title: 'USCIS myUSCIS (12 MB Cap), Court & Lender Uploads',
-      description: 'Shrink scanned tax, mortgage, or USCIS online evidence PDFs locally to fit myUSCIS 12 MB per-file limits and strict lender portal caps.',
+      title: 'USCIS & Lender Portals',
+      description: 'Shrink scanned evidence to fit myUSCIS 12 MB caps and lender upload limits locally.',
     },
     {
       region: 'UK',
-      title: 'UK Land Registry, HMRC & Legal E-Filing PDFs',
-      description: 'Compress oversized A4 scanner exports into crisp, compact PDFs for UK planning, legal, and recruitment portals without server uploads.',
+      title: 'HMRC & Land Registry',
+      description: 'Reduce large A4 scanner exports for UK legal and tax filings without uploading.',
     },
     {
       region: 'Canada',
-      title: 'IRCC Upload Limits Vary by Account and Application',
-      description: 'IRCC limits depend on the account and application: the secure account limit is 4 MB and the IRCC Portal limit is 5 MB, while some application types have limits as low as 2 MB. Check the current official instructions for your exact submission before compressing, and keep the output readable.',
+      title: 'IRCC Submissions',
+      description: 'IRCC caps range from 2–5 MB depending on account and form. Verify your portal limit first.',
     },
     {
       region: 'Australia',
-      title: 'myGov, ImmiAccount & Email Attachment Limits',
-      description: 'Optimize bloated scanner PDFs and check-image packs locally so Australian financial records fit portal and email limits privately.',
+      title: 'myGov & Email Limits',
+      description: 'Trim heavy scans and statements to clear Australian portal and attachment caps.',
     },
   ];
 
   const specsSummary: ToolSpecsSummary = {
-    supportedInputs: 'Single or batch unencrypted .pdf files (device-aware queue limit).',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM) with sequential ZIP export.',
-    privacyGuarantee: 'The selected PDF is processed in browser memory; the compression workflow does not upload the document bytes to a PDF-processing server.',
+    supportedInputs: 'Single or batch unencrypted .pdf files.',
+    sizeAndMemoryLimit: '4× RAM guard (desktop 150–250 MB; mobile 40–80 MB) with ZIP batch export.',
+    privacyGuarantee: 'Compression executes in local RAM with no file upload to a PDF server.',
   };
 
   const capabilities = {
     canDo: [
-      'Reduce image-heavy scanned PDFs with Balanced or Extreme image recompression',
-      'Run Lossless metadata and object-stream optimization on vector text documents',
-      'Compress single files or sequential batches with transparent before-and-after byte metrics',
+      'Balanced and Extreme image recompression for scanned PDFs',
+      'Lossless object-stream optimization for vector files',
+      'Single or batch compression with exact before/after sizes',
     ],
     limitations: [
-      'Vector text PDFs already using Flate compression shrink minimally in Lossless mode',
-      'Balanced and Extreme recompress eligible embedded images and may downsample them; vector text remains selectable. Only Flatten rasterizes whole pages.',
-      'Encrypted PDFs must be decrypted locally via Unlock PDF before compressing',
+      'Already-compressed vector PDFs shrink little in Lossless mode',
+      'Balanced/Extreme may reduce image clarity; Flatten removes selectable text',
+      'Unlock encrypted PDFs locally before compressing',
     ],
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
     {
-      mistake: 'Mistake: Selecting Lossless mode on a Word/Google Docs PDF and seeing ~0% change',
-      fix: 'Fix: Vector text PDFs are already zlib-compressed. Switch to Balanced only if the file contains oversized scanned pages or photos.',
+      mistake: 'Lossless shows ~0% reduction',
+      fix: 'Try Balanced only if the file contains oversized raster scans.',
     },
     {
-      mistake: 'Mistake: Choosing Extreme compression on tiny-font legal contracts',
-      fix: 'Fix: Preview the output before sharing; if fine print in scanned images becomes harder to read after stronger image compression, try Balanced or Lossless instead of Extreme.',
+      mistake: 'Fine print looks softer in Extreme',
+      fix: 'Step back to Balanced or Lossless and inspect the preview.',
     },
     {
-      mistake: 'Mistake: Trying to compress a password-locked bank PDF',
-      fix: 'Fix: Decrypt your authorized PDF locally in Unlock PDF first, then compress the unlocked copy.',
+      mistake: 'Password-locked PDF fails',
+      fix: 'Decrypt your authorized copy in Unlock PDF first.',
     },
   ];
 
@@ -154,9 +154,9 @@ export const CompressPdfPage: React.FC = () => {
       capabilities={capabilities}
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
-      directAnswerHeading="How Can I Compress a PDF Without Losing Quality in My Browser?"
-      directAnswer="Load one or more PDFs into PDFQuick Compress PDF, choose Lossless for vector documents or Balanced for image-heavy scans, then click Compress PDF Now. The tool recompresses eligible embedded images while preserving vector text; preview the output because image quality and savings depend on the source."
-      technicalIntro="PDFQuick optimizes PDF size using dual compression pipelines: lossless indirect object stream deduplication for vector documents and adaptive raster re-quantization for scanned pages:"
+      directAnswerHeading="How Do You Compress a PDF in Your Browser?"
+      directAnswer="Add unencrypted PDFs, choose Lossless for vector text or Balanced for scanned images, and click Compress PDF Now. Savings depend on embedded images; preview the result locally before sharing."
+      technicalIntro="PDFQuick pairs lossless object-stream cleanup with optional embedded-image recompression inside browser memory:"
     >
       <CompressPdfTool />
       <section
@@ -164,14 +164,14 @@ export const CompressPdfPage: React.FC = () => {
         className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-start dark:border-slate-700 dark:bg-slate-900/40"
       >
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-          {isAr ? 'تحقق من حدود الرفع لدى الجهة المستقبلة' : 'Check the receiving portal’s current upload limits'}
+          {isAr ? 'تحقق من حدود الرفع لدى الجهة المستقبلة' : 'Receiving portal limits'}
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
           {isAr
             ? 'هذه الحدود تخص بوابة الاستقبال وليست حدوداً يفرضها PDFQuick. قد تتغير بحسب نوع الحساب والطلب؛ راجع التعليمات الرسمية قبل الإرسال.'
-            : 'These limits belong to the receiving portal, not PDFQuick. They can vary by account and application, so confirm the current instructions before submitting.'}
+            : 'Portal limits may change—verify current rules before submitting:'}
         </p>
-        <ul className="mt-3 flex flex-col gap-2 text-sm">
+        <ul className="mt-2 flex flex-col gap-1.5 text-sm">
           <li>
             <a
               href="https://www.uscis.gov/online-filing-options"
@@ -179,7 +179,7 @@ export const CompressPdfPage: React.FC = () => {
               rel="noopener noreferrer"
               className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-blue-300"
             >
-              {isAr ? 'USCIS: خيارات التقديم الإلكتروني وحدود ملفات الأدلة (12 MB)' : 'USCIS: Online filing options and evidence file limits (12 MB)'}
+              {isAr ? 'USCIS: خيارات التقديم الإلكتروني وحدود ملفات الأدلة (12 MB)' : 'USCIS online filing limits (12 MB)'}
             </a>
           </li>
           <li>
@@ -189,7 +189,7 @@ export const CompressPdfPage: React.FC = () => {
               rel="noopener noreferrer"
               className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-blue-300"
             >
-              {isAr ? 'IRCC: حدود حجم الملفات حسب نوع الحساب' : 'IRCC: File size limits by account type'}
+              {isAr ? 'IRCC: حدود حجم الملفات حسب نوع الحساب' : 'IRCC file size limits'}
             </a>
           </li>
           <li>
@@ -199,12 +199,12 @@ export const CompressPdfPage: React.FC = () => {
               rel="noopener noreferrer"
               className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-blue-300"
             >
-              {isAr ? 'IRCC: إرشادات تقليل حجم المستندات الكبيرة' : 'IRCC: How to reduce the size of large documents'}
+              {isAr ? 'IRCC: إرشادات تقليل حجم المستندات الكبيرة' : 'IRCC guide to smaller PDFs'}
             </a>
           </li>
         </ul>
-        <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
-          {isAr ? 'آخر مراجعة للمصادر: 19 ديسمبر 2026.' : 'Sources last reviewed: 19 December 2026.'}
+        <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+          {isAr ? 'آخر مراجعة للمصادر: 19 ديسمبر 2026.' : 'Reviewed: 19 Dec 2026.'}
         </p>
       </section>
     </ToolLayout>

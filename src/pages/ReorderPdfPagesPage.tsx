@@ -39,7 +39,7 @@ export const ReorderPdfPagesPage: React.FC = () => {
     {
       step: '1',
       title: 'Select Multi-Page PDF',
-      description: 'Upload or drop your PDF document (within your unified 4× device RAM cap—up to 150–250 MB desktop; 40–80 MB mobile) to list every page sequentially in your browser.',
+      description: 'Drop an unencrypted PDF (within 4× RAM limits) to list every page in sequence.',
     },
     {
       step: '2',
@@ -97,8 +97,8 @@ export const ReorderPdfPagesPage: React.FC = () => {
 
   const specsSummary: ToolSpecsSummary = {
     supportedInputs: 'Single unencrypted .pdf document.',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); lossless copyPages remapping.',
-    privacyGuarantee: '100% browser RAM—no server upload or temporary cloud cache.',
+    sizeAndMemoryLimit: '4× RAM cap (150–250 MB desktop; 40–80 MB mobile); lossless copyPages.',
+    privacyGuarantee: 'Local browser RAM only—no upload or cloud cache.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
@@ -140,8 +140,8 @@ export const ReorderPdfPagesPage: React.FC = () => {
       capabilities={capabilities}
       troubleshooting={troubleshooting}
       directAnswerHeading="How Do You Rearrange or Reverse PDF Page Order Online?"
-      directAnswer="Open PDFQuick Reorder PDF Pages, upload a multi-page PDF, click Reverse Order to flip backward duplex scans or use Up and Down buttons on individual rows, and click Save Reordered PDF. Pages remap losslessly inside browser RAM without re-rendering fonts or images."
-      technicalIntro="PDFQuick reorganizes PDF page order by remapping page references inside memory without altering underlying vector graphics or scanned imagery:"
+      directAnswer="Load a multi-page PDF, click Reverse Order for backward scans or use Up/Down buttons per row, then save. Pages remap losslessly in browser RAM with no re-rendering."
+      technicalIntro="Reordering remaps page references in memory without altering vector art or scans:"
     >
       <ReorderPagesTool />
     </ToolLayout>

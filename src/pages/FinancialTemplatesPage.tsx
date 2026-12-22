@@ -4,7 +4,6 @@ import { FINANCIAL_TEMPLATES, HELPER_TEMPLATE_DISCLAIMER } from '../lib/financia
 import { ARABIC_HELPER_DISCLAIMER, FINANCIAL_TEMPLATES_AR } from '../lib/financialTemplatesAr';
 import { FaqSchemaItem, mergePrivacySafetyFaqs } from '../lib/faqSchema';
 import { Breadcrumbs } from '../components/Breadcrumbs';
-import { AdPlaceholder } from '../components/AdPlaceholder';
 import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions';
 import {
   SeoMeta,
@@ -16,7 +15,7 @@ import { FinancialTemplateId } from '../types';
 import { useTranslation } from '../lib/i18n';
 import { toLocalizedPath } from '../lib/router';
 
-const FINANCIAL_TEMPLATES_FAQS: FaqSchemaItem[] = mergePrivacySafetyFaqs([
+const FINANCIAL_TEMPLATES_FAQS: FaqSchemaItem[] = [
   {
     question: 'Are these 5 financial templates official bank or IRS forms?',
     answer: 'No. Personal Financial Information, Income and Expense Statement, Monthly Budget, Business Financial Information, and Beneficiary Information are general helper structures designed to help organize your personal figures—never official forms issued by any bank or government agency.',
@@ -37,7 +36,7 @@ const FINANCIAL_TEMPLATES_FAQS: FaqSchemaItem[] = mergePrivacySafetyFaqs([
     question: 'Which active tools can I use today alongside my financial worksheets?',
     answer: 'Today you can use Merge PDF to combine exported statements with worksheets, Add Page Numbers for loan binder pagination, and Watermark PDF to stamp copies CONFIDENTIAL.',
   },
-], { scope: 'financial' });
+];
 
 const FINANCIAL_TEMPLATES_FAQS_AR: FaqSchemaItem[] = mergePrivacySafetyFaqs([
   {
@@ -359,11 +358,6 @@ export const FinancialTemplatesPage: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Ad Buffer */}
-        <div className="my-10 py-2 px-2 sm:px-10">
-          <AdPlaceholder />
         </div>
 
         {/* FAQs */}

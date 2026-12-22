@@ -12,29 +12,29 @@ import { FaqSchemaItem } from '../lib/faqSchema';
 
 const UNLOCK_PDF_FAQS: FaqSchemaItem[] = [
   {
-    question: 'Does Unlock PDF upload my password or encrypted document to a server?',
+    question: 'Does Unlock PDF upload my password or file?',
     answer:
-      'No. Unlock PDF runs 100% locally inside your web browser using a client-side qpdf WebAssembly worker. Both your password and encrypted PDF stay strictly in your device memory with zero server uploads or logging.',
+      'No. A qpdf WebAssembly worker decrypts the PDF inside local browser memory. Passwords clear on reset and never reach any server.',
   },
   {
-    question: 'Can this tool unlock a PDF if I do not know the password?',
+    question: 'Can it open a PDF if I forgot the password?',
     answer:
-      'No. If a PDF is encrypted with an open (user) password, you must provide the correct user or owner password to derive the decryption keys. PDFQuick does not perform brute-force password cracking. However, if a PDF only has owner permission restrictions (such as disabled printing or copying) without an open password, PDFQuick can remove those restrictions immediately.',
+      'No—brute-force cracking is not supported. You need the valid open or owner password. Owner-only print/copy locks without an open password can be removed directly.',
   },
   {
-    question: 'Which PDF encryption standards are supported?',
+    question: 'Which encryption versions work?',
     answer:
-      'PDFQuick supports all standard PDF encryption revisions, including RC4 40-bit, RC4 128-bit, AES-128 (PDF 1.6+), and AES-256 (PDF 2.0 / ISO 32000-2), as well as Unicode passwords.',
+      'RC4 40-bit, RC4 128-bit, AES-128, and AES-256 PDFs, including Unicode passwords.',
   },
   {
-    question: 'Will unlocking my PDF reduce quality or remove selectable text?',
+    question: 'Will unlocking alter text or image quality?',
     answer:
-      'No. Decryption operates losslessly at the PDF object and stream level without rasterizing pages. Vector fonts, hyperlinks, form fields, annotations, and original image resolution remain completely intact.',
+      'No. Stream decryption is lossless, keeping vector text, fonts, forms, links, and resolution unchanged.',
   },
   {
-    question: 'What can I do after removing the password from my PDF?',
+    question: 'What next after unlocking?',
     answer:
-      'Once unlocked, you can save the password-free PDF directly or open it in any other PDFQuick tool—such as Merge PDF, Compress PDF, Edit PDF Metadata, Rotate PDF, or Watermark PDF.',
+      'Download the unrestricted copy or pass it to Merge PDF, Compress PDF, Edit Metadata, or Redact PDF.',
   },
 ];
 
@@ -44,88 +44,81 @@ export const UnlockPdfPage: React.FC = () => {
   const howToSteps = [
     {
       step: '1',
-      title: 'Select or Drop Encrypted PDF',
-      description:
-        'Choose or drag-and-drop your password-protected PDF (or load the built-in AES-256 sample). PDFQuick inspects encryption status locally in your browser.',
+      title: 'Load Locked PDF',
+      description: 'Drop an encrypted PDF or try the AES-256 sample to detect lock type.',
     },
     {
       step: '2',
-      title: 'Enter the Document Password',
-      description:
-        'Type the PDF open password or owner password (if only printing/editing restrictions apply, you can unlock directly without typing a password).',
+      title: 'Enter Password',
+      description: 'Type the authorized password, or leave blank for owner-only print/copy locks.',
     },
     {
       step: '3',
-      title: 'Download Unlocked PDF',
-      description:
-        'Click Unlock PDF to decrypt streams losslessly inside browser WebAssembly memory and download a clean, unrestricted PDF immediately.',
+      title: 'Save Unlocked Copy',
+      description: 'Decrypt losslessly in WebAssembly memory and download immediately.',
     },
   ];
 
   const technicalDetails = [
     {
-      title: 'WebAssembly qpdf Decryption Engine',
-      content:
-        'Executes qpdf compiled to WebAssembly inside an isolated browser Web Worker to verify keys and decrypt RC4-40, RC4-128, AES-128, and AES-256 PDF streams.',
+      title: 'qpdf WASM Worker',
+      content: 'Handles RC4-40, RC4-128, AES-128, and AES-256 keys inside an isolated worker.',
     },
     {
-      title: '100% Lossless Vector & Text Preservation',
-      content:
-        'Decrypts content and object streams without re-rendering pages, keeping selectable text, embedded fonts, bookmarks, and graphics identical to the original.',
+      title: 'Lossless Decryption',
+      content: 'Decrypts object streams directly without rasterizing pages or breaking fonts.',
     },
     {
-      title: 'User & Owner Password Handling',
-      content:
-        'Unlocks user-locked PDFs when supplied with the valid open or owner password, and automatically detects owner-only permission locks.',
+      title: 'Lock Detection',
+      content: 'Distinguishes open-password encryption from owner-only permission restrictions.',
     },
     {
-      title: 'Zero-Upload Privacy & Memory Cleanup',
-      content:
-        'Passwords are held only during in-memory decryption, cleared immediately after export, and never transmitted to any remote endpoint.',
+      title: 'Password Wipe',
+      content: 'Secrets live in volatile RAM only during decryption and clear afterward.',
     },
   ];
 
   const useCases: ToolUseCase[] = [
     {
       region: 'US',
-      title: 'Unlock Authorized US Bank, Payroll & 1099 PDFs',
-      description: 'Decrypt password-protected W-2s, brokerage PDFs, or statements using your valid password locally so you can merge or archive them safely.',
+      title: 'W-2, 1099 & Bank PDFs',
+      description: 'Unlock statements with your valid password so you can merge or archive them.',
     },
     {
       region: 'UK',
-      title: 'Remove Printing & Copying Locks on Payslips & P60s',
-      description: 'Clear owner permission restrictions from UK payroll or HMRC downloads locally in browser WebAssembly without uploading sensitive tax files.',
+      title: 'Payslips & P60 Locks',
+      description: 'Lift print/copy restrictions locally without sending tax records online.',
     },
     {
       region: 'Canada',
-      title: 'Prepare T4, NOA & Insurance PDFs for Portal Uploads',
-      description: 'Many CRA or lender portals reject encrypted PDFs. Unlock authorized files locally first so portals and Merge PDF can read them cleanly.',
+      title: 'T4 & NOA Portal Prep',
+      description: 'Decrypt authorized files before uploading to portals that refuse locked PDFs.',
     },
     {
       region: 'Australia',
-      title: 'Decrypt Superannuation & Utility Statements',
-      description: 'Remove open passwords from personal Australian financial statements using your password strictly in browser RAM—never transmitted online.',
+      title: 'Super & Utility Statements',
+      description: 'Clear open passwords strictly in RAM on your own device.',
     },
   ];
 
   const specsSummary: ToolSpecsSummary = {
-    supportedInputs: 'Single encrypted .pdf (RC4-40, RC4-128, AES-128, AES-256).',
-    sizeAndMemoryLimit: 'Unified 4× RAM cap (up to 150–250 MB desktop; 40–80 MB mobile / 160–320 MB RAM); decrypted losslessly via qpdf WASM.',
-    privacyGuarantee: 'Passwords and PDFs stay 100% in local RAM and are cleared on reset.',
+    supportedInputs: 'Single encrypted .pdf (RC4 / AES-128 / AES-256).',
+    sizeAndMemoryLimit: 'Desktop 150–250 MB; mobile 40–80 MB via qpdf WASM.',
+    privacyGuarantee: 'Passwords and decrypted bytes remain local to your browser tab.',
   };
 
   const troubleshooting: ToolTroubleshootingItem[] = [
     {
-      mistake: 'Mistake: Expecting a brute-force password cracker when the open password is unknown',
-      fix: 'Fix: PDFQuick only decrypts open-locked PDFs when you supply the valid user or owner password. Owner-only permission locks (like disabled printing) can be cleared directly.',
+      mistake: 'Unknown open password',
+      fix: 'Supply the authorized user or owner password; only owner-only locks clear without one.',
     },
     {
-      mistake: 'Mistake: Trailing space or wrong keyboard layout when entering a Unicode password',
-      fix: 'Fix: Double-check Caps Lock and trailing spaces, or test pasting the exact password from your password manager.',
+      mistake: 'Password rejected unexpectedly',
+      fix: 'Check Caps Lock, trailing spaces, or paste cleanly from your password manager.',
     },
     {
-      mistake: 'Mistake: Leaving unlocked bank statements unredacted before sharing externally',
-      fix: 'Fix: Once decrypted, open Redact Sensitive PDF Info to black out sensitive numbers and scrub metadata before sending.',
+      mistake: 'Sharing unlocked financial PDFs',
+      fix: 'Run Redact PDF afterward to remove sensitive numbers and metadata.',
     },
   ];
 
@@ -141,14 +134,14 @@ export const UnlockPdfPage: React.FC = () => {
 
   const capabilities = {
     canDo: [
-      'Decrypt RC4-40, RC4-128, AES-128, and AES-256 PDFs locally using a WebAssembly qpdf worker',
-      'Remove owner permission locks (disabled printing/copying) directly when no open password is set',
-      'Preserve lossless selectable vector text, fonts, annotations, bookmarks, and form layouts',
+      'Decrypt RC4-40/128 and AES-128/256 PDFs via qpdf WASM',
+      'Remove owner-only printing and copying restrictions',
+      'Preserve lossless text, forms, fonts, and bookmarks',
     ],
     limitations: [
-      'Does not crack or bypass unknown open (user) passwords—you must enter your valid authorized password',
-      'Focused on decrypting files—to add a new AES-256 password or permission restrictions, use Protect PDF',
-      'Unified 4× single-file RAM cap (up to 150–250 MB desktop; 40–80 MB mobile); password cleared from memory immediately on reset',
+      'Cannot crack unknown open passwords',
+      'Does not add new encryption (use Protect PDF instead)',
+      'Bound by browser RAM limits on very large files',
     ],
   };
 
@@ -163,9 +156,9 @@ export const UnlockPdfPage: React.FC = () => {
       capabilities={capabilities}
       troubleshooting={troubleshooting}
       extraRelatedTools={extraRelatedTools}
-      directAnswerHeading="How Can You Remove a PDF Password or Printing Lock Locally?"
-      directAnswer="Load an encrypted PDF into PDFQuick Unlock PDF, enter your valid user or owner password if open-locked (or click Unlock directly for owner-only printing/editing locks), and download a clean unrestricted PDF. Decryption runs 100% locally via qpdf WebAssembly inside your browser—neither passwords nor files ever leave your device."
-      technicalIntro="PDFQuick removes password protection and usage restrictions strictly inside browser memory using WebAssembly:"
+      directAnswerHeading="How Can You Unlock a PDF Locally?"
+      directAnswer="Select your encrypted PDF, enter its authorized password (or unlock owner-only restrictions directly), and save an unrestricted copy. qpdf WebAssembly runs strictly in browser memory."
+      technicalIntro="Decryption executes inside an isolated WebAssembly worker:"
     >
       <UnlockPdfTool />
     </ToolLayout>

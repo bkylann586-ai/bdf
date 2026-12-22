@@ -61,8 +61,8 @@ export const HeaderFooterPdfPage: React.FC = () => {
       content: 'Preview exact header and footer margin placements interactively before committing edits inside the Web Worker.',
     },
     {
-      title: '4× Memory Guard & Instant Worker Cancel',
-      content: 'Validates estimated RAM headroom beforehand and lets you terminate the background worker immediately at any moment.',
+      title: 'Cancellable Worker Pipeline',
+      content: 'Checks memory headroom up front so you can cancel running stamp jobs cleanly at any point.',
     },
   ];
 
@@ -94,8 +94,8 @@ export const HeaderFooterPdfPage: React.FC = () => {
       useCases={useCases}
       specsSummary={{
         supportedInputs: '1 unencrypted .pdf file (A4, US Letter, Legal, mixed sizes).',
-        sizeAndMemoryLimit: 'Aligned with 4× browser RAM guard: up to 150–250 MB on desktop (600–1000 MB RAM) and 40–80 MB on mobile (160–320 MB RAM).',
-        privacyGuarantee: '100% client-side execution inside an isolated Web Worker; zero uploads.',
+        sizeAndMemoryLimit: 'Single-file limit up to 150–250 MB desktop or 40–80 MB mobile.',
+        privacyGuarantee: 'Header stamping and token expansion stay entirely in local browser RAM.',
       }}
       capabilities={{
         canDo: [
