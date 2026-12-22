@@ -184,8 +184,8 @@ export const LicensesPage: React.FC = () => {
                 <Scale className="w-4 h-4 text-[#047857]" />
                 <span>
                   {isAr
-                    ? 'حوكمة التراخيص الآلية · تدقيق الإنتاج'
-                    : 'Automated License Governance · Production Audited'}
+                    ? 'حوكمة التراخيص الآلية · فحص التراخيص عند البناء'
+                    : 'Automated License Governance · Build-Time License Check'}
                 </span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight mb-2">
@@ -237,7 +237,7 @@ export const LicensesPage: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-4 rounded-xl bg-[#F4F7FB] border border-[#E2E8F0]">
               <div className="text-xs text-[#475569]">
-                {isAr ? 'حزم الإنتاج المدقّقة' : 'Audited Production Packages'}
+                {isAr ? 'حزم الإنتاج المفحوصة' : 'Checked Production Packages'}
               </div>
               <div className="text-2xl font-extrabold text-[#0F172A] mt-1 tabular-nums">
                 {THIRD_PARTY_LICENSE_SUMMARY.totalPackages}
@@ -294,7 +294,7 @@ export const LicensesPage: React.FC = () => {
               <p>
                 {isAr
                   ? 'تُفحص جميع تبعيات الإنتاج المباشرة وغير المباشرة آلياً عبر scripts/license-audit.mjs قبل كل عملية بناء. تحمل حزمة jszip ترخيصاً مزدوجاً (MIT OR GPL-3.0-or-later)، ويختار مشروع PDFQuick ترخيص MIT صراحةً وفق ملف LICENSE.markdown الرسمي. كما تم الاستغناء عن مكتبة arabic-reshaper (GPL-3.0) واستبدالها بوحدة تشكيل عربية داخلية مع الإبقاء على bidi-js (MIT).'
-                  : 'All direct and transitive production packages are audited by scripts/license-audit.mjs before every production build. Under upstream jszip dual licensing "(MIT OR GPL-3.0-or-later)", PDFQuick formally elects MIT as permitted by LICENSE.markdown. The former GPL-3.0 arabic-reshaper dependency was removed and replaced by an internal Unicode contextual shaper alongside MIT-licensed bidi-js.'}
+                  : 'All direct and transitive production packages are checked by scripts/license-audit.mjs before every production build. Under upstream jszip dual licensing "(MIT OR GPL-3.0-or-later)", PDFQuick formally elects MIT as permitted by LICENSE.markdown. The former GPL-3.0 arabic-reshaper dependency was removed and replaced by an internal Unicode contextual shaper alongside MIT-licensed bidi-js.'}
               </p>
             </div>
 
@@ -400,7 +400,7 @@ export const LicensesPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 2: Audited Production npm Packages */}
+        {/* Section 2: Checked Production npm Packages */}
         <section aria-labelledby="npm-packages-heading" className="pq-card p-6 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E2E8F0] pb-4">
             <div>

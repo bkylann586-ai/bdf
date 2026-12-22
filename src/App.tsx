@@ -69,12 +69,6 @@ const routeLoaders = {
   '/verify': () => import('./pages/VerifyPrivacyPage').then((m) => ({ default: m.VerifyPrivacyPage })),
   '/how-we-protect-privacy': () =>
     import('./pages/PrivacyArchitecturePage').then((m) => ({ default: m.PrivacyArchitecturePage })),
-  '/compare/pdfquick-vs-ilovepdf': () =>
-    import('./pages/CompareCompetitorPage').then((m) => ({ default: m.CompareCompetitorPage })),
-  '/compare/pdfquick-vs-smallpdf': () =>
-    import('./pages/CompareCompetitorPage').then((m) => ({ default: m.CompareCompetitorPage })),
-  '/compare/pdfquick-vs-pdf24': () =>
-    import('./pages/CompareCompetitorPage').then((m) => ({ default: m.CompareCompetitorPage })),
   '/banking-finance': () =>
     import('./pages/BankingFinanceHubPage').then((m) => ({ default: m.BankingFinanceHubPage })),
   '/banking/us-banks': () =>
@@ -159,7 +153,6 @@ const ProtectPdfPage = lazy(routeLoaders['/protect-pdf']);
 const SignPdfPage = lazy(routeLoaders['/sign-pdf']);
 const VerifyPrivacyPage = lazy(routeLoaders['/verify']);
 const PrivacyArchitecturePage = lazy(routeLoaders['/how-we-protect-privacy']);
-const CompareCompetitorPage = lazy(routeLoaders['/compare/pdfquick-vs-ilovepdf']);
 const BankingFinanceHubPage = lazy(routeLoaders['/banking-finance']);
 const UsBanksIndexPage = lazy(routeLoaders['/banking/us-banks']);
 const FinancialTemplatesPage = lazy(routeLoaders['/banking/financial-templates']);
@@ -274,13 +267,6 @@ function AppContent({ ssrPageElement }: AppContentProps) {
     const PreloadedPage = preloadedComponents[normalized];
     if (PreloadedPage) {
       if (
-        normalized === '/compare/pdfquick-vs-ilovepdf' ||
-        normalized === '/compare/pdfquick-vs-smallpdf' ||
-        normalized === '/compare/pdfquick-vs-pdf24'
-      ) {
-        return <PreloadedPage comparisonId={normalized.replace('/compare/', '')} />;
-      }
-      if (
         normalized === '/jpg-to-pdf' ||
         normalized === '/png-to-pdf' ||
         normalized === '/image-to-pdf' ||
@@ -348,12 +334,6 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         return <VerifyPrivacyPage />;
       case '/how-we-protect-privacy':
         return <PrivacyArchitecturePage />;
-      case '/compare/pdfquick-vs-ilovepdf':
-        return <CompareCompetitorPage comparisonId="pdfquick-vs-ilovepdf" />;
-      case '/compare/pdfquick-vs-smallpdf':
-        return <CompareCompetitorPage comparisonId="pdfquick-vs-smallpdf" />;
-      case '/compare/pdfquick-vs-pdf24':
-        return <CompareCompetitorPage comparisonId="pdfquick-vs-pdf24" />;
       case '/banking-finance':
         return <BankingFinanceHubPage />;
       case '/banking/us-banks':

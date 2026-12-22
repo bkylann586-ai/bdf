@@ -723,8 +723,8 @@ export const OcrPdfTool: React.FC = () => {
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <p>
               {isAr
-                ? 'يعمل التعرف الضوئي على النصوص (OCR) بنسبة 100% محليًا داخل مشغّل WebAssembly في متصفحك. عند التشغيل الأول للغة جديدة، يحمّل Tesseract قاموسها المدمج من هذا الموقع مرة واحدة ويخزّنه محليًا في IndexedDB لإعادة الاستخدام دون اتصال—ولا يتم رفع صفحات PDF أو نصوصك مطلقًا.'
-                : "OCR runs 100% locally in a WebAssembly worker inside your browser. On first run for a new language, Tesseract loads that language's compact dictionary locally from this site once and caches it in IndexedDB for offline reuse—your PDF pages and recognized text are never uploaded."}
+                ? 'يعمل التعرف الضوئي على النصوص (OCR) محليًا داخل مشغّل WebAssembly في متصفحك. عند التشغيل الأول للغة جديدة، يحمّل Tesseract قاموسها المدمج من هذا الموقع مرة واحدة ويخزّنه محليًا في IndexedDB لإعادة الاستخدام دون اتصال—ولا يتم رفع صفحات PDF أو نصوصك مطلقًا.'
+                : "OCR runs locally in a WebAssembly worker inside your browser. On first run for a new language, Tesseract loads that language's compact dictionary locally from this site once and caches it in IndexedDB for offline reuse—your PDF pages and recognized text are never uploaded."}
             </p>
           </div>
 

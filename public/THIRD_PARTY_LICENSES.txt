@@ -1,7 +1,7 @@
 ================================================================================
 PDFQuick — THIRD-PARTY SOFTWARE & EMBEDDED ASSET LICENSES
 ================================================================================
-Total Audited Production npm Packages (Direct + Transitive): 85
+Total Checked Production npm Packages (Direct + Transitive): 85
 Total Embedded Asset Bundles (Fonts, Tesseract/tessdata, WASM): 5
 Documented Dual-License Elections: 1
 Compliance Policy: Zero unapproved GPL / AGPL / LGPL / SSPL / UNKNOWN packages.

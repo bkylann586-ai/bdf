@@ -433,7 +433,7 @@ export const HomePage: React.FC = () => {
                       : `${SITE_COUNTS.totalTools} Tools (${SITE_COUNTS.coreTools} Core + ${SITE_COUNTS.financialWorkflows} Financial)`}
                 </span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span className="min-w-0 break-words">{hp ? hp.specRamTitle : isAr ? 'ذاكرة محلية 100%' : 'Local PDF Processing'}</span>
+                <span className="min-w-0 break-words">{hp ? hp.specRamTitle : isAr ? 'معالجة PDF محلية' : 'Local PDF Processing'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
                 <span className="min-w-0 break-words">{hp ? hp.specOfflineTitle : isAr ? 'يعمل دون إنترنت' : 'Offline Ready PWA'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>

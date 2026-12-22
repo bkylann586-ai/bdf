@@ -77,7 +77,7 @@ export const ComparePdfsPage: React.FC = () => {
     },
     {
       question: 'Are my confidential contract drafts uploaded to compare them?',
-      answer: 'No. Text extraction, line diffing, canvas rendering, and summary export execute 100% locally in your browser memory.',
+      answer: 'No. Text extraction, line diffing, canvas rendering, and summary export execute locally in your browser memory.',
     },
     {
       question: 'Can I compare two PDFs with different page counts?',
@@ -95,7 +95,7 @@ export const ComparePdfsPage: React.FC = () => {
       specsSummary={{
         supportedInputs: '2 unencrypted .pdf documents (Document A and Document B).',
         sizeAndMemoryLimit: 'Combined 4× RAM guard: up to 150–250 MB total on desktop and 40–80 MB total on mobile.',
-        privacyGuarantee: '100% browser RAM and Web Worker execution; zero uploads.',
+        privacyGuarantee: 'Browser RAM and Web Worker execution; zero uploads.',
       }}
       capabilities={{
         canDo: [

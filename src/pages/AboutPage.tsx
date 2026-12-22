@@ -160,7 +160,7 @@ export const AboutPage: React.FC = () => {
             <p className="text-[#475569]">
               {isAr
                 ? 'يعتمد PDFQuick على مكونات متصفح مفتوحة المصدر وموثوقة:'
-                : 'PDFQuick relies on established, audited open-source browser components:'}
+                : 'PDFQuick relies on established, maintained open-source browser components:'}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
               <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">

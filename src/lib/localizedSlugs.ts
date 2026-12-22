@@ -47,11 +47,7 @@ export const BASE_CANONICAL_ROUTES: readonly string[] = [
   '/licenses',
 ] as const;
 
-export const BASE_NOINDEX_ROUTES: readonly string[] = [
-  '/compare/pdfquick-vs-ilovepdf',
-  '/compare/pdfquick-vs-smallpdf',
-  '/compare/pdfquick-vs-pdf24',
-] as const;
+export const BASE_NOINDEX_ROUTES: readonly string[] = [] as const;
 
 type NonDefaultLocale = Exclude<AllLanguageCode, 'en' | 'ar'>;
 

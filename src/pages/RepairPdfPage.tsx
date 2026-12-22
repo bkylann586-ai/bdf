@@ -62,7 +62,7 @@ export const RepairPdfPage: React.FC = () => {
         sizeAndMemoryLimit:
           'Unified 4x browser RAM guard: up to 150-250 MB on desktop (600-1000 MB RAM) and 40-80 MB on mobile (160-320 MB RAM).',
         privacyGuarantee:
-          '100% local qpdf WebAssembly / Web Worker execution with instant Cancel and zero cloud uploads.',
+          'Local qpdf WebAssembly / Web Worker execution with instant Cancel and zero cloud uploads.',
       }}
       capabilities={{
         canDo: [
@@ -119,7 +119,7 @@ export const RepairPdfPage: React.FC = () => {
             'It fixes broken cross-reference (XRef) tables, invalid startxref offsets, missing EOF trailers, and recoverable object stream indexing errors when the underlying page data is still intact.',
         },
         {
-          question: 'Can every corrupted PDF file be repaired 100% of the time?',
+          question: 'Can every corrupted PDF file be repaired?',
           answer:
             'No. Files missing their binary %PDF- header, truncated mid-transfer, or containing overwritten raw content streams cannot be reconstructed once underlying bytes are gone.',
         },
@@ -131,7 +131,7 @@ export const RepairPdfPage: React.FC = () => {
         {
           question: 'Are damaged contracts or statements sent to an external server?',
           answer:
-            'Never. Both qpdf WebAssembly and the Web Worker rebuild run 100% offline in your browser memory with zero network uploads.',
+            'Never. Both qpdf WebAssembly and the Web Worker rebuild run offline in your browser memory with zero network uploads.',
         },
       ]}
     >

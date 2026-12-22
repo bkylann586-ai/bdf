@@ -90,7 +90,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
     specsSummary: {
       supportedInputs: 'ملفا PDF غير مشفرين أو أكثر (PDF 1.3 إلى 2.0).',
-      sizeAndMemoryLimit: 'حدود موحدة مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الهاتف (160–320 MB RAM).',
+      sizeAndMemoryLimit: 'يعتمد حارس الذاكرة (4×) لدمج الملفات: عادةً حتى 150–250 MB على الحاسوب و40–80 MB على الهاتف.',
       privacyGuarantee: 'دون أي رفع — تبقى الملفات حصراً داخل ذاكرة متصفحك.',
     },
     capabilities: {
@@ -205,7 +205,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     specsSummary: {
       supportedInputs: 'ملف PDF واحد غير مشفر.',
       sizeAndMemoryLimit: 'تُراعى حدود ذاكرة المتصفح في فحص الصفحات وضغط ملفات ZIP.',
-      privacyGuarantee: 'معالجة محلية 100% في ذاكرة المتصفح دون إرسال الملف لأي خادم.',
+      privacyGuarantee: 'تُجرى عملية التقسيم محلياً في ذاكرة المتصفح دون إرسال الملف لأي خادم.',
     },
     capabilities: {
       canDo: [
@@ -325,7 +325,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
       canDo: [
         'تدوير دائم بزاوية 90° مع عقارب الساعة أو عكسها أو 180°',
         'استهداف صفحات محددة فقط أو تدوير المستند بالكامل أو دفعة ملفات متتالية',
-        'حفظ النصوص والخطوط والرسوم المتجهة بنسبة 100% دون إعادة ضغط',
+        'الحفاظ على النصوص والخطوط والرسوم المتجهة دون إعادة ضغط',
       ],
       limitations: [
         'يدعم خطوات تدوير بزاوية 90° (لا يدعم تصحيح الميلان البسيط مثل 2°)',
@@ -1225,7 +1225,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
       },
       {
         title: 'الوضع الهجين لتوفير الوقت',
-        content: 'يفحص نص PDF.js أولاً؛ فإذا وجد نصاً رقمياً حقيقياً ينقله بدقة 100% دون إضاعة وقت في تحليل الصورة.',
+        content: 'يفحص نص PDF.js أولاً؛ فإذا وجد نصاً رقمياً حقيقياً ينقله كما هو دون إضاعة وقت في تحليل الصورة.',
       },
       {
         title: 'حماية ذاكرة الهاتف',
@@ -1334,7 +1334,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
         content: 'تحفظ بعض البرامج سجلاً مخفياً من التعديلات داخل XMP؛ وتقوم الأداة بإزالة ذلك الكائن عند التنظيف.',
       },
       {
-        title: 'حفظ 100% من الصفحات والمحتوى',
+        title: 'حفظ جميع الصفحات والمحتوى',
         content: 'لا تعاد معالجة النصوص أو الصور، بل تتحدث الحقول الإدارية في الغلاف البنيوي فقط.',
       },
       {
@@ -1528,7 +1528,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
     specsSummary: {
       supportedInputs: 'ملف PDF واحد غير مشفر (ISO 32000 / PDF 1.3–2.0).',
-      sizeAndMemoryLimit: 'حدود موحدة مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الهاتف (160–320 MB RAM).',
+      sizeAndMemoryLimit: 'يخضع التشفير لحارس الذاكرة (4×): نحو 150–250 MB على الحاسوب و40–80 MB على الهاتف المحمول.',
       privacyGuarantee: 'لا يُرسل الملف ولا كلمة المرور لأي خادم، وتُحذف من الذاكرة عند مسح الملف أو إغلاق التبويب.',
     },
     capabilities: {
@@ -1638,7 +1638,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
     specsSummary: {
       supportedInputs: 'ملف PDF واحد غير مشفر؛ وصور توقيع PNG أو JPG أو WebP.',
-      sizeAndMemoryLimit: 'حدود موحدة مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الهاتف (160–320 MB RAM).',
+      sizeAndMemoryLimit: 'تُطبق حدود حارس الذاكرة (4×) أثناء إضافة التوقيع: حتى 150–250 MB على الحاسوب و40–80 MB على الجوال.',
       privacyGuarantee: 'لا يُرفع المستند ولا صورة التوقيع لأي خادم — يتم الدمج داخل Web Worker محلياً بالكامل.',
     },
     capabilities: {
@@ -1748,8 +1748,8 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
     specsSummary: {
       supportedInputs: 'ملف .pdf غير مشفر (A4 أو US Letter أو مقاسات مختلطة).',
-      sizeAndMemoryLimit: 'متوافق مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الجوال (160–320 MB RAM).',
-      privacyGuarantee: 'تنفيذ 100% داخل Web Worker محلي في المتصفح مع إلغاء فوري ودون أي رفع.',
+      sizeAndMemoryLimit: 'تعمل ضمن سعة حارس الذاكرة (4×) لاستخراج الصفحات: حتى 150–250 MB على الحاسوب و40–80 MB على الجوال.',
+      privacyGuarantee: 'يُنفَّذ الاستخراج داخل Web Worker محلي مع إمكانية الإلغاء الفوري ودون رفع.',
     },
     capabilities: {
       canDo: [
@@ -1861,8 +1861,8 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
     specsSummary: {
       supportedInputs: 'ملف .pdf واحد غير مشفر (A4 أو US Letter أو صفحات مدورة 90°/180°/270°).',
-      sizeAndMemoryLimit: 'متوافق مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الجوال (160–320 MB RAM).',
-      privacyGuarantee: 'تنفيذ 100% داخل Web Worker محلي في المتصفح مع إلغاء فوري ودون أي رفع.',
+      sizeAndMemoryLimit: 'تلتزم أداة القص بحدود حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب و40–80 MB على الهاتف.',
+      privacyGuarantee: 'تُطبّق أبعاد القص الجديدة محلياً عبر Web Worker دون إرسال ملفك للخادم.',
     },
     capabilities: {
       canDo: [
@@ -1974,8 +1974,8 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
     specsSummary: {
       supportedInputs: 'ملف .pdf واحد غير مشفر (A4 أو US Letter أو مقاسات مختلطة).',
-      sizeAndMemoryLimit: 'متوافق مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الجوال (160–320 MB RAM).',
-      privacyGuarantee: 'تنفيذ 100% داخل Web Worker محلي في المتصفح مع إلغاء فوري ودون أي رفع.',
+      sizeAndMemoryLimit: 'تعمل إضافة الرأس والتذييل ضمن حدود حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب و40–80 MB على الجوال.',
+      privacyGuarantee: 'تُضاف النصوص والأرقام داخل Web Worker محلي في المتصفح مع إلغاء فوري ودون رفع.',
     },
     capabilities: {
       canDo: [
@@ -2087,8 +2087,8 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
     specsSummary: {
       supportedInputs: 'ملف .pdf واحد غير مشفر يحتوي على حقول نموذج تفاعلية (AcroForm).',
-      sizeAndMemoryLimit: 'متوافق مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الجوال (160–320 MB RAM).',
-      privacyGuarantee: 'تنفيذ 100% داخل Web Worker محلي في المتصفح مع إلغاء فوري ودون أي رفع.',
+      sizeAndMemoryLimit: 'تُراعى حدود حارس الذاكرة (4×) أثناء تعبئة النماذج: حتى 150–250 MB على الحاسوب و40–80 MB على الهاتف.',
+      privacyGuarantee: 'تبقى قيم حقول النموذج داخل Web Worker محلي وتُحفظ على جهازك مباشرة دون رفع.',
     },
     capabilities: {
       canDo: [
@@ -2201,7 +2201,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     specsSummary: {
       supportedInputs: 'ملفا .pdf غير مشفرين (النسخة الأصلية A والنسخة المراجعة B).',
       sizeAndMemoryLimit: 'متوافق مع حارس الذاكرة (4×) لمجموع حجم الملفين: حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الجوال.',
-      privacyGuarantee: 'تتم مقارنة النصوص ورسم خرائط البكسل 100% محلياً داخل المتصفح مع إلغاء فوري ودون رفع.',
+      privacyGuarantee: 'تتم مقارنة النصوص ورسم خرائط البكسل محلياً داخل المتصفح مع إلغاء فوري ودون رفع.',
     },
     capabilities: {
       canDo: [
@@ -2314,7 +2314,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     specsSummary: {
       supportedInputs: 'ملف .pdf واحد غير مشفر يحتفظ بترويسة %PDF- الأصلية.',
       sizeAndMemoryLimit: 'متوافق مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الجوال.',
-      privacyGuarantee: 'تنفيذ 100% عبر qpdf WebAssembly وWeb Worker محلياً مع إلغاء فوري ودون أي رفع.',
+      privacyGuarantee: 'يجري الإصلاح عبر qpdf WebAssembly وWeb Worker محلياً مع إلغاء فوري ودون أي رفع.',
     },
     capabilities: {
       canDo: [
@@ -2366,7 +2366,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
         answer: 'تعالج تلف جداول XRef وخطأ قيمة startxref وذيل الملف المفقود ومؤشرات الكائنات المنزاحة ما دامت بيانات الصفحات الخام سليمة.',
       },
       {
-        question: 'هل يمكن إصلاح جميع ملفات PDF التالفة بنسبة 100%؟',
+        question: 'هل يمكن إصلاح جميع ملفات PDF التالفة؟',
         answer: 'لا. إذا كان الملف مبتوراً في منتصفه أو تفتقد ترويسته %PDF- أو تلفت بايتات التدفقات الخام نفسها، فلن يمكن استرداد البيانات المفقودة.',
       },
       {
@@ -2427,7 +2427,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     specsSummary: {
       supportedInputs: 'نصوص Markdown (.md) أو HTML الثابت الآمن (.html) أو نص عادي (.txt) بالكتابة المباشرة أو الاستيراد.',
       sizeAndMemoryLimit: 'متوافق مع حارس الذاكرة (4×) للملفات المستوردة: حتى 150–250 MB على الحاسوب و40–80 MB على الجوال.',
-      privacyGuarantee: 'تصيير وتضمين خطوط 100% محلياً داخل Web Worker دون أي رفع ودون استخدام innerHTML.',
+      privacyGuarantee: 'يتم التصيير وتضمين الخطوط محلياً داخل Web Worker دون رفع ودون استخدام innerHTML.',
     },
     capabilities: {
       canDo: [
@@ -2539,8 +2539,8 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
     specsSummary: {
       supportedInputs: 'ملف PDF واحد غير مشفر + طبقات نصوص وتظليل وأشكال ورسم حر وصور PNG/JPG/WebP.',
-      sizeAndMemoryLimit: 'حدود موحدة مع حارس الذاكرة (4×): حتى 150–250 MB على الحاسوب (600–1000 MB RAM) و40–80 MB على الجوال.',
-      privacyGuarantee: 'تنفيذ 100% في ذاكرة المتصفح وعبر Web Worker دون رفع الملفات أو الصور المضافة.',
+      sizeAndMemoryLimit: 'يعتمد المحرر حارس الذاكرة (4×): نحو 150–250 MB على الحاسوب و40–80 MB على الهاتف.',
+      privacyGuarantee: 'تجري التعديلات داخل ذاكرة المتصفح وعبر Web Worker دون رفع المستند أو الصور المضافة.',
     },
     capabilities: {
       canDo: [

@@ -144,7 +144,7 @@ test.describe('Phase و: Trust Architecture, Build Metadata, Comparisons, Bank G
     }
   });
 
-  test('و4: All /compare/* pages (EN + AR) have noindex, hide Last reviewed while TODO exists, and are excluded from Footer, AllTools & sitemap', async ({
+  test('و4: Unfinished /compare/* pages (EN + AR) are removed from production build, Footer, AllTools & sitemap and return 404', async ({
     page,
   }) => {
     const slugs = [
@@ -153,9 +153,13 @@ test.describe('Phase و: Trust Architecture, Build Metadata, Comparisons, Bank G
       'pdfquick-vs-pdf24',
     ] as const;
 
-    // 1. Excluded from Footer, AllTools, and sitemap.xml
+    // 1. Excluded from sitemap.xml, dist/, and internal links
     const sitemapXml = fs.readFileSync(path.resolve(process.cwd(), 'dist/sitemap.xml'), 'utf8');
     expect(sitemapXml).not.toContain('/compare/pdfquick-vs-');
+
+    const distDir = path.resolve(process.cwd(), 'dist');
+    expect(fs.existsSync(path.join(distDir, 'compare'))).toBe(false);
+    expect(fs.existsSync(path.join(distDir, 'ar', 'compare'))).toBe(false);
 
     for (const checkRoute of ['/', '/ar', '/tools', '/ar/tools']) {
       await page.goto(checkRoute, { waitUntil: 'domcontentloaded' });
@@ -163,39 +167,12 @@ test.describe('Phase و: Trust Architecture, Build Metadata, Comparisons, Bank G
       expect(compareLinksCount, `Unexpected /compare/* link on ${checkRoute}`).toBe(0);
     }
 
-    // 2. Directly navigable /compare/* pages carry noindex, nofollow & omit Last reviewed while TODO exists
+    // 2. Removed /compare/* routes return HTTP 404
     for (const slug of slugs) {
       for (const isAr of [false, true]) {
         const route = isAr ? `/ar/compare/${slug}` : `/compare/${slug}`;
         const res = await page.goto(route, { waitUntil: 'domcontentloaded' });
-        expect(res?.status()).toBe(200);
-        await expect(page.locator('h1')).toHaveCount(1);
-
-        const robotsContent = await page
-          .locator('meta[name="robots"]')
-          .getAttribute('content');
-        expect(robotsContent?.toLowerCase()).toContain('noindex');
-
-        await expect(page.getByTestId('compare-last-reviewed')).toHaveCount(0);
-
-        const mainText = await page.locator('main').innerText();
-        expect(mainText).toContain('TODO');
-        expect(mainText).not.toContain('آخر مراجعة');
-        expect(mainText.toLowerCase()).not.toContain('last reviewed');
-
-        if (isAr) {
-          expect(mainText).toContain('تحقق من الموقع الرسمي للمنافس');
-          expect(mainText).toContain('الرفع للسيرفر');
-          expect(mainText).toContain('الحدود المجانية');
-          expect(mainText).toContain('الأدوات');
-          expect(mainText).toContain('العمل أوفلاين');
-        } else {
-          expect(mainText.toLowerCase()).toContain("verify on the competitor's official website");
-          expect(mainText).toContain('Server Upload Model');
-          expect(mainText).toContain('Free Limits');
-          expect(mainText).toContain('Tools');
-          expect(mainText).toContain('Offline Support');
-        }
+        expect(res?.status(), `Expected 404 for removed route ${route}`).toBe(404);
       }
     }
   });

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { FileSpreadsheet, AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { FINANCIAL_TEMPLATES, HELPER_TEMPLATE_DISCLAIMER } from '../lib/financialTemplates';
 import { ARABIC_HELPER_DISCLAIMER, FINANCIAL_TEMPLATES_AR } from '../lib/financialTemplatesAr';
-import { FaqSchemaItem, mergePrivacySafetyFaqs } from '../lib/faqSchema';
+import { FaqSchemaItem } from '../lib/faqSchema';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { FrequentlyAskedQuestions } from '../components/FrequentlyAskedQuestions';
 import {
@@ -38,7 +38,7 @@ const FINANCIAL_TEMPLATES_FAQS: FaqSchemaItem[] = [
   },
 ];
 
-const FINANCIAL_TEMPLATES_FAQS_AR: FaqSchemaItem[] = mergePrivacySafetyFaqs([
+const FINANCIAL_TEMPLATES_FAQS_AR: FaqSchemaItem[] = [
   {
     question: 'هل هذه القوالب المالية الخمسة نماذج رسمية صادرة عن البنوك أو مصلحة الضرائب؟',
     answer: 'لا. قوالب الوضع المالي الشخصي وبيان الدخل والمصروفات والميزانية الشهرية والبيانات المالية للمنشأة وبيانات المستفيدين هي هياكل مساعدة لتنظيم أرقامك الشخصية فقط وليست نماذج رسمية لأي بنك أو جهة حكومية.',
@@ -59,7 +59,7 @@ const FINANCIAL_TEMPLATES_FAQS_AR: FaqSchemaItem[] = mergePrivacySafetyFaqs([
     question: 'ما الأدوات الأخرى التي تفيدني مع أوراق العمل المالية؟',
     answer: 'يمكنك استخدام «دمج ملفات PDF» لجمع الكشوف مع أوراق العمل، و«ترقيم الصفحات» لتنظيم حزم القروض، و«إضافة علامة مائية» لوسم النسخ بعبارة سرّي أو مسودة.',
   },
-], { language: 'ar', scope: 'financial' });
+];
 
 const FIELD_TYPE_AR: Record<string, string> = {
   text: 'نص',

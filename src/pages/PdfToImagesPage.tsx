@@ -28,7 +28,7 @@ const PDF_TO_IMAGES_FAQS: FaqSchemaItem[] = [
   },
   {
     question: 'Can I extract images from PDF for free without watermarks?',
-    answer: 'Yes! PDFQuick converts your PDF pages to high-resolution PNG or JPEG images completely free with no watermarks, no signups, and 100% private in-browser rendering.',
+    answer: 'Yes! PDFQuick converts your PDF pages to high-resolution PNG or JPEG images completely free with no watermarks, no signups, and local in-browser rendering.',
   },
 ];
 

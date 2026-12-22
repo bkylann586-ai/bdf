@@ -81,8 +81,8 @@ export function buildCanonicalHref(path: string, baseUrl = getProductionBaseUrl(
 }
 
 const ORG_DESCRIPTIONS: Partial<Record<AllLanguageCode, string>> = {
-  en: 'Independent browser-based PDF tools and financial document privacy utilities processed 100% locally inside browser memory.',
-  ar: 'أدوات PDF مستقلة وأدوات خصوصية المستندات المالية تعمل 100% محلياً داخل ذاكرة المتصفح.',
+  en: 'Independent browser-based PDF tools and financial document privacy utilities processed locally inside browser memory.',
+  ar: 'أدوات PDF مستقلة وأدوات خصوصية المستندات المالية تعمل محلياً داخل ذاكرة المتصفح.',
   es: 'Herramientas PDF independientes en el navegador y utilidades de privacidad documental ejecutadas 100% en memoria local.',
   pt: 'Ferramentas de PDF independentes no navegador e utilitários de privacidade documental executados 100% na memória local.',
   id: 'Alat PDF independen berbasis browser dan utilitas privasi dokumen keuangan yang diproses 100% secara lokal di memori browser.',

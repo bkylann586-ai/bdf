@@ -44,11 +44,7 @@ export const BASE_ROUTES = [
   '/licenses',
 ] as const;
 
-export const NOINDEX_COMPARE_BASE_ROUTES = [
-  '/compare/pdfquick-vs-ilovepdf',
-  '/compare/pdfquick-vs-smallpdf',
-  '/compare/pdfquick-vs-pdf24',
-] as const;
+export const NOINDEX_COMPARE_BASE_ROUTES: readonly string[] = [] as const;
 
 export const TOOL_WORKSPACE_BASE_ROUTES = [
   '/merge-pdf',
@@ -90,7 +86,6 @@ export const CONTENT_SAMPLE_ROUTES = [
   '/banking-finance',
   '/banking/us-banks',
   '/how-we-protect-privacy',
-  '/compare/pdfquick-vs-ilovepdf',
   '/privacy',
   '/ar',
   '/ar/banking-finance',

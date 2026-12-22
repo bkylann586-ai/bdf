@@ -345,11 +345,11 @@ export const UnlockPdfTool: React.FC = () => {
             <p className="leading-relaxed">
               {isAr ? (
                 <>
-                  <strong>فك تشفير داخل المتصفح بنسبة 100%:</strong> يبقى ملف PDF وكلمة المرور محصورين داخل ذاكرة WebAssembly المحلية على جهازك ولا يُرسلان أبدًا عبر الشبكة.
+                  <strong>فك تشفير داخل المتصفح:</strong> يبقى ملف PDF وكلمة المرور محصورين داخل ذاكرة WebAssembly المحلية على جهازك ولا يُرسلان عبر الشبكة.
                 </>
               ) : (
                 <>
-                  <strong>100% Browser-Only Decryption:</strong> Both your PDF and password remain strictly inside local WebAssembly memory on your device and are never transmitted over the network.
+                  <strong>Browser-Only Decryption:</strong> Both your PDF and password remain strictly inside local WebAssembly memory on your device and are never transmitted over the network.
                 </>
               )}
             </p>

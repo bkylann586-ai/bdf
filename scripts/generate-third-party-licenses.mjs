@@ -353,7 +353,7 @@ export function generateThirdPartyLicenses({ rootDir = process.cwd() } = {}) {
     '================================================================================',
     'PDFQuick — THIRD-PARTY SOFTWARE & EMBEDDED ASSET LICENSES',
     '================================================================================',
-    `Total Audited Production npm Packages (Direct + Transitive): ${packageEntries.length}`,
+    `Total Checked Production npm Packages (Direct + Transitive): ${packageEntries.length}`,
     `Total Embedded Asset Bundles (Fonts, Tesseract/tessdata, WASM): ${embeddedAssets.length}`,
     `Documented Dual-License Elections: ${audit.exceptionsApplied.length}`,
     'Compliance Policy: Zero unapproved GPL / AGPL / LGPL / SSPL / UNKNOWN packages.',

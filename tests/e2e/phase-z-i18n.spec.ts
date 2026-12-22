@@ -610,13 +610,9 @@ test.describe('Phase ز2: SEO Titles (<= 60 chars) & Descriptions (<= 160 chars)
       expect(desc.length, `Missing <meta description> in dist/${rel}`).toBeGreaterThan(20);
       expect(title, `Placeholder TODO in <title> for dist/${rel}`).not.toMatch(/\bTODO\b/i);
 
-      const isNoindexCompare = rel.includes('compare/pdfquick-vs-');
-      if (!isNoindexCompare) {
-        expect(desc, `Unexpected TODO in description for dist/${rel}`).not.toMatch(/\bTODO\b/i);
-        expect(visibleText, `Unexpected TODO in visible HTML for dist/${rel}`).not.toMatch(/\bTODO\b/i);
-      } else {
-        expect(robots, `Compare route dist/${rel} with TODO must stay noindex`).toContain('noindex');
-      }
+      expect(desc, `Unexpected TODO in description for dist/${rel}`).not.toMatch(/\bTODO\b/i);
+      expect(visibleText, `Unexpected TODO in visible HTML for dist/${rel}`).not.toMatch(/\bTODO\b/i);
+      void robots;
 
       expect(
         seenTitles.has(title),

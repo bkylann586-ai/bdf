@@ -73,7 +73,6 @@ import { ProtectPdfPage } from './pages/ProtectPdfPage';
 import { SignPdfPage } from './pages/SignPdfPage';
 import { VerifyPrivacyPage } from './pages/VerifyPrivacyPage';
 import { PrivacyArchitecturePage } from './pages/PrivacyArchitecturePage';
-import { CompareCompetitorPage } from './pages/CompareCompetitorPage';
 import { BankingFinanceHubPage } from './pages/BankingFinanceHubPage';
 import { UsBanksIndexPage } from './pages/UsBanksIndexPage';
 import { FinancialTemplatesPage } from './pages/FinancialTemplatesPage';
@@ -247,12 +246,6 @@ function getServerPageElement(routePath: string): React.ReactNode {
       return <VerifyPrivacyPage />;
     case '/how-we-protect-privacy':
       return <PrivacyArchitecturePage />;
-    case '/compare/pdfquick-vs-ilovepdf':
-      return <CompareCompetitorPage comparisonId="pdfquick-vs-ilovepdf" />;
-    case '/compare/pdfquick-vs-smallpdf':
-      return <CompareCompetitorPage comparisonId="pdfquick-vs-smallpdf" />;
-    case '/compare/pdfquick-vs-pdf24':
-      return <CompareCompetitorPage comparisonId="pdfquick-vs-pdf24" />;
     case '/banking-finance':
       return <BankingFinanceHubPage />;
     case '/banking/us-banks':

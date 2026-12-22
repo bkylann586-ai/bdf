@@ -290,7 +290,7 @@ export const ProtectPdfTool: React.FC = () => {
           <p className="leading-relaxed">
             {isAr
               ? 'يجري التشفير محلياً بالكامل بتقنية AES-256 داخل متصفحك دون إرسال الملف أو كلمة المرور إلى أي خادم. إذا فقدت كلمة المرور فلن يتمكن PDFQuick أو أي جهة أخرى من استعادتها أو فتح الملف.'
-              : 'Encryption runs 100% locally in your browser using AES-256 without storing keys or documents on any server. If you forget your open password, neither PDFQuick nor any recovery service can restore access to the encrypted file.'}
+              : 'Encryption runs locally in your browser using AES-256 without storing keys or documents on any server. If you forget your open password, neither PDFQuick nor any recovery service can restore access to the encrypted file.'}
           </p>
         </div>
       </div>

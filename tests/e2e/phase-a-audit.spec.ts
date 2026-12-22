@@ -60,8 +60,6 @@ test.describe('Phase أ Audit Verification', () => {
       '/verify',
       '/how-we-protect-privacy',
       '/ar/how-we-protect-privacy',
-      '/compare/pdfquick-vs-ilovepdf',
-      '/ar/compare/pdfquick-vs-ilovepdf',
       '/privacy',
       '/licenses',
       '/ar/licenses',

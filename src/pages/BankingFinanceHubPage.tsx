@@ -332,8 +332,8 @@ export const BankingFinanceHubPage: React.FC = () => {
             <span className="inline-flex items-center gap-1.5 text-xs text-[#047857] font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {isAr
-                ? `${SITE_COUNTS.financialWorkflows} مسارات مالية + ${SITE_COUNTS.bankingGuides} أدلة إرشادية · 100% محلياً`
-                : `${SITE_COUNTS.financialWorkflows} Financial Tools + ${SITE_COUNTS.bankingGuides} Guides · 100% Client-Side`}
+                ? `${SITE_COUNTS.financialWorkflows} مسارات مالية + ${SITE_COUNTS.bankingGuides} أدلة إرشادية · محلياً`
+                : `${SITE_COUNTS.financialWorkflows} Financial Tools + ${SITE_COUNTS.bankingGuides} Guides · Client-Side`}
             </span>
           </div>
 
