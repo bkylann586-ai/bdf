@@ -34,7 +34,7 @@ test.describe('Phase هـ2.7: Text / HTML / Markdown to PDF (/markdown-to-pdf)',
     expect(mdText).toContain('Client Privacy Verified');
 
     // 3. Reset, switch to Safe HTML mode, inject <script> & confirm XSS prevention + clean PDF output
-    await page.getByRole('button', { name: /Process another file/i }).click();
+    await page.getByRole('button', { name: /Start over/i }).click();
     await page.locator('[data-quick-preset-id="mode-html"]').click();
     await sourceInput.fill(
       '<h1>Safe HTML Heading</h1><script>window.__xssExecuted = true;</script><p>Sanitized paragraph content only.</p>'

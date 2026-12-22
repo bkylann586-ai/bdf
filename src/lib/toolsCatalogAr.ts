@@ -272,7 +272,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'rotate-pdf': {
-    seoTitle: 'تدوير صفحات PDF أونلاين مجاناً – تصحيح الصفحات المائلة | PDFQuick',
+    seoTitle: 'تدوير صفحات PDF مجاناً – تصحيح الصفحات | PDFQuick',
     seoDescription: 'دوّر صفحات ملف PDF المائلة أو المقلوبة بشكل دائم بزاوية 90 أو 180 أو 270 درجة لملف واحد أو عدة ملفات في متصفحك دون رفع.',
     seoH1: 'تدوير صفحات PDF بشكل دائم مجاناً — إصلاح المسوحات المائلة',
     directAnswerHeading: 'كيف تدور صفحات PDF المائلة وتحفظها بشكل دائم؟',
@@ -382,7 +382,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'delete-pdf-pages': {
-    seoTitle: 'حذف صفحات PDF مجاناً – إزالة الصفحات الفارغة وغير المطلوبة | PDFQuick',
+    seoTitle: 'حذف صفحات PDF مجاناً – إزالة الصفحات | PDFQuick',
     seoDescription: 'احذف الصفحات الفارغة أو الزائدة أو الحساسة من أي ملف PDF مباشرة في متصفحك مجاناً مع معاينة واضحة ودون رفع المستند.',
     seoH1: 'حذف صفحات من PDF مجاناً — إزالة الصفحات غير المطلوبة بأمان',
     directAnswerHeading: 'كيف تحذف صفحات معينة من ملف PDF دون رفعه؟',
@@ -492,7 +492,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'reorder-pdf-pages': {
-    seoTitle: 'إعادة ترتيب صفحات PDF أونلاين مجاناً – فرز وعكس الصفحات | PDFQuick',
+    seoTitle: 'إعادة ترتيب صفحات PDF مجاناً – فرز وعكس | PDFQuick',
     seoDescription: 'أعد ترتيب صفحات PDF بالسحب والإفلات أو الأزرار، أو اعكس ترتيب الصفحات الممسوحة بالمقلوب مباشرة داخل متصفحك مجاناً.',
     seoH1: 'إعادة ترتيب صفحات PDF مجاناً — تنظيم وعكس التسلسل في المتصفح',
     directAnswerHeading: 'كيف تعيد ترتيب صفحات PDF أو تعكسها بسرعة؟',
@@ -602,7 +602,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'compress-pdf': {
-    seoTitle: 'ضغط ملف PDF أونلاين مجاناً – تصغير حجم PDF دون رفع | PDFQuick',
+    seoTitle: 'ضغط ملف PDF مجاناً – تصغير الحجم محلياً | PDFQuick',
     seoDescription: 'قلل حجم ملفات PDF مباشرة في متصفحك لإرسالها بالبريد الإلكتروني أو رفعها للبوابات الحكومية والجامعية مع مقارنة واضحة قبل وبعد الضغط.',
     seoH1: 'ضغط ملف PDF أونلاين مجاناً — تقليل الحجم محلياً بشفافية تامة',
     directAnswerHeading: 'كيف تصغّر حجم ملف PDF في متصفحك دون فقدان القراءة؟',
@@ -712,7 +712,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'images-to-pdf': {
-    seoTitle: 'تحويل الصور إلى PDF مجاناً – JPG وPNG وWebP إلى A4 أو Letter | PDFQuick',
+    seoTitle: 'تحويل الصور إلى PDF مجاناً – JPG وPNG | PDFQuick',
     seoDescription: 'حوّل صور JPG وPNG وWebP إلى مستند PDF واحد مرتب بمقاسات ISO A4 أو US Letter أو ملائمة الصورة مباشرة في متصفحك مجاناً.',
     seoH1: 'تحويل الصور إلى PDF مجاناً — JPG وPNG وWebP إلى مستند واحد',
     directAnswerHeading: 'كيف تحوّل صوراً متعددة إلى ملف PDF واحد بترتيبك؟',
@@ -822,7 +822,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'pdf-to-images': {
-    seoTitle: 'تحويل PDF إلى صور مجاناً – تصدير PNG وJPG عالية الدقة | PDFQuick',
+    seoTitle: 'تحويل PDF إلى صور مجاناً – PNG وJPG | PDFQuick',
     seoDescription: 'حوّل صفحات ملف PDF واحد أو عدة ملفات إلى صور PNG أو JPG عالية الجودة في متصفحك مجاناً مع تنزيل فردي أو أرشيف ZIP.',
     seoH1: 'تحويل PDF إلى صور مجاناً — تصدير صفحات PNG وJPG عالية الوضوح',
     directAnswerHeading: 'كيف تحوّل صفحات PDF إلى صور PNG أو JPG محلياً؟',
@@ -1042,7 +1042,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'watermark-pdf': {
-    seoTitle: 'إضافة علامة مائية على PDF أونلاين مجاناً – نص مخصص وشفافية | PDFQuick',
+    seoTitle: 'إضافة علامة مائية على PDF مجاناً | PDFQuick',
     seoDescription: 'أضف علامة مائية نصية مائلة أو متكررة مثل «سري» أو «مسودة» أو اسم شركتك على ملفات PDF محلياً في متصفحك مجاناً مع تحكم كامل بالشفافية.',
     seoH1: 'إضافة علامة مائية إلى PDF مجاناً — ختم النصوص المخصصة في المتصفح',
     directAnswerHeading: 'كيف تضيف علامة مائية نصية على ملف PDF دون رفعه؟',
@@ -1152,7 +1152,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'ocr-pdf': {
-    seoTitle: 'تحويل PDF مصور إلى نص (OCR) مجاناً – دعم العربية والإنجليزية | PDFQuick',
+    seoTitle: 'تحويل PDF مصور إلى نص OCR مجاناً | PDFQuick',
     seoDescription: 'استخرج النص من ملفات PDF الممسوحة ضوئياً باللغة العربية والإنجليزية وأنشئ PDF قابل للبحث والنسخ أو ملف TXT مجاناً داخل متصفحك.',
     seoH1: 'تحويل PDF الممسوح ضوئياً إلى نص (OCR) — دعم العربية والإنجليزية محلياً',
     directAnswerHeading: 'كيف تجعل ملف PDF مصوراً قابلاً للبحث والنسخ في متصفحك؟',
@@ -1262,7 +1262,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'edit-pdf-metadata': {
-    seoTitle: 'تعديل البيانات الوصفية لملف PDF مجاناً – العنوان والمؤلف وXMP | PDFQuick',
+    seoTitle: 'تعديل البيانات الوصفية لملف PDF مجاناً | PDFQuick',
     seoDescription: 'افحص وعدّل أو نظّف العنوان والمؤلف والموضوع وتاريخ الإنشاء وحزم بيانات XMP داخل ملف PDF محلياً في متصفحك مجاناً دون رفع.',
     seoH1: 'تعديل البيانات الوصفية لملف PDF مجاناً — تحرير أو مسح الخصائص وXMP',
     directAnswerHeading: 'كيف تعدّل أو تمسح البيانات الوصفية (Metadata) في ملف PDF؟',
@@ -1372,7 +1372,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'unlock-pdf': {
-    seoTitle: 'فتح قفل PDF أونلاين مجاناً – إزالة كلمة مرور وقيود PDF محلياً | PDFQuick',
+    seoTitle: 'فتح قفل PDF مجاناً – إزالة كلمة المرور | PDFQuick',
     seoDescription: 'أزل كلمة مرور الفتح أو قيود الطباعة والنسخ من ملفات PDF المشفرة المصرح لك بفتحها عبر WebAssembly محلياً في متصفحك دون رفع.',
     seoH1: 'فتح قفل PDF مجاناً — إزالة كلمات المرور وقيود الطباعة محلياً',
     directAnswerHeading: 'كيف تزيل كلمة مرور أو قيد طباعة من ملف PDF دون رفعه؟',
@@ -1482,7 +1482,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'protect-pdf': {
-    seoTitle: 'حماية PDF بكلمة مرور مجاناً – تشفير AES-256 في المتصفح | PDFQuick',
+    seoTitle: 'حماية PDF بكلمة مرور – تشفير AES-256 | PDFQuick',
     seoDescription: 'اقفل ملفات PDF بكلمة مرور قوية AES-256 وحدد صلاحيات الطباعة والنسخ محلياً داخل متصفحك عبر WebAssembly دون رفع أي مستند أو كلمة مرور.',
     seoH1: 'حماية ملف PDF بكلمة مرور — تشفير AES-256 محلياً في المتصفح',
     directAnswerHeading: 'كيف أحمي ملف PDF بكلمة مرور دون رفعه للإنترنت؟',
@@ -1592,7 +1592,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'sign-pdf': {
-    seoTitle: 'توقيع ملف PDF أونلاين مجاناً – ارسم أو اكتب توقيعك في المتصفح | PDFQuick',
+    seoTitle: 'توقيع ملف PDF مجاناً – ارسم أو اكتب توقيعك | PDFQuick',
     seoDescription: 'وقّع مستندات PDF مجاناً بالرسم اليدوي أو الكتابة أو رفع صورة توقيع، واسحب التوقيع إلى أي صفحة وحمّل الملف فوراً دون رفع أي مستند.',
     seoH1: 'توقيع ملفات PDF مجاناً — رسم أو كتابة أو رفع التوقيع في المتصفح',
     directAnswerHeading: 'كيف أوقّع ملف PDF داخل المتصفح دون رفعه لأي موقع؟',
@@ -1702,7 +1702,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'extract-pdf-pages': {
-    seoTitle: 'استخراج صفحات PDF مجاناً – اختيار وحفظ صفحات محددة محلياً | PDFQuick',
+    seoTitle: 'استخراج صفحات PDF مجاناً – حفظ محلياً | PDFQuick',
     seoDescription: 'استخرج صفحات معينة من ملف PDF بصرياً داخل متصفحك. احفظها كملف PDF واحد أو كملفات منفصلة في أرشيف ZIP مجاناً ودون رفع.',
     seoH1: 'استخراج صفحات PDF مجاناً — تحديد بصري دون رفع للخادم',
     directAnswerHeading: 'كيف تستخرج صفحات محددة من ملف PDF دون رفعه للإنترنت؟',
@@ -1815,7 +1815,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'crop-pdf': {
-    seoTitle: 'قص صفحات PDF مجاناً – قص الهوامش والحدود البيضاء محلياً | PDFQuick',
+    seoTitle: 'قص صفحات PDF مجاناً – قص الهوامش محلياً | PDFQuick',
     seoDescription: 'قص هوامش صفحات PDF بصرياً بسحب الإطار أو بإدخال القيم بالنقاط (pt) أو النسبة المئوية (%) دون تحويل النصوص إلى صور أو رفع ملفاتك.',
     seoH1: 'قص PDF مجاناً — تقليص الهوامش بضغطة واحدة دون رفع للخادم',
     directAnswerHeading: 'كيف تقص هوامش صفحات PDF دون فقدان جودة النصوص؟',
@@ -1928,7 +1928,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'header-footer-pdf': {
-    seoTitle: 'إضافة رأس وتذييل لملف PDF مجاناً – نصوص وتاريخ وترقيم محلياً | PDFQuick',
+    seoTitle: 'إضافة رأس وتذييل لملف PDF مجاناً | PDFQuick',
     seoDescription: 'أضف نصوص الرأس والتذييل (يمين/وسط/يسار) إلى صفحات PDF مع متغيرات {page} و{total} و{date} و{filename} ومعاينة حية دون رفع ملفات.',
     seoH1: 'إضافة رأس وتذييل PDF مجاناً — معاينة فورية ودعم العربية داخل المتصفح',
     directAnswerHeading: 'كيف تضيف رأساً وتذييلاً مخصصاً لملفات PDF دون رفعها؟',
@@ -2041,7 +2041,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'fill-pdf-form': {
-    seoTitle: 'تعبئة نماذج PDF التفاعلية مجاناً – حقول AcroForm في المتصفح | PDFQuick',
+    seoTitle: 'تعبئة نماذج PDF التفاعلية مجاناً | PDFQuick',
     seoDescription: 'املأ حقول النصوص ومربعات الاختيار والقوائم المنسدلة وأزرار الاختيار داخل ملفات PDF التفاعلية (AcroForm) محلياً مع خيار التسطيح ودعم العربية.',
     seoH1: 'تعبئة نماذج PDF التفاعلية مجاناً — دعم العربية والتسطيح محلياً',
     directAnswerHeading: 'كيف تعبئ نموذج PDF تفاعلياً داخل المتصفح دون رفعه؟',
@@ -2154,7 +2154,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'compare-pdfs': {
-    seoTitle: 'مقارنة ملفات PDF أونلاين مجاناً – كشف الفروقات النصية والبصرية | PDFQuick',
+    seoTitle: 'مقارنة ملفات PDF مجاناً – كشف الفروقات | PDFQuick',
     seoDescription: 'قارن نسختين من أي ملف PDF جنباً إلى جنب لاكتشاف النصوص المضافة والمحذوفة والفروقات البصرية بالبكسل مباشرة في متصفحك دون رفع المستندات.',
     seoH1: 'مقارنة ملفات PDF مجاناً — فحص التعديلات النصية والبصرية محلياً',
     directAnswerHeading: 'كيف تقارن نسختين من ملف PDF دون رفعهما؟',
@@ -2267,7 +2267,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'repair-pdf': {
-    seoTitle: 'إصلاح ملفات PDF التالفة مجاناً – استعادة XRef وهيكل الملف محلياً | PDFQuick',
+    seoTitle: 'إصلاح ملفات PDF التالفة مجاناً | PDFQuick',
     seoDescription: 'أصلح ملفات PDF التالفة التي لا تفتح عبر إعادة بناء جداول XRef والذيل المكسور بواسطة qpdf WebAssembly محلياً في متصفحك دون رفع.',
     seoH1: 'إصلاح ملفات PDF التالفة مجاناً — استرداد البنية محلياً',
     directAnswerHeading: 'كيف تصلح ملف PDF تالفاً دون رفعه إلى خادم؟',
@@ -2380,7 +2380,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'markdown-to-pdf': {
-    seoTitle: 'تحويل النص وHTML وMarkdown إلى PDF مجاناً – محلياً في المتصفح | PDFQuick',
+    seoTitle: 'تحويل Markdown وHTML والنص إلى PDF | PDFQuick',
     seoDescription: 'حوّل نصوصك وملفات Markdown وHTML الآمن إلى مستند PDF متعدد الصفحات بمقاس A4 أو US Letter مع معاينة حية ودعم العربية RTL دون رفع.',
     seoH1: 'تحويل النص وHTML وMarkdown إلى PDF مجاناً — داخل المتصفح',
     directAnswerHeading: 'كيف تحوّل نصاً أو Markdown أو HTML إلى PDF دون رفعه لخادم؟',
@@ -2493,7 +2493,7 @@ export const TOOLS_AR: Record<ToolId, ArabicToolPageContent> = {
     ],
   },
   'edit-pdf': {
-    seoTitle: 'تعديل PDF أونلاين مجاناً – إضافة نصوص وتظليل وأشكال وصور محلياً | PDFQuick',
+    seoTitle: 'تعديل PDF مجاناً – نصوص وتظليل وأشكال | PDFQuick',
     seoDescription: 'أضف مربعات نص بالعربية والإنجليزية، وتظليلاً لونياً، ومستطيلات ودوائر، وخطوطاً ورسماً حراً، وصوراً كطبقات فوق صفحات PDF محلياً في متصفحك دون رفع.',
     seoH1: 'تعديل ملف PDF مجاناً — إضافة نصوص وأشكال وتظليل وصور محلياً',
     directAnswerHeading: 'كيف تعدّل ملف PDF أو تضيف عليه ملاحظات وأشكالاً دون رفعه لخادم؟',

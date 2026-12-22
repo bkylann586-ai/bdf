@@ -46,7 +46,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
           <span className="font-mono tabular-nums text-[#2563EB] font-bold">{percentage}%</span>
         </div>
       )}
-      <div className="w-full bg-[#F8FAFC] rounded-full h-3 overflow-hidden p-0.5 border border-[#E2E8F0]">
+      <div className="w-full bg-[#F8FAFC] rounded-full h-3.5 overflow-hidden p-0.5 border border-[#E2E8F0]">
         <div
           className={`h-full rounded-full transition-all duration-300 ease-out bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#10B981] ${
             animated
@@ -318,7 +318,7 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="mt-4 px-4 min-h-[40px] text-xs font-semibold text-[#17243A] hover:text-red-700 bg-white hover:bg-red-50 border border-[#E2E8F0] hover:border-red-200 rounded-xl transition-colors cursor-pointer"
+            className="mt-4 w-full sm:w-auto px-6 min-h-[46px] text-sm font-semibold text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition-colors cursor-pointer"
           >
             {cancelLabel || t('progress.cancel')}
           </button>

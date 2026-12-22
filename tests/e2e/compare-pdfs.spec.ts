@@ -109,6 +109,7 @@ test.describe('Phase هـ2.5: Compare PDFs (/compare-pdfs)', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     expect(await page.locator('[style]').count()).toBe(0);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('مقارنة ملفات PDF');
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').first().waitFor();
 
     await page.getByRole('button', { name: /تحميل نسختين تجريبيتين/i }).click();
     await page.getByRole('button', { name: /مقارنة ملفات PDF/i }).click();

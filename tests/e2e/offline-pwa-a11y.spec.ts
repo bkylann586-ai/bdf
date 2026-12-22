@@ -35,6 +35,35 @@ test.describe('Offline PWA, Mobile/Desktop Layout Overflow, CLS & Accessibility'
       await page.goto(r, { waitUntil: 'networkidle' });
     }
 
+    // Verify app-shell precache excludes heavy on-demand OCR/qpdf/wasm assets
+    const precachedUrls = await page.evaluate(async () => {
+      const keys = await caches.keys();
+      const urls: string[] = [];
+      for (const k of keys) {
+        if (!k.includes('precache')) continue;
+        const cache = await caches.open(k);
+        const reqs = await cache.keys();
+        urls.push(...reqs.map((req) => new URL(req.url).pathname));
+      }
+      return urls;
+    });
+    expect(
+      precachedUrls.some((u) => /tesseract|tessdata|qpdf|\.wasm$|pdfjs\/standard_fonts/i.test(u)),
+      `Heavy assets must load on demand, not in precache: ${precachedUrls.join(', ')}`
+    ).toBe(false);
+
+    // Warm the on-demand Merge PDF engine once while online so CacheFirst stores its JS/Worker chunks
+    const warm1 = await createTextPdfBuffer('WARM_ONE', 1);
+    const warm2 = await createTextPdfBuffer('WARM_TWO', 1);
+    await page.goto('/merge-pdf', { waitUntil: 'networkidle' });
+    await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles([
+      { name: 'warm-1.pdf', mimeType: 'application/pdf', buffer: warm1 },
+      { name: 'warm-2.pdf', mimeType: 'application/pdf', buffer: warm2 },
+    ]);
+    await page.getByRole('button', { name: 'Merge PDFs Now' }).click();
+    await page.getByRole('button', { name: 'Download PDF File' }).waitFor({ state: 'visible' });
+    await page.waitForLoadState('networkidle');
+
     // 2. Switch offline and confirm cached routes + real offline PDF Merge work without network
     await context.setOffline(true);
 

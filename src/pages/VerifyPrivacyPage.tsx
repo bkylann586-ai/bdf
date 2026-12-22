@@ -277,13 +277,13 @@ export const VerifyPrivacyPage: React.FC = () => {
   const pageTitle =
     vp?.seoTitle ||
     (isAr
-      ? 'تحقق بنفسك من الخصوصية ومراقبة الشبكة والـ Workers | PDFQuick'
-      : 'Verify Local Processing Live (Page + Worker Network Monitor) | PDFQuick');
+      ? 'تحقق بنفسك من الخصوصية ومراقبة الشبكة | PDFQuick'
+      : 'Verify Local Processing – Network Monitor | PDFQuick');
   const pageDescription =
     vp?.seoDescription ||
     (isAr
       ? 'راقب طلبات الشبكة في الصفحة وداخل كل Web Worker أثناء معالجة ملفات PDF داخل متصفحك، واختبر وضع الطيران مع خطوات DevTools.'
-      : 'Observe live network calls from both this tab and Web Workers while PDFQuick processes a PDF locally in your browser, run an offline Airplane Mode check, and verify in DevTools.');
+      : 'Monitor live network calls from this tab and Web Workers while PDFQuick processes PDFs locally, then run an offline Airplane Mode check.');
   const verifyPath = toLocalizedPath('/verify', language);
   const homePath = toLocalizedPath('/', language);
 

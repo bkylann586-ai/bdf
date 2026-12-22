@@ -1,7 +1,7 @@
 import { clientsClaim } from 'workbox-core';
 import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { CacheFirst } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { PUBLISHED_GUIDES } from './lib/guidesCatalog';
@@ -99,8 +99,22 @@ self.addEventListener('message', (event: SwMessageEvent) => {
   }
 });
 
-// Serve each canonical route's own pre-rendered SSR HTML (online & offline),
-// leave /home and legacy US bank sub-routes network-first (preserving 301 online, offline fallback),
+const pagesCacheStrategy = new NetworkFirst({
+  cacheName: 'pages-html-cache',
+  networkTimeoutSeconds: 4,
+  plugins: [
+    new ExpirationPlugin({
+      maxEntries: 120,
+      maxAgeSeconds: 60 * 60 * 24 * 30,
+    }),
+    new CacheableResponsePlugin({
+      statuses: [200],
+    }),
+  ],
+});
+
+// Precache only the app shell; cache visited route HTML on demand (NetworkFirst)
+// and leave /home and legacy US bank sub-routes network-first (preserving 301 online, offline fallback),
 // and leave unknown routes / verification files untouched so server returns authentic 404 / static HTML.
 registerRoute(
   ({ request, url }) => {
@@ -114,7 +128,7 @@ registerRoute(
       LEGACY_BANK_REDIRECT_RE.test(normalized)
     );
   },
-  async ({ request, url }) => {
+  async ({ event, request, url }) => {
     const normalized = normalizeNavPath(url.pathname);
 
     if (normalized === '/home' || normalized === '/ar/home') {
@@ -134,25 +148,21 @@ registerRoute(
         const targetHtml = normalized.startsWith('/ar/')
           ? '/ar/banking/us-banks/index.html'
           : '/banking/us-banks/index.html';
-        const bankHtml =
-          (await matchPrecache(targetHtml)) || (await matchPrecache(targetHtml.replace(/^\//, '')));
-        return bankHtml || Response.error();
+        const cached = await pagesCacheStrategy.handle({ event, request: new Request(targetHtml) }).catch(() => null);
+        const fallback = cached || (await matchPrecache(normalized.startsWith('/ar/') ? '/ar/index.html' : '/index.html'));
+        return fallback || Response.error();
       }
     }
 
-    const routeHtmlPath = normalized === '/' ? '/index.html' : `${normalized}/index.html`;
-    const precachedHtml =
-      (await matchPrecache(routeHtmlPath)) ||
-      (await matchPrecache(routeHtmlPath.replace(/^\//, '')));
-    if (precachedHtml) {
-      return precachedHtml;
-    }
-
     try {
-      return await fetch(request);
+      return await pagesCacheStrategy.handle({ event, request });
     } catch {
+      const shellPath = normalized.startsWith('/ar') ? '/ar/index.html' : '/index.html';
       const fallbackShell =
-        (await matchPrecache('/index.html')) || (await matchPrecache('index.html'));
+        (await matchPrecache(shellPath)) ||
+        (await matchPrecache(shellPath.replace(/^\//, ''))) ||
+        (await matchPrecache('/index.html')) ||
+        (await matchPrecache('index.html'));
       return fallbackShell || Response.error();
     }
   }
@@ -188,6 +198,46 @@ registerRoute(
     plugins: [
       new ExpirationPlugin({
         maxEntries: 10,
+        maxAgeSeconds: 60 * 60 * 24 * 180,
+      }),
+      new CacheableResponsePlugin({
+        statuses: [0, 200],
+      }),
+    ],
+  }),
+  'GET'
+);
+
+registerRoute(
+  ({ request, url }) =>
+    request.method === 'GET' &&
+    url.origin === self.location.origin &&
+    /^\/assets\/.*\.(?:js|mjs|css)$/i.test(url.pathname),
+  new CacheFirst({
+    cacheName: 'local-app-assets-cache',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 120,
+        maxAgeSeconds: 60 * 60 * 24 * 60,
+      }),
+      new CacheableResponsePlugin({
+        statuses: [0, 200],
+      }),
+    ],
+  }),
+  'GET'
+);
+
+registerRoute(
+  ({ request, url }) =>
+    request.method === 'GET' &&
+    url.origin === self.location.origin &&
+    url.pathname.startsWith('/pdfjs/standard_fonts/'),
+  new CacheFirst({
+    cacheName: 'local-pdfjs-standard-fonts-cache',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 20,
         maxAgeSeconds: 60 * 60 * 24 * 180,
       }),
       new CacheableResponsePlugin({

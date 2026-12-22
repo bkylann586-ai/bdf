@@ -95,23 +95,23 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full sm:w-auto">
           {zipSummary && successItems.length > 0 && (
             <button
               type="button"
               onClick={() => downloadBlob(zipSummary.zipBlob, zipSummary.zipFilename)}
-              className="inline-flex items-center gap-2 px-5 min-h-[44px] text-sm font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#7C3AED] rounded-xl shadow-sm transition-all whitespace-nowrap cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 min-h-[52px] text-base font-bold text-white bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#7C3AED] rounded-xl shadow-sm transition-all whitespace-nowrap cursor-pointer"
             >
-              <Archive className="w-4 h-4" />
+              <Archive className="w-5 h-5 shrink-0" />
               <span>{t('success.downloadZip')}</span>
             </button>
           )}
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 px-4 min-h-[44px] text-sm font-medium text-[#0F172A] hover:text-[#2563EB] bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 min-h-[46px] text-sm font-semibold text-[#0F172A] hover:text-[#2563EB] bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4 text-[#64748B]" />
+            <RotateCcw className="w-4 h-4 text-[#64748B] shrink-0" />
             <span>{t('success.processAnother')}</span>
           </button>
         </div>
@@ -188,9 +188,9 @@ export const BatchSuccessDownload: React.FC<BatchSuccessDownloadProps> = ({
                 <button
                   type="button"
                   onClick={() => downloadBlob(res.blob, res.downloadName)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[36px] text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] text-xs sm:text-sm font-semibold text-[#0F172A] hover:text-[#2563EB] bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-4 h-4 shrink-0" />
                   <span>{t('success.downloadPdf')}</span>
                 </button>
               )}

@@ -57,7 +57,7 @@ test.describe('Phase هـ2.1: Extract PDF Pages (/extract-pdf-pages)', () => {
     expect(textOut).not.toContain('MARKER_EXTRACTUNIT_P2');
 
     // 2. Separate PDFs (ZIP) mode
-    await page.getByRole('button', { name: 'Process another file' }).click();
+    await page.getByRole('button', { name: 'Start over' }).click();
     await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
       name: 'quarterly-zip.pdf',
       mimeType: 'application/pdf',

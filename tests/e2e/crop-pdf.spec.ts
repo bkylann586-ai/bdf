@@ -55,7 +55,7 @@ test.describe('Phase هـ2.2: Crop PDF (/crop-pdf)', () => {
     expect(textOut).toContain('MARKER_CROPUNIT_P3');
 
     // 2. Percent crop only on Page 2
-    await page.getByRole('button', { name: 'Process another file' }).click();
+    await page.getByRole('button', { name: 'Start over' }).click();
     await page.locator('[data-dropzone="true"][data-hydrated="true"] input[type="file"]').setInputFiles({
       name: 'percent-range.pdf',
       mimeType: 'application/pdf',

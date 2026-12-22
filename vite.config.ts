@@ -145,9 +145,21 @@ export default defineConfig(() => {
           ],
         },
         injectManifest: {
-          globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff2,ttf}'],
+          globPatterns: [
+            'index.html',
+            'theme-init.js',
+            'consent-init.js',
+            'manifest.webmanifest',
+            'icon.svg',
+            'apple-touch-icon.png',
+            'pwa-*.png',
+            'assets/index-*.{js,css}',
+            'assets/vendor-react-*.js',
+            'assets/vite-preload-*.js',
+          ],
           globIgnores: [
             'tesseract/**',
+            'pdfjs/**',
             '**/*.wasm',
             '404.html',
             'og-image.png',
@@ -157,7 +169,7 @@ export default defineConfig(() => {
             '**/*.map',
             ...getDisabledLangGlobIgnores(),
           ],
-          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 1024 * 1024,
         },
         devOptions: {
           enabled: process.env.DISABLE_HMR !== 'true',

@@ -210,9 +210,11 @@ export async function runPdftotext(pdfBuffer: Buffer): Promise<string> {
   } catch (err: any) {
     if (err?.code !== 'ENOENT') throw err;
     const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const standardFontDataUrl = path.resolve('node_modules/pdfjs-dist/standard_fonts') + path.sep;
     const loadingTask = pdfjsLib.getDocument({
       data: new Uint8Array(pdfBuffer),
       enableXfa: false,
+      standardFontDataUrl,
     });
     const pdf = await loadingTask.promise;
     try {

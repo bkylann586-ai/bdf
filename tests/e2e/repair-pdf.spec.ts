@@ -50,7 +50,7 @@ test.describe('Phase هـ2.6: Repair PDF (/repair-pdf)', () => {
     expect(txt).toContain('REPAIR_OK');
 
     // 3. Test honest failure on truncated/garbage non-PDF header bytes masked with .pdf
-    await page.getByRole('button', { name: /Process another file/i }).click();
+    await page.getByRole('button', { name: /Start over/i }).click();
     const drop2 = page.locator('[data-dropzone="true"][data-hydrated="true"]').first();
     await drop2.locator('input[type="file"]').setInputFiles({
       name: 'severely-corrupt.pdf',
@@ -66,6 +66,7 @@ test.describe('Phase هـ2.6: Repair PDF (/repair-pdf)', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     expect(await page.locator('[style]').count()).toBe(0);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('إصلاح ملفات PDF');
+    await page.locator('[data-dropzone="true"][data-hydrated="true"]').first().waitFor();
 
     await page.getByRole('button', { name: /تجربة ملف PDF تالف/i }).click();
     await page.getByRole('button', { name: 'إصلاح ملف PDF الآن' }).click();

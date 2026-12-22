@@ -179,9 +179,17 @@ export async function openUnencryptedPdfJsDocument(
     }
   }
 
+  const resolvedStandardFontUrl =
+    typeof globalThis !== 'undefined' &&
+    typeof globalThis.location?.origin === 'string' &&
+    /^https?:\/\//.test(globalThis.location.origin)
+      ? `${globalThis.location.origin}/pdfjs/standard_fonts/`
+      : '/pdfjs/standard_fonts/';
+
   const loadingTask = pdfjsLib.getDocument({
     data: new Uint8Array(buffer),
     enableXfa: false,
+    standardFontDataUrl: resolvedStandardFontUrl,
     ...workerGetDocumentOptions,
   } as any);
   let doc: any;
@@ -235,7 +243,11 @@ export async function getPdfPageCount(file: File): Promise<number> {
   const buffer = await readFileAsArrayBuffer(file);
   try {
     const pdfDoc = await loadUnencryptedPdf(buffer, { updateMetadata: false });
-    return pdfDoc.getPageCount();
+    const pageCount = pdfDoc.getPageCount();
+    if (pageCount <= 0) {
+      throw new Error('The PDF document contains no pages.');
+    }
+    return pageCount;
   } catch (err) {
     if (isEncryptedPdfError(err) || (err instanceof Error && err.message === ENCRYPTED_PDF_ERROR_MESSAGE)) {
       throw err;
@@ -243,7 +255,11 @@ export async function getPdfPageCount(file: File): Promise<number> {
     console.warn('Falling back to pdfjs to inspect page count:', err);
     const { doc, cleanup } = await openUnencryptedPdfJsDocument(buffer);
     try {
-      return doc.numPages;
+      const count = doc.numPages;
+      if (!count || count <= 0) {
+        throw new Error('The PDF document contains no pages.');
+      }
+      return count;
     } finally {
       await cleanup();
     }

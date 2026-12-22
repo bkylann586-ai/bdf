@@ -9,7 +9,7 @@ export const enSeo = buildLocalizedSeoTable('en', {
   '/png-to-pdf': {
     title: 'PNG to PDF Converter – Free and Private',
     description:
-      'Combine PNG images into a PDF in your browser. No upload, no signup.',
+      'Combine PNG images into a clean PDF directly in your browser. Free, no upload, no signup.',
   },
   '/image-to-pdf': {
     title: 'Image to PDF – JPG, PNG, WebP',
@@ -24,7 +24,7 @@ export const enSeo = buildLocalizedSeoTable('en', {
   '/pdf-to-png': {
     title: 'PDF to PNG – Sharp Page Images',
     description:
-      'Save PDF pages as PNG images in your browser. No upload, no signup.',
+      'Save PDF pages as sharp PNG images right in your browser. Free, no upload, no signup.',
   },
   '/split-pdf': {
     title: 'Split PDF by Pages or Ranges – Free',
@@ -34,6 +34,6 @@ export const enSeo = buildLocalizedSeoTable('en', {
   '/merge-pdf': {
     title: 'Merge PDF Files Online – No Upload',
     description:
-      'Combine PDF files into one in your browser. Reorder, merge, download.',
+      'Combine multiple PDF files into one in your browser. Reorder pages, merge, and download.',
   },
 });

@@ -53,6 +53,9 @@ export async function runInspectPdfFormCore(
 
   const pdfDoc = await loadUnencryptedPdf(buffer, { updateMetadata: false });
   const totalPages = pdfDoc.getPageCount();
+  if (totalPages <= 0) {
+    throw new Error('The PDF document contains no pages.');
+  }
   const form = pdfDoc.getForm();
   const rawFields = form.getFields();
 

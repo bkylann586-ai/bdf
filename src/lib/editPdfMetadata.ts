@@ -78,6 +78,9 @@ function getInfoDictionary(doc: Awaited<ReturnType<typeof loadUnencryptedPdf>>):
 export async function readPdfMetadata(file: File): Promise<PdfMetadataValues> {
   const buffer = await readFileAsArrayBuffer(file);
   const doc = await loadUnencryptedPdf(buffer, { updateMetadata: false });
+  if (doc.getPageCount() <= 0) {
+    throw new Error('The PDF document contains no pages.');
+  }
 
   let title = '';
   let author = '';

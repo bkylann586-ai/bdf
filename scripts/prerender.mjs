@@ -332,8 +332,10 @@ function buildRouteHtmlDocument(
 
   if (isArabic && !html.includes('href="/fonts/NotoSansArabic-Regular.woff2"')) {
     const firstCssRe = /<link\b[^>]*rel=["']stylesheet["'][^>]*>/i;
-    const fontPreload =
-      '<link rel="preload" as="font" type="font/woff2" href="/fonts/NotoSansArabic-Regular.woff2" crossorigin />';
+    const fontPreload = [
+      '<link rel="preload" as="font" type="font/woff2" href="/fonts/NotoSansArabic-Regular.woff2" crossorigin />',
+      '<link rel="preload" as="font" type="font/woff2" href="/fonts/NotoSansArabic-Bold.woff2" crossorigin />',
+    ].join('\n    ');
     if (firstCssRe.test(html)) {
       html = html.replace(firstCssRe, (cssTag) => `${fontPreload}\n    ${cssTag}`);
     } else {
@@ -834,14 +836,36 @@ async function run() {
     });
 
     const swDest = path.join(DIST_DIR, 'sw.js');
-    const disabledLangIgnores = DISABLED_LANGUAGE_CODES.map((lang) => `${lang}/**`);
+    const builtIndexHtml = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
+    const shellAssetMatches = [...builtIndexHtml.matchAll(/\/(assets\/[^"'`\s>]+\.(?:js|css))/g)].map(
+      (m) => m[1]
+    );
+    const appShellPatterns = Array.from(
+      new Set([
+        'index.html',
+        'ar/index.html',
+        'theme-init.js',
+        'consent-init.js',
+        'manifest.webmanifest',
+        'icon.svg',
+        'apple-touch-icon.png',
+        'pwa-192x192.png',
+        'pwa-512x512.png',
+        'pwa-maskable-512x512.png',
+        'fonts/NotoSansArabic-Regular.woff2',
+        'fonts/NotoSansArabic-Bold.woff2',
+        ...shellAssetMatches,
+      ])
+    );
+
     const { count, size } = await injectManifest({
       swSrc: swTemplatePath,
       swDest,
       globDirectory: DIST_DIR,
-      globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg,woff2,ttf}'],
+      globPatterns: appShellPatterns,
       globIgnores: [
         'tesseract/**',
+        'pdfjs/**',
         '**/*.wasm',
         '404.html',
         'og-image.png',
@@ -851,12 +875,12 @@ async function run() {
         '**/google*.html',
         'assets/aistudio/**',
         '**/*.map',
-        ...disabledLangIgnores,
+        ...DISABLED_LANGUAGE_CODES.map((lang) => `${lang}/**`),
       ],
-      maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      maximumFileSizeToCacheInBytes: 1024 * 1024,
     });
 
-    console.log(`[prerender] Injected sw.js precache manifest (${count} entries, ${(size / 1024 / 1024).toFixed(2)} MB).`);
+    console.log(`[prerender] Injected app-shell sw.js precache manifest (${count} entries, ${(size / 1024 / 1024).toFixed(2)} MB).`);
   } finally {
     await fs.rm(SSR_OUT_DIR, { recursive: true, force: true });
   }

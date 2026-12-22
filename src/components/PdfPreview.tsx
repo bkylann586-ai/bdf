@@ -21,6 +21,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useTranslation } from '../lib/i18n';
+import { localizeToolErrorMessage } from './ToolErrorBanner';
 import '../lib/reactPdfSetup';
 
 export type PdfPreviewSource = File | Blob | string | null | undefined;
@@ -674,7 +675,13 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     className="p-3 bg-red-50 border border-red-200 rounded-md flex items-center gap-2 text-xs text-red-700"
                   >
                     <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-                    <span>{effectiveError || (isAr ? 'تعذّر عرض معاينة PDF.' : 'Unable to render PDF preview.')}</span>
+                    <span>
+                      {effectiveError
+                        ? localizeToolErrorMessage(effectiveError, isAr ? 'ar' : 'en')
+                        : isAr
+                          ? 'تعذّر عرض معاينة PDF.'
+                          : 'Unable to render PDF preview.'}
+                    </span>
                   </div>
                 }
               >

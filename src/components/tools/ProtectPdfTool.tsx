@@ -104,18 +104,32 @@ export const ProtectPdfTool: React.FC = () => {
     }
 
     const selected = validation.validFiles[0];
-    setStatus('idle');
-    setResult(null);
-    setUserPassword('');
-    setConfirmPassword('');
-    setOwnerPassword('');
-    setFile({
-      id: `${selected.name}-${Date.now()}`,
-      file: selected,
-      name: selected.name,
-      size: selected.size,
-      type: selected.type,
-    });
+    try {
+      const { getPdfPageCount } = await import('../../lib/pdfUtils');
+      const pages = await getPdfPageCount(selected);
+      setStatus('idle');
+      setResult(null);
+      setUserPassword('');
+      setConfirmPassword('');
+      setOwnerPassword('');
+      setFile({
+        id: `${selected.name}-${Date.now()}`,
+        file: selected,
+        name: selected.name,
+        size: selected.size,
+        type: selected.type,
+        pageCount: pages > 0 ? pages : undefined,
+      });
+    } catch (err) {
+      setFile(null);
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : isAr
+            ? 'تعذرت قراءة ملف PDF. قد يكون تالفاً أو مشفّراً بكلمة مرور.'
+            : 'Failed to read PDF. It may be corrupted or encrypted.'
+      );
+    }
   };
 
   useEffect(() => {

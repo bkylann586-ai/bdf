@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Sparkles } from 'lucide-react';
+import { AlertCircle, Sparkles, Upload } from 'lucide-react';
 import { useTranslation } from '../lib/i18n';
 import {
   getDeviceAwareBrowserLimit,
@@ -184,7 +184,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => !disabled && fileInputRef.current?.click()}
-        className={`group relative border-2 border-dashed rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all duration-150 ${
+        className={`group relative border-2 border-dashed rounded-2xl p-6 sm:p-12 text-center cursor-pointer transition-all duration-150 ${
           isDragOver
             ? 'border-[#2563EB] bg-gradient-to-br from-[#EFF6FF] to-[#F5F3FF] dark:bg-[#1E293B] dark:from-[#1E293B] dark:to-[#2E1065]/40 ring-4 ring-[#2563EB]/20 shadow-md scale-[1.004]'
             : 'border-[#CBD5E1] hover:border-[#2563EB] bg-gradient-to-b from-white to-[#F8FAFC] hover:from-[#F8FAFC] hover:to-[#EFF6FF]/60 dark:bg-[#111827] dark:from-[#111827] dark:to-[#0F172A] dark:hover:from-[#172033] dark:hover:to-[#1E293B] shadow-[0_6px_24px_rgba(15,23,42,0.03)]'
@@ -215,13 +215,14 @@ export const DropZone: React.FC<DropZoneProps> = ({
               e.stopPropagation();
               if (!disabled) fileInputRef.current?.click();
             }}
-            className={`inline-flex items-center justify-center px-6 py-2.5 min-h-[44px] rounded-xl text-sm sm:text-base font-bold text-white shadow-sm mb-2.5 transition-all cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 ${
+            className={`w-full sm:w-auto max-w-xs inline-flex items-center justify-center gap-2.5 px-7 py-3.5 min-h-[52px] rounded-xl text-base font-bold text-white shadow-sm mb-3 transition-all cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 ${
               isDragOver
                 ? 'bg-[#1D4ED8] scale-[1.02]'
                 : 'bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] group-hover:from-[#1D4ED8] group-hover:to-[#7C3AED]'
             }`}
           >
-            {isDragOver ? t('dropzone.dragActive') : t('dropzone.clickToSelect')}
+            <Upload className="w-5 h-5 shrink-0" />
+            <span>{isDragOver ? t('dropzone.dragActive') : t('dropzone.clickToSelect')}</span>
           </button>
 
           <div id={helperDescId} className="pointer-events-none">

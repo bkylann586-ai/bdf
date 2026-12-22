@@ -123,13 +123,13 @@ export const UsBanksIndexPage: React.FC = () => {
       <SeoMeta
         title={
           isAr
-            ? 'الدليل الموحد لكشوف البنوك الأمريكية PDF – Chase وBofA وWells Fargo وCiti وU.S. Bank | PDFQuick'
-            : 'Unified US Bank Statement PDF Guide – Chase, BofA, Wells Fargo, Citi, U.S. Bank | PDFQuick'
+            ? 'الدليل الموحد لكشوف البنوك الأمريكية | PDFQuick'
+            : 'US Bank Statement PDF Guide – 5 Major Banks | PDFQuick'
         }
         description={
           isAr
             ? 'دليل مستقل واحد يجمع إرشادات تنظيم كشوف حسابات PDF لعملاء Chase وBank of America وWells Fargo وCiti وU.S. Bank محلياً دون رفع ملفات.'
-            : 'One unified, independent privacy-first guide covering how to merge, rotate, compress, and organize downloaded PDF statements from Chase, Bank of America, Wells Fargo, Citi, and U.S. Bank.'
+            : 'Independent guide to merge, rotate, compress, and organize PDF statements from Chase, Bank of America, Wells Fargo, Citi, and U.S. Bank locally.'
         }
         path="/banking/us-banks"
         schema={schema}

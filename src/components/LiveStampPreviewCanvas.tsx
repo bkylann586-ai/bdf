@@ -417,6 +417,7 @@ export const LiveStampPreviewCanvas: React.FC<LiveStampPreviewCanvasProps> = ({
           const task = pdfjsLib.getDocument({
             data: new Uint8Array(buffer),
             enableXfa: false,
+            standardFontDataUrl: '/pdfjs/standard_fonts/',
           } as any);
           doc = await task.promise;
           if (cancelled) {

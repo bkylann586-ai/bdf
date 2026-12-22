@@ -91,7 +91,7 @@ test.describe('Phase هـ2.4: Fill PDF Form (/fill-pdf-form)', () => {
     expect(editableForm.getCheckBox('accept_policy').isChecked()).toBe(true);
 
     // 3. Test flattening on EN route
-    await page.getByRole('button', { name: /Process another file/i }).click();
+    await page.getByRole('button', { name: /Start over/i }).click();
     const drop3 = page.locator('[data-dropzone="true"][data-hydrated="true"]').first();
     await drop3.locator('input[type="file"]').setInputFiles({
       name: 'intake-flatten.pdf',

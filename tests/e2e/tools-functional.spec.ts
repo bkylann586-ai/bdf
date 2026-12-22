@@ -189,14 +189,14 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
     expect(loaded.getPageCount()).toBe(1);
 
     // Multi-file batch + Cancel check
-    await page.getByRole('button', { name: 'Process another file' }).click();
+    await page.getByRole('button', { name: 'Start over' }).click();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles([
       { name: 'batch1.pdf', mimeType: 'application/pdf', buffer: sample1 },
       { name: 'batch2.pdf', mimeType: 'application/pdf', buffer: sample2 },
     ]);
     await page.getByRole('button', { name: /Maximum Reduction/i }).click();
     await page.getByRole('button', { name: 'Compress 2 PDFs Sequentially' }).click();
-    const cancelBtn = page.getByRole('button', { name: 'Cancel Batch' });
+    const cancelBtn = page.getByRole('button', { name: 'Cancel', exact: true });
     if (await cancelBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
       await cancelBtn.click();
       await expect(page.locator('[role="alert"]')).toContainText(/cancelled/i);
@@ -521,7 +521,7 @@ test.describe('End-to-End Functional Verification Across PDFQuick Tools', () => 
     expect(await runPdftotext(unlocked1)).toContain('UNLOCKEDDATA PAGE 1');
 
     // B) Owner-restricted unlock (no user password required)
-    await page.getByRole('button', { name: 'Process another file' }).click();
+    await page.getByRole('button', { name: 'Start over' }).click();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'owner-locked.pdf',
       mimeType: 'application/pdf',

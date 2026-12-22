@@ -96,13 +96,13 @@ export const PrivacyArchitecturePage: React.FC = () => {
   const pageTitle =
     pa?.seoTitle ||
     (isAr
-      ? 'كيف نحمي خصوصيتك: البنية المحلية والشفافية التقنية | PDFQuick'
-      : 'How We Protect Your Privacy: Local Architecture & Honest Disclosures | PDFQuick');
+      ? 'كيف نحمي خصوصيتك: البنية المحلية | PDFQuick'
+      : 'How We Protect Your Privacy – Local Design | PDFQuick');
   const pageDescription =
     pa?.seoDescription ||
     (isAr
-      ? 'شرح صريح وواقعي لكيفية معالجة PDFQuick للملفات محلياً في المتصفح، متى تقتصر الإعلانات على صفحات المحتوى فقط، وما البيانات التي لا نجمعها أو نخزنها أبداً.'
-      : 'An honest technical breakdown of what PDFQuick executes locally in browser RAM, how ads stay strictly off tool workspaces on content pages only, and what data is never collected.');
+      ? 'شرح صريح لكيفية معالجة PDFQuick للملفات محلياً في المتصفح، ومتى تقتصر الإعلانات على صفحات المحتوى فقط، وما البيانات التي لا نجمعها أو نخزنها.'
+      : 'Technical breakdown of how PDFQuick processes PDFs locally in browser RAM, keeps ads off tool workspaces, and avoids collecting document contents.');
 
   const schema = {
     '@context': 'https://schema.org',

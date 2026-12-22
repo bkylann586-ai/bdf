@@ -88,7 +88,7 @@ test.describe('Phase 4 Deliverables: Protect Hygiene, Sign Mobile/Arabic, Redact
     });
 
     // Reset back to form and ensure DOM input values were scrubbed empty
-    await page.getByRole('button', { name: /Process another file/i }).click();
+    await page.getByRole('button', { name: /Start over/i }).click();
     await page.locator('[data-dropzone="true"] input[type="file"]').setInputFiles({
       name: 'en-hygiene-2.pdf',
       mimeType: 'application/pdf',

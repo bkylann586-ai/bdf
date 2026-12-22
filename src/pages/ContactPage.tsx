@@ -19,11 +19,12 @@ import {
   getProductionBaseUrl,
 } from '../components/SeoMeta';
 import { getSiteConfig } from '../lib/siteConfig';
-import { useTranslation } from '../lib/i18n';
+import { TOOLS } from '../lib/toolsCatalog';
+import { getLocalizedToolMeta, useTranslation } from '../lib/i18n';
 import { toLocalizedPath } from '../lib/router';
 
 export const ContactPage: React.FC = () => {
-  const { language } = useTranslation();
+  const { t, language } = useTranslation();
   const isAr = language === 'ar';
   const [reportData, setReportData] = useState({
     topic: 'Bug Report (File Processing Issue)',
@@ -414,19 +415,14 @@ export const ContactPage: React.FC = () => {
                     onChange={(e) => setReportData({ ...reportData, tool: e.target.value })}
                     className="w-full text-xs sm:text-sm px-3 min-h-[42px] bg-[#F4F7FB] border border-[#E2E8F0] rounded-xl text-[#17243A] focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none"
                   >
-                    <option value="Merge PDF">{isAr ? 'دمج ملفات PDF' : 'Merge PDF'}</option>
-                    <option value="Split PDF">{isAr ? 'تقسيم ملف PDF' : 'Split PDF'}</option>
-                    <option value="Compress PDF">{isAr ? 'ضغط ملف PDF' : 'Compress PDF'}</option>
-                    <option value="Images to PDF">{isAr ? 'تحويل الصور إلى PDF' : 'Images to PDF'}</option>
-                    <option value="PDF to Images">{isAr ? 'تحويل PDF إلى صور' : 'PDF to Images'}</option>
-                    <option value="Rotate PDF">{isAr ? 'تدوير صفحات PDF' : 'Rotate PDF'}</option>
-                    <option value="Delete PDF Pages">{isAr ? 'حذف صفحات PDF' : 'Delete PDF Pages'}</option>
-                    <option value="Reorder PDF Pages">{isAr ? 'إعادة ترتيب صفحات PDF' : 'Reorder PDF Pages'}</option>
-                    <option value="Add Page Numbers">{isAr ? 'ترقيم صفحات PDF' : 'Add Page Numbers'}</option>
-                    <option value="Watermark PDF">{isAr ? 'إضافة علامة مائية' : 'Watermark PDF'}</option>
-                    <option value="OCR PDF">{isAr ? 'التعرف الضوئي على النص OCR' : 'OCR PDF'}</option>
-                    <option value="Edit PDF Metadata">{isAr ? 'تعديل البيانات الوصفية لـ PDF' : 'Edit PDF Metadata'}</option>
-                    <option value="Unlock PDF">{isAr ? 'فتح قفل PDF' : 'Unlock PDF'}</option>
+                    {TOOLS.map((tool) => {
+                      const localized = getLocalizedToolMeta(tool, t);
+                      return (
+                        <option key={tool.id} value={tool.name}>
+                          {localized.name}
+                        </option>
+                      );
+                    })}
                     <option value="Financial PDF Form Filler">
                       {isAr ? 'تعبئة النماذج المالية PDF' : 'Financial PDF Form Filler'}
                     </option>

@@ -189,23 +189,23 @@ export const SuccessDownload: React.FC<SuccessDownloadProps> = ({
         />
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full justify-center">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full justify-center">
           <button
             type="button"
             data-testid="download-result-btn"
             onClick={handleDownload}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 min-h-[44px] text-sm font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#7C3AED] rounded-xl shadow-sm transition-all whitespace-nowrap cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 min-h-[52px] text-base font-bold text-white bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#7C3AED] rounded-xl shadow-sm transition-all whitespace-nowrap cursor-pointer"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-5 h-5 shrink-0" />
             <span>{isZip ? t('success.downloadZip') : t('success.downloadPdf')}</span>
           </button>
 
           <button
             type="button"
             onClick={onReset}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 min-h-[44px] text-sm font-medium text-[#0F172A] hover:text-[#2563EB] bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 min-h-[46px] text-sm font-semibold text-[#0F172A] hover:text-[#2563EB] bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4 text-[#64748B]" />
+            <RotateCcw className="w-4 h-4 text-[#64748B] shrink-0" />
             <span>{t('success.processAnother')}</span>
           </button>
         </div>
