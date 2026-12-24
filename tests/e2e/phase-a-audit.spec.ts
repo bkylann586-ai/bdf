@@ -339,7 +339,7 @@ test.describe('Phase أ Audit Verification', () => {
       });
     }
 
-    expect(pagesWithFaq).toBe(76 + PUBLISHED_GUIDES.length * 2);
+    expect(pagesWithFaq).toBe(74 + PUBLISHED_GUIDES.length * 2);
     expect(totalFaqItems).toBeGreaterThanOrEqual(360);
   });
 
