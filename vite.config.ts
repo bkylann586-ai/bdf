@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
-import {PUBLISHED_GUIDES} from './src/lib/guidesCatalog';
+import {PUBLISHED_GUIDES} from './src/lib/guidesCatalog.ts';
 
 const ALL_OPTIONAL_LANGS = ['es', 'pt', 'id', 'de', 'hi', 'fr', 'ru', 'tr'] as const;
 
@@ -68,6 +68,13 @@ function prerenderStaticRoutePreviewPlugin(): Plugin {
           res.end();
           return;
         }
+        if (/^\/(ar\/)?banking\/financial-document-privacy$/.test(normalized)) {
+          const target = normalized.startsWith('/ar/') ? '/ar/redact-pdf' : '/redact-pdf';
+          res.statusCode = 301;
+          res.setHeader('Location', target + (search ? `?${search}` : ''));
+          res.end();
+          return;
+        }
         if (!path.posix.extname(normalized)) {
           const distDir = path.resolve(server.config.root, server.config.build.outDir || 'dist');
           const candidate =
@@ -117,7 +124,7 @@ export default defineConfig(() => {
           name: 'PDFQuick – Free Private PDF Tools',
           short_name: 'PDFQuick',
           description:
-            'Fast, private client-side PDF utilities that work offline inside your browser with zero file uploads.',
+            'Fast, private client-side PDF utilities that run locally in your browser and work offline after first use with zero file uploads.',
           theme_color: '#ffffff',
           background_color: '#ffffff',
           display: 'standalone',

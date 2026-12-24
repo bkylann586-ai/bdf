@@ -79,10 +79,6 @@ const routeLoaders = {
     import('./pages/FinancialFormFillerPage').then((m) => ({
       default: m.FinancialFormFillerPage,
     })),
-  '/banking/financial-document-privacy': () =>
-    import('./pages/FinancialPrivacyRedactionPage').then((m) => ({
-      default: m.FinancialPrivacyRedactionPage,
-    })),
   '/redact-pdf': () =>
     import('./pages/RedactPdfPage').then((m) => ({
       default: m.RedactPdfPage,
@@ -157,7 +153,6 @@ const BankingFinanceHubPage = lazy(routeLoaders['/banking-finance']);
 const UsBanksIndexPage = lazy(routeLoaders['/banking/us-banks']);
 const FinancialTemplatesPage = lazy(routeLoaders['/banking/financial-templates']);
 const FinancialFormFillerPage = lazy(routeLoaders['/banking/financial-pdf-form-filler']);
-const FinancialPrivacyRedactionPage = lazy(routeLoaders['/banking/financial-document-privacy']);
 const RedactPdfPage = lazy(routeLoaders['/redact-pdf']);
 const LandingConverterPage = lazy(routeLoaders['/jpg-to-pdf']);
 const GuidesIndexPage = lazy(routeLoaders['/guides']);
@@ -215,6 +210,8 @@ function AppContent({ ssrPageElement }: AppContentProps) {
         /^\/banking\/us-banks\/(chase|bank-of-america|wells-fargo|citi|us-bank)$/.test(stripped)
       ) {
         window.history.replaceState(null, '', toLocalizedPath('/banking/us-banks', pathLang));
+      } else if (stripped === '/banking/financial-document-privacy') {
+        window.history.replaceState(null, '', toLocalizedPath('/redact-pdf', pathLang));
       }
     }
     trackPageView(currentPath);
@@ -348,7 +345,6 @@ function AppContent({ ssrPageElement }: AppContentProps) {
       case '/banking/financial-pdf-form-filler':
         return <FinancialFormFillerPage />;
       case '/banking/financial-document-privacy':
-        return <FinancialPrivacyRedactionPage />;
       case '/redact-pdf':
         return <RedactPdfPage />;
       case '/jpg-to-pdf':

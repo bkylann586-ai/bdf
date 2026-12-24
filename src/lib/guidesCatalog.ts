@@ -1,12 +1,12 @@
-import { GUIDES_BATCH_1 } from './guidesBatch1';
-import { GUIDES_BATCH_2 } from './guidesBatch2';
+import { GUIDES_BATCH_1 } from './guidesBatch1.ts';
+import { GUIDES_BATCH_2 } from './guidesBatch2.ts';
 import type {
   GuideBuildReportEntry,
   GuideLocalizedArticle,
   GuideSlug,
   GuideSpec,
   GuidesBuildReport,
-} from './guidesTypes';
+} from './guidesTypes.ts';
 
 export const ALL_GUIDES: GuideSpec[] = [...GUIDES_BATCH_1, ...GUIDES_BATCH_2];
 

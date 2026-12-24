@@ -67,7 +67,7 @@ const HOME_FAQS: FaqSchemaItem[] = [
   {
     question: 'Can I edit PDF metadata or run OCR on scanned PDFs offline?',
     answer:
-      "Yes. Once visited, PDFQuick caches core tools—including Edit PDF Metadata, Unlock PDF, and OCR PDF with English and Arabic language data—so they keep working offline in your browser.",
+      'Yes. PDFQuick precaches the app shell immediately, and each tool you use online—including Edit PDF Metadata, Unlock PDF, and OCR PDF language data—is cached on demand so it keeps working offline in your browser.',
   },
   {
     question: 'Does PDFQuick support US Letter, ISO A4, and Arabic documents?',
@@ -536,7 +536,7 @@ export const HomePage: React.FC = () => {
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
                 <span className="min-w-0 break-words">{hp ? hp.specRamTitle : isAr ? 'معالجة PDF محلية' : 'Local PDF Processing'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
-                <span className="min-w-0 break-words">{hp ? hp.specOfflineTitle : isAr ? 'يعمل دون إنترنت' : 'Offline Ready PWA'}</span>
+                <span className="min-w-0 break-words">{hp ? hp.specOfflineTitle : isAr ? 'دون اتصال بعد أول استخدام' : 'Offline After First Use'}</span>
                 <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
                 <Link to="/privacy" className="min-w-0 break-words font-sans font-semibold text-[#2563EB] hover:underline">
                   {hp ? t('footer.privacyArch') : isAr ? 'كيف نحمي خصوصيتك' : 'How We Protect Privacy'}

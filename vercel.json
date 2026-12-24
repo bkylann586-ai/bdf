@@ -65,6 +65,16 @@
       "source": "/ar/banking/us-banks/us-bank",
       "destination": "/ar/banking/us-banks",
       "statusCode": 301
+    },
+    {
+      "source": "/banking/financial-document-privacy",
+      "destination": "/redact-pdf",
+      "statusCode": 301
+    },
+    {
+      "source": "/ar/banking/financial-document-privacy",
+      "destination": "/ar/redact-pdf",
+      "statusCode": 301
     }
   ],
   "headers": [

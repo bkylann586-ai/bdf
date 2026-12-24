@@ -111,13 +111,13 @@ export interface FinancialPrivacyRedactionPageProps {
 }
 
 export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPageProps> = ({
-  mode = 'financial-privacy',
+  mode = 'redact',
 }) => {
   const { t, language } = useTranslation();
   const isAr = language === 'ar';
   const baseUrl = getProductionBaseUrl();
   const isRedactRoute = mode === 'redact';
-  const routePath = isRedactRoute ? '/redact-pdf' : '/banking/financial-document-privacy';
+  const routePath = '/redact-pdf';
   const localizedPath = toLocalizedPath(routePath, isAr ? 'ar' : 'en');
   const canonicalUrl = `${baseUrl}${localizedPath}`;
   const faqs = isAr
@@ -726,6 +726,78 @@ export const FinancialPrivacyRedactionPage: React.FC<FinancialPrivacyRedactionPa
                     : 'Rasterizing every page grows PDF size. If a portal enforces upload caps, stick to Targeted Mode or adjust Quality/DPI.'}
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Bank Statements & Pay Stubs (merged from /banking/financial-document-privacy) */}
+        <section
+          id="bank-statements"
+          className="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 my-8 max-w-4xl mx-auto shadow-[0_1px_3px_rgba(16,42,86,0.04)]"
+        >
+          <div className="flex items-center gap-2.5 mb-3">
+            <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-[#102A56]">
+              {isAr
+                ? 'طمس كشوف الحسابات البنكية وقسائم الرواتب'
+                : 'Redacting Bank Statements & Pay Stubs'}
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mb-5">
+            {isAr
+              ? 'قبل إرسال كشف حساب بنكي أو قسيمة راتب أو إقرار ضريبي إلى مؤجر أو جهة تمويل أو محاسب، احجب أرقام الحسابات والتوجيه والضمان الاجتماعي والمعاملات الخاصة غير المطلوبة. تجري المعالجة داخل ذاكرة متصفحك فقط، ويُصدَّر ملف جديد مع بقاء النسخة الأصلية على جهازك كما هي.'
+              : 'Before sharing a bank statement, pay stub, or tax record with a landlord, lender, or accountant, black out account numbers, routing codes, government IDs, and unrelated transactions. Processing stays in browser memory, and PDFQuick exports a fresh copy while leaving your original file untouched on disk.'}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#475569] leading-relaxed">
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <h3 className="font-bold text-[#0F172A] mb-1">
+                {isAr ? 'أرقام الحسابات ورموز التوجيه' : 'Account & Routing Numbers'}
+              </h3>
+              <p>
+                {isAr
+                  ? 'مدّد مربع الحجب قليلاً خارج الرقم بالكامل شاملاً الشرطات والمسافات وأرقام التحقق الختامية. في الكشوف النصية متعددة الصفحات، استخدم البحث النصي لرصد تكرار رقم الحساب في رأس كل صفحة ثم راجع المصغّرات يدوياً.'
+                  : 'Extend each blackout box slightly past the full digit string—including dashes, spaces, and check digits. On multi-page digital statements, use text search to spot repeated account numbers in page headers, then inspect every thumbnail manually.'}
+              </p>
+            </div>
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <h3 className="font-bold text-[#0F172A] mb-1">
+                {isAr ? 'قسائم الرواتب والإقرارات الضريبية' : 'Pay Stubs & Tax Returns'}
+              </h3>
+              <p>
+                {isAr
+                  ? 'غطِّ أرقام الهوية أو الضمان الاجتماعي (SSN / NIN / SIN / TFN) وتفاصيل الإيداع المباشر والخصومات الشخصية. إذا كان الملف ممسوحاً ضوئياً ويُحتمل وجود طبقة OCR خفية، فعّل خيار التسطيح الشامل لجميع الصفحات.'
+                  : 'Cover SSNs, national IDs (NIN / SIN / TFN), direct-deposit details, and private deductions. If a scanned pay stub or tax return may contain invisible OCR text, switch from Targeted Mode to Deep-Flatten All Pages.'}
+              </p>
+            </div>
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <h3 className="font-bold text-[#0F172A] mb-1">
+                {isAr ? 'إبقاء الأرصدة والإيداعات واضحة' : 'Keeping Balances & Deposits Legible'}
+              </h3>
+              <p>
+                {isAr
+                  ? 'تبقى المبالغ والتواريخ وأسماء الجهات غير المظللة كما هي. اختر دقة DPI مناسبة قبل التصدير لتظل الأرصدة واضحة لجهات المراجعة، أو استخدم الوضع المستهدف لحفظ الصفحات التلخيصية غير المعدّلة كنص متجهي.'
+                  : 'Unredacted dollar amounts, dates, and merchant names stay intact. Choose a higher Quality/DPI setting before exporting so balances remain sharp for reviewers, and use Targeted Mode to keep unmarked summary pages crisp and vector.'}
+              </p>
+            </div>
+            <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
+              <h3 className="font-bold text-[#0F172A] mb-1">
+                {isAr ? 'كشوف الحسابات المشفرة بكلمة مرور' : 'Password-Protected Bank Statements'}
+              </h3>
+              <p>
+                {isAr
+                  ? 'يرفض المتصفح فتح الكشوف المشفرة مباشرة بدلاً من تجاوز حمايتها. إن كان لديك إذن بفتح الكشف، فك قفل نسخة محلية أولاً عبر أداة فتح قفل PDF ثم أعد تحميلها هنا للطمس.'
+                  : 'Password-locked bank PDFs are rejected inside browser memory rather than silently bypassing encryption. If you are authorized to access the statement, decrypt a local copy in Unlock PDF first, then redact it here.'}
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 pt-4 border-t border-[#E2E8F0] flex flex-wrap gap-4 text-xs font-semibold">
+            <Link to="/unlock-pdf" className="text-[#2563EB] hover:underline">
+              {isAr ? 'فك قفل كشف حساب مشفر أولاً ←' : 'Unlock an Encrypted Statement First →'}
+            </Link>
+            <Link to="/banking/us-banks" className="text-[#2563EB] hover:underline">
+              {isAr ? 'دليل كشوف البنوك الأمريكية ←' : 'US Bank Statement Guides →'}
+            </Link>
           </div>
         </section>
 

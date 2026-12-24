@@ -76,6 +76,9 @@ const BASE_CANONICAL_ROUTES: string[] = [
 const LEGACY_BANK_REDIRECT_RE =
   /^\/(ar\/)?banking\/us-banks\/(chase|bank-of-america|wells-fargo|citi|us-bank)$/;
 
+const LEGACY_FINANCIAL_PRIVACY_REDIRECT_RE =
+  /^\/(ar\/)?banking\/financial-document-privacy$/;
+
 const CANONICAL_ROUTES = new Set<string>([
   ...BASE_CANONICAL_ROUTES,
   ...BASE_CANONICAL_ROUTES.map((route) => (route === '/' ? '/ar' : `/ar${route}`)),
@@ -125,7 +128,8 @@ registerRoute(
       CANONICAL_ROUTES.has(normalized) ||
       normalized === '/home' ||
       normalized === '/ar/home' ||
-      LEGACY_BANK_REDIRECT_RE.test(normalized)
+      LEGACY_BANK_REDIRECT_RE.test(normalized) ||
+      LEGACY_FINANCIAL_PRIVACY_REDIRECT_RE.test(normalized)
     );
   },
   async ({ event, request, url }) => {
@@ -148,6 +152,19 @@ registerRoute(
         const targetHtml = normalized.startsWith('/ar/')
           ? '/ar/banking/us-banks/index.html'
           : '/banking/us-banks/index.html';
+        const cached = await pagesCacheStrategy.handle({ event, request: new Request(targetHtml) }).catch(() => null);
+        const fallback = cached || (await matchPrecache(normalized.startsWith('/ar/') ? '/ar/index.html' : '/index.html'));
+        return fallback || Response.error();
+      }
+    }
+
+    if (LEGACY_FINANCIAL_PRIVACY_REDIRECT_RE.test(normalized)) {
+      try {
+        return await fetch(request);
+      } catch {
+        const targetHtml = normalized.startsWith('/ar/')
+          ? '/ar/redact-pdf/index.html'
+          : '/redact-pdf/index.html';
         const cached = await pagesCacheStrategy.handle({ event, request: new Request(targetHtml) }).catch(() => null);
         const fallback = cached || (await matchPrecache(normalized.startsWith('/ar/') ? '/ar/index.html' : '/index.html'));
         return fallback || Response.error();

@@ -85,7 +85,7 @@ const VERIFY_FAQS_EN: FaqSchemaItem[] = [
   {
     question: 'What happens when I test with Wi-Fi or cellular data turned off?',
     answer:
-      'Click the Airplane Mode Test button (or enable Offline mode in DevTools). Because the PDFQuick Progressive Web App caches application bundles and WebAssembly binaries locally, PDF creation, splitting, merging, signing, and redaction continue running locally in your browser.',
+      'Click the Airplane Mode Test button (or enable Offline mode in DevTools) after visiting and running a tool once online. Because the PDFQuick Progressive Web App precaches the app shell and caches tool engines and WebAssembly modules on demand, previously used workflows continue running locally in your browser.',
   },
 ];
 
@@ -108,7 +108,7 @@ const VERIFY_FAQS_AR: FaqSchemaItem[] = [
   {
     question: 'ماذا يحدث عند تفعيل وضع الطيران أو قطع الإنترنت فعلياً؟',
     answer:
-      'اضغط زر «اختبار الطيران» أو عطّل الشبكة من DevTools ثم أعد التجربة؛ لأن PDFQuick تطبيق ويب تقدمي (PWA) يحفظ محركات المعالجة محلياً، تستمر معالجة الملفات وتصديرها محلياً دون اتصال.',
+      'اضغط زر «اختبار الطيران» أو عطّل الشبكة من DevTools بعد فتح الأداة وتشغيلها مرة واحدة متصلاً بالإنترنت؛ لأن PDFQuick يخزّن الهيكل الأساسي مسبقاً ويحفظ محركات المعالجة عند الطلب، تستمر الأدوات المستخدمة مسبقاً في العمل محلياً دون اتصال.',
   },
 ];
 

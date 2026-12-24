@@ -1,4 +1,4 @@
-import type { GuideSpec } from './guidesTypes';
+import type { GuideSpec } from './guidesTypes.ts';
 
 export const GUIDES_BATCH_1: GuideSpec[] = [
   {

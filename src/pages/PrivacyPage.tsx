@@ -434,7 +434,7 @@ export const PrivacyPage: React.FC = () => {
                   </li>
                   <li>إغلاق تبويب المتصفح أو تحديثه يمسح مخازن المستندات من الذاكرة فوراً.</li>
                   <li>
-                    يخزّن مشغّل الخدمة (Service Worker) الخاص بـ PDFQuick ملفات التطبيق الثابتة وسكربتات PDF.js والخطوط وحزم لغات OCR فقط للعمل دون اتصال، ولا يخزّن أبداً ملفات PDF الخاصة بالمستخدم.
+                    يخزّن مشغّل الخدمة (Service Worker) الخاص بـ PDFQuick الهيكل الأساسي للتطبيق مسبقاً فقط، ثم يحفظ سكربتات PDF.js والخطوط وحزم qpdf وOCR عند الطلب بعد أول استخدام—ولا يخزّن أبداً ملفات PDF الخاصة بالمستخدم.
                   </li>
                 </>
               ) : (
@@ -453,7 +453,7 @@ export const PrivacyPage: React.FC = () => {
                     Closing or refreshing the browser tab purges allocated document buffers from RAM.
                   </li>
                   <li>
-                    PDFQuick&apos;s Service Worker caches only static application code, PDF worker scripts, fonts, and optional OCR language packs for offline capability—never user-selected PDF files.
+                    PDFQuick&apos;s Service Worker precaches only the lightweight app shell, and caches PDF worker scripts, fonts, qpdf, and optional OCR language packs on demand when used—never user-selected PDF files.
                   </li>
                 </>
               )}

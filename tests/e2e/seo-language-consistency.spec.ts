@@ -228,21 +228,33 @@ test.describe('SEO, Language/RTL Parity, Tool Counts & Clean DOM Across All 66 R
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
-    // 4. Financial Document Privacy is a distinct canonical landing page, not a redirect alias.
+    // 4. Merged Financial Document Privacy URLs permanently redirect to /redact-pdf and /ar/redact-pdf.
+    const enMergeResp = await page.request.get('/banking/financial-document-privacy', {
+      maxRedirects: 0,
+    });
+    expect(enMergeResp.status()).toBe(301);
+    expect(enMergeResp.headers()['location']).toBe('/redact-pdf');
+
+    const arMergeResp = await page.request.get('/ar/banking/financial-document-privacy', {
+      maxRedirects: 0,
+    });
+    expect(arMergeResp.status()).toBe(301);
+    expect(arMergeResp.headers()['location']).toBe('/ar/redact-pdf');
+
     await page.goto('/banking/financial-document-privacy', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/banking\/financial-document-privacy$/);
-    await expect(page.locator('h1')).toBeVisible();
+    await expect(page).toHaveURL(/\/redact-pdf$/);
+    await expect(page.locator('#bank-statements')).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://bdf-mufv.vercel.app/banking/financial-document-privacy'
+      'https://bdf-mufv.vercel.app/redact-pdf'
     );
 
     await page.goto('/ar/banking/financial-document-privacy', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveURL(/\/ar\/banking\/financial-document-privacy$/);
-    await expect(page.locator('h1')).toBeVisible();
+    await expect(page).toHaveURL(/\/ar\/redact-pdf$/);
+    await expect(page.locator('#bank-statements')).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://bdf-mufv.vercel.app/ar/banking/financial-document-privacy'
+      'https://bdf-mufv.vercel.app/ar/redact-pdf'
     );
   });
 

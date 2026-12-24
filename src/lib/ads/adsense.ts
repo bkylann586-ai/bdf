@@ -38,7 +38,6 @@ export const TOOL_WORKSPACE_ROUTES = new Set<string>([
   '/redact-pdf',
   '/verify',
   '/banking/financial-pdf-form-filler',
-  '/banking/financial-document-privacy',
 ]);
 
 // Keep monetization on genuine editorial destinations only. The homepage is a
